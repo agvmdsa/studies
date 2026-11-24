@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado Teorema Mestre — Ler Código 02 — Análise de Algoritmos</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'] }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  pre { white-space: pre-wrap; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-44 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3">Simulados</p>
+  <a href="simulado-01-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 01</a>
+  <a href="simulado-02-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 02</a>
+  <a href="simulado-03-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 03</a>
+  <a href="simulado-04-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 04</a>
+  <a href="simulado-05-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 05</a>
+  <a href="simulado-06-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 06</a>
+  <a href="simulado-07-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 07</a>
+  <a href="simulado-08-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 08</a>
+  <a href="simulado-09-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 09</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-heaps-01.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Só Heaps</a>
+  <a href="simulado-heaps-02.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Heaps: Construir/Extrair/Inserir</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-teorema-mestre-01.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Teorema Mestre 1</a>
+  <a href="simulado-teorema-mestre-02.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Teorema Mestre 2</a>
+  <a href="simulado-teorema-mestre-03.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Teorema Mestre 3</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-teorema-mestre-codigo-01.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">TM: Ler Código 1</a>
+  <a href="simulado-teorema-mestre-codigo-02.html" class="block px-2 py-1.5 rounded mb-1 bg-orange-600 text-white">TM: Ler Código 2</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-analitico-01.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Cenários Analíticos</a>
+</nav>
+
+<div class="ml-44">
+<div class="max-w-3xl mx-auto px-6 py-10">
+
+  <table class="w-full border border-neutral-400 text-sm mb-6">
+    <tr class="bg-neutral-200">
+      <td class="border border-neutral-400 px-2 py-1 font-bold" colspan="2">TREINO — TEOREMA MESTRE A PARTIR DE PSEUDOCÓDIGO (2/2)</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>DISCIPLINA:</b> Análise de Algoritmos</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>FOCO:</b> extrair a, b, d lendo o código, não a recorrência pronta</td>
+    </tr>
+  </table>
+
+  <div class="text-sm mb-6 space-y-1">
+    <p class="font-bold">Como funciona:</p>
+    <ul class="list-disc pl-6">
+      <li>Mesmo esquema do treino 1: leia o pseudocódigo, extraia a, b, d, aplique o Teorema Mestre.</li>
+      <li>A questão 3 traz um formato de recorrência diferente de tudo que você já viu — preste atenção no <b>argumento</b> da chamada recursiva.</li>
+      <li>Nota máxima: <b>10,0 pontos</b> (2,0 cada). Duração: <b>30 minutos</b>.</li>
+    </ul>
+  </div>
+
+  <div id="pre-exam" class="mb-8 text-center">
+    <button id="start-btn" class="bg-orange-600 text-white px-6 py-2 rounded font-bold hover:bg-orange-700">Começar (30 min)</button>
+  </div>
+
+  <div id="timer-bar" class="hidden sticky top-0 bg-neutral-50 border-b border-neutral-300 py-2 mb-6 flex justify-between items-center z-10">
+    <span class="font-mono text-lg" id="timer">30:00</span>
+    <span class="text-sm text-neutral-500">Nota atual não é exibida até você entregar</span>
+  </div>
+
+  <form id="exam-form" class="hidden space-y-10">
+
+    <!-- Q1 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q1" data-type="combo" data-weight="2.0" data-correct="B">
+      <p class="font-bold mb-2">QUESTÃO 01 (2,0 pontos)</p>
+      <pre class="font-mono text-xs bg-neutral-100 p-3 rounded mb-3">PROCEDIMENTO K(A, n)
+  se n &lt;= 1: retorne
+  K(A_sub, n/4)
+  TRABALHO-EXTRA(n)   # custa O(raiz de n)</pre>
+      <div class="space-y-1 mb-3">
+        <label class="block"><input type="radio" name="q1" value="A"> A) a=1,b=4,d=0.5 → Caso 2, O(√n · log n)</label>
+        <label class="block"><input type="radio" name="q1" value="B"> B) a=1,b=4,d=0.5 → Caso 1, O(√n)</label>
+        <label class="block"><input type="radio" name="q1" value="C"> C) a=4,b=1,d=0.5 → Caso 3, O(n^0.5)</label>
+        <label class="block"><input type="radio" name="q1" value="D"> D) a=1,b=4,d=1 → Caso 1, O(n)</label>
+        <label class="block"><input type="radio" name="q1" value="E"> E) Não se aplica ao Teorema Mestre</label>
+      </div>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-20 text-sm" placeholder="Extraia a, b, d e mostre o cálculo..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar extração + cálculo completo</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        Só 1 chamada recursiva (não tem if/else nem laço, é uma linha só) → a=1. Recebe n/4 → b=4. TRABALHO-EXTRA custa O(√n) = O(n^0.5) → d=0.5. T(n)=T(n/4)+O(n^0.5). log₄(1)=0. Como d=0,5 é **maior** que log_b(a)=0 → <b>Caso 1</b> → T(n)=O(n^d)=<b>O(√n)</b>. (O trabalho de fora domina, já que log₄(1)=0 é bem pequeno.)
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q2" data-type="combo" data-weight="2.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 02 (2,0 pontos)</p>
+      <pre class="font-mono text-xs bg-neutral-100 p-3 rounded mb-3">PROCEDIMENTO L(A, n)
+  se n &lt;= 1: retorne
+  L(A1, n/2)
+  L(A2, n/2)
+  TRABALHO(n)   # custa O(n²)</pre>
+      <div class="space-y-1 mb-3">
+        <label class="block"><input type="radio" name="q2" value="A"> A) a=2,b=2,d=2 → Caso 1, O(n²)</label>
+        <label class="block"><input type="radio" name="q2" value="B"> B) a=2,b=2,d=2 → Caso 2, O(n² log n)</label>
+        <label class="block"><input type="radio" name="q2" value="C"> C) a=2,b=2,d=2 → Caso 3, O(n)</label>
+        <label class="block"><input type="radio" name="q2" value="D"> D) a=2,b=2,d=1 → Caso 1, O(n)</label>
+        <label class="block"><input type="radio" name="q2" value="E"> E) Não se aplica ao Teorema Mestre</label>
+      </div>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-20 text-sm" placeholder="Extraia a, b, d e mostre o cálculo..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar extração + cálculo completo</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        Duas chamadas sequenciais → a=2. Cada uma recebe n/2 → b=2. TRABALHO custa O(n²) → d=2. T(n)=2T(n/2)+O(n²). log₂(2)=1, e d=2&gt;1 → <b>Caso 1</b> → T(n)=O(n^d)=<b>O(n²)</b>. (Aqui o trabalho "de fora" domina — a recursão quase não importa pro resultado final.)
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q3" data-type="combo" data-weight="2.0" data-correct="D">
+      <p class="font-bold mb-2">QUESTÃO 03 (2,0 pontos) — atenção ao formato da chamada recursiva</p>
+      <pre class="font-mono text-xs bg-neutral-100 p-3 rounded mb-3">PROCEDIMENTO M(n)
+  se n = 0: retorne 1
+  retorne n * M(n-1)</pre>
+      <div class="space-y-1 mb-3">
+        <label class="block"><input type="radio" name="q3" value="A"> A) a=1,b=1,d=0 → Caso 2, O(log n)</label>
+        <label class="block"><input type="radio" name="q3" value="B"> B) a=1,b=0,d=0 → Caso 1, O(1)</label>
+        <label class="block"><input type="radio" name="q3" value="C"> C) a=1,b=n,d=0 → Caso 3, O(n)</label>
+        <label class="block"><input type="radio" name="q3" value="D"> D) Não se aplica: a chamada recursiva reduz por subtração (n-1), não por divisão (n/b)</label>
+        <label class="block"><input type="radio" name="q3" value="E"> E) Não se aplica: só existe 1 chamada recursiva</label>
+      </div>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-20 text-sm" placeholder="Explique por que se aplica ou não..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar explicação completa</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        O Teorema Mestre exige a forma $T(n) = aT(n/b) + O(n^d)$ — uma **divisão** do tamanho. Aqui a chamada é `M(n-1)`, uma **subtração**, não uma fração de n. Não existe "b" nesse sentido (não dá pra escrever n-1 como n/b pra nenhum b constante). Essa recorrência ($T(n)=T(n-1)+O(1)$) se resolve por desenrolamento direto: cada chamada faz O(1) de trabalho e reduz 1, então são n chamadas → <b>O(n)</b> — mas isso não vem do Teorema Mestre, vem de um raciocínio diferente. (A opção E está errada: ter só 1 chamada não é o problema — a busca binária recursiva também tem só 1 chamada e se encaixa perfeitamente, porque lá a redução é por divisão.)
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q4" data-type="combo" data-weight="2.0" data-correct="C">
+      <p class="font-bold mb-2">QUESTÃO 04 (2,0 pontos)</p>
+      <pre class="font-mono text-xs bg-neutral-100 p-3 rounded mb-3">PROCEDIMENTO N(A, n)
+  se n &lt;= 1: retorne
+  para i = 1 a 4:
+    N(bloco_i(A), n/2)
+  AJUSTAR(n)   # custa O(n)</pre>
+      <div class="space-y-1 mb-3">
+        <label class="block"><input type="radio" name="q4" value="A"> A) a=4,b=2,d=1 → Caso 2, O(n log n)</label>
+        <label class="block"><input type="radio" name="q4" value="B"> B) a=4,b=2,d=2 → Caso 1, O(n²)</label>
+        <label class="block"><input type="radio" name="q4" value="C"> C) a=4,b=2,d=1 → Caso 3, O(n²)</label>
+        <label class="block"><input type="radio" name="q4" value="D"> D) a=1,b=2,d=1 → Caso 1, O(n)</label>
+        <label class="block"><input type="radio" name="q4" value="E"> E) Não se aplica ao Teorema Mestre</label>
+      </div>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-20 text-sm" placeholder="Extraia a, b, d e mostre o cálculo..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar extração + cálculo completo</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        O laço `para i=1 a 4` roda 4 vezes fixas, cada chamando a recursão → a=4. Cada chamada recebe n/2 → b=2. AJUSTAR custa O(n) → d=1. T(n)=4T(n/2)+O(n). log₂(4)=2, e d=1&lt;2 → <b>Caso 3</b> → T(n)=O(n^log₂4)=<b>O(n²)</b>.
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q5" data-type="combo" data-weight="2.0" data-correct="B">
+      <p class="font-bold mb-2">QUESTÃO 05 (2,0 pontos)</p>
+      <pre class="font-mono text-xs bg-neutral-100 p-3 rounded mb-3">PROCEDIMENTO P(A, n)
+  se n &lt;= 1: retorne
+  para i = 1 a 9:
+    P(bloco_i(A), n/3)
+  COMBINAR(n)   # custa O(n)</pre>
+      <div class="space-y-1 mb-3">
+        <label class="block"><input type="radio" name="q5" value="A"> A) a=9,b=3,d=1 → Caso 2, O(n log n)</label>
+        <label class="block"><input type="radio" name="q5" value="B"> B) a=9,b=3,d=1 → Caso 3, O(n²)</label>
+        <label class="block"><input type="radio" name="q5" value="C"> C) a=3,b=9,d=1 → Caso 1, O(n)</label>
+        <label class="block"><input type="radio" name="q5" value="D"> D) a=9,b=3,d=2 → Caso 2, O(n² log n)</label>
+        <label class="block"><input type="radio" name="q5" value="E"> E) Não se aplica ao Teorema Mestre</label>
+      </div>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-20 text-sm" placeholder="Extraia a, b, d e mostre o cálculo..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar extração + cálculo completo</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        O laço roda 9 vezes fixas → a=9. Cada chamada recebe n/3 → b=3. COMBINAR custa O(n) → d=1. T(n)=9T(n/3)+O(n). log₃(9)=2 (porque 3²=9), e d=1&lt;2 → <b>Caso 3</b> → T(n)=O(n^log₃9)=<b>O(n²)</b>. (Atenção: a base do log é 3 aqui, não 2 — sempre use o "b" real da recorrência.)
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <div class="text-center pt-4">
+      <button type="button" id="submit-btn" class="bg-orange-600 text-white px-8 py-3 rounded font-bold hover:bg-orange-700">Entregar</button>
+    </div>
+  </form>
+
+  <div id="result" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="text-2xl font-bold" id="score-line"></p>
+  </div>
+
+  <div id="log-section" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="font-bold mb-1">Registro de respostas</p>
+    <p class="text-sm text-neutral-600 mb-2">Copie esse texto e cole numa conversa comigo depois pra eu revisar onde você errou.</p>
+    <textarea id="log-text" readonly class="w-full border border-neutral-300 rounded p-2 h-72 font-mono text-xs bg-neutral-100"></textarea>
+    <div class="flex gap-3 mt-2">
+      <button type="button" id="copy-log-btn" class="bg-neutral-700 text-white px-4 py-2 rounded text-sm hover:bg-neutral-800">Copiar registro</button>
+      <button type="button" id="clear-log-btn" class="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700">Limpar respostas e recomeçar</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'aa-simulado-tm-codigo-02-log';
+  var startBtn = document.getElementById('start-btn');
+  var preExam = document.getElementById('pre-exam');
+  var timerBar = document.getElementById('timer-bar');
+  var examForm = document.getElementById('exam-form');
+  var timerEl = document.getElementById('timer');
+  var submitBtn = document.getElementById('submit-btn');
+  var resultEl = document.getElementById('result');
+  var scoreLine = document.getElementById('score-line');
+  var logSection = document.getElementById('log-section');
+  var logText = document.getElementById('log-text');
+  var timerInterval = null;
+  var secondsLeft = 30 * 60;
+
+  function formatTime(s) {
+    var m = Math.floor(s / 60);
+    var sec = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function tick() {
+    secondsLeft -= 1;
+    timerEl.textContent = formatTime(Math.max(secondsLeft, 0));
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      grade();
+    }
+  }
+
+  startBtn.addEventListener('click', function() {
+    preExam.classList.add('hidden');
+    timerBar.classList.remove('hidden');
+    examForm.classList.remove('hidden');
+    timerInterval = setInterval(tick, 1000);
+  });
+
+  document.querySelectorAll('.reveal-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var ans = btn.parentElement.querySelector('.model-answer');
+      ans.classList.toggle('hidden');
+      btn.textContent = ans.classList.contains('hidden') ? 'Revelar extração + cálculo completo' : 'Esconder extração + cálculo completo';
+    });
+  });
+
+  submitBtn.addEventListener('click', function() {
+    if (timerInterval) clearInterval(timerInterval);
+    grade();
+  });
+
+  function grade() {
+    var total = 0;
+    var earned = 0;
+    var logLines = [];
+    logLines.push('=== Treino Teorema Mestre — Ler Código 02 ===');
+    logLines.push('Preenchido em: ' + new Date().toLocaleString('pt-BR'));
+    logLines.push('');
+
+    document.querySelectorAll('.question').forEach(function(q) {
+      var weight = parseFloat(q.dataset.weight);
+      var titulo = q.querySelector('p.font-bold').textContent.trim();
+      logLines.push('--- ' + titulo + ' ---');
+      total += weight;
+      var exp = q.querySelector('.explanation');
+      var correct = q.dataset.correct;
+      var name = q.querySelector('input[type=radio]').name;
+      var selected = q.querySelector('input[name="' + name + '"]:checked');
+      var chosen = selected ? selected.value : '(em branco)';
+      var got = (selected && selected.value === correct) ? weight : 0;
+      earned += got;
+      var textarea = q.querySelector('textarea');
+      var trabalho = textarea ? textarea.value.trim() : '';
+      logLines.push('Sua resposta: ' + chosen + ' | Gabarito: ' + correct + ' | ' + (got === weight ? 'CORRETO' : 'ERRADO') + ' (' + got.toFixed(2) + '/' + weight.toFixed(2) + ')');
+      logLines.push('Seu cálculo escrito: ' + (trabalho.length ? trabalho : '(em branco)'));
+      if (exp) {
+        exp.classList.remove('hidden');
+        exp.innerHTML = (got === weight ? '<b class="text-green-700">Correto.</b> ' : '<b class="text-red-700">Incorreto.</b> ') +
+          'Resposta certa: <b>' + correct + '</b>. Pontos: ' + got.toFixed(2) + ' / ' + weight.toFixed(2);
+      }
+      logLines.push('');
+    });
+
+    resultEl.classList.remove('hidden');
+    scoreLine.textContent = 'Nota: ' + earned.toFixed(2) + ' / ' + total.toFixed(2);
+
+    logLines.push('=== Nota: ' + earned.toFixed(2) + ' / ' + total.toFixed(2) + ' ===');
+    var fullLog = logLines.join('\n');
+    logText.value = fullLog;
+    logSection.classList.remove('hidden');
+    try { localStorage.setItem(STORAGE_KEY, fullLog); } catch (e) {}
+  }
+
+  document.getElementById('copy-log-btn').addEventListener('click', function() {
+    function fallbackCopy() {
+      logText.focus();
+      logText.select();
+      try { document.execCommand('copy'); alert('Registro copiado!'); }
+      catch (e) { alert('Selecione o texto e copie manualmente (Cmd+C).'); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(logText.value).then(function() { alert('Registro copiado!'); }).catch(fallbackCopy);
+    } else { fallbackCopy(); }
+  });
+
+  document.getElementById('clear-log-btn').addEventListener('click', function() {
+    if (!confirm('Isso vai limpar todas as respostas. Continuar?')) return;
+    document.querySelectorAll('#exam-form input[type=radio]').forEach(function(r) { r.checked = false; });
+    document.querySelectorAll('#exam-form textarea').forEach(function(t) { t.value = ''; });
+    document.querySelectorAll('.model-answer').forEach(function(m) { m.classList.add('hidden'); });
+    document.querySelectorAll('.reveal-btn').forEach(function(b) { b.textContent = 'Revelar extração + cálculo completo'; });
+    document.querySelectorAll('.explanation').forEach(function(e) { e.classList.add('hidden'); e.innerHTML = ''; });
+    logText.value = '';
+    logSection.classList.add('hidden');
+    resultEl.classList.add('hidden');
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    clearInterval(timerInterval);
+    secondsLeft = 30 * 60;
+    timerEl.textContent = formatTime(secondsLeft);
+    examForm.classList.add('hidden');
+    timerBar.classList.add('hidden');
+    preExam.classList.remove('hidden');
+  });
+
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) { logText.value = saved; logSection.classList.remove('hidden'); }
+  } catch (e) {}
+})();
+</script>
+
+</body>
+</html>

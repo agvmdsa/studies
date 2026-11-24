@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Função de objetivo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+  @keyframes pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+  .pop { animation: pop .3s ease-out; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .shake { animation: shake .25s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-56 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-1">Análise de Algoritmos</p><p class="text-xs text-neutral-600 mb-3">AV2 · Busca, Gulosos e PD</p>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Início</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mapa da AV2</a>
+  <a href="comparacao-tecnicas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Comparação: bruta x guloso x PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Busca Exaustiva</p>
+  <a href="conceito-busca-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é busca exaustiva</a>
+  <a href="conceito-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (2ⁿ)</a>
+  <a href="conceito-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (n!)</a>
+  <a href="conceito-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking: N rainhas</a>
+  <a href="conceito-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda da árvore</a>
+  <a href="conceito-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 16 — Algoritmos Gulosos</p>
+  <a href="conceito-guloso-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é um guloso</a>
+  <a href="conceito-guloso-funcao-objetivo.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Função de objetivo (palestras)</a>
+  <a href="conceito-guloso-troca.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova por troca</a>
+  <a href="conceito-guloso-caminhao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Caminhão elétrico (atividade 2)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 17 — Programação Dinâmica</p>
+  <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
+  <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
+  <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
+  <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados de Busca Exaustiva</p>
+  <a href="simulado-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (GEN)</a>
+  <a href="simulado-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (PERM)</a>
+  <a href="simulado-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking (N rainhas)</a>
+  <a href="simulado-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda</a>
+  <a href="simulado-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <a href="simulado-busca-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (todos os conceitos)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados grandes · AV2</p>
+  <a href="simulado-guloso.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Algoritmos Gulosos</a>
+  <a href="simulado-pd.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Programação Dinâmica</a>
+  <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo: Busca + Guloso + PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino e prova</p>
+  <a href="dissertativa-pseudocodigo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativa sobre pseudocódigo</a>
+  <a href="treino-vf-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: V/F da AV2</a>
+  <a href="simulado-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado AV2 (do professor)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado B (mochila, guloso)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado C (troco, backtracking)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado D (palestras)</a>
+  <a href="simulado-av2-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado E (subconjuntos, Fibonacci)</a>
+  <a href="cheatsheet-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet AV2</a>
+</nav>
+
+<div class="ml-56">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState, useMemo, useEffect } = React;
+
+function Tx({ s }) {
+  const partes = s.split(/(\$[^$]+\$)/);
+  return (
+    <React.Fragment>
+      {partes.map((p, i) => {
+        if (p.length > 1 && p[0] === "$" && p[p.length - 1] === "$") {
+          const tex = p.slice(1, -1).replace(/‹/g, "{").replace(/›/g, "}").replace(/@(\w+)/g, "\\$1");
+          return <span key={i} dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { throwOnError: false }) }} />;
+        }
+        return p;
+      })}
+    </React.Fragment>
+  );
+}
+if (!React.__mathPatch) {
+  const _ce = React.createElement;
+  React.createElement = function (type, props, ...children) {
+    const novos = children.map(ch => (typeof ch === "string" && ch.indexOf("$") >= 0) ? _ce(Tx, { s: ch }) : ch);
+    return _ce(type, props, ...novos);
+  };
+  React.__mathPatch = true;
+}
+
+const CORES = {
+  formula:   { c: "border-amber-500 bg-amber-50",    r: "Fórmula" },
+  pegadinha: { c: "border-red-500 bg-red-50",        r: "Pegadinha" },
+  def:       { c: "border-emerald-500 bg-emerald-50", r: "Definição" },
+  conexao:   { c: "border-blue-500 bg-blue-50",      r: "Conexão" },
+};
+
+function Callout({ t, children }) {
+  const m = CORES[t];
+  return (
+    <div className={"border-l-4 p-3 rounded text-sm my-3 " + m.c}>
+      <b>{m.r}:</b> {children}
+    </div>
+  );
+}
+
+function Code({ children }) {
+  return <pre className="bg-neutral-900 text-neutral-100 text-xs rounded-lg p-3 my-3 overflow-x-auto leading-relaxed">{children}</pre>;
+}
+
+function Box({ children, className }) {
+  return <div className={"border border-neutral-300 rounded-lg bg-neutral-50 p-4 my-3 " + (className || "")}>{children}</div>;
+}
+
+function Btn({ onClick, children, on, disabled }) {
+  return (
+    <button onClick={onClick} disabled={disabled}
+      className={"px-3 py-1.5 rounded text-sm font-semibold mr-2 mb-1 disabled:opacity-40 " + (on ? "bg-indigo-700 text-white" : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300")}>
+      {children}
+    </button>
+  );
+}
+
+function Quiz({ q, opts, ok, why, onAnswer }) {
+  const [sel, setSel] = useState(null);
+  const escolher = (i) => {
+    if (sel !== null) return;
+    setSel(i);
+    if (onAnswer) onAnswer(i === ok);
+  };
+  return (
+    <div className="my-4">
+      <p className="font-semibold mb-2">{q}</p>
+      {opts.map((o, i) => {
+        let cls = "bg-white border-neutral-300 hover:bg-neutral-100";
+        if (sel !== null && i === ok) cls = "bg-emerald-100 border-emerald-500";
+        else if (sel === i) cls = "bg-red-100 border-red-500";
+        return (
+          <button key={i} onClick={() => escolher(i)}
+            className={"block w-full text-left border rounded px-3 py-2 mb-1.5 text-sm " + cls}>
+            {o}
+          </button>
+        );
+      })}
+      {sel !== null && (
+        <div className={"text-sm p-3 rounded mt-2 fadein " + (sel === ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900")}>
+          <b>{sel === ok ? "Certo. " : "Errado. "}</b>{why}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300">← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button onClick={() => setStep(s => Math.min(total - 1, s + 1))} disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800">Próximo →</button>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+  if (PAGE.custom) {
+    const Custom = PAGE.custom;
+    return <Custom />;
+  }
+  const steps = PAGE.steps;
+  return (
+    <div className="max-w-7xl mx-auto px-8 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{PAGE.title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{PAGE.sub}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+
+function fmt(n) {
+  if (typeof n === "bigint") return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return Math.round(n).toLocaleString("pt-BR");
+}
+
+
+const P11 = [["A", 1, 4], ["B", 3, 5], ["C", 0, 6], ["D", 5, 7], ["E", 3, 9], ["F", 5, 9], ["G", 6, 10], ["H", 8, 11], ["I", 8, 12], ["J", 2, 14], ["K", 12, 16]];
+
+function Tempo({ rows, max, marcador, rotulo }) {
+  const ticks = Array.from({ length: max + 1 }, (_, i) => i);
+  return (
+    <div className="my-3">
+      <div className="ml-8 relative">
+        {rows.map((r, i) => (
+          <div key={i} className="relative h-7 mb-1 bg-neutral-100 rounded">
+            <span className="absolute -left-8 top-1 text-xs font-bold text-neutral-600">{r.n}</span>
+            <div className={"absolute top-0 h-7 rounded text-xs flex items-center justify-center font-bold border-2 " + r.cls}
+              style={{ left: (r.a / max * 100) + "%", width: ((r.b - r.a) / max * 100) + "%" }}>
+              {r.txt || "[" + r.a + "," + r.b + "]"}
+            </div>
+          </div>
+        ))}
+        {marcador !== null && marcador !== undefined && (
+          <div className="absolute top-0 bottom-0 border-l-2 border-blue-600" style={{ left: (marcador / max * 100) + "%" }}>
+            <span className="absolute -top-5 -translate-x-1/2 text-[10px] text-blue-700 font-bold whitespace-nowrap">{rotulo}</span>
+          </div>
+        )}
+        <div className="relative h-4 mt-1">
+          {ticks.filter(t => t % 2 === 0).map(t => <span key={t} className="absolute text-[10px] text-neutral-500 -translate-x-1/2" style={{ left: (t / max * 100) + "%" }}>{t}</span>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function sobrepoe(p, q) { return !(p[1] >= q[2] || p[2] <= q[1]); }
+function otimoDe(it) {
+  let melhor = 0;
+  for (let m = 0; m < (1 << it.length); m++) {
+    const s = it.filter((_, i) => m >> i & 1);
+    let ok = true;
+    for (let i = 0; i < s.length && ok; i++) for (let j = i + 1; j < s.length; j++) if (sobrepoe(s[i], s[j])) { ok = false; break; }
+    if (ok && s.length > melhor) melhor = s.length;
+  }
+  return melhor;
+}
+
+function PassoPalestras() {
+  const [i, setI] = useState(0);
+  const [tocando, setTocando] = useState(false);
+  const info = useMemo(() => {
+    let fim = -1000; const out = [];
+    P11.forEach(p => { const ok = p[1] >= fim; out.push({ ok, antes: fim }); if (ok) fim = p[2]; });
+    return out;
+  }, []);
+  useEffect(() => {
+    if (!tocando) return;
+    if (i >= P11.length) { setTocando(false); return; }
+    const id = setTimeout(() => setI(x => x + 1), 900);
+    return () => clearTimeout(id);
+  }, [tocando, i]);
+  let fimAgora = null;
+  for (let k = 0; k < i; k++) if (info[k].ok) fimAgora = P11[k][2];
+  const escolhidas = P11.filter((_, k) => k < i && info[k].ok);
+  const ult = i > 0 ? i - 1 : null;
+  const rows = P11.map((p, k) => {
+    let cls = "bg-neutral-300 border-neutral-400 text-neutral-600";
+    if (k < i) cls = info[k].ok ? "bg-emerald-500 border-emerald-700 text-white" : "bg-red-200 border-red-400 text-red-800 line-through";
+    if (k === i) cls = "bg-amber-200 border-amber-500 text-amber-900";
+    return { n: p[0], a: p[1], b: p[2], cls };
+  });
+  let msg = "Ordenadas pelo horário de FIM. Aperte Próximo para analisar a primeira.";
+  if (ult !== null) {
+    const p = P11[ult], d = info[ult];
+    msg = d.ok ? p[0] + " (" + p[1] + "," + p[2] + "): começa em " + p[1] + (d.antes < -100 ? " (ainda não há palestra escolhida)" : " ≥ fim anterior " + d.antes) + " → PEGA. Novo fim = " + p[2] + "."
+               : p[0] + " (" + p[1] + "," + p[2] + "): começa em " + p[1] + " < fim anterior " + d.antes + " → sobrepõe, PULA.";
+  }
+  return (
+    <Box>
+      <Tempo rows={rows} max={16} marcador={fimAgora} rotulo={fimAgora !== null ? "fim anterior = " + fimAgora : ""} />
+      <p className={"text-sm p-3 rounded mb-2 " + (ult !== null && info[ult].ok ? "bg-emerald-50 text-emerald-900" : (ult !== null ? "bg-red-50 text-red-900" : "bg-neutral-100"))}>{msg}</p>
+      <p className="text-sm mb-2">Escolhidas até agora: <b>{escolhidas.length}</b> {escolhidas.length ? "(" + escolhidas.map(p => p[0]).join(", ") + ")" : ""} · analisadas: {i} de {P11.length}</p>
+      <Btn onClick={() => { setI(Math.max(0, i - 1)); setTocando(false); }} disabled={i === 0}>← Voltar</Btn>
+      <Btn onClick={() => setI(Math.min(P11.length, i + 1))} disabled={i >= P11.length}>Próximo →</Btn>
+      <Btn on={tocando} onClick={() => { if (i >= P11.length) setI(0); setTocando(!tocando); }}>{tocando ? "⏸ Pausar" : "▶ Executar"}</Btn>
+      <Btn onClick={() => { setI(0); setTocando(false); }}>↺ Reiniciar</Btn>
+      {i >= P11.length && <div className="text-sm p-3 rounded mt-2 bg-blue-50 text-blue-900 fadein">Resultado: <b>{escolhidas.length} palestras</b>. O ótimo é {otimoDe(P11)}, então o guloso acertou.</div>}
+    </Box>
+  );
+}
+
+function rodaOrdem(it, ordem) {
+  const ord = [...it];
+  if (ordem === "inicio") ord.sort((a, b) => a[1] - b[1]);
+  if (ordem === "duracao") ord.sort((a, b) => (a[2] - a[1]) - (b[2] - b[1]));
+  if (ordem === "fim") ord.sort((a, b) => a[2] - b[2]);
+  let fim = -1000;
+  const esc = [];
+  const rows = ord.map(p => { const ok = p[1] >= fim; if (ok) { esc.push(p); fim = p[2]; } return { p, ok }; });
+  return { rows, esc };
+}
+const EMBARALHADA = [["J", 2, 14], ["F", 5, 9], ["A", 1, 4], ["K", 12, 16], ["C", 0, 6], ["H", 8, 11], ["B", 3, 5], ["G", 6, 10], ["D", 5, 7], ["I", 8, 12], ["E", 3, 9]];
+function OrdemDemo() {
+  const [lista, setLista] = useState([["A", 0, 6], ["B", 1, 4], ["C", 5, 7]]);
+  const [ordem, setOrdem] = useState("nenhuma");
+  const NOMES = { nenhuma: "sem ordenar", inicio: "por início", duracao: "por duração", fim: "por fim" };
+  const r = rodaOrdem(lista, ordem);
+  const max = Math.max(...lista.map(p => p[2])) + 1;
+  const opt = otimoDe(lista);
+  const rows = r.rows.map(x => ({ n: x.p[0], a: x.p[1], b: x.p[2], cls: x.ok ? "bg-emerald-500 border-emerald-700 text-white" : "bg-red-200 border-red-400 text-red-800 line-through" }));
+  const sortear = () => {
+    const nomes = "ABCDEFG".split("");
+    setLista(nomes.map(n => { const a = Math.floor(Math.random() * 14); return [n, a, a + 1 + Math.floor(Math.random() * 8)]; }));
+  };
+  const todas = ["nenhuma", "inicio", "duracao", "fim"].map(o => [o, rodaOrdem(lista, o).esc.length]);
+  return (
+    <Box>
+      <p className="text-sm mb-2">O laço é o do pseudocódigo: pega a palestra se <code>inicio &gt;= fim_anterior</code>. As barras aparecem <b>na ordem em que o laço as lê</b>.</p>
+      <div className="mb-1">
+        <Btn onClick={() => setLista([["A", 0, 6], ["B", 1, 4], ["C", 5, 7]])}>exemplo A, B, C</Btn>
+        <Btn onClick={() => setLista(EMBARALHADA)}>11 palestras embaralhadas</Btn>
+        <Btn onClick={sortear}>sortear 7</Btn>
+      </div>
+      <div className="mb-2">{Object.keys(NOMES).map(o => <Btn key={o} on={ordem === o} onClick={() => setOrdem(o)}>{NOMES[o]}</Btn>)}</div>
+      <Tempo rows={rows} max={max} />
+      <p className="text-sm mb-2">Escolhidas ({NOMES[ordem]}): <b>{r.esc.length}</b> {"(" + r.esc.map(p => p[0]).join(", ") + ")"} · ótimo possível: <b>{opt}</b></p>
+      <div className={"text-sm p-3 rounded mb-3 " + (r.esc.length === opt ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900")}>
+        {r.esc.length === opt ? "Nesta entrada e com esta ordem, acertou o ótimo." : "Ficou abaixo do ótimo: com esta ordem o laço pegou a primeira palestra compatível, que não é a melhor."}
+      </div>
+      <table className="w-full text-sm border border-neutral-300">
+        <thead className="bg-neutral-100"><tr>{todas.map(t => <th key={t[0]} className="p-2 text-left">{NOMES[t[0]]}</th>)}<th className="p-2 text-left">ótimo</th></tr></thead>
+        <tbody><tr className="border-t">{todas.map(t => <td key={t[0]} className={"p-2 font-bold " + (t[1] === opt ? "text-emerald-700" : "text-red-700")}>{t[1]}</td>)}<td className="p-2 font-bold">{opt}</td></tr></tbody>
+      </table>
+      <p className="text-xs text-neutral-600 mt-2">Só a ordenação por fim acerta em qualquer entrada. Sortear várias vezes mostra que as outras ordens às vezes acertam e às vezes não.</p>
+    </Box>
+  );
+}
+
+function Propriedade() {
+  const linhas = useMemo(() => P11.map(c => {
+    const resto = P11.filter(q => q[1] >= c[2]);
+    return { c, resto: resto.length, total: 1 + otimoDe(resto) };
+  }), []);
+  const max = Math.max(...linhas.map(l => l.total));
+  return (
+    <Box>
+      <p className="text-sm mb-2">Se a <b>primeira</b> palestra escolhida for X, sobra o mesmo problema só com as palestras que começam depois do fim de X. Veja o melhor total possível para cada primeira escolha:</p>
+      <table className="w-full text-sm border border-neutral-300">
+        <thead className="bg-neutral-100"><tr><th className="p-2 text-left">1ª escolha</th><th className="p-2 text-left">fim</th><th className="p-2 text-left">palestras que sobram</th><th className="p-2 text-left">melhor total</th></tr></thead>
+        <tbody>
+          {linhas.map((l, i) => (
+            <tr key={i} className={"border-t " + (l.total === max ? "bg-emerald-50" : "")}>
+              <td className="p-2">{l.c[0]} ({l.c[1]},{l.c[2]})</td><td className="p-2">{l.c[2]}</td><td className="p-2">{l.resto}</td>
+              <td className="p-2 font-bold">{l.total}{l.total === max ? " ← ótimo" : ""}{i === 0 ? " (termina mais cedo)" : ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-xs text-neutral-600 mt-2">A palestra que termina mais cedo (A) está entre as primeiras escolhas que levam ao ótimo. Esse é o conteúdo da propriedade gulosa.</p>
+    </Box>
+  );
+}
+
+const PRESETS = {
+  curta: { nome: "Mais curta falha", it: [["A", 1, 5], ["B", 4, 6], ["C", 5, 9]] },
+  cedo: { nome: "Começa mais cedo falha", it: [["A", 1, 20], ["B", 2, 3], ["C", 4, 5], ["D", 6, 7]] },
+  facil: { nome: "Todas acertam", it: [["A", 1, 4], ["B", 5, 8], ["C", 9, 12]] },
+};
+const REGRAS = {
+  1: { nome: "1. Mais curta", chave: p => p[2] - p[1] },
+  2: { nome: "2. Começa mais cedo", chave: p => p[1] },
+  3: { nome: "3. Termina mais cedo", chave: p => p[2] },
+};
+function guloso(it, regra) {
+  const ord = [...it].sort((a, b) => REGRAS[regra].chave(a) - REGRAS[regra].chave(b));
+  const esc = [];
+  for (const p of ord) {
+    if (esc.every(q => p[1] >= q[2] || p[2] <= q[1])) esc.push(p);
+  }
+  return esc;
+}
+function otimo(it) {
+  let melhor = 0;
+  const n = it.length;
+  for (let m = 0; m < (1 << n); m++) {
+    const s = it.filter((_, i) => m >> i & 1);
+    let ok = true;
+    for (let i = 0; i < s.length && ok; i++) for (let j = i + 1; j < s.length; j++)
+      if (!(s[i][1] >= s[j][2] || s[i][2] <= s[j][1])) { ok = false; break; }
+    if (ok && s.length > melhor) melhor = s.length;
+  }
+  return melhor;
+}
+function Linha({ it, esc, max }) {
+  return (
+    <div className="my-2">
+      {it.map(p => {
+        const e = esc.includes(p);
+        return (
+          <div key={p[0]} className="relative h-7 mb-1 bg-neutral-100 rounded">
+            <div className={"absolute top-0 h-7 rounded text-xs flex items-center justify-center font-bold " + (e ? "bg-emerald-500 text-white" : "bg-neutral-400 text-white")}
+              style={{ left: (p[1] / max * 100) + "%", width: ((p[2] - p[1]) / max * 100) + "%" }}>
+              {p[0]} [{p[1]},{p[2]}]
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+function Palestras() {
+  const [pre, setPre] = useState("curta");
+  const [it, setIt] = useState(PRESETS.curta.it);
+  const [regra, setRegra] = useState(1);
+  const sortear = () => {
+    const nomes = "ABCDEFG".split("");
+    const novo = nomes.slice(0, 6).map(n => {
+      const a = 1 + Math.floor(Math.random() * 16);
+      return [n, a, a + 1 + Math.floor(Math.random() * 8)];
+    });
+    setPre("aleatorio"); setIt(novo);
+  };
+  const escolhe = (k) => { setPre(k); setIt(PRESETS[k].it); };
+  const max = Math.max(...it.map(p => p[2])) + 1;
+  const esc = guloso(it, regra);
+  const opt = otimo(it);
+  const certo = esc.length === opt;
+  return (
+    <Box>
+      <p className="text-sm mb-2">Escolha uma entrada e uma função de objetivo. Verde = palestra escolhida pelo guloso.</p>
+      <div className="mb-1">
+        {Object.keys(PRESETS).map(k => <Btn key={k} on={pre === k} onClick={() => escolhe(k)}>{PRESETS[k].nome}</Btn>)}
+        <Btn on={pre === "aleatorio"} onClick={sortear}>Sortear 6 palestras</Btn>
+      </div>
+      <div className="mb-2">
+        {[1, 2, 3].map(r => <Btn key={r} on={regra === r} onClick={() => setRegra(r)}>{REGRAS[r].nome}</Btn>)}
+      </div>
+      <Linha it={it} esc={esc} max={max} />
+      <div className={"text-sm p-3 rounded " + (certo ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900")}>
+        Guloso escolheu <b>{esc.length}</b> palestra(s): {esc.map(p => p[0]).join(", ") || "nenhuma"}. Ótimo possível: <b>{opt}</b>.
+        {certo ? " Nesta entrada acertou." : " Aqui a função de objetivo FALHOU."}
+      </div>
+      <p className="text-xs text-neutral-600 mt-2">Duas palestras podem se tocar no limite (uma termina quando a outra começa).</p>
+    </Box>
+  );
+}
+
+const PAGE = {
+  title: "Função de objetivo: assistir o máximo de palestras",
+  sub: "Aula 16 · três regras, só uma funciona",
+  steps: [
+    { title: "O problema", body: (
+      <div>
+        <p className="mb-2">Em uma convenção, queremos assistir ao <b>máximo de palestras</b>. Temos a tabela com início e fim de cada uma. Duas palestras que se sobrepõem não podem ser vistas juntas.</p>
+        <p className="mb-2">Um dos passos de construir um guloso é definir a <b>função de objetivo</b>: a regra que escolhe o próximo passo ótimo local. Há várias regras plausíveis e, às vezes, só uma entrega um guloso correto.</p>
+        <Callout t="def">função de objetivo = o critério que define qual alternativa o guloso escolhe a cada passo.</Callout>
+      </div>) },
+    { title: "As três regras do slide", body: (
+      <div>
+        <div className="grid md:grid-cols-3 gap-3 mb-2 text-sm">
+          <div className="border border-red-300 bg-red-50 rounded p-3"><b>1. A mais curta</b><br />escolhe a menor duração, e depois as que couberem.<br /><b>Falha.</b></div>
+          <div className="border border-red-300 bg-red-50 rounded p-3"><b>2. A que começa mais cedo</b><br /><b>Falha.</b></div>
+          <div className="border border-emerald-400 bg-emerald-50 rounded p-3"><b>3. A que termina mais cedo</b><br /><b>Correta.</b></div>
+        </div>
+        <Code>{`ordene as palestras pelo horário de FIM
+fim_anterior = -infinito
+para cada palestra, na ordem:
+    se inicio >= fim_anterior:
+        escolhe; fim_anterior = fim da palestra`}</Code>
+      </div>) },
+    { title: "Passo a passo com 11 palestras (termina mais cedo)", body: (
+      <div>
+        <p className="mb-2 text-sm">As palestras já estão ordenadas pelo horário de <b>fim</b>. A linha azul é o fim da última palestra escolhida. Uma palestra só entra se começar <b>depois ou no</b> fim anterior.</p>
+        <PassoPalestras />
+        <Callout t="conexao">a única regra de compatibilidade é <code>inicio &gt;= fim_anterior</code>. Como a lista está ordenada pelo fim, basta comparar com a última escolhida.</Callout>
+      </div>) },
+    { title: "Teste as regras", body: (
+      <div>
+        <Palestras />
+        <p className="text-sm mt-2">Experimente: no preset "Mais curta falha" a regra 1 pega só B e bloqueia A e C. No preset "Começa mais cedo falha" a regra 2 pega A (que dura até 20) e perde B, C e D. A regra 3 acerta nos dois.</p>
+      </div>) },
+    { title: "E se a lista não estiver ordenada?", body: (
+      <div>
+        <p className="mb-2 text-sm">A ordenação pelo <b>fim</b> é o próprio critério do guloso. Sem ela, o laço pega a <b>primeira palestra compatível da lista</b>, e isso não garante o ótimo. Troque a ordem e compare:</p>
+        <OrdemDemo />
+        <Callout t="pegadinha">não basta ordenar: tem que ser <b>pelo fim</b>. Por início ou por duração são as funções de objetivo 2 e 1 do slide, que falham. Num pseudocódigo guloso, olhe primeiro a linha <code>ORDENA(P)</code>: se faltar, ou se o critério for outro, está incorreto.</Callout>
+        <Quiz q="Um pseudocódigo guloso de palestras percorre a lista na ordem recebida, sem ORDENA. O que se pode afirmar?"
+          opts={["Está correto, pois o teste inicio ≥ fim_anterior basta", "Está incorreto: pega a primeira compatível da lista, sem garantia de ótimo", "Está correto se a lista tiver poucas palestras", "Está correto e é $O(n)$"]} ok={1}
+          why="Contraexemplo: A[0,6], B[1,4], C[5,7] em ordem A, B, C devolve 1; ordenado pelo fim devolve 2." />
+      </div>) },
+    { title: "As duas propriedades na prática", body: (
+      <div>
+        <p className="mb-2 text-sm"><b>Subestrutura ótima:</b> depois de escolher a primeira palestra, o que sobra é o <b>mesmo problema</b>, só com as palestras que começam depois do fim dela. <b>Propriedade gulosa:</b> existe uma solução ótima que começa pela palestra que termina mais cedo.</p>
+        <Propriedade />
+        <Callout t="def">propriedade gulosa = a escolha do momento (terminar mais cedo) está entre as primeiras escolhas que levam ao ótimo, então nunca precisa ser desfeita.</Callout>
+      </div>) },
+    { title: "Por que a regra 3 funciona", body: (
+      <div>
+        <p className="mb-2">Terminar cedo é o que <b>deixa mais tempo livre</b> para as palestras seguintes. A cada passo o algoritmo resolve o subproblema atual da melhor forma possível e o que sobra tem a mesma estrutura (um subproblema menor).</p>
+        <Callout t="conexao">a prova formal usa o argumento de troca, na próxima página.</Callout>
+        <Callout t="pegadinha">um exemplo em que a regra funciona <b>não prova</b> que ela está certa; um único contraexemplo basta para refutá-la. Foi o que o "Sortear" mostra: as regras 1 e 2 acertam em várias entradas e falham em outras.</Callout>
+        <Quiz q="Qual função de objetivo leva ao máximo de palestras?"
+          opts={["A mais curta", "A que começa mais cedo", "A que termina mais cedo", "A mais longa"]} ok={2}
+          why="Terminar mais cedo maximiza o tempo restante para as próximas." />
+      </div>) },
+  ],
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

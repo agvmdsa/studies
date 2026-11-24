@@ -1,0 +1,50 @@
+# Aulas interativas AV2
+
+Páginas HTML na pasta `aulas-html/` (abrir no navegador; precisam de internet para carregar React e Tailwind). Comece por `aulas-html/index.html`.
+
+## Aula 14 · Busca Exaustiva ([[14 Busca Exaustiva]])
+- `conceito-busca-o-que-e.html`
+- `conceito-busca-subconjuntos.html` (gerador de folhas 2ⁿ)
+- `conceito-busca-permutacoes.html` (gerador de n!)
+- `conceito-busca-backtracking.html` (N rainhas passo a passo)
+- `conceito-busca-poda.html` (contador de chamadas com e sem poda)
+- `conceito-busca-meet-middle.html` (2ⁿ x 2^(n/2))
+
+## Aula 16 · Gulosos ([[16 Algoritmos Gulosos]])
+- `conceito-guloso-o-que-e.html` (troco: guloso x ótimo, receita em 4 passos)
+- `conceito-guloso-funcao-objetivo.html` (3 regras de palestras, passo a passo com 11 palestras e tabela da propriedade gulosa)
+- `conceito-guloso-troca.html` (troca visual: termina mais cedo x mais curta)
+- `conceito-guloso-caminhao.html` (caminhão elétrico: mais distante x maior carga)
+
+## Aula 17 · Programação Dinâmica ([[17 Programação Dinâmica]])
+- `conceito-pd-o-que-e.html` (árvore do Fibonacci com e sem memoização)
+- `conceito-pd-fibonacci.html` (memoização x tabular)
+- `conceito-pd-soma-subconjunto.html` (tabela editável, questão 1 do simulado)
+- `conceito-pd-mochila.html` (versões A e B lado a lado)
+
+## Treino e prova (a Q1 agora é dissertativa sobre pseudocódigo)
+- `dissertativa-pseudocodigo.html` (roteiro de 5 perguntas, exemplo resolvido) ([[Simulado AV2 - Resolvido]], [[Checklist de revisão AV2]])
+- `treino-vf-av2.html` (15 afirmações V/F)
+- `simulado-av2.html` (simulado do professor, com a Q1 adaptada para dissertativa)
+- `simulado-av2-b.html` (mochila 0/1, permutações, guloso)
+- `simulado-av2-c.html` (troco, N rainhas, memoização x tabular)
+- `simulado-av2-d.html` (seleção de palestras, PD)
+- `simulado-av2-e.html` (soma de subconjuntos, Fibonacci, busca exaustiva)
+- `cheatsheet-av2.html`
+
+## Simulados grandes de Busca Exaustiva
+Misturam múltipla escolha (marque X), V/F item a item, V/F com combinação (letra), resposta numérica (rastreio e contagem de chamadas) e análise de algoritmo dissertativa, com correção automática e rubrica.
+- `simulado-busca-subconjuntos.html` (GEN)
+- `simulado-busca-permutacoes.html` (PERM e vetor p)
+- `simulado-busca-backtracking.html` (N rainhas)
+- `simulado-busca-poda.html`
+- `simulado-busca-meet-middle.html`
+- `simulado-busca-completo.html` (todos os conceitos)
+
+## Simulados grandes por assunto da AV2 (Busca Exaustiva, Gulosos e PD)
+- `simulado-guloso.html` (16 questões)
+- `simulado-pd.html` (18 questões)
+- `simulado-av2-completo.html` (49 questões, os três assuntos)
+
+## Comparação
+- `comparacao-tecnicas.html` (força bruta x guloso x PD: mesmo problema resolvido, custos com LaTeX e como reconhecer cada uma)

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado Analítico — Cenários de Impacto — Análise de Algoritmos</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'] }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  pre { white-space: pre-wrap; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-44 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3">Simulados</p>
+  <a href="simulado-01-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 01</a>
+  <a href="simulado-02-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 02</a>
+  <a href="simulado-03-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 03</a>
+  <a href="simulado-04-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 04</a>
+  <a href="simulado-05-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 05</a>
+  <a href="simulado-06-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 06</a>
+  <a href="simulado-07-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 07</a>
+  <a href="simulado-08-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 08</a>
+  <a href="simulado-09-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 09</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-heaps-01.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Só Heaps</a>
+  <a href="simulado-heaps-02.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Heaps: Construir/Extrair/Inserir</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-teorema-mestre-01.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Teorema Mestre 1</a>
+  <a href="simulado-teorema-mestre-02.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Teorema Mestre 2</a>
+  <a href="simulado-teorema-mestre-03.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Teorema Mestre 3</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-teorema-mestre-codigo-01.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">TM: Ler Código 1</a>
+  <a href="simulado-teorema-mestre-codigo-02.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">TM: Ler Código 2</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-analitico-01.html" class="block px-2 py-1.5 rounded mb-1 bg-orange-600 text-white">Cenários Analíticos</a>
+</nav>
+
+<div class="ml-44">
+<div class="max-w-3xl mx-auto px-6 py-10">
+
+  <table class="w-full border border-neutral-400 text-sm mb-6">
+    <tr class="bg-neutral-200">
+      <td class="border border-neutral-400 px-2 py-1 font-bold" colspan="2">SIMULADO ANALÍTICO — CENÁRIOS DE IMPACTO</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>DISCIPLINA:</b> Análise de Algoritmos</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>FOCO:</b> uma decisão de implementação por cenário — explique o impacto, não trace o algoritmo</td>
+    </tr>
+  </table>
+
+  <div class="text-sm mb-6 space-y-1">
+    <p class="font-bold">Como funciona:</p>
+    <ul class="list-disc pl-6">
+      <li><b>15 questões</b>, todas dissertativas, uma por cenário — no estilo exato da Q1 (hashCode) da prova real: uma escolha de implementação sutil, você explica <b>por que</b> ela quebra a complexidade ou a corretude esperada, e avalia uma alternativa.</li>
+      <li>Cobre os 9 tópicos (alguns com 2 cenários diferentes). <b>Meet in the middle não entra</b> — o professor confirmou que não cai.</li>
+      <li>Não é corrigido automaticamente — escreva, revele o modelo, compare o raciocínio (não existe uma única "resposta certa" nesse formato, mas os pontos centrais devem aparecer).</li>
+      <li>Sem consulta. Duração sugerida: <b>60 minutos</b> (tamanho da prova real).</li>
+    </ul>
+  </div>
+
+  <div id="pre-exam" class="mb-8 text-center">
+    <button id="start-btn" class="bg-orange-600 text-white px-6 py-2 rounded font-bold hover:bg-orange-700">Começar (60 min)</button>
+  </div>
+
+  <div id="timer-bar" class="hidden sticky top-0 bg-neutral-50 border-b border-neutral-300 py-2 mb-6 flex justify-between items-center z-10">
+    <span class="font-mono text-lg" id="timer">60:00</span>
+    <span class="text-sm text-neutral-500">Sem nota objetiva — é treino de raciocínio, não de nota</span>
+  </div>
+
+  <form id="exam-form" class="hidden space-y-10">
+
+    <!-- Q1 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q1" data-type="essay">
+      <p class="font-bold mb-2">QUESTÃO 01 — Complexidade</p>
+      <p class="mb-3">Um desenvolvedor de uma plataforma de recomendação de filmes comparou dois algoritmos que calculam a similaridade entre usuários: o <b>Algoritmo A</b> percorre a lista de usuários uma vez (um laço simples), o <b>Algoritmo B</b> compara cada usuário com todos os outros (um laço dentro de outro laço). Ele concluiu que "os dois são parecidos, é só percorrer os usuários" e não priorizou otimizar o B.</p>
+      <p class="mb-3"><b>(a)</b> Dê a complexidade de tempo de cada algoritmo e explique por que "só percorrer os usuários" não é uma boa forma de compará-los.<br>
+      <b>(b)</b> Se a plataforma crescer de 10 mil pra 1 milhão de usuários, o que acontece com o tempo de execução de cada um?</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        <b>A é O(n)</b> (laço simples). <b>B é O(n²)</b> (laço duplo — cada usuário comparado com todos os outros). "Só percorrer" ignora que um laço aninhado multiplica o trabalho por n de novo: não é a mesma operação repetida n vezes, é n vezes n. Com o crescimento de 10 mil pra 1 milhão (100×): A cresce 100× (linear), B cresce 10.000× (quadrático) — a diferença que era imperceptível com 10 mil usuários fica catastrófica com 1 milhão.
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q2" data-type="essay">
+      <p class="font-bold mb-2">QUESTÃO 02 — Ordenação</p>
+      <p class="mb-3">Um app de entrega ordena, a cada novo pedido, a lista de entregadores disponíveis por distância até o restaurante, usando <b>Quick Sort</b> com o pivô sempre escolhido como o <b>primeiro elemento</b> da lista. Como os entregadores costumam já estar cadastrados numa ordem quase crescente de distância até o centro de distribuição, o time notou que o app trava por alguns segundos exatamente nos horários de pico, quando a lista é maior.</p>
+      <p class="mb-3"><b>(a)</b> Explique por que escolher o pivô como sempre o primeiro elemento é uma péssima ideia quando os dados já chegam quase ordenados.<br>
+      <b>(b)</b> Diga uma mudança simples na escolha do pivô que resolveria o problema, e explique por quê.</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        Quick Sort particiona em torno do pivô; com dados quase ordenados e pivô sempre o primeiro elemento (que tende a ser o menor, ou próximo disso), a partição fica extremamente desbalanceada — quase todos os elementos vão pra um lado só. Isso degenera pro <b>pior caso O(n²)</b> em vez do caso médio O(n log n): cada chamada recursiva só reduz o problema por 1 elemento, em vez de pela metade. Correção: escolher o pivô <b>aleatoriamente</b> ou pela <b>mediana de 3</b> (primeiro, meio, último) — isso quebra a correlação entre a ordem dos dados de entrada e a posição do pivô, tornando o desbalanceamento extremo muito improvável.
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q3" data-type="essay">
+      <p class="font-bold mb-2">QUESTÃO 03 — Ordenação</p>
+      <p class="mb-3">Uma plataforma de venda de bilhetes numera os tickets sequencialmente de 1 a <b>50.000.000</b> (o maior número já emitido em todos os eventos da empresa), mas o show de hoje vendeu só <b>3.000</b> ingressos. Pra gerar o relatório em ordem de número de bilhete, um dev decide usar <b>Counting Sort</b>, por lembrar que "é O(n+k) e mais rápido que Merge Sort".</p>
+      <p class="mb-3"><b>(a)</b> Explique por que Counting Sort é uma escolha ruim nesse caso específico, mesmo sendo O(n+k).<br>
+      <b>(b)</b> Qual seria uma escolha melhor aqui, e por quê?</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        Counting Sort é O(n+k), onde k é o maior valor do intervalo (50 milhões) e n é a quantidade de elementos (3.000). Quando <b>k ≫ n</b>, o "+k" domina completamente — o algoritmo cria e percorre um array de contagem de 50 milhões de posições pra ordenar só 3.000 números, a maioria delas vazias. Isso é muito mais lento (e gasta muito mais memória) do que Merge Sort ou Quick Sort, que seriam O(n log n), completamente independente do valor de k. Melhor escolha: <b>Merge Sort ou Quick Sort</b> — Counting Sort só vale a pena quando k é da mesma ordem de grandeza de n (ou menor).
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q4" data-type="essay">
+      <p class="font-bold mb-2">QUESTÃO 04 — Busca</p>
+      <p class="mb-3">Um marketplace de itens de segunda mão indexa seus anúncios numa <b>tabela hash</b> pelo ID do vendedor (6 dígitos), usando como função de hash apenas <b>"pegue o último dígito do ID"</b>. Com o crescimento da base de vendedores, buscar os anúncios de um vendedor específico — que deveria ser O(1) — está cada vez mais lento.</p>
+      <p class="mb-3"><b>(a)</b> Explique por que essa função de hash causa esse problema, mesmo com a tabela tendo espaço de sobra.<br>
+      <b>(b)</b> O que precisa mudar pra restaurar o O(1) esperado?</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        Usar só o último dígito limita a função de hash a <b>10 valores possíveis</b> (0-9), então todos os vendedores cujo ID termina no mesmo dígito caem no mesmo bucket, independente de quantos buckets a tabela realmente tenha. Isso cria colisões massivas — cada bucket vira, na prática, uma lista com uma fração enorme de todos os vendedores, e buscar dentro dela é O(tamanho do bucket), que cresce linearmente com o total. É o mesmo problema do hashCode() constante: o gargalo não é a estrutura, é a <b>distribuição da função de hash</b>. Correção: usar uma função que espalhe o ID inteiro por todos os buckets (ex.: <code>id % tamanho_da_tabela</code>), garantindo que cada bucket receba aproximadamente a mesma quantidade de vendedores.
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q5" data-type="essay">
+      <p class="font-bold mb-2">QUESTÃO 05 — Busca</p>
+      <p class="mb-3">Um sistema de rastreamento dos Correios indexa pacotes numa <b>Árvore Binária de Busca</b> pelo código de rastreio, atribuído sequencialmente (CR000001BR, CR000002BR, CR000003BR, ...) conforme os pacotes são postados, sem qualquer rebalanceamento. As consultas — que deveriam ser O(log n) — estão demorando tanto quanto percorrer a lista inteira.</p>
+      <p class="mb-3"><b>(a)</b> Explique, em termos da estrutura da árvore resultante, por que isso acontece.<br>
+      <b>(b)</b> Isso é um problema de desempenho ou de corretude? Justifique.</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        Como os códigos são sempre atribuídos em ordem estritamente crescente, cada novo pacote é sempre maior que todos os já inseridos — numa BST sem rebalanceamento, isso faz cada novo nó virar filho direito do último nó inserido, formando uma <b>"corrente"</b> (uma lista encadeada disfarçada de árvore). A altura vira O(n) em vez de O(log n), e a busca percorre essa corrente inteira no pior caso. É puramente um problema de <b>desempenho</b> — a árvore degenerada continua 100% correta, toda busca encontra o pacote certo, só demora mais. Não há violação de pré-condição nem resultado errado, diferente de cenários onde a estrutura errada quebra a corretude (ex.: busca binária num array não ordenado).
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q6" data-type="essay">
+      <p class="font-bold mb-2">QUESTÃO 06 — Árvores</p>
+      <p class="mb-3">Um sistema de controle de estoque de farmácia guarda os medicamentos numa BST ordenada pelo nome. Pra gerar o relatório mensal em ordem alfabética, o desenvolvedor usa a travessia <b>PRÉ-ORDEM</b> (raiz, depois esquerda, depois direita) sobre a árvore.</p>
+      <p class="mb-3"><b>(a)</b> O relatório sai em ordem alfabética assim? Explique por quê (ou por que não).<br>
+      <b>(b)</b> Qual travessia deveria ser usada, e por que ela garante a ordem alfabética numa BST?</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        <b>Não sai em ordem alfabética.</b> Pré-ordem visita a raiz antes de terminar de visitar toda a subárvore esquerda, então o nome da raiz aparece no relatório antes de nomes menores que estão nessa subárvore, quebrando a ordem. A travessia correta é a <b>EM-ORDEM</b> (esquerda, raiz, direita): numa BST, toda a subárvore esquerda é menor que a raiz e toda a subárvore direita é maior — visitando nessa ordem, cada nó aparece exatamente entre seus vizinhos alfabéticos corretos, produzindo a lista já ordenada sem nenhum passo extra de ordenação.
+      </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q7" data-type="essay">
+      <p class="font-bold mb-2">QUESTÃO 07 — Árvores</p>
+      <p class="mb-3">Um app de e-mail organiza os contatos numa BST por nome. Pra verificar se um contato existe, a função de busca faz uma <b>travessia em-ordem completa</b> da árvore, comparando o nome buscado com cada nó visitado, um por um, até achar (ou terminar).</p>
+      <p class="mb-3"><b>(a)</b> Qual é a complexidade dessa busca, e por que ela desperdiça a estrutura da BST?<br>
+      <b>(b)</b> Como a busca deveria ser feita pra aproveitar a propriedade da BST, e qual complexidade resultaria?</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        Essa busca é <b>O(n)</b> — a travessia em-ordem visita todos os n nós, mesmo que o contato esteja perto da raiz. Isso desperdiça a propriedade da BST (esquerda menor, direita maior), que existe justamente pra permitir descartar metade da árvore a cada comparação. A busca correta compara o nome buscado com o nó atual e desce só por <b>um caminho</b>: menor → esquerda, maior → direita, igual → achou — sem nunca visitar o outro lado. Isso resulta em O(altura da árvore), que é <b>O(log n)</b> se a árvore estiver balanceada.
+      </div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q8" data-type="essay">
+      <p class="font-bold mb-2">QUESTÃO 08 — Recursividade</p>
+      <p class="mb-3">Um sistema de simulação de crescimento populacional calcula, recursivamente e <b>sem memoização</b>, uma fórmula em que <code>cresc(n) = cresc(n-1) + cresc(n-2)</code> (recorrência idêntica à de Fibonacci). Pra n até 30 funciona bem, mas pra n=50 o sistema trava por minutos.</p>
+      <p class="mb-3"><b>(a)</b> Explique por que essa recursão sem memoização tem esse comportamento, em termos de chamadas repetidas.<br>
+      <b>(b)</b> O que mudaria, na prática e na complexidade, com memoização (ou PD)?</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        Sem memoização, cada chamada `cresc(n)` gera `cresc(n-1)` e `cresc(n-2)`, e esses subproblemas se sobrepõem — `cresc(n-2)` é recalculado dentro de `cresc(n-1)` E de novo diretamente por `cresc(n)`, recursivamente. O número de chamadas cresce <b>exponencialmente, O(2^n)</b> — por isso n=30 já é lento e n=50 trava, mesmo sendo "só duas somas por chamada". Com memoização (guardar cada `cresc(k)` já calculado e reaproveitar), cada valor de k é calculado só <b>uma vez</b> — a complexidade cai pra <b>O(n)</b>, porque agora são só n subproblemas distintos.
+      </div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q9" data-type="essay">
+      <p class="font-bold mb-2">QUESTÃO 09 — Recursividade</p>
+      <p class="mb-3">Um sistema de monitoramento de sensores IoT recebe uma lista encadeada com as últimas leituras (podendo ter centenas de milhares de nós numa falha prolongada) e processa a lista com uma função recursiva que chama a si mesma pra cada próximo nó, sem usar laço. Em falhas longas, o sistema derruba com um erro de "stack overflow".</p>
+      <p class="mb-3"><b>(a)</b> Explique por que isso acontece, em termos do que fica guardado na pilha a cada nível de recursão.<br>
+      <b>(b)</b> Isso é um problema de tempo ou de espaço? Qual mudança resolveria sem perder a lógica recursiva?</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        Cada chamada recursiva empilha um novo quadro de pilha (variáveis locais, endereço de retorno, parâmetros), liberado só quando a chamada retorna — como a função só chama a próxima recursão sem retornar antes, com centenas de milhares de nós a pilha cresce até estourar o limite de memória reservado pra ela. É um problema de <b>espaço</b> (O(n) de espaço de pilha, por causa da própria recursão), não de tempo — o processamento é rápido, o que falta é memória de pilha. Correção: reescrever como <b>laço iterativo</b> — mesma lógica, mas sem acumular quadros de pilha, reduzindo o espaço extra pra O(1).
+      </div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q10" data-type="essay">
+      <p class="font-bold mb-2">QUESTÃO 10 — Grafos</p>
+      <p class="mb-3">Uma rede social profissional com <b>10 milhões de usuários</b> representa as conexões como um grafo usando <b>matriz de adjacência</b>, onde cada usuário tem em média só <b>150 conexões</b>. O time de infraestrutura reportou falta de memória pra carregar essa estrutura.</p>
+      <p class="mb-3"><b>(a)</b> Calcule (em ordem de grandeza) o espaço que essa matriz ocupa, e explique por que isso é um desperdício tão grande dado que cada usuário só tem 150 conexões.<br>
+      <b>(b)</b> Qual representação alternativa resolveria o problema, e por quê?</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        Uma matriz de adjacência pra V vértices ocupa <b>O(V²)</b>, independente de quantas arestas o grafo realmente tem — aqui, (10⁷)² = 10¹⁴ células, a enorme maioria armazenando "0" (sem conexão), já que cada usuário só se conecta a 150 dos outros 10 milhões. É o problema clássico de matriz de adjacência num grafo <b>esparso</b> (poucas arestas em relação ao número possível de pares) — o espaço é dominado pelas ausências, não pelas conexões reais. A alternativa é a <b>lista de adjacência</b>, que ocupa O(V + E) — aqui E ≈ 1,5×10⁹, ordens de grandeza menor que 10¹⁴ — porque só guarda as conexões que de fato existem.
+      </div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q11" data-type="essay">
+      <p class="font-bold mb-2">QUESTÃO 11 — Grafos</p>
+      <p class="mb-3">Um sistema de roteamento de chamadas entre centrais telefônicas de uma cidade pequena (<b>200 centrais</b>, quase todas interligadas diretamente entre si — um grafo bem denso) representa a rede como uma <b>lista de adjacência</b>. A operação mais frequente é "existe ligação direta entre X e Y?", chamada milhares de vezes por segundo, e está mais lenta que o esperado.</p>
+      <p class="mb-3"><b>(a)</b> Explique por que a lista de adjacência é ruim especificamente pra essa operação, mesmo o grafo sendo pequeno.<br>
+      <b>(b)</b> O que a matriz de adjacência ofereceria de diferente, e por que ela se encaixa melhor aqui (dado que o grafo é denso)?</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        Numa lista de adjacência, verificar se existe aresta entre X e Y exige percorrer a lista de vizinhos de X procurando Y, O(grau de X) — como o grafo é denso, o grau de cada central é próximo de 200, então cada verificação varre quase toda a lista. Numa matriz de adjacência, a mesma verificação é <code>matriz[X][Y]</code>, uma consulta direta <b>O(1)</b>, independente da densidade. Como o grafo tem só 200 vértices (a matriz cabe fácil em memória, 200×200=40.000 células) e é denso (o desperdício de espaço é pequeno, já que a maioria das células tem conexão), a matriz é a escolha certa aqui — o contrário do cenário da rede social esparsa da questão anterior.
+      </div>
+    </div>
+
+    <!-- Q12 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q12" data-type="essay">
+      <p class="font-bold mb-2">QUESTÃO 12 — Algoritmos para Strings</p>
+      <p class="mb-3">Um filtro de spam busca, em cada mensagem, a ocorrência do padrão <code>"aaaaaaaaaab"</code> usando busca de padrão <b>força-bruta</b> (naive), comparando caractere a caractere a partir de cada posição do texto. Em mensagens muito longas compostas majoritariamente por "a"s repetidos, o filtro trava.</p>
+      <p class="mb-3"><b>(a)</b> Explique por que esse padrão e esse texto ativam o pior caso do algoritmo força-bruta.<br>
+      <b>(b)</b> Qual é a complexidade nesse pior caso, e o que KMP faz de diferente pra evitá-lo?</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        A busca força-bruta tenta casar o padrão a partir de cada posição do texto; com um texto de "a"s repetidos e um padrão quase todo "a" (terminando em "b"), cada tentativa avança quase até o fim do padrão antes de falhar no último caractere — e o algoritmo volta pra posição seguinte e repete quase todo o trabalho de novo. É o pior caso clássico: <b>O(n·m)</b> (n=texto, m=padrão). O KMP pré-processa o padrão pra saber, quando uma comparação falha, quanto pode aproveitar do que já foi casado sem voltar do zero — nunca revisita um caractere do texto já comparado, garantindo <b>O(n+m)</b> mesmo nessa entrada adversarial.
+      </div>
+    </div>
+
+    <!-- Q13 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q13" data-type="essay">
+      <p class="font-bold mb-2">QUESTÃO 13 — Algoritmos para Strings</p>
+      <p class="mb-3">Um editor de texto implementa "Localizar" (Ctrl+F) com busca força-bruta. Um usuário abre um log de 50MB (majoritariamente timestamps repetidos, tipo "000000...") e busca um padrão de 20 caracteres também repetitivo — a busca demora vários segundos, enquanto buscar uma palavra comum num texto normal é instantâneo.</p>
+      <p class="mb-3"><b>(a)</b> Por que a mesma função de busca se comporta tão diferente dependendo do conteúdo e do padrão?<br>
+      <b>(b)</b> Isso mostra uma limitação de qual medida de complexidade? Diferencie do "caso médio".</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        A busca força-bruta tem pior caso O(n·m), mas na prática, pra textos e padrões "normais", quase sempre se comporta como O(n) — a maioria das tentativas falha já na primeira ou segunda comparação, porque é raro os primeiros caracteres coincidirem por acaso; é esse "caso médio" bom que faz buscas comuns parecerem instantâneas. O log repetitivo com padrão repetitivo é justamente a entrada que ativa o <b>pior caso</b> (igual à questão anterior): cada tentativa avança bem mais antes de falhar, aproximando o comportamento real de O(n·m). Isso mostra que analisar só o "caso médio" ou testar com entradas típicas pode esconder um pior caso que só aparece com entradas específicas — por isso a análise de pior caso importa, mesmo sendo raro na prática.
+      </div>
+    </div>
+
+    <!-- Q14 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q14" data-type="essay">
+      <p class="font-bold mb-2">QUESTÃO 14 — Heaps</p>
+      <p class="mb-3">Uma central de despacho de ambulâncias implementa a fila de prioridade de chamados (por gravidade) como um <b>array não ordenado</b>: cada novo chamado é adicionado no final, e pra despachar a próxima ambulância, o sistema percorre o array inteiro procurando o caso mais grave. O time escolheu essa abordagem "porque inserir é rápido".</p>
+      <p class="mb-3"><b>(a)</b> Compare a complexidade de inserir e de despachar (extrair o mais grave) nessa abordagem com a de um heap binário.<br>
+      <b>(b)</b> Por que, mesmo com inserção rápida, essa escolha é ruim especificamente pra esse sistema?</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        No array não ordenado, inserir é <b>O(1)</b> (só adiciona no final), mas despachar é <b>O(n)</b>, porque precisa percorrer todos os chamados pendentes pra achar o máximo. Num heap binário, inserir é <b>O(log n)</b> e extrair o máximo também é <b>O(log n)</b> — um pouco mais caro pra inserir, muito mais barato pra extrair. O problema é que numa central de despacho, <b>despachar</b> é tão ou mais frequente que receber chamados (cada chamado recebido eventualmente é despachado) — otimizar só a inserção e deixar o despacho em O(n) é otimizar a operação errada, especialmente porque O(n) cresce muito mais rápido que O(log n) num pico de emergências.
+      </div>
+    </div>
+
+    <!-- Q15 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q15" data-type="essay">
+      <p class="font-bold mb-2">QUESTÃO 15 — Busca Exaustiva</p>
+      <p class="mb-3">Um sistema de agendamento de manutenção de fábrica decide a ordem em que um técnico visita N máquinas pra minimizar deslocamento, gerando <b>todas as permutações</b> possíveis e escolhendo a de menor custo. Funciona bem com 8 máquinas (fábrica piloto), mas com 15 máquinas o sistema não termina de rodar.</p>
+      <p class="mb-3"><b>(a)</b> Explique, em termos de complexidade, por que passar de 8 pra 15 máquinas causa esse colapso, mesmo sendo "quase o dobro".<br>
+      <b>(b)</b> Cite uma alternativa do material da disciplina em vez de gerar todas as permutações, e por que ela ajudaria.</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        Gerar todas as permutações de N elementos é <b>O(N!)</b>, fatorial — muito mais explosivo que exponencial. 8! = 40.320 (roda em milissegundos), mas 15! ≈ 1,3 trilhão — passar de 8 pra 15 (menos que o dobro do N) multiplica o trabalho por mais de 30 milhões de vezes, porque cada elemento novo multiplica o total pelo novo valor de N, não soma um valor fixo. O material da disciplina indica que, quando a busca exaustiva fica lenta demais, algoritmos <b>gulosos</b> ou <b>programação dinâmica</b> são alternativas — um guloso (ex.: sempre ir pra máquina não visitada mais próxima) daria uma resposta aproximada muito mais rápida, ainda que sem garantia de ordem ótima.
+      </div>
+    </div>
+
+    <div class="text-center pt-4">
+      <button type="button" id="submit-btn" class="bg-orange-600 text-white px-8 py-3 rounded font-bold hover:bg-orange-700">Concluir</button>
+    </div>
+  </form>
+
+  <div id="result" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="text-lg font-bold" id="score-line">Treino concluído — todas as questões são dissertativas. Revele cada modelo e compare os pontos centrais do seu raciocínio, não só a conclusão.</p>
+  </div>
+
+  <div id="log-section" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="font-bold mb-1">Registro de respostas</p>
+    <p class="text-sm text-neutral-600 mb-2">Copie esse texto e cole numa conversa comigo depois pra eu revisar onde você travou.</p>
+    <textarea id="log-text" readonly class="w-full border border-neutral-300 rounded p-2 h-72 font-mono text-xs bg-neutral-100"></textarea>
+    <div class="flex gap-3 mt-2">
+      <button type="button" id="copy-log-btn" class="bg-neutral-700 text-white px-4 py-2 rounded text-sm hover:bg-neutral-800">Copiar registro</button>
+      <button type="button" id="clear-log-btn" class="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700">Limpar respostas e recomeçar</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'aa-simulado-analitico-01-log';
+  var startBtn = document.getElementById('start-btn');
+  var preExam = document.getElementById('pre-exam');
+  var timerBar = document.getElementById('timer-bar');
+  var examForm = document.getElementById('exam-form');
+  var timerEl = document.getElementById('timer');
+  var submitBtn = document.getElementById('submit-btn');
+  var resultEl = document.getElementById('result');
+  var logSection = document.getElementById('log-section');
+  var logText = document.getElementById('log-text');
+  var timerInterval = null;
+  var secondsLeft = 60 * 60;
+
+  function formatTime(s) {
+    var m = Math.floor(s / 60);
+    var sec = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function tick() {
+    secondsLeft -= 1;
+    timerEl.textContent = formatTime(Math.max(secondsLeft, 0));
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      finish();
+    }
+  }
+
+  startBtn.addEventListener('click', function() {
+    preExam.classList.add('hidden');
+    timerBar.classList.remove('hidden');
+    examForm.classList.remove('hidden');
+    timerInterval = setInterval(tick, 1000);
+  });
+
+  document.querySelectorAll('.reveal-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var ans = btn.parentElement.querySelector('.model-answer');
+      ans.classList.toggle('hidden');
+      btn.textContent = ans.classList.contains('hidden') ? 'Revelar modelo de resposta' : 'Esconder modelo de resposta';
+    });
+  });
+
+  submitBtn.addEventListener('click', function() {
+    if (timerInterval) clearInterval(timerInterval);
+    finish();
+  });
+
+  function finish() {
+    var logLines = [];
+    logLines.push('=== Simulado Analítico — Cenários de Impacto ===');
+    logLines.push('Preenchido em: ' + new Date().toLocaleString('pt-BR'));
+    logLines.push('');
+
+    document.querySelectorAll('.question').forEach(function(q) {
+      var titulo = q.querySelector('p.font-bold').textContent.trim();
+      var textarea = q.querySelector('textarea');
+      var resposta = textarea ? textarea.value.trim() : '';
+      logLines.push('--- ' + titulo + ' ---');
+      logLines.push(resposta.length ? resposta : '(em branco)');
+      logLines.push('');
+    });
+
+    resultEl.classList.remove('hidden');
+    resultEl.scrollIntoView({ behavior: 'smooth' });
+
+    var fullLog = logLines.join('\n');
+    logText.value = fullLog;
+    logSection.classList.remove('hidden');
+    try { localStorage.setItem(STORAGE_KEY, fullLog); } catch (e) {}
+  }
+
+  document.getElementById('copy-log-btn').addEventListener('click', function() {
+    function fallbackCopy() {
+      logText.focus();
+      logText.select();
+      try { document.execCommand('copy'); alert('Registro copiado!'); }
+      catch (e) { alert('Selecione o texto e copie manualmente (Cmd+C).'); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(logText.value).then(function() { alert('Registro copiado!'); }).catch(fallbackCopy);
+    } else { fallbackCopy(); }
+  });
+
+  document.getElementById('clear-log-btn').addEventListener('click', function() {
+    if (!confirm('Isso vai limpar todas as respostas escritas e o registro salvo. Continuar?')) return;
+    document.querySelectorAll('#exam-form textarea').forEach(function(t) { t.value = ''; });
+    document.querySelectorAll('.model-answer').forEach(function(m) { m.classList.add('hidden'); });
+    document.querySelectorAll('.reveal-btn').forEach(function(b) { b.textContent = 'Revelar modelo de resposta'; });
+    logText.value = '';
+    logSection.classList.add('hidden');
+    resultEl.classList.add('hidden');
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    clearInterval(timerInterval);
+    secondsLeft = 60 * 60;
+    timerEl.textContent = formatTime(secondsLeft);
+    examForm.classList.add('hidden');
+    timerBar.classList.add('hidden');
+    preExam.classList.remove('hidden');
+  });
+
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) { logText.value = saved; logSection.classList.remove('hidden'); }
+  } catch (e) {}
+})();
+</script>
+
+</body>
+</html>

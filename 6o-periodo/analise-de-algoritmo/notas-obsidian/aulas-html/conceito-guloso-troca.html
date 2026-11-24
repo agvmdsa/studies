@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Prova por troca</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+  @keyframes pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+  .pop { animation: pop .3s ease-out; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .shake { animation: shake .25s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-56 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-1">Análise de Algoritmos</p><p class="text-xs text-neutral-600 mb-3">AV2 · Busca, Gulosos e PD</p>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Início</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mapa da AV2</a>
+  <a href="comparacao-tecnicas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Comparação: bruta x guloso x PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Busca Exaustiva</p>
+  <a href="conceito-busca-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é busca exaustiva</a>
+  <a href="conceito-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (2ⁿ)</a>
+  <a href="conceito-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (n!)</a>
+  <a href="conceito-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking: N rainhas</a>
+  <a href="conceito-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda da árvore</a>
+  <a href="conceito-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 16 — Algoritmos Gulosos</p>
+  <a href="conceito-guloso-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é um guloso</a>
+  <a href="conceito-guloso-funcao-objetivo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Função de objetivo (palestras)</a>
+  <a href="conceito-guloso-troca.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Prova por troca</a>
+  <a href="conceito-guloso-caminhao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Caminhão elétrico (atividade 2)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 17 — Programação Dinâmica</p>
+  <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
+  <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
+  <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
+  <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados de Busca Exaustiva</p>
+  <a href="simulado-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (GEN)</a>
+  <a href="simulado-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (PERM)</a>
+  <a href="simulado-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking (N rainhas)</a>
+  <a href="simulado-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda</a>
+  <a href="simulado-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <a href="simulado-busca-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (todos os conceitos)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados grandes · AV2</p>
+  <a href="simulado-guloso.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Algoritmos Gulosos</a>
+  <a href="simulado-pd.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Programação Dinâmica</a>
+  <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo: Busca + Guloso + PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino e prova</p>
+  <a href="dissertativa-pseudocodigo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativa sobre pseudocódigo</a>
+  <a href="treino-vf-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: V/F da AV2</a>
+  <a href="simulado-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado AV2 (do professor)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado B (mochila, guloso)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado C (troco, backtracking)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado D (palestras)</a>
+  <a href="simulado-av2-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado E (subconjuntos, Fibonacci)</a>
+  <a href="cheatsheet-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet AV2</a>
+</nav>
+
+<div class="ml-56">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState, useMemo, useEffect } = React;
+
+function Tx({ s }) {
+  const partes = s.split(/(\$[^$]+\$)/);
+  return (
+    <React.Fragment>
+      {partes.map((p, i) => {
+        if (p.length > 1 && p[0] === "$" && p[p.length - 1] === "$") {
+          const tex = p.slice(1, -1).replace(/‹/g, "{").replace(/›/g, "}").replace(/@(\w+)/g, "\\$1");
+          return <span key={i} dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { throwOnError: false }) }} />;
+        }
+        return p;
+      })}
+    </React.Fragment>
+  );
+}
+if (!React.__mathPatch) {
+  const _ce = React.createElement;
+  React.createElement = function (type, props, ...children) {
+    const novos = children.map(ch => (typeof ch === "string" && ch.indexOf("$") >= 0) ? _ce(Tx, { s: ch }) : ch);
+    return _ce(type, props, ...novos);
+  };
+  React.__mathPatch = true;
+}
+
+const CORES = {
+  formula:   { c: "border-amber-500 bg-amber-50",    r: "Fórmula" },
+  pegadinha: { c: "border-red-500 bg-red-50",        r: "Pegadinha" },
+  def:       { c: "border-emerald-500 bg-emerald-50", r: "Definição" },
+  conexao:   { c: "border-blue-500 bg-blue-50",      r: "Conexão" },
+};
+
+function Callout({ t, children }) {
+  const m = CORES[t];
+  return (
+    <div className={"border-l-4 p-3 rounded text-sm my-3 " + m.c}>
+      <b>{m.r}:</b> {children}
+    </div>
+  );
+}
+
+function Code({ children }) {
+  return <pre className="bg-neutral-900 text-neutral-100 text-xs rounded-lg p-3 my-3 overflow-x-auto leading-relaxed">{children}</pre>;
+}
+
+function Box({ children, className }) {
+  return <div className={"border border-neutral-300 rounded-lg bg-neutral-50 p-4 my-3 " + (className || "")}>{children}</div>;
+}
+
+function Btn({ onClick, children, on, disabled }) {
+  return (
+    <button onClick={onClick} disabled={disabled}
+      className={"px-3 py-1.5 rounded text-sm font-semibold mr-2 mb-1 disabled:opacity-40 " + (on ? "bg-indigo-700 text-white" : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300")}>
+      {children}
+    </button>
+  );
+}
+
+function Quiz({ q, opts, ok, why, onAnswer }) {
+  const [sel, setSel] = useState(null);
+  const escolher = (i) => {
+    if (sel !== null) return;
+    setSel(i);
+    if (onAnswer) onAnswer(i === ok);
+  };
+  return (
+    <div className="my-4">
+      <p className="font-semibold mb-2">{q}</p>
+      {opts.map((o, i) => {
+        let cls = "bg-white border-neutral-300 hover:bg-neutral-100";
+        if (sel !== null && i === ok) cls = "bg-emerald-100 border-emerald-500";
+        else if (sel === i) cls = "bg-red-100 border-red-500";
+        return (
+          <button key={i} onClick={() => escolher(i)}
+            className={"block w-full text-left border rounded px-3 py-2 mb-1.5 text-sm " + cls}>
+            {o}
+          </button>
+        );
+      })}
+      {sel !== null && (
+        <div className={"text-sm p-3 rounded mt-2 fadein " + (sel === ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900")}>
+          <b>{sel === ok ? "Certo. " : "Errado. "}</b>{why}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300">← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button onClick={() => setStep(s => Math.min(total - 1, s + 1))} disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800">Próximo →</button>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+  if (PAGE.custom) {
+    const Custom = PAGE.custom;
+    return <Custom />;
+  }
+  const steps = PAGE.steps;
+  return (
+    <div className="max-w-7xl mx-auto px-8 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{PAGE.title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{PAGE.sub}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+
+function fmt(n) {
+  if (typeof n === "bigint") return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return Math.round(n).toLocaleString("pt-BR");
+}
+
+
+const P11 = [["A", 1, 4], ["B", 3, 5], ["C", 0, 6], ["D", 5, 7], ["E", 3, 9], ["F", 5, 9], ["G", 6, 10], ["H", 8, 11], ["I", 8, 12], ["J", 2, 14], ["K", 12, 16]];
+
+function Tempo({ rows, max, marcador, rotulo }) {
+  const ticks = Array.from({ length: max + 1 }, (_, i) => i);
+  return (
+    <div className="my-3">
+      <div className="ml-8 relative">
+        {rows.map((r, i) => (
+          <div key={i} className="relative h-7 mb-1 bg-neutral-100 rounded">
+            <span className="absolute -left-8 top-1 text-xs font-bold text-neutral-600">{r.n}</span>
+            <div className={"absolute top-0 h-7 rounded text-xs flex items-center justify-center font-bold border-2 " + r.cls}
+              style={{ left: (r.a / max * 100) + "%", width: ((r.b - r.a) / max * 100) + "%" }}>
+              {r.txt || "[" + r.a + "," + r.b + "]"}
+            </div>
+          </div>
+        ))}
+        {marcador !== null && marcador !== undefined && (
+          <div className="absolute top-0 bottom-0 border-l-2 border-blue-600" style={{ left: (marcador / max * 100) + "%" }}>
+            <span className="absolute -top-5 -translate-x-1/2 text-[10px] text-blue-700 font-bold whitespace-nowrap">{rotulo}</span>
+          </div>
+        )}
+        <div className="relative h-4 mt-1">
+          {ticks.filter(t => t % 2 === 0).map(t => <span key={t} className="absolute text-[10px] text-neutral-500 -translate-x-1/2" style={{ left: (t / max * 100) + "%" }}>{t}</span>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function sobrepoe(p, q) { return !(p[1] >= q[2] || p[2] <= q[1]); }
+function otimoDe(it) {
+  let melhor = 0;
+  for (let m = 0; m < (1 << it.length); m++) {
+    const s = it.filter((_, i) => m >> i & 1);
+    let ok = true;
+    for (let i = 0; i < s.length && ok; i++) for (let j = i + 1; j < s.length; j++) if (sobrepoe(s[i], s[j])) { ok = false; break; }
+    if (ok && s.length > melhor) melhor = s.length;
+  }
+  return melhor;
+}
+
+function TrocaVisual() {
+  const [cen, setCen] = useState("fim");
+  const [feita, setFeita] = useState(false);
+  const C = {
+    fim: { nome: "Critério: termina mais cedo", g: ["A", 1, 4], S: [["B", 3, 5], ["D", 6, 9]], sai: "B", max: 10, expl: "A termina em 4, antes de B (5). Depois da troca, A (fim 4) continua sem tocar D (começa em 6)." },
+    curta: { nome: "Critério: a mais curta", g: ["B", 4, 6], S: [["A", 1, 5], ["C", 5, 9]], sai: "A", max: 10, expl: "B (dura 2) é a mais curta, mas ao trocar A por B ela invade C (começa em 5 < fim de B = 6). A troca não funciona." },
+  }[cen];
+  const novaS = feita ? [C.g, ...C.S.filter(p => p[0] !== C.sai)] : C.S;
+  const rows = novaS.map(p => {
+    const conflito = novaS.some(q => q !== p && sobrepoe(p, q));
+    const e = p === C.g;
+    return { n: p[0], a: p[1], b: p[2], cls: conflito ? "bg-red-400 border-red-700 text-white" : (e ? "bg-blue-500 border-blue-800 text-white" : "bg-emerald-500 border-emerald-700 text-white") };
+  });
+  const confl = novaS.some(p => novaS.some(q => q !== p && sobrepoe(p, q)));
+  return (
+    <Box>
+      <div className="mb-2">
+        <Btn on={cen === "fim"} onClick={() => { setCen("fim"); setFeita(false); }}>termina mais cedo</Btn>
+        <Btn on={cen === "curta"} onClick={() => { setCen("curta"); setFeita(false); }}>a mais curta</Btn>
+      </div>
+      <p className="text-sm mb-1"><b>{C.nome}.</b> g = {C.g[0]} [{C.g[1]},{C.g[2]}] é a escolha do guloso. S é uma solução ótima que <b>não</b> contém g: {C.S.map(p => p[0]).join(" e ")}.</p>
+      <Tempo rows={rows} max={C.max} />
+      <Btn on={feita} onClick={() => setFeita(!feita)}>{feita ? "Desfazer a troca" : "Trocar " + C.sai + " por " + C.g[0]}</Btn>
+      <div className={"text-sm p-3 rounded mt-2 " + (feita ? (confl ? "bg-red-50 text-red-900" : "bg-emerald-50 text-emerald-900") : "bg-neutral-100")}>
+        {feita ? (confl ? "Sobreposição (vermelho): a troca quebra a solução. " : "Solução continua válida e com o mesmo tamanho: é ótima e começa por g. ") + C.expl : "Clique em trocar e veja se a solução continua válida."}
+      </div>
+    </Box>
+  );
+}
+
+const PAGE = {
+  title: "Prova por troca (exchange argument)",
+  sub: "Aula 16 · como justificar que uma função de objetivo está certa (complementar)",
+  steps: [
+    { title: "Por que provar", body: (
+      <div>
+        <p className="mb-2">Testar uma regra em exemplos não basta. Para garantir que o guloso é ótimo precisamos de uma <b>prova</b>. A mais usada em prova de Análise de Algoritmos é o <b>argumento de troca</b>.</p>
+        <Callout t="conexao">é a prova que usamos na questão 2 da atividade (VoltaRoute) para mostrar que "parar no posto de maior carga" é ótimo.</Callout>
+      </div>) },
+    { title: "O roteiro em 4 passos", body: (
+      <div>
+        <ol className="list-decimal ml-6 text-sm mb-2">
+          <li>Seja <b>g</b> a primeira escolha do guloso e <b>S</b> uma solução ótima qualquer.</li>
+          <li>Se g já está em S, nada a provar.</li>
+          <li>Se g não está em S, <b>troque</b> a primeira escolha de S por g. Mostre que S continua válida e com o mesmo tamanho (ou melhor).</li>
+          <li>Logo existe solução ótima que começa por g. Por subestrutura ótima e indução, o guloso inteiro é ótimo.</li>
+        </ol>
+      </div>) },
+    { title: "Aplicando nas palestras (regra 3)", body: (
+      <div>
+        <p className="mb-2">g = a palestra que <b>termina mais cedo</b>. Seja S uma solução ótima e $s_‹1›$ sua primeira palestra.</p>
+        <ul className="list-disc ml-6 text-sm mb-2">
+          <li>Como g termina no mesmo horário ou antes de $s_‹1›$ (fim(g) ≤ fim($s_‹1›$)), trocar $s_‹1›$ por g <b>não cria sobreposição</b> com $s_‹2›$, $s_‹3›$, … (elas começam depois do fim de $s_‹1›$, que é depois do fim de g).</li>
+          <li>O número de palestras não muda. Logo S' = (S sem $s_‹1›$) ∪ {"{g}"} também é ótima.</li>
+          <li>Repetindo o argumento para o subproblema restante, o guloso é ótimo.</li>
+        </ul>
+        <Callout t="formula">$fim(g) @le fim(s_‹1›) @le inicio(s_‹2›)$, logo g e $s_‹2›$ não se sobrepõem.</Callout>
+      </div>) },
+    { title: "Veja a troca acontecer", body: (
+      <div>
+        <p className="mb-2 text-sm">Pegue uma solução ótima que <b>não</b> contém a escolha g do guloso e troque a primeira palestra dela por g. Se a solução continua válida e do mesmo tamanho, o argumento de troca funciona. Compare os dois critérios:</p>
+        <TrocaVisual />
+      </div>) },
+    { title: "E quando a regra está errada", body: (
+      <div>
+        <p className="mb-2">A troca falha. Na regra "mais curta" com A[1,5], B[4,6], C[5,9], o guloso escolhe B. Trocar a primeira escolha de uma ótima ({"{A, C}"}) por B <b>cria sobreposição</b> com A e com C. Não há troca possível, e o guloso perde.</p>
+        <Callout t="pegadinha">na prova, quando pedirem "mostre que a função de objetivo X não funciona", basta <b>um contraexemplo concreto</b>, com números, mostrando a resposta do guloso e a resposta melhor.</Callout>
+        <Quiz q="Para refutar uma função de objetivo gulosa, o que basta apresentar?"
+          opts={["Uma prova por indução", "Um contraexemplo concreto", "A complexidade de tempo", "Uma versão recursiva"]} ok={1}
+          why="Um único caso em que o guloso responde pior que o ótimo já mostra que a regra não é correta." />
+      </div>) },
+  ],
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

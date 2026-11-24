@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado 07 — Análise de Algoritmos</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'] }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  pre { white-space: pre-wrap; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-44 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3">Simulados</p>
+  <a href="simulado-01-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 01</a>
+  <a href="simulado-02-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 02</a>
+  <a href="simulado-03-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 03</a>
+  <a href="simulado-04-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 04</a>
+  <a href="simulado-05-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 05</a>
+  <a href="simulado-06-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 06</a>
+  <a href="simulado-07-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 bg-orange-600 text-white">Simulado 07</a>
+  <a href="simulado-08-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 08</a>
+  <a href="simulado-09-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 09</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-heaps-01.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Só Heaps</a>
+  <a href="simulado-heaps-02.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Heaps: Construir/Extrair/Inserir</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-teorema-mestre-01.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Teorema Mestre 1</a>
+  <a href="simulado-teorema-mestre-02.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Teorema Mestre 2</a>
+  <a href="simulado-teorema-mestre-03.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Teorema Mestre 3</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-teorema-mestre-codigo-01.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">TM: Ler Código 1</a>
+  <a href="simulado-teorema-mestre-codigo-02.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">TM: Ler Código 2</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-analitico-01.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Cenários Analíticos</a>
+</nav>
+
+<div class="ml-44">
+<div class="max-w-3xl mx-auto px-6 py-10">
+
+  <table class="w-full border border-neutral-400 text-sm mb-6">
+    <tr class="bg-neutral-200">
+      <td class="border border-neutral-400 px-2 py-1 font-bold" colspan="2">AVALIAÇÃO — SIMULADO 07</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>DISCIPLINA:</b> Análise de Algoritmos</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>PERÍODO:</b> 6</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>PROFESSOR(A):</b> Rafael Ribeiro</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>UNIDADE:</b> 1 (simulado 07, perguntas novas sobre os 9 tópicos)</td>
+    </tr>
+  </table>
+
+  <div class="text-sm mb-6 space-y-1">
+    <p class="font-bold">Atenção (mesmas regras dos outros simulados):</p>
+    <ul class="list-disc pl-6">
+      <li>Nota máxima: <b>10,0 pontos</b>. Duração: <b>1h</b> — o cronômetro começa ao clicar em "Começar".</li>
+      <li>Combinação V/F: acertar a letra errada <b>zera a questão inteira</b>.</li>
+      <li>V/F item a item: cada afirmação vale sua fração do ponto <b>de forma independente</b>.</li>
+      <li>Dissertativas: sem correção automática — escreva, depois compare com o modelo.</li>
+      <li>Sem consulta. Sem IA.</li>
+    </ul>
+  </div>
+
+  <div id="pre-exam" class="mb-8 text-center">
+    <button id="start-btn" class="bg-orange-600 text-white px-6 py-2 rounded font-bold hover:bg-orange-700">Começar simulado (1h)</button>
+  </div>
+
+  <div id="timer-bar" class="hidden sticky top-0 bg-neutral-50 border-b border-neutral-300 py-2 mb-6 flex justify-between items-center z-10">
+    <span class="font-mono text-lg" id="timer">60:00</span>
+    <span class="text-sm text-neutral-500">Nota atual não é exibida até você entregar</span>
+  </div>
+
+  <form id="exam-form" class="hidden space-y-10">
+
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q1" data-type="item" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 01 — Complexidade (1,0 ponto, V/F item a item, 0,5 cada)</p>
+      <p class="mb-2">Considere o trecho abaixo, que percorre um vetor de tamanho n duas vezes, em sequência:</p>
+      <pre class="font-mono text-xs bg-neutral-100 p-3 rounded mb-3">para i de 1 até n:
+    imprime(v[i])
+
+para j de 1 até n:
+    imprime(v[j] * 2)</pre>
+      <p class="mb-3">E também o trecho seguinte, que reduz um índice pela metade a cada passo:</p>
+      <pre class="font-mono text-xs bg-neutral-100 p-3 rounded mb-3">i = n
+enquanto i >= 1:
+    imprime(i)
+    i = i / 2</pre>
+      <div class="item" data-correct="F">
+        <p>1) O primeiro trecho tem complexidade de tempo O(n²), pois existem dois laços que percorrem n elementos cada um.</p>
+        <label><input type="radio" name="q1-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-1" value="F"> F</label>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>2) O segundo trecho executa O(log n) iterações, pois o índice i é dividido por 2 a cada passo do laço.</p>
+        <label><input type="radio" name="q1-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-2" value="F"> F</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q2" data-type="item" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 02 — Ordenação (1,0 ponto, V/F item a item, 0,5 cada)</p>
+      <p class="mb-3">Um estagiário precisa ordenar duas listas: uma lista pequena de notas de alunos (com possíveis empates, em que quer preservar a ordem de chegada dos empatados) e uma lista grande de idades (números inteiros entre 0 e 120) de uma base de dados de um hospital.</p>
+      <div class="item" data-correct="V">
+        <p>1) Se ele usar Insertion Sort na lista de notas, o algoritmo é estável: alunos com a mesma nota mantêm, na saída, a mesma ordem relativa em que apareciam na lista original.</p>
+        <label><input type="radio" name="q2-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q2-1" value="F"> F</label>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>2) Se ele usar Counting Sort na lista de idades (intervalo [0,120]), a complexidade de espaço é O(1), já que o algoritmo ordena o vetor de idades no próprio lugar, sem nenhuma estrutura auxiliar.</p>
+        <label><input type="radio" name="q2-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q2-2" value="F"> F</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q3" data-type="item" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 03 — Busca (1,0 ponto, V/F item a item, 0,5 cada)</p>
+      <p class="mb-3">Um sistema de cadastro usa uma tabela de espalhamento (hash table) para localizar clientes pelo CPF, e um outro módulo usa busca binária para localizar produtos por código em um vetor.</p>
+      <div class="item" data-correct="V">
+        <p>1) Se a função de hash usada no cadastro de clientes for mal projetada e gerar muitas colisões, o tempo de busca por CPF pode degradar de O(1) esperado para O(n) no pior caso.</p>
+        <label><input type="radio" name="q3-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-1" value="F"> F</label>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>2) A busca binária pode ser aplicada diretamente sobre o vetor de códigos de produtos mesmo que ele não esteja ordenado, desde que o tamanho do vetor seja conhecido de antemão, alcançando O(log n).</p>
+        <label><input type="radio" name="q3-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-2" value="F"> F</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q4" data-type="item" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 04 — Árvores (1,0 ponto, V/F item a item, 0,5 cada)</p>
+      <p class="mb-3">Considere uma árvore binária de busca (BST) com as chaves {8, 3, 10, 1, 6, 9, 14}, e o problema de imprimir todos os seus nós nível a nível (da raiz para as folhas, esquerda para direita em cada nível).</p>
+      <div class="item" data-correct="V">
+        <p>1) A travessia em-ordem (esquerda → raiz → direita) dessa BST imprime as chaves em ordem crescente: 1, 3, 6, 8, 9, 10, 14.</p>
+        <label><input type="radio" name="q4-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q4-1" value="F"> F</label>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>2) Para imprimir os nós nível a nível, a estrutura de dados adequada é uma pilha (LIFO), da mesma forma que se usaria para implementar a travessia em pré-ordem.</p>
+        <label><input type="radio" name="q4-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q4-2" value="F"> F</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q5" data-type="combo" data-weight="1.0" data-correct="C">
+      <p class="font-bold mb-2">QUESTÃO 05 — Recursividade / Teorema Mestre (1,0 ponto, múltipla escolha por combinação V/F)</p>
+      <p class="mb-3">Um algoritmo A tem recorrência T(n) = 4T(n/2) + O(n). Considere as três afirmações a seguir sobre o Teorema Mestre (T(n) = a·T(n/b) + O(n^d)):</p>
+      <ol class="list-decimal pl-6 mb-3">
+        <li>Para o algoritmo A, temos a=4, b=2 e d=1; como log₂(4)=2 é maior que d=1, ele se encaixa no Caso 1 do Teorema Mestre, resultando em complexidade O(n²).</li>
+        <li>O Merge Sort obedece à recorrência T(n) = 2T(n/2) + O(n), na qual a=2, b=2 e d=1; como log₂(2)=1=d, ele se encaixa no Caso 2 do Teorema Mestre, resultando em complexidade O(n log n).</li>
+        <li>O algoritmo Hoare-Select (Quickselect) pode ser analisado diretamente pelo Teorema Mestre, pois a cada chamada ele faz duas recursões de tamanho fixo n/2, assim como o Merge Sort.</li>
+      </ol>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q5" value="A"> A) V F V</label>
+        <label class="block"><input type="radio" name="q5" value="B"> B) V V V</label>
+        <label class="block"><input type="radio" name="q5" value="C"> C) F V F</label>
+        <label class="block"><input type="radio" name="q5" value="D"> D) F F F</label>
+        <label class="block"><input type="radio" name="q5" value="E"> E) V F F</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q6" data-type="essay" data-weight="1.5">
+      <p class="font-bold mb-2">QUESTÃO 06 — Grafos (1,5 pontos, dissertativa curta)</p>
+      <p class="mb-3">Considere o grafo direcionado G com vértices V = {A, B, C, D, E} e as arestas (na direção indicada): A→B, A→C, B→D, C→D, D→E, E→A.</p>
+      <p class="mb-3">a) Desenhe (descreva por escrito, linha a linha) a matriz de adjacência 5×5 desse grafo, indicando quais posições têm 1 e quais têm 0.<br>
+      b) Desenhe a lista de adjacência correspondente.<br>
+      c) Compare o espaço gasto pelas duas representações neste grafo específico (contando vértices e arestas) e explique, em termos gerais, por que a matriz de adjacência sempre gasta O(V²), independente do número de arestas, enquanto a lista de adjacência gasta O(V+E).</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        a) Matriz de adjacência (linhas = origem, colunas = destino), ordem A,B,C,D,E:<br>
+        A: [0,1,1,0,0] (A→B e A→C)<br>
+        B: [0,0,0,1,0] (B→D)<br>
+        C: [0,0,0,1,0] (C→D)<br>
+        D: [0,0,0,0,1] (D→E)<br>
+        E: [1,0,0,0,0] (E→A)<br>
+        A matriz tem 5×5 = 25 posições, das quais só 6 são 1 (as 6 arestas) e 19 são 0. Ela não é simétrica porque o grafo é direcionado.<br><br>
+        b) Lista de adjacência:<br>
+        A → [B, C]<br>
+        B → [D]<br>
+        C → [D]<br>
+        D → [E]<br>
+        E → [A]<br><br>
+        c) A matriz sempre reserva V² = 25 posições, sejam elas ocupadas por 0 ou 1 — o espaço não depende de quantas arestas existem, só do número de vértices, porque a estrutura é um vetor bidimensional fixo de tamanho V×V. Já a lista de adjacência guarda, para cada vértice, apenas uma lista com seus vizinhos reais: o espaço total é proporcional a V (um cabeçalho de lista por vértice) mais E (uma entrada por aresta existente), ou seja, O(V+E). Neste grafo, isso significa 5 cabeçalhos + 6 entradas = 11 unidades de espaço na lista, contra 25 células fixas na matriz — para um grafo esparso como este, a lista é bem mais econômica. Se o grafo tivesse muito mais arestas (próximo de V², um grafo denso), a diferença de espaço entre as duas representações diminuiria bastante.
+      </div>
+    </div>
+
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q7" data-type="combo" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 07 — Algoritmos para Strings (1,0 ponto, múltipla escolha por combinação V/F)</p>
+      <p class="mb-3">Um programa precisa localizar todas as ocorrências do padrão P = "ABAB" dentro de um texto T de 20 caracteres. Considere as afirmações abaixo sobre os três algoritmos de busca de padrões estudados:</p>
+      <ol class="list-decimal pl-6 mb-3">
+        <li>O algoritmo de busca ingênua (força bruta) não usa nenhuma tabela auxiliar e, no pior caso, tem complexidade O(n·m), sendo n o tamanho do texto e m o tamanho do padrão.</li>
+        <li>O algoritmo KMP constrói duas tabelas antes de iniciar a busca — uma tabela de prefixos (LPS) e uma tabela de sufixos — e pode retroceder o ponteiro do texto quando ocorre uma discordância entre caracteres.</li>
+        <li>O algoritmo Boyer-Moore compara os caracteres da janela da direita para a esquerda e, no melhor caso, pode alcançar complexidade sublinear O(n/m).</li>
+      </ol>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q7" value="A"> A) V F V</label>
+        <label class="block"><input type="radio" name="q7" value="B"> B) F F V</label>
+        <label class="block"><input type="radio" name="q7" value="C"> C) V V F</label>
+        <label class="block"><input type="radio" name="q7" value="D"> D) F V V</label>
+        <label class="block"><input type="radio" name="q7" value="E"> E) V V V</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q8" data-type="combo" data-weight="1.0" data-correct="B">
+      <p class="font-bold mb-2">QUESTÃO 08 — Heaps (1,0 ponto, múltipla escolha por combinação V/F)</p>
+      <p class="mb-3">Considere um heap de máximo representado como array, usado para implementar uma fila de prioridades de chamados de suporte técnico. Avalie as afirmações abaixo:</p>
+      <ol class="list-decimal pl-6 mb-3">
+        <li>Como o heap de máximo é um caso particular de árvore binária de busca (BST), os dois filhos de um mesmo nó devem necessariamente estar ordenados entre si (o filho da esquerda menor que o da direita, por exemplo).</li>
+        <li>A operação MAX-HEAPIFY, aplicada a um nó cuja subárvore já satisfaz a propriedade de heap exceto possivelmente na raiz dessa subárvore, tem complexidade O(log n).</li>
+        <li>Construir um heap de máximo do zero a partir de um vetor desordenado (CONSTROI-HEAP-MAX), chamando MAX-HEAPIFY repetidamente de baixo para cima a partir da metade do vetor, tem complexidade total O(n log n), já que são feitas aproximadamente n/2 chamadas e cada uma custa O(log n).</li>
+      </ol>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q8" value="A"> A) V F V</label>
+        <label class="block"><input type="radio" name="q8" value="B"> B) F V F</label>
+        <label class="block"><input type="radio" name="q8" value="C"> C) V V V</label>
+        <label class="block"><input type="radio" name="q8" value="D"> D) F F F</label>
+        <label class="block"><input type="radio" name="q8" value="E"> E) V F F</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q9" data-type="essay" data-weight="1.5">
+      <p class="font-bold mb-2">QUESTÃO 09 — Busca Exaustiva (1,5 pontos, dissertativa curta)</p>
+      <p class="mb-3">Um pequeno comerciante tem 6 caixas com os seguintes pesos, em kg: {3, 7, 12, 19, 25, 31}. Ele quer saber se existe algum subconjunto dessas caixas cuja soma dos pesos seja exatamente 38 kg (para fechar um pacote de envio com esse peso exato).</p>
+      <p class="mb-3">a) Explique como a busca exaustiva resolveria esse problema com as 6 caixas, e quantas possibilidades ela precisaria examinar.<br>
+      b) Agora suponha que, em vez de 6 caixas, o comerciante tivesse 40 caixas. Explique por que a busca exaustiva pura se tornaria inviável nesse caso, e explique como a técnica de meet in the middle ajudaria a resolver o mesmo tipo de problema de forma mais rápida (ainda que continue sendo, no fundo, um algoritmo exponencial).</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        a) A busca exaustiva geraria todos os 2⁶ = 64 subconjuntos possíveis das 6 caixas (cada caixa está dentro ou fora do subconjunto) e, para cada um, somaria os pesos e verificaria se o total é 38. Por exemplo, o subconjunto {7, 12, 19} soma 38, então essa é uma resposta válida. Como n=6 é pequeno, 64 possibilidades são examinadas quase instantaneamente — complexidade O(2ⁿ) com n=6.<br><br>
+        b) Com 40 caixas, o número de subconjuntos seria 2⁴⁰ ≈ 1 trilhão, o que é inviável de enumerar um por um em tempo prático (mesmo a bilhões de operações por segundo, levaria muito tempo). A técnica de meet in the middle ataca isso dividindo as 40 caixas em duas metades de 20 caixas cada. Para cada metade, geram-se todos os 2²⁰ (~1 milhão) subconjuntos possíveis e suas somas — isso é factível. Ordena-se a lista de somas de uma das metades. Depois, para cada soma S da outra metade, procura-se por busca binária se existe, na lista ordenada da primeira metade, uma soma igual a (38 − S); se existir, a união dos dois subconjuntos é uma resposta. Isso troca o custo de O(2⁴⁰) por algo da ordem de O(2²⁰ · 20) = O(2^(n/2) · n), ou seja, O(√(2ⁿ)) em vez de O(2ⁿ) — uma melhoria enorme na prática, mesmo que a complexidade continue sendo exponencial (só que com o expoente cortado pela metade).
+      </div>
+    </div>
+
+    <div class="text-center pt-4">
+      <button type="button" id="submit-btn" class="bg-orange-600 text-white px-8 py-3 rounded font-bold hover:bg-orange-700">Entregar simulado</button>
+    </div>
+  </form>
+
+  <div id="result" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="text-2xl font-bold" id="score-line"></p>
+    <p class="text-sm text-neutral-600 mt-1">As explicações de cada questão foram reveladas acima. Releia as que você errou antes de seguir pro próximo tópico.</p>
+  </div>
+
+  <div id="log-section" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="font-bold mb-1">Registro de respostas</p>
+    <p class="text-sm text-neutral-600 mb-2">Copie esse texto e cole numa conversa comigo depois pra eu revisar onde você errou, ou salve a página (Cmd+S) pra manter isso gravado no próprio arquivo.</p>
+    <textarea id="log-text" readonly class="w-full border border-neutral-300 rounded p-2 h-72 font-mono text-xs bg-neutral-100"></textarea>
+    <div class="flex gap-3 mt-2">
+      <button type="button" id="copy-log-btn" class="bg-neutral-700 text-white px-4 py-2 rounded text-sm hover:bg-neutral-800">Copiar registro</button>
+      <button type="button" id="clear-log-btn" class="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700">Limpar respostas e recomeçar</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'aa-simulado-07-log';
+  var startBtn = document.getElementById('start-btn');
+  var preExam = document.getElementById('pre-exam');
+  var timerBar = document.getElementById('timer-bar');
+  var examForm = document.getElementById('exam-form');
+  var timerEl = document.getElementById('timer');
+  var submitBtn = document.getElementById('submit-btn');
+  var resultEl = document.getElementById('result');
+  var scoreLine = document.getElementById('score-line');
+  var logSection = document.getElementById('log-section');
+  var logText = document.getElementById('log-text');
+  var timerInterval = null;
+  var secondsLeft = 60 * 60;
+
+  function formatTime(s) {
+    var m = Math.floor(s / 60);
+    var sec = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function tick() {
+    secondsLeft -= 1;
+    timerEl.textContent = formatTime(Math.max(secondsLeft, 0));
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      grade();
+    }
+  }
+
+  startBtn.addEventListener('click', function() {
+    preExam.classList.add('hidden');
+    timerBar.classList.remove('hidden');
+    examForm.classList.remove('hidden');
+    timerInterval = setInterval(tick, 1000);
+  });
+
+  document.querySelectorAll('.reveal-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var ans = btn.parentElement.querySelector('.model-answer');
+      ans.classList.toggle('hidden');
+      btn.textContent = ans.classList.contains('hidden') ? 'Revelar modelo de resposta' : 'Esconder modelo de resposta';
+    });
+  });
+
+  submitBtn.addEventListener('click', function() {
+    if (timerInterval) clearInterval(timerInterval);
+    grade();
+  });
+
+  function grade() {
+    var total = 0;
+    var earned = 0;
+    var logLines = [];
+    logLines.push('=== Simulado 07 — Análise de Algoritmos ===');
+    logLines.push('Preenchido em: ' + new Date().toLocaleString('pt-BR'));
+    logLines.push('');
+
+    document.querySelectorAll('.question').forEach(function(q) {
+      var type = q.dataset.type;
+      var weight = parseFloat(q.dataset.weight);
+      var titulo = q.querySelector('p.font-bold').textContent.trim();
+      logLines.push('--- ' + titulo + ' ---');
+      total += weight;
+      var exp = q.querySelector('.explanation');
+
+      if (type === 'combo') {
+        var correct = q.dataset.correct;
+        var name = q.querySelector('input[type=radio]').name;
+        var selected = q.querySelector('input[name="' + name + '"]:checked');
+        var chosen = selected ? selected.value : '(em branco)';
+        var got = 0;
+        if (selected && selected.value === correct) {
+          got = weight;
+        }
+        earned += got;
+        logLines.push('Sua resposta: ' + chosen + ' | Gabarito: ' + correct + ' | ' + (got === weight ? 'CORRETO' : 'ERRADO') + ' (' + got.toFixed(2) + '/' + weight.toFixed(2) + ')');
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = (got === weight ? '<b class="text-green-700">Correto.</b> ' : '<b class="text-red-700">Incorreto.</b> ') +
+            'Combinação certa: <b>' + correct + '</b>. Pontos obtidos: ' + got.toFixed(2) + ' / ' + weight.toFixed(2) +
+            ' (questão de combinação zera inteira se a letra estiver errada).';
+        }
+      }
+
+      if (type === 'item') {
+        var items = q.querySelectorAll('.item');
+        var perItem = weight / items.length;
+        var gotQ = 0;
+        var lines = [];
+        items.forEach(function(item, idx) {
+          var correct = item.dataset.correct;
+          var itemName = item.querySelector('input[type=radio]').name;
+          var selected = item.querySelector('input[name="' + itemName + '"]:checked');
+          var chosen = selected ? selected.value : '(em branco)';
+          var ok = selected && selected.value === correct;
+          if (ok) gotQ += perItem;
+          lines.push('Item ' + (idx + 1) + ': gabarito <b>' + correct + '</b> — ' +
+            (ok ? '<span class="text-green-700">certo</span>' : '<span class="text-red-700">errado ou em branco</span>') +
+            ' (' + (ok ? perItem.toFixed(2) : '0.00') + ' / ' + perItem.toFixed(2) + ')');
+          logLines.push('Item ' + (idx + 1) + ': sua resposta = ' + chosen + ' | gabarito = ' + correct + ' | ' + (ok ? 'OK' : 'ERRADO'));
+        });
+        earned += gotQ;
+        logLines.push('Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2));
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = lines.join('<br>') + '<br><b>Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2) + '</b> (cada item é independente, não zera os outros).';
+        }
+      }
+
+      if (type === 'essay') {
+        var textarea = q.querySelector('textarea');
+        var resposta = textarea ? textarea.value.trim() : '';
+        logLines.push('Sua resposta (dissertativa, sem correção automática):');
+        logLines.push(resposta.length ? resposta : '(em branco)');
+        total -= weight;
+      }
+
+      logLines.push('');
+    });
+
+    resultEl.classList.remove('hidden');
+    scoreLine.textContent = 'Nota nas questões objetivas: ' + earned.toFixed(2) + ' / ' + total.toFixed(2) +
+      ' (as dissertativas não entram nessa soma — compare sua resposta com o modelo revelado em cada uma).';
+    resultEl.scrollIntoView({ behavior: 'smooth' });
+
+    logLines.push('=== Nota nas questões objetivas: ' + earned.toFixed(2) + ' / ' + total.toFixed(2) + ' ===');
+    var fullLog = logLines.join('\n');
+    logText.value = fullLog;
+    logSection.classList.remove('hidden');
+    try { localStorage.setItem(STORAGE_KEY, fullLog); } catch (e) {}
+  }
+
+  document.getElementById('copy-log-btn').addEventListener('click', function() {
+    function fallbackCopy() {
+      logText.focus();
+      logText.select();
+      try {
+        document.execCommand('copy');
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      } catch (e) {
+        alert('Não consegui copiar automaticamente — o texto já está selecionado, use Cmd+C.');
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(logText.value).then(function() {
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      }).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  document.getElementById('clear-log-btn').addEventListener('click', function() {
+    if (!confirm('Isso vai limpar todas as respostas marcadas, os textos escritos e o registro salvo. Continuar?')) return;
+    document.querySelectorAll('#exam-form input[type=radio]').forEach(function(r) { r.checked = false; });
+    document.querySelectorAll('#exam-form textarea').forEach(function(t) { t.value = ''; });
+    document.querySelectorAll('.model-answer').forEach(function(m) { m.classList.add('hidden'); });
+    document.querySelectorAll('.reveal-btn').forEach(function(b) { b.textContent = 'Revelar modelo de resposta'; });
+    document.querySelectorAll('.explanation').forEach(function(e) { e.classList.add('hidden'); e.innerHTML = ''; });
+    logText.value = '';
+    logSection.classList.add('hidden');
+    resultEl.classList.add('hidden');
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    clearInterval(timerInterval);
+    secondsLeft = 60 * 60;
+    timerEl.textContent = formatTime(secondsLeft);
+    examForm.classList.add('hidden');
+    timerBar.classList.add('hidden');
+    preExam.classList.remove('hidden');
+  });
+
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      logText.value = saved;
+      logSection.classList.remove('hidden');
+    }
+  } catch (e) {}
+})();
+</script>
+
+</body>
+</html>

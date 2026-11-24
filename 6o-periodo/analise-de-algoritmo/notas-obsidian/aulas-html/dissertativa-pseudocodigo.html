@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Dissertativa sobre pseudocódigo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+  @keyframes pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+  .pop { animation: pop .3s ease-out; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .shake { animation: shake .25s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-56 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-1">Análise de Algoritmos</p><p class="text-xs text-neutral-600 mb-3">AV2 · Busca, Gulosos e PD</p>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Início</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mapa da AV2</a>
+  <a href="comparacao-tecnicas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Comparação: bruta x guloso x PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Busca Exaustiva</p>
+  <a href="conceito-busca-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é busca exaustiva</a>
+  <a href="conceito-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (2ⁿ)</a>
+  <a href="conceito-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (n!)</a>
+  <a href="conceito-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking: N rainhas</a>
+  <a href="conceito-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda da árvore</a>
+  <a href="conceito-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 16 — Algoritmos Gulosos</p>
+  <a href="conceito-guloso-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é um guloso</a>
+  <a href="conceito-guloso-funcao-objetivo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Função de objetivo (palestras)</a>
+  <a href="conceito-guloso-troca.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova por troca</a>
+  <a href="conceito-guloso-caminhao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Caminhão elétrico (atividade 2)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 17 — Programação Dinâmica</p>
+  <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
+  <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
+  <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
+  <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados de Busca Exaustiva</p>
+  <a href="simulado-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (GEN)</a>
+  <a href="simulado-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (PERM)</a>
+  <a href="simulado-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking (N rainhas)</a>
+  <a href="simulado-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda</a>
+  <a href="simulado-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <a href="simulado-busca-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (todos os conceitos)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados grandes · AV2</p>
+  <a href="simulado-guloso.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Algoritmos Gulosos</a>
+  <a href="simulado-pd.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Programação Dinâmica</a>
+  <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo: Busca + Guloso + PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino e prova</p>
+  <a href="dissertativa-pseudocodigo.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Dissertativa sobre pseudocódigo</a>
+  <a href="treino-vf-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: V/F da AV2</a>
+  <a href="simulado-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado AV2 (do professor)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado B (mochila, guloso)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado C (troco, backtracking)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado D (palestras)</a>
+  <a href="simulado-av2-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado E (subconjuntos, Fibonacci)</a>
+  <a href="cheatsheet-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet AV2</a>
+</nav>
+
+<div class="ml-56">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState, useMemo, useEffect } = React;
+
+function Tx({ s }) {
+  const partes = s.split(/(\$[^$]+\$)/);
+  return (
+    <React.Fragment>
+      {partes.map((p, i) => {
+        if (p.length > 1 && p[0] === "$" && p[p.length - 1] === "$") {
+          const tex = p.slice(1, -1).replace(/‹/g, "{").replace(/›/g, "}").replace(/@(\w+)/g, "\\$1");
+          return <span key={i} dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { throwOnError: false }) }} />;
+        }
+        return p;
+      })}
+    </React.Fragment>
+  );
+}
+if (!React.__mathPatch) {
+  const _ce = React.createElement;
+  React.createElement = function (type, props, ...children) {
+    const novos = children.map(ch => (typeof ch === "string" && ch.indexOf("$") >= 0) ? _ce(Tx, { s: ch }) : ch);
+    return _ce(type, props, ...novos);
+  };
+  React.__mathPatch = true;
+}
+
+const CORES = {
+  formula:   { c: "border-amber-500 bg-amber-50",    r: "Fórmula" },
+  pegadinha: { c: "border-red-500 bg-red-50",        r: "Pegadinha" },
+  def:       { c: "border-emerald-500 bg-emerald-50", r: "Definição" },
+  conexao:   { c: "border-blue-500 bg-blue-50",      r: "Conexão" },
+};
+
+function Callout({ t, children }) {
+  const m = CORES[t];
+  return (
+    <div className={"border-l-4 p-3 rounded text-sm my-3 " + m.c}>
+      <b>{m.r}:</b> {children}
+    </div>
+  );
+}
+
+function Code({ children }) {
+  return <pre className="bg-neutral-900 text-neutral-100 text-xs rounded-lg p-3 my-3 overflow-x-auto leading-relaxed">{children}</pre>;
+}
+
+function Box({ children, className }) {
+  return <div className={"border border-neutral-300 rounded-lg bg-neutral-50 p-4 my-3 " + (className || "")}>{children}</div>;
+}
+
+function Btn({ onClick, children, on, disabled }) {
+  return (
+    <button onClick={onClick} disabled={disabled}
+      className={"px-3 py-1.5 rounded text-sm font-semibold mr-2 mb-1 disabled:opacity-40 " + (on ? "bg-indigo-700 text-white" : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300")}>
+      {children}
+    </button>
+  );
+}
+
+function Quiz({ q, opts, ok, why, onAnswer }) {
+  const [sel, setSel] = useState(null);
+  const escolher = (i) => {
+    if (sel !== null) return;
+    setSel(i);
+    if (onAnswer) onAnswer(i === ok);
+  };
+  return (
+    <div className="my-4">
+      <p className="font-semibold mb-2">{q}</p>
+      {opts.map((o, i) => {
+        let cls = "bg-white border-neutral-300 hover:bg-neutral-100";
+        if (sel !== null && i === ok) cls = "bg-emerald-100 border-emerald-500";
+        else if (sel === i) cls = "bg-red-100 border-red-500";
+        return (
+          <button key={i} onClick={() => escolher(i)}
+            className={"block w-full text-left border rounded px-3 py-2 mb-1.5 text-sm " + cls}>
+            {o}
+          </button>
+        );
+      })}
+      {sel !== null && (
+        <div className={"text-sm p-3 rounded mt-2 fadein " + (sel === ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900")}>
+          <b>{sel === ok ? "Certo. " : "Errado. "}</b>{why}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300">← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button onClick={() => setStep(s => Math.min(total - 1, s + 1))} disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800">Próximo →</button>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+  if (PAGE.custom) {
+    const Custom = PAGE.custom;
+    return <Custom />;
+  }
+  const steps = PAGE.steps;
+  return (
+    <div className="max-w-7xl mx-auto px-8 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{PAGE.title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{PAGE.sub}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+
+function fmt(n) {
+  if (typeof n === "bigint") return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return Math.round(n).toLocaleString("pt-BR");
+}
+
+
+const PAGE = {
+  title: "Como responder a dissertativa sobre pseudocódigo",
+  sub: "AV2 em sala (30/11) · o professor entrega um algoritmo e pergunta sobre ele",
+  steps: [
+    { title: "O que mudou", body: (
+      <div>
+        <p className="mb-2">Aviso do professor: a AV2 será <b>em sala</b>, em <b>um único encontro (30/11)</b> com a Mini Prova combinada. A questão que seria de programação virou uma <b>dissertativa</b>: ele dá um algoritmo em pseudocódigo e você responde perguntas sobre ele.</p>
+        <Callout t="def">em vez de escrever código, você precisa <b>ler, classificar e analisar</b> um pseudocódigo: o que resolve, qual técnica, se está correto e quanto custa.</Callout>
+        <Callout t="conexao">o resto da prova segue como no simulado: questões V/F de combinação e V/F item a item sobre Busca Exaustiva, Gulosos e PD.</Callout>
+      </div>) },
+    { title: "O roteiro de 5 perguntas", body: (
+      <div>
+        <ol className="list-decimal ml-6 text-sm mb-2">
+          <li><b>O que resolve?</b> Entrada, saída e o significado das variáveis e da tabela.</li>
+          <li><b>Qual técnica?</b> Busca exaustiva (subconjuntos, permutações, backtracking), gulosa ou PD. Se PD: memoização (top-down, recursiva) ou tabular (bottom-up, iterativa).</li>
+          <li><b>Está correto?</b> Guloso: qual função de objetivo e se há contraexemplo. Backtracking: a poda descarta solução válida? PD: o laço e a recorrência estão certos?</li>
+          <li><b>Quanto custa?</b> Tempo e espaço, com a justificativa (laços aninhados, $2^‹n›$ folhas, n·t células).</li>
+          <li><b>Exemplo.</b> Rode o algoritmo numa entrada pequena (ou dê o contraexemplo com números). Isso prova que você entendeu.</li>
+        </ol>
+        <Callout t="pegadinha">não basta dizer "é PD". Diga <b>qual estilo</b> e <b>por quê</b>. Não basta dizer "está errado": mostre a entrada em que falha.</Callout>
+      </div>) },
+    { title: "Pistas para identificar a técnica", body: (
+      <div>
+        <table className="w-full text-sm border border-neutral-300 mb-2">
+          <thead className="bg-neutral-100"><tr><th className="p-2 text-left">Se o pseudocódigo tem…</th><th className="p-2 text-left">É provavelmente…</th></tr></thead>
+          <tbody>
+            <tr className="border-t"><td className="p-2">PUSH, chamada recursiva, POP</td><td className="p-2">backtracking / geração de subconjuntos</td></tr>
+            <tr className="border-t"><td className="p-2">vetor p marcando usados, laço for i = 1 to n com continue</td><td className="p-2">permutações</td></tr>
+            <tr className="border-t"><td className="p-2">if soma + x &gt; alvo: break / continue</td><td className="p-2">poda (verifique se é válida)</td></tr>
+            <tr className="border-t"><td className="p-2">ORDENA + um único laço escolhendo e nunca desfazendo</td><td className="p-2">guloso (qual função de objetivo?)</td></tr>
+            <tr className="border-t"><td className="p-2">tabela/arranjo preenchido por laços, d[w] = max(…)</td><td className="p-2">PD tabular</td></tr>
+            <tr className="border-t"><td className="p-2">dicionário m, "se n ∈ m devolve m[n]"</td><td className="p-2">PD com memoização</td></tr>
+          </tbody>
+        </table>
+      </div>) },
+    { title: "Exemplo resolvido", body: (
+      <div>
+        <Code>{`SOMA-SUBCONJUNTO(S, n, t)
+  seja p[0..t] um novo arranjo, todo FALSO
+  p[0] = VERDADEIRO
+  for i = 1 to n
+    for x = t downto S[i]
+      if p[x − S[i]]
+        p[x] = VERDADEIRO
+  return p[t]`}</Code>
+        <ol className="list-decimal ml-6 text-sm mb-2">
+          <li><b>Resolve:</b> existe subconjunto de S com soma exatamente t; p[x] = "dá para formar x".</li>
+          <li><b>Técnica:</b> PD tabular (iterativa, menores somas primeiro), recorrência p[x] = p[x] OU p[x − S[i]].</li>
+          <li><b>Correção:</b> laço decrescente, então p[x − S[i]] ainda é da rodada anterior e cada item entra uma vez.</li>
+          <li><b>Custo:</b> dois laços, n · t; espaço $O(t)$. A busca exaustiva seria $O(2^‹n›)$.</li>
+          <li><b>Exemplo:</b> S = {"{3, 4, 5}"}, t = 9: p[9] = V com 4 + 5.</li>
+        </ol>
+        <Callout t="conexao">os simulados B a E têm este tipo de questão, com resposta modelo e rubrica para você se corrigir.</Callout>
+      </div>) },
+    { title: "Teste rápido", body: (
+      <div>
+        <Quiz q="Um pseudocódigo tem um dicionário m e começa com 'if n ∈ m, devolve m[n]'. Que estilo é esse?"
+          opts={["PD tabular (bottom-up)", "PD com memoização (top-down)", "Guloso", "Backtracking sem poda"]} ok={1}
+          why="Consultar o resultado salvo antes de calcular, de forma recursiva, é a memoização." />
+        <Quiz q="Um algoritmo ordena as palestras por início e escolhe sempre a próxima compatível. Qual é o problema?"
+          opts={["Nenhum, é o guloso correto", "A função de objetivo 'começa mais cedo' falha; o correto é ordenar por término", "Deveria usar PD", "A complexidade é $O(2^‹n›)$"]} ok={1}
+          why="Contraexemplo: A[1,20] bloqueia B[2,3], C[4,5] e D[6,7]." />
+        <Quiz q="Ao justificar a complexidade de um algoritmo em PD tabular com dois laços aninhados, o que você escreve?"
+          opts={["$O(2^‹n›)$, porque é exaustivo", "O produto dos limites dos laços, por exemplo $O(n @cdot t)$", "$O(@log n)$", "Sempre $O(n)$"]} ok={1}
+          why="Cada célula da tabela é calculada uma vez, com custo constante." />
+      </div>) },
+  ],
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

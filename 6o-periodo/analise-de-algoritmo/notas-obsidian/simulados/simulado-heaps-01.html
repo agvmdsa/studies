@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado Heaps — Análise de Algoritmos</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'] }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  pre { white-space: pre-wrap; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-44 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3">Simulados</p>
+  <a href="simulado-01-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 01</a>
+  <a href="simulado-02-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 02</a>
+  <a href="simulado-03-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 03</a>
+  <a href="simulado-04-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 04</a>
+  <a href="simulado-05-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 05</a>
+  <a href="simulado-06-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 06</a>
+  <a href="simulado-07-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 07</a>
+  <a href="simulado-08-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 08</a>
+  <a href="simulado-09-todos-topicos.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Simulado 09</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-heaps-01.html" class="block px-2 py-1.5 rounded mb-1 bg-orange-600 text-white">Só Heaps</a>
+  <a href="simulado-heaps-02.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Heaps: Construir/Extrair/Inserir</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-teorema-mestre-01.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Teorema Mestre 1</a>
+  <a href="simulado-teorema-mestre-02.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Teorema Mestre 2</a>
+  <a href="simulado-teorema-mestre-03.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Teorema Mestre 3</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-teorema-mestre-codigo-01.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">TM: Ler Código 1</a>
+  <a href="simulado-teorema-mestre-codigo-02.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">TM: Ler Código 2</a>
+  <div class="border-t border-neutral-700 my-2"></div>
+  <a href="simulado-analitico-01.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Cenários Analíticos</a>
+</nav>
+
+<div class="ml-44">
+<div class="max-w-3xl mx-auto px-6 py-10">
+
+  <table class="w-full border border-neutral-400 text-sm mb-6">
+    <tr class="bg-neutral-200">
+      <td class="border border-neutral-400 px-2 py-1 font-bold" colspan="2">AVALIAÇÃO — SIMULADO FOCADO EM HEAPS</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>DISCIPLINA:</b> Análise de Algoritmos</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>PERÍODO:</b> 6</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>PROFESSOR(A):</b> Rafael Ribeiro</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>FOCO:</b> só Heaps — treino de execução, não de reconhecimento</td>
+    </tr>
+  </table>
+
+  <div class="text-sm mb-6 space-y-1">
+    <p class="font-bold">Atenção:</p>
+    <ul class="list-disc pl-6">
+      <li>Nota máxima: <b>10,0 pontos</b>. Duração: <b>30 minutos</b> (mais curto de propósito — é treino de velocidade de execução, não de conteúdo novo).</li>
+      <li>Metade das questões são dissertativas pedindo pra você <b>rastrear a operação passo a passo</b> (igual fizemos juntos) — não só reconhecer a resposta certa.</li>
+      <li>Combinação V/F: acertar a letra errada <b>zera a questão inteira</b>. V/F item a item: cada afirmação vale sua fração do ponto, independente.</li>
+      <li>Sem consulta. Sem IA.</li>
+    </ul>
+  </div>
+
+  <div id="pre-exam" class="mb-8 text-center">
+    <button id="start-btn" class="bg-orange-600 text-white px-6 py-2 rounded font-bold hover:bg-orange-700">Começar simulado (30 min)</button>
+  </div>
+
+  <div id="timer-bar" class="hidden sticky top-0 bg-neutral-50 border-b border-neutral-300 py-2 mb-6 flex justify-between items-center z-10">
+    <span class="font-mono text-lg" id="timer">30:00</span>
+    <span class="text-sm text-neutral-500">Nota atual não é exibida até você entregar</span>
+  </div>
+
+  <form id="exam-form" class="hidden space-y-10">
+
+    <!-- Q1 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q1" data-type="item" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 01 — Propriedade do Heap (1,0 ponto, V/F item a item, 0,5 cada)</p>
+      <div class="item" data-correct="F">
+        <p>1) Um heap de máximo é um caso especial de árvore binária de busca (BST), então é possível buscar um valor arbitrário nele em O(log n).</p>
+        <label><input type="radio" name="q1-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-1" value="F"> F</label>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>2) Em um heap de máximo, para qualquer nó i que não seja a raiz, vale A[pai(i)] ≥ A[i].</p>
+        <label><input type="radio" name="q1-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-2" value="F"> F</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q2" data-type="combo" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 02 — Representação em array (1,0 ponto, múltipla escolha por combinação V/F)</p>
+      <p class="mb-2">Considere um heap representado como array com índice começando em 1:</p>
+      <ol class="list-decimal pl-6 mb-3">
+        <li>O filho esquerdo de um nó no índice i está no índice 2i.</li>
+        <li>O filho direito de um nó no índice i está no índice 2i+1.</li>
+        <li>O pai de um nó no índice i está no índice i-1.</li>
+      </ol>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q2" value="A"> A) V V F</label>
+        <label class="block"><input type="radio" name="q2" value="B"> B) V F F</label>
+        <label class="block"><input type="radio" name="q2" value="C"> C) F V V</label>
+        <label class="block"><input type="radio" name="q2" value="D"> D) V V V</label>
+        <label class="block"><input type="radio" name="q2" value="E"> E) F F F</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q3" data-type="essay" data-weight="1.5">
+      <p class="font-bold mb-2">QUESTÃO 03 — CONSTROI-HEAP-MAX na mão (1,5 pontos, dissertativa)</p>
+      <p class="mb-3">Dado o vetor desordenado <code>A = [5, 17, 10, 3, 12, 8, 20]</code> (7 elementos), execute CONSTROI-HEAP-MAX passo a passo: mostre, pra cada valor de <code>i</code> de ⌊7/2⌋=3 até 1, qual comparação foi feita, se houve troca, e o estado do array depois de cada troca. Dê o array final.</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        <pre class="font-mono text-xs bg-white p-3 rounded border border-neutral-300 mb-2">Array inicial: [5, 17, 10, 3, 12, 8, 20]
+
+        5
+      /   \
+    17      10
+   /  \    /  \
+  3   12  8    20
+
+i=3: compara 10 com filhos {8, 20} → maior é 20 → troca
+
+        5
+      /   \
+    17      20
+   /  \    /  \
+  3   12  8    10
+
+i=2: compara 17 com filhos {3, 12} → 17 já é o maior → nenhuma troca
+
+i=1: compara 5 com filhos {17, 20} → maior é 20 → troca
+
+        20
+      /   \
+    17      5
+   /  \    /  \
+  3   12  8    10
+
+   continua descendo o 5: compara com filhos {8, 10} → maior é 10 → troca
+
+        20
+      /   \
+    17      10
+   /  \    /  \
+  3   12  8    5</pre>
+        <b>Array final: [20, 17, 10, 3, 12, 8, 5]</b> — confira na árvore: toda raiz é ≥ seus filhos.
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q4" data-type="essay" data-weight="1.5">
+      <p class="font-bold mb-2">QUESTÃO 04 — HEAP-EXTRAI-MAXIMO na mão (1,5 pontos, dissertativa)</p>
+      <p class="mb-3">Partindo do heap válido <code>A = [20, 17, 10, 3, 12, 8, 5]</code> (tamanho 7), execute HEAP-EXTRAI-MAXIMO passo a passo: qual valor é retornado, o que acontece com o array antes de chamar MAX-HEAPIFY, e como o MAX-HEAPIFY restaura a propriedade (mostre as comparações e trocas). Dê o array final e o valor retornado.</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        <pre class="font-mono text-xs bg-white p-3 rounded border border-neutral-300 mb-2">Heap inicial (tamanho 7):
+
+        20
+      /    \
+    17       10
+   /  \     /  \
+  3   12   8    5
+
+1. max = 20 (a raiz) — é isso que a operação retorna.
+2. Move o último elemento (5) para a raiz, tamanho vira 6:
+
+        5
+      /    \
+    17       10
+   /  \     /
+  3   12   8
+
+3. MAX-HEAPIFY na raiz: compara 5 com filhos {17, 10} → maior é 17 → troca
+
+        17
+      /    \
+     5       10
+   /  \     /
+  3   12   8
+
+4. continua descendo o 5: compara com filhos {3, 12} → maior é 12 → troca
+
+        17
+      /    \
+    12       10
+   /  \     /
+  3    5   8
+
+   (posição do 5 não tem filhos — tamanho é 6 — para aqui)</pre>
+        <b>Array final: [17, 12, 10, 3, 5, 8] (tamanho 6). Valor retornado: 20.</b>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q5" data-type="essay" data-weight="1.5">
+      <p class="font-bold mb-2">QUESTÃO 05 — HEAP-MAXIMO-INSERE na mão (1,5 pontos, dissertativa)</p>
+      <p class="mb-3">Partindo do heap válido <code>A = [17, 12, 10, 3, 5, 8]</code> (tamanho 6), execute a inserção do valor <code>16</code>: onde ele é colocado inicialmente, e como o DESLOCA-PARA-CIMA (bubble up) o move até a posição correta (mostre as comparações com o pai e as trocas). Dê o array final.</p>
+      <textarea class="w-full border border-neutral-300 rounded p-2 h-32" placeholder="Escreva sua resposta aqui..."></textarea>
+      <button type="button" class="reveal-btn mt-2 text-sm text-orange-700 underline">Revelar modelo de resposta</button>
+      <div class="model-answer hidden mt-2 text-sm bg-neutral-100 p-3 rounded">
+        <pre class="font-mono text-xs bg-white p-3 rounded border border-neutral-300 mb-2">Heap inicial (tamanho 6):
+
+        17
+      /    \
+    12       10
+   /  \     /
+  3    5   8
+
+1. Coloca 16 na última posição (tamanho vira 7):
+
+        17
+      /    \
+    12       10
+   /  \     /  \
+  3    5   8    16
+
+2. DESLOCA-PARA-CIMA: compara 16 com o pai (10) → 16&gt;10 → troca
+
+        17
+      /    \
+    12       16
+   /  \     /  \
+  3    5   8    10
+
+3. continua subindo: compara 16 com o novo pai (17) → 16&lt;17 → PARA (já está no lugar certo)</pre>
+        <b>Array final: [17, 12, 16, 3, 5, 8, 10]</b>.
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q6" data-type="combo" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 06 — HeapSort (1,0 ponto, múltipla escolha por combinação V/F)</p>
+      <ol class="list-decimal pl-6 mb-3">
+        <li>HeapSort usa um heap de mínimo pra produzir a ordem crescente.</li>
+        <li>HeapSort não é um algoritmo de ordenação estável.</li>
+        <li>A complexidade total do HeapSort, somando a construção do heap e todas as extrações, é O(n log n).</li>
+      </ol>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q6" value="A"> A) F V V</label>
+        <label class="block"><input type="radio" name="q6" value="B"> B) V V V</label>
+        <label class="block"><input type="radio" name="q6" value="C"> C) F F V</label>
+        <label class="block"><input type="radio" name="q6" value="D"> D) V F F</label>
+        <label class="block"><input type="radio" name="q6" value="E"> E) F V F</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q7" data-type="combo" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 07 — Mecânica do MAX-HEAPIFY (1,0 ponto, múltipla escolha por combinação V/F)</p>
+      <ol class="list-decimal pl-6 mb-3">
+        <li>MAX-HEAPIFY(A, i) pressupõe que as subárvores enraizadas nos filhos de i já sejam heaps de máximo válidos.</li>
+        <li>MAX-HEAPIFY sempre percorre todos os n elementos do array, independente de qual índice i é passado.</li>
+        <li>Depois de fazer uma troca, MAX-HEAPIFY chama a si mesmo recursivamente na posição do filho pra onde o elemento antigo foi movido.</li>
+      </ol>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q7" value="A"> A) V F V</label>
+        <label class="block"><input type="radio" name="q7" value="B"> B) V V V</label>
+        <label class="block"><input type="radio" name="q7" value="C"> C) F F V</label>
+        <label class="block"><input type="radio" name="q7" value="D"> D) F V F</label>
+        <label class="block"><input type="radio" name="q7" value="E"> E) V V F</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q8" data-type="item" data-weight="1.5">
+      <p class="font-bold mb-2">QUESTÃO 08 — Heap de mínimo (1,5 pontos, V/F item a item, 0,5 cada)</p>
+      <div class="item" data-correct="V">
+        <p>1) Em um heap de mínimo, a raiz contém sempre o menor elemento do conjunto.</p>
+        <label><input type="radio" name="q8-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q8-1" value="F"> F</label>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>2) O heap de mínimo é usado tipicamente pra implementar HeapSort em ordem crescente, enquanto o heap de máximo serve pra fila de prioridade.</p>
+        <label><input type="radio" name="q8-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q8-2" value="F"> F</label>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>3) Um heap de mínimo satisfaz A[pai(i)] ≤ A[i] para todo nó i que não seja a raiz.</p>
+        <label><input type="radio" name="q8-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q8-3" value="F"> F</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <div class="text-center pt-4">
+      <button type="button" id="submit-btn" class="bg-orange-600 text-white px-8 py-3 rounded font-bold hover:bg-orange-700">Entregar simulado</button>
+    </div>
+  </form>
+
+  <div id="result" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="text-2xl font-bold" id="score-line"></p>
+    <p class="text-sm text-neutral-600 mt-1">As explicações de cada questão foram reveladas acima. Releia as que você errou antes de seguir pro próximo tópico.</p>
+  </div>
+
+  <div id="log-section" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="font-bold mb-1">Registro de respostas</p>
+    <p class="text-sm text-neutral-600 mb-2">Copie esse texto e cole numa conversa comigo depois pra eu revisar onde você errou, ou salve a página (Cmd+S) pra manter isso gravado no próprio arquivo.</p>
+    <textarea id="log-text" readonly class="w-full border border-neutral-300 rounded p-2 h-72 font-mono text-xs bg-neutral-100"></textarea>
+    <div class="flex gap-3 mt-2">
+      <button type="button" id="copy-log-btn" class="bg-neutral-700 text-white px-4 py-2 rounded text-sm hover:bg-neutral-800">Copiar registro</button>
+      <button type="button" id="clear-log-btn" class="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700">Limpar respostas e recomeçar</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'aa-simulado-heaps-01-log';
+  var startBtn = document.getElementById('start-btn');
+  var preExam = document.getElementById('pre-exam');
+  var timerBar = document.getElementById('timer-bar');
+  var examForm = document.getElementById('exam-form');
+  var timerEl = document.getElementById('timer');
+  var submitBtn = document.getElementById('submit-btn');
+  var resultEl = document.getElementById('result');
+  var scoreLine = document.getElementById('score-line');
+  var logSection = document.getElementById('log-section');
+  var logText = document.getElementById('log-text');
+  var timerInterval = null;
+  var secondsLeft = 30 * 60;
+
+  function formatTime(s) {
+    var m = Math.floor(s / 60);
+    var sec = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function tick() {
+    secondsLeft -= 1;
+    timerEl.textContent = formatTime(Math.max(secondsLeft, 0));
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      grade();
+    }
+  }
+
+  startBtn.addEventListener('click', function() {
+    preExam.classList.add('hidden');
+    timerBar.classList.remove('hidden');
+    examForm.classList.remove('hidden');
+    timerInterval = setInterval(tick, 1000);
+  });
+
+  document.querySelectorAll('.reveal-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var ans = btn.parentElement.querySelector('.model-answer');
+      ans.classList.toggle('hidden');
+      btn.textContent = ans.classList.contains('hidden') ? 'Revelar modelo de resposta' : 'Esconder modelo de resposta';
+    });
+  });
+
+  submitBtn.addEventListener('click', function() {
+    if (timerInterval) clearInterval(timerInterval);
+    grade();
+  });
+
+  function grade() {
+    var total = 0;
+    var earned = 0;
+    var logLines = [];
+    logLines.push('=== Simulado Heaps 01 — Análise de Algoritmos ===');
+    logLines.push('Preenchido em: ' + new Date().toLocaleString('pt-BR'));
+    logLines.push('');
+
+    document.querySelectorAll('.question').forEach(function(q) {
+      var type = q.dataset.type;
+      var weight = parseFloat(q.dataset.weight);
+      var titulo = q.querySelector('p.font-bold').textContent.trim();
+      logLines.push('--- ' + titulo + ' ---');
+      total += weight;
+      var exp = q.querySelector('.explanation');
+
+      if (type === 'combo') {
+        var correct = q.dataset.correct;
+        var name = q.querySelector('input[type=radio]').name;
+        var selected = q.querySelector('input[name="' + name + '"]:checked');
+        var chosen = selected ? selected.value : '(em branco)';
+        var got = 0;
+        if (selected && selected.value === correct) {
+          got = weight;
+        }
+        earned += got;
+        logLines.push('Sua resposta: ' + chosen + ' | Gabarito: ' + correct + ' | ' + (got === weight ? 'CORRETO' : 'ERRADO') + ' (' + got.toFixed(2) + '/' + weight.toFixed(2) + ')');
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = (got === weight ? '<b class="text-green-700">Correto.</b> ' : '<b class="text-red-700">Incorreto.</b> ') +
+            'Combinação certa: <b>' + correct + '</b>. Pontos obtidos: ' + got.toFixed(2) + ' / ' + weight.toFixed(2) +
+            ' (questão de combinação zera inteira se a letra estiver errada).';
+        }
+      }
+
+      if (type === 'item') {
+        var items = q.querySelectorAll('.item');
+        var perItem = weight / items.length;
+        var gotQ = 0;
+        var lines = [];
+        items.forEach(function(item, idx) {
+          var correct = item.dataset.correct;
+          var itemName = item.querySelector('input[type=radio]').name;
+          var selected = item.querySelector('input[name="' + itemName + '"]:checked');
+          var chosen = selected ? selected.value : '(em branco)';
+          var ok = selected && selected.value === correct;
+          if (ok) gotQ += perItem;
+          lines.push('Item ' + (idx + 1) + ': gabarito <b>' + correct + '</b> — ' +
+            (ok ? '<span class="text-green-700">certo</span>' : '<span class="text-red-700">errado ou em branco</span>') +
+            ' (' + (ok ? perItem.toFixed(2) : '0.00') + ' / ' + perItem.toFixed(2) + ')');
+          logLines.push('Item ' + (idx + 1) + ': sua resposta = ' + chosen + ' | gabarito = ' + correct + ' | ' + (ok ? 'OK' : 'ERRADO'));
+        });
+        earned += gotQ;
+        logLines.push('Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2));
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = lines.join('<br>') + '<br><b>Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2) + '</b> (cada item é independente, não zera os outros).';
+        }
+      }
+
+      if (type === 'essay') {
+        var textarea = q.querySelector('textarea');
+        var resposta = textarea ? textarea.value.trim() : '';
+        logLines.push('Sua resposta (dissertativa, sem correção automática):');
+        logLines.push(resposta.length ? resposta : '(em branco)');
+        total -= weight;
+      }
+
+      logLines.push('');
+    });
+
+    resultEl.classList.remove('hidden');
+    scoreLine.textContent = 'Nota nas questões objetivas: ' + earned.toFixed(2) + ' / ' + total.toFixed(2) +
+      ' (as dissertativas não entram nessa soma — compare sua resposta com o modelo revelado em cada uma).';
+    resultEl.scrollIntoView({ behavior: 'smooth' });
+
+    logLines.push('=== Nota nas questões objetivas: ' + earned.toFixed(2) + ' / ' + total.toFixed(2) + ' ===');
+    var fullLog = logLines.join('\n');
+    logText.value = fullLog;
+    logSection.classList.remove('hidden');
+    try { localStorage.setItem(STORAGE_KEY, fullLog); } catch (e) {}
+  }
+
+  document.getElementById('copy-log-btn').addEventListener('click', function() {
+    function fallbackCopy() {
+      logText.focus();
+      logText.select();
+      try {
+        document.execCommand('copy');
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      } catch (e) {
+        alert('Não consegui copiar automaticamente — o texto já está selecionado, use Cmd+C.');
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(logText.value).then(function() {
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      }).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  document.getElementById('clear-log-btn').addEventListener('click', function() {
+    if (!confirm('Isso vai limpar todas as respostas marcadas, os textos escritos e o registro salvo. Continuar?')) return;
+    document.querySelectorAll('#exam-form input[type=radio]').forEach(function(r) { r.checked = false; });
+    document.querySelectorAll('#exam-form textarea').forEach(function(t) { t.value = ''; });
+    document.querySelectorAll('.model-answer').forEach(function(m) { m.classList.add('hidden'); });
+    document.querySelectorAll('.reveal-btn').forEach(function(b) { b.textContent = 'Revelar modelo de resposta'; });
+    document.querySelectorAll('.explanation').forEach(function(e) { e.classList.add('hidden'); e.innerHTML = ''; });
+    logText.value = '';
+    logSection.classList.add('hidden');
+    resultEl.classList.add('hidden');
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    clearInterval(timerInterval);
+    secondsLeft = 30 * 60;
+    timerEl.textContent = formatTime(secondsLeft);
+    examForm.classList.add('hidden');
+    timerBar.classList.add('hidden');
+    preExam.classList.remove('hidden');
+  });
+
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      logText.value = saved;
+      logSection.classList.remove('hidden');
+    }
+  } catch (e) {}
+})();
+</script>
+
+</body>
+</html>

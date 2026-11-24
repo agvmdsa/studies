@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado completo AV2</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+  @keyframes pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+  .pop { animation: pop .3s ease-out; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .shake { animation: shake .25s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-56 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-1">Análise de Algoritmos</p><p class="text-xs text-neutral-600 mb-3">AV2 · Busca, Gulosos e PD</p>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Início</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mapa da AV2</a>
+  <a href="comparacao-tecnicas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Comparação: bruta x guloso x PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Busca Exaustiva</p>
+  <a href="conceito-busca-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é busca exaustiva</a>
+  <a href="conceito-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (2ⁿ)</a>
+  <a href="conceito-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (n!)</a>
+  <a href="conceito-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking: N rainhas</a>
+  <a href="conceito-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda da árvore</a>
+  <a href="conceito-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 16 — Algoritmos Gulosos</p>
+  <a href="conceito-guloso-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é um guloso</a>
+  <a href="conceito-guloso-funcao-objetivo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Função de objetivo (palestras)</a>
+  <a href="conceito-guloso-troca.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova por troca</a>
+  <a href="conceito-guloso-caminhao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Caminhão elétrico (atividade 2)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 17 — Programação Dinâmica</p>
+  <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
+  <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
+  <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
+  <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados de Busca Exaustiva</p>
+  <a href="simulado-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (GEN)</a>
+  <a href="simulado-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (PERM)</a>
+  <a href="simulado-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking (N rainhas)</a>
+  <a href="simulado-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda</a>
+  <a href="simulado-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <a href="simulado-busca-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (todos os conceitos)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados grandes · AV2</p>
+  <a href="simulado-guloso.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Algoritmos Gulosos</a>
+  <a href="simulado-pd.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Programação Dinâmica</a>
+  <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Completo: Busca + Guloso + PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino e prova</p>
+  <a href="dissertativa-pseudocodigo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativa sobre pseudocódigo</a>
+  <a href="treino-vf-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: V/F da AV2</a>
+  <a href="simulado-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado AV2 (do professor)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado B (mochila, guloso)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado C (troco, backtracking)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado D (palestras)</a>
+  <a href="simulado-av2-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado E (subconjuntos, Fibonacci)</a>
+  <a href="cheatsheet-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet AV2</a>
+</nav>
+
+<div class="ml-56">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState, useMemo, useEffect } = React;
+
+function Tx({ s }) {
+  const partes = s.split(/(\$[^$]+\$)/);
+  return (
+    <React.Fragment>
+      {partes.map((p, i) => {
+        if (p.length > 1 && p[0] === "$" && p[p.length - 1] === "$") {
+          const tex = p.slice(1, -1).replace(/‹/g, "{").replace(/›/g, "}").replace(/@(\w+)/g, "\\$1");
+          return <span key={i} dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { throwOnError: false }) }} />;
+        }
+        return p;
+      })}
+    </React.Fragment>
+  );
+}
+if (!React.__mathPatch) {
+  const _ce = React.createElement;
+  React.createElement = function (type, props, ...children) {
+    const novos = children.map(ch => (typeof ch === "string" && ch.indexOf("$") >= 0) ? _ce(Tx, { s: ch }) : ch);
+    return _ce(type, props, ...novos);
+  };
+  React.__mathPatch = true;
+}
+
+const CORES = {
+  formula:   { c: "border-amber-500 bg-amber-50",    r: "Fórmula" },
+  pegadinha: { c: "border-red-500 bg-red-50",        r: "Pegadinha" },
+  def:       { c: "border-emerald-500 bg-emerald-50", r: "Definição" },
+  conexao:   { c: "border-blue-500 bg-blue-50",      r: "Conexão" },
+};
+
+function Callout({ t, children }) {
+  const m = CORES[t];
+  return (
+    <div className={"border-l-4 p-3 rounded text-sm my-3 " + m.c}>
+      <b>{m.r}:</b> {children}
+    </div>
+  );
+}
+
+function Code({ children }) {
+  return <pre className="bg-neutral-900 text-neutral-100 text-xs rounded-lg p-3 my-3 overflow-x-auto leading-relaxed">{children}</pre>;
+}
+
+function Box({ children, className }) {
+  return <div className={"border border-neutral-300 rounded-lg bg-neutral-50 p-4 my-3 " + (className || "")}>{children}</div>;
+}
+
+function Btn({ onClick, children, on, disabled }) {
+  return (
+    <button onClick={onClick} disabled={disabled}
+      className={"px-3 py-1.5 rounded text-sm font-semibold mr-2 mb-1 disabled:opacity-40 " + (on ? "bg-indigo-700 text-white" : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300")}>
+      {children}
+    </button>
+  );
+}
+
+function Quiz({ q, opts, ok, why, onAnswer }) {
+  const [sel, setSel] = useState(null);
+  const escolher = (i) => {
+    if (sel !== null) return;
+    setSel(i);
+    if (onAnswer) onAnswer(i === ok);
+  };
+  return (
+    <div className="my-4">
+      <p className="font-semibold mb-2">{q}</p>
+      {opts.map((o, i) => {
+        let cls = "bg-white border-neutral-300 hover:bg-neutral-100";
+        if (sel !== null && i === ok) cls = "bg-emerald-100 border-emerald-500";
+        else if (sel === i) cls = "bg-red-100 border-red-500";
+        return (
+          <button key={i} onClick={() => escolher(i)}
+            className={"block w-full text-left border rounded px-3 py-2 mb-1.5 text-sm " + cls}>
+            {o}
+          </button>
+        );
+      })}
+      {sel !== null && (
+        <div className={"text-sm p-3 rounded mt-2 fadein " + (sel === ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900")}>
+          <b>{sel === ok ? "Certo. " : "Errado. "}</b>{why}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300">← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button onClick={() => setStep(s => Math.min(total - 1, s + 1))} disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800">Próximo →</button>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+  if (PAGE.custom) {
+    const Custom = PAGE.custom;
+    return <Custom />;
+  }
+  const steps = PAGE.steps;
+  return (
+    <div className="max-w-7xl mx-auto px-8 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{PAGE.title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{PAGE.sub}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+
+function fmt(n) {
+  if (typeof n === "bigint") return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return Math.round(n).toLocaleString("pt-BR");
+}
+
+
+const DATA = {
+ "nome": "Simulado completo da AV2 · Busca exaustiva, Gulosos e PD",
+ "desc": "49 questões nos três assuntos da prova, na ordem da matéria. Marque X, V ou F; as dissertativas sobre pseudocódigo valem como a Q1 nova da AV2. Corrija no final.",
+ "revisar": "Se errou: Aula 14 (lições 1 a 6), Aula 16 e Aula 17. Cada simulado grande por assunto detalha o ponto fraco.",
+ "questoes": [
+  {
+   "tipo": "mc",
+   "q": "A busca exaustiva (força bruta) sempre fornece uma resposta correta? Qual o seu principal problema?",
+   "opts": [
+    "Sim, porque explora todas as soluções; o problema é o tempo",
+    "Não, só encontra soluções aproximadas",
+    "Sim, e ainda é sempre rápida",
+    "Não, só funciona para subconjuntos"
+   ],
+   "ok": 0,
+   "why": "Explorar todo o espaço garante a resposta; o custo cresce de forma exponencial ou fatorial.",
+   "pts": 0.5,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "Quando a busca exaustiva fica lenta demais, o slide aponta como alternativas:",
+   "opts": [
+    "algoritmos gulosos ou programação dinâmica",
+    "apenas mais memória",
+    "apenas ordenar a entrada",
+    "trocar de linguagem"
+   ],
+   "ok": 0,
+   "why": "Texto do slide da Aula 14.",
+   "pts": 0.5,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "Um conjunto com n = 5 elementos tem quantos subconjuntos (incluindo o vazio e o próprio conjunto)?",
+   "opts": [
+    "10",
+    "25",
+    "32",
+    "120"
+   ],
+   "ok": 2,
+   "why": "Cada elemento entra ou não: $2^5 = 32$.",
+   "pts": 0.5,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "num",
+   "q": "Quantas permutações tem um conjunto de n = 5 elementos?",
+   "resp": 120,
+   "why": "$5! = 120$.",
+   "pts": 0.5,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "Uma árvore de execução em que o 1º nível tem 4 filhos, o 2º tem 3, o 3º tem 2 e o 4º tem 1 representa:",
+   "opts": [
+    "permutações de 4 elementos ($4! = 24$ folhas)",
+    "subconjuntos de 4 elementos",
+    "meet in the middle com n = 4",
+    "4 rainhas"
+   ],
+   "ok": 0,
+   "why": "$4 \\cdot 3 \\cdot 2 \\cdot 1 = 24$.",
+   "pts": 0.5,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "Uma árvore em que cada nó tem 2 filhos (inclui ou não inclui) e profundidade 10 tem quantas folhas?",
+   "opts": [
+    "1.024",
+    "100",
+    "3.628.800",
+    "20"
+   ],
+   "ok": 0,
+   "why": "$2^{10} = 1.024$.",
+   "pts": 0.5,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "Você precisa listar todas as formas de ordenar 8 tarefas. Qual gerador de busca exaustiva usar e qual o número de soluções?",
+   "opts": [
+    "Permutações; $8! = 40.320$",
+    "Subconjuntos; $2^8 = 256$",
+    "Meet in the middle; $2^4 = 16$",
+    "Subconjuntos; $8! = 40.320$"
+   ],
+   "ok": 0,
+   "why": "A ordem importa e todos os elementos aparecem: permutações.",
+   "pts": 1,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "Dada uma lista com n = 40 números, decidir se algum subconjunto soma x. A enumeração de $2^{40}$ subconjuntos é inviável. Qual técnica do slide reduz o trabalho para cerca de $2^{20}$?",
+   "opts": [
+    "meet in the middle",
+    "permutações",
+    "backtracking sem poda",
+    "geração de subconjuntos"
+   ],
+   "ok": 0,
+   "why": "Divide a lista em duas metades e combina as somas.",
+   "pts": 1,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "combo",
+   "q": "Com relação à geração de subconjuntos, responda V ou F:",
+   "itens": [
+    "Enumerar todos os subconjuntos de n elementos tem complexidade $O($n!$)$.",
+    "Cada elemento tem exatamente duas possibilidades: entrar ou não entrar no subconjunto.",
+    "A árvore de decisão tem $2^n$ folhas."
+   ],
+   "gab": [
+    false,
+    true,
+    true
+   ],
+   "expl": [
+    "$O($n!$)$ é de permutações; subconjuntos são $2^n$.",
+    "É a base da árvore binária.",
+    "Cada folha é um subconjunto."
+   ],
+   "opts": [
+    "V V F",
+    "V V V",
+    "V F V",
+    "F V V",
+    "F F V"
+   ],
+   "certa": "D",
+   "pts": 0.5,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "combo",
+   "q": "Com relação à geração de permutações, responda V ou F:",
+   "itens": [
+    "A complexidade de tempo é $O($n!$)$.",
+    "A cada nível o algoritmo decide se inclui ou não um elemento.",
+    "Executar p[i] = 0 ao voltar libera o elemento i para os outros ramos."
+   ],
+   "gab": [
+    true,
+    false,
+    true
+   ],
+   "expl": [
+    "Gera as $n!$ permutações.",
+    "Isso é GEN; em PERM cada nível escolhe um elemento livre.",
+    "Sem isso os outros ramos não poderiam usar i."
+   ],
+   "opts": [
+    "F V F",
+    "V V V",
+    "V F V",
+    "F F F",
+    "V F F"
+   ],
+   "certa": "C",
+   "pts": 1,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "combo",
+   "q": "Com relação ao problema das N rainhas, responda V ou F:",
+   "itens": [
+    "Duas rainhas se atacam se estão na mesma linha, coluna ou diagonal.",
+    "O backtracking primeiro gera todas as $4^4 = 256$ posições e testa só no final.",
+    "Para N = 4 existem 4 soluções."
+   ],
+   "gab": [
+    true,
+    false,
+    false
+   ],
+   "expl": [
+    "Regra do problema.",
+    "Ele testa durante a construção e abandona o caminho inválido.",
+    "Existem 2."
+   ],
+   "opts": [
+    "V V F",
+    "V F V",
+    "F V F",
+    "F F V",
+    "V F F"
+   ],
+   "certa": "E",
+   "pts": 1,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "combo",
+   "q": "Com relação à poda, responda V ou F:",
+   "itens": [
+    "Reduz drasticamente o tempo de execução na prática.",
+    "Altera a complexidade de pior caso do backtracking para polinomial.",
+    "O break só é uma poda válida quando o vetor está em ordem crescente."
+   ],
+   "gab": [
+    true,
+    false,
+    true
+   ],
+   "expl": [
+    "Efeito do slide.",
+    "Não altera a classe de pior caso.",
+    "Se c[i] estoura, os seguintes (maiores) também estouram."
+   ],
+   "opts": [
+    "V V V",
+    "V F V",
+    "F F V",
+    "F F F",
+    "F V F"
+   ],
+   "certa": "B",
+   "pts": 1,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "combo",
+   "q": "Com relação ao meet in the middle, responda V ou F:",
+   "itens": [
+    "O espaço de busca é dividido em duas partes de tamanho igual.",
+    "O problema é resolvido por inteiro e só depois dividido.",
+    "Os resultados das duas buscas são combinados no final."
+   ],
+   "gab": [
+    true,
+    false,
+    true
+   ],
+   "expl": [
+    "Definição.",
+    "A divisão vem antes.",
+    "A combinação é o último passo."
+   ],
+   "opts": [
+    "V F V",
+    "F V V",
+    "V F F",
+    "V V V",
+    "F F F"
+   ],
+   "certa": "A",
+   "pts": 1,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "Para n = 3, qual é o 4º subconjunto processado por GEN(3, 1, v)? (O ramo 'não inclui' é executado antes do 'inclui'.)",
+   "opts": [
+    "{3}",
+    "{2, 3}",
+    "{1}",
+    "{2}"
+   ],
+   "ok": 1,
+   "why": "Ordem de saída: { }, {3}, {2}, {2,3}, {1}, {1,3}, {1,2}, {1,2,3}.",
+   "pts": 1,
+   "code": "GEN(n, k, v)\n  IF k == n + 1\n    ▷ processa o subconjunto em v\n  ELSE\n    GEN(n, k + 1, v)    ▷ não inclui k\n    PUSH(v, k)\n    GEN(n, k + 1, v)    ▷ inclui k\n    POP(v)",
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "Para n = 3, qual é a 3ª permutação processada por PERM(3, 1, [], [0,0,0])?",
+   "opts": [
+    "[1, 3, 2]",
+    "[2, 1, 3]",
+    "[2, 3, 1]",
+    "[3, 1, 2]"
+   ],
+   "ok": 1,
+   "why": "Ordem: [1,2,3], [1,3,2], [2,1,3], [2,3,1], [3,1,2], [3,2,1].",
+   "pts": 0.5,
+   "code": "PERM(n, k, v, p)\n  SE k == n + 1\n    ▷ processa a permutação em v\n  ELSE\n    for i = 1 to n\n      if p[i] == 1\n        continue\n      p[i] = 1\n      PUSH(v, i)\n      PERM(n, k + 1, v, p)\n      p[i] = 0\n      POP(v)",
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "Quantas soluções tem o problema das 4 rainhas?",
+   "opts": [
+    "1",
+    "2",
+    "4",
+    "16"
+   ],
+   "ok": 1,
+   "why": "Para N = 4 existem 2 soluções: [2,4,1,3] e [3,1,4,2].",
+   "pts": 0.5,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "vf",
+   "q": "Considere os tabuleiros 4×4 descritos abaixo.",
+   "itens": [
+    "O tabuleiro A é uma solução válida.",
+    "O tabuleiro B é uma solução válida.",
+    "O tabuleiro C é uma solução válida.",
+    "A e C são as duas únicas soluções do problema para N = 4."
+   ],
+   "gab": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "expl": [
+    "Nenhum par compartilha coluna ou diagonal.",
+    "As rainhas das linhas 2 (coluna 3) e 3 (coluna 2) estão na mesma diagonal.",
+    "É o espelho de A.",
+    "Para N = 4 existem exatamente 2 soluções."
+   ],
+   "pts": 1,
+   "code": null,
+   "fig": "Tabuleiro A (coluna de cada linha): [2, 4, 1, 3]\nTabuleiro B (coluna de cada linha): [1, 3, 2, 4]\nTabuleiro C (coluna de cada linha): [3, 1, 4, 2]\n\nExemplo de leitura: no tabuleiro A a rainha da linha 1 está na\ncoluna 2, a da linha 2 na coluna 4, a da linha 3 na coluna 1 e\na da linha 4 na coluna 3."
+  },
+  {
+   "tipo": "mc",
+   "q": "No exemplo do slide (grade 7×7), o tempo caiu de 483 s para 0,6 s. Aproximadamente quantas vezes mais rápido ficou?",
+   "opts": [
+    "cerca de 10 vezes",
+    "cerca de 80 vezes",
+    "cerca de 800 vezes",
+    "cerca de 8 milhões de vezes"
+   ],
+   "ok": 2,
+   "why": "$483 / 0{,}6 \\approx 805$. (As chamadas caíram de 76 bilhões para 69 milhões.)",
+   "pts": 1,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "num",
+   "q": "O programa abaixo NÃO tem a linha da poda (ignore o if soma > alvo). Quantas chamadas a BUSCA ocorrem para S = [3, 34, 4, 12, 5, 2], alvo = 9?",
+   "resp": 127,
+   "why": "Árvore binária completa: $2^7 - 1 = 127$ chamadas.",
+   "pts": 1,
+   "code": "BUSCA(k, soma)              ▷ k vai de 0 a n; cada entrada conta como 1 chamada\n  if k == n\n    return\n  if soma > alvo             ▷ poda (ausente na versão sem poda)\n    return\n  BUSCA(k + 1, soma)\n  BUSCA(k + 1, soma + S[k])\n▷ S = [3, 34, 4, 12, 5, 2], alvo = 9, chamada inicial BUSCA(0, 0)",
+   "fig": null
+  },
+  {
+   "tipo": "num",
+   "q": "Agora COM a poda (if soma > alvo, return). Quantas chamadas a BUSCA ocorrem para S = [3, 34, 4, 12, 5, 2], alvo = 9?",
+   "resp": 41,
+   "why": "A poda corta todos os ramos que passam do alvo (por exemplo, assim que o 34 entra): 41 chamadas.",
+   "pts": 1,
+   "code": "BUSCA(k, soma)              ▷ k vai de 0 a n; cada entrada conta como 1 chamada\n  if k == n\n    return\n  if soma > alvo             ▷ poda (ausente na versão sem poda)\n    return\n  BUSCA(k + 1, soma)\n  BUSCA(k + 1, soma + S[k])\n▷ S = [3, 34, 4, 12, 5, 2], alvo = 9, chamada inicial BUSCA(0, 0)",
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "No mesmo caso (c = [6, 1, 2, 7, 5], alvo = 8, break, sem ordenar), qual solução o algoritmo deixa de encontrar?",
+   "opts": [
+    "{1, 2, 5}",
+    "{1, 7}",
+    "{2, 6}",
+    "nenhuma"
+   ],
+   "ok": 0,
+   "why": "Depois de {1,2} (soma 3), o 7 estoura e o break encerra o laço antes de chegar ao 5.",
+   "pts": 1,
+   "code": "BUSCA(c, n, alvo, k, soma, v)\n  if soma == alvo\n    ▷ processa o subconjunto em v\n    return\n  for i = k to n\n    if soma + c[i] > alvo\n      break                  ▷ poda\n    PUSH(v, c[i])\n    BUSCA(c, n, alvo, i + 1, soma + c[i], v)\n    POP(v)",
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "O programa abaixo é o GEN sem a linha POP. Para n = 2, quais subconjuntos ele processa, nesta ordem?",
+   "opts": [
+    "{ }, {2}, {1}, {1, 2}",
+    "{ }, {2}, {2, 1}, {2, 1, 2}",
+    "{ }, {1}, {2}, {1, 2}",
+    "{2, 1, 2}, {2, 1}, {2}, { }"
+   ],
+   "ok": 1,
+   "why": "Sem o POP, v acumula: { }, depois {2}; ao voltar ao k=1, PUSH 1 dá {2,1}; depois PUSH 2 dá {2,1,2}.",
+   "pts": 1,
+   "code": "GEN(n, k, v)\n  IF k == n + 1\n    ▷ processa o subconjunto em v\n  ELSE\n    GEN(n, k + 1, v)    ▷ não inclui k\n    PUSH(v, k)\n    GEN(n, k + 1, v)    ▷ inclui k\n                        ▷ (o POP foi removido)",
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "Abaixo, a linha p[i] = 0 foi removida. Para n = 3, o que acontece?",
+   "opts": [
+    "Gera as 6 permutações normalmente",
+    "Gera apenas [1, 2, 3]",
+    "Gera 27 sequências",
+    "Não termina"
+   ],
+   "ok": 1,
+   "why": "Depois da primeira permutação, todos os elementos continuam marcados e o laço pula todos eles: só [1, 2, 3] é processada.",
+   "pts": 1,
+   "code": "PERM(n, k, v, p)\n  SE k == n + 1\n    ▷ processa a permutação em v\n  ELSE\n    for i = 1 to n\n      if p[i] == 1\n        continue\n      p[i] = 1\n      PUSH(v, i)\n      PERM(n, k + 1, v, p)\n                        ▷ (a linha p[i] = 0 foi removida)\n      POP(v)",
+   "fig": null
+  },
+  {
+   "tipo": "num",
+   "q": "n = 40. Quantas somas (subconjuntos) cada metade precisa gerar, isto é, quanto vale $2^{n/2}$?",
+   "resp": 1048576,
+   "why": "$2^{20} = 1.048.576$ (contra $2^{40} \\approx 1{,}1$ trilhão do método ingênuo).",
+   "pts": 1,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "O que é um algoritmo guloso?",
+   "opts": [
+    "Escolhe a alternativa ótima local a cada passo, esperando chegar à solução ótima global",
+    "Gera todas as soluções possíveis e escolhe a melhor",
+    "Resolve cada subproblema uma vez e guarda a resposta numa tabela",
+    "Divide a busca em duas metades e combina os resultados"
+   ],
+   "ok": 0,
+   "why": "Definição do slide (Halim). As outras são busca exaustiva, PD e meet in the middle.",
+   "pts": 0.5,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "Quais duas propriedades o problema precisa ter para um guloso funcionar?",
+   "opts": [
+    "subestrutura ótima e propriedade gulosa",
+    "sobreposição de subproblemas e subestrutura ótima",
+    "subproblemas independentes e recursão",
+    "ordenação e busca binária"
+   ],
+   "ok": 0,
+   "why": "Subestrutura ótima + propriedade gulosa (nunca reconsiderar decisões).",
+   "pts": 0.5,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "vf",
+   "q": "Sobre algoritmos gulosos:",
+   "itens": [
+    "Um algoritmo guloso sempre encontra a solução ótima.",
+    "A propriedade gulosa diz que nunca é preciso reconsiderar as decisões anteriores.",
+    "Basta o problema ter subestrutura ótima para o guloso funcionar.",
+    "Para um mesmo problema pode haver mais de uma função de objetivo, e às vezes só uma delas dá um guloso funcional."
+   ],
+   "gab": [
+    false,
+    true,
+    false,
+    true
+   ],
+   "expl": [
+    "Só com subestrutura ótima e propriedade gulosa.",
+    "É a definição do slide.",
+    "A PD também tem subestrutura ótima; falta a propriedade gulosa.",
+    "Roughgarden: há várias maneiras e, por vezes, só uma funciona."
+   ],
+   "pts": 1.5,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "Na seleção do máximo de palestras sem sobreposição, qual função de objetivo leva ao guloso correto?",
+   "opts": [
+    "escolher a palestra que termina mais cedo",
+    "escolher a palestra mais curta",
+    "escolher a palestra que começa mais cedo",
+    "escolher a palestra mais longa"
+   ],
+   "ok": 0,
+   "why": "Terminar cedo deixa mais tempo livre para as próximas.",
+   "pts": 0.5,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "num",
+   "q": "Palestras A = [1,5], B = [4,6], C = [5,9] (uma pode começar quando a outra termina). Quantas palestras a função 'escolher a mais curta' seleciona?",
+   "resp": 1,
+   "why": "A mais curta é B (duração 2) e ela se sobrepõe a A e a C: só 1 palestra.",
+   "pts": 1,
+   "code": null,
+   "fig": "tempo:  1  2  3  4  5  6  7  8  9\nA       [=========]\nB                [====]\nC                   [=========]\nA = [1,5]   B = [4,6]   C = [5,9]   (pode começar quando outra termina)"
+  },
+  {
+   "tipo": "num",
+   "q": "Palestras A = [1,20], B = [2,3], C = [4,5], D = [6,7]. Quantas palestras a função 'escolher a que começa mais cedo' seleciona?",
+   "resp": 1,
+   "why": "Começa mais cedo é A, que dura até 20 e bloqueia B, C e D.",
+   "pts": 1,
+   "code": null,
+   "fig": "tempo:  1  2  3  4  5  6  7  8  ...  20\nA       [=========================]\nB          [=]\nC                [=]\nD                      [=]\nA = [1,20]  B = [2,3]  C = [4,5]  D = [6,7]"
+  },
+  {
+   "tipo": "combo",
+   "q": "Com relação às funções de objetivo da seleção de palestras, responda V ou F:",
+   "itens": [
+    "A função 'a mais curta' sempre produz o ótimo.",
+    "A função 'termina mais cedo' deixa o maior tempo livre para as palestras seguintes.",
+    "A função 'começa mais cedo' falha em algumas entradas."
+   ],
+   "gab": [
+    false,
+    true,
+    true
+   ],
+   "expl": [
+    "Falha, por exemplo, com A[1,5], B[4,6], C[5,9].",
+    "É por isso que ela é correta.",
+    "Falha com A[1,20], B[2,3], C[4,5], D[6,7]."
+   ],
+   "opts": [
+    "V V V",
+    "F V V",
+    "V F V",
+    "F F F",
+    "F F V"
+   ],
+   "certa": "B",
+   "pts": 1,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "num",
+   "q": "Aplicando 'termina mais cedo' às palestras (1,4), (3,5), (0,6), (5,7), (3,9), (5,9), (6,10), (8,11), (8,12), (2,14), (12,16), quantas são escolhidas?",
+   "resp": 4,
+   "why": "Ordenando pelo fim: (1,4), (5,7), (8,11), (12,16): 4 palestras.",
+   "pts": 1,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "O pseudocódigo abaixo ordena as palestras por início e escolhe a próxima compatível. Qual é a função de objetivo e ela está correta?",
+   "opts": [
+    "'começa mais cedo'; está incorreta (falha em alguns casos)",
+    "'termina mais cedo'; está correta",
+    "'mais curta'; está correta",
+    "não usa função de objetivo"
+   ],
+   "ok": 0,
+   "why": "Ordenar por início é a função 2 do slide, que falha: A[1,20] bloqueia B, C e D.",
+   "pts": 1,
+   "code": "PALESTRAS(P, n)\n  ORDENA(P) por início crescente\n  escolhidas = ∅\n  fim = −∞\n  for i = 1 to n\n    if P[i].inicio ≥ fim\n      escolhidas = escolhidas ∪ {P[i]}\n      fim = P[i].fim\n  return |escolhidas|",
+   "fig": null
+  },
+  {
+   "tipo": "num",
+   "q": "Caminhão elétrico: D = 30, B = 10, postos (p, e) = (5, 25), (10, 5), (12, 20). Quantas paradas faz a estratégia 'parar no posto mais distante alcançável'?",
+   "resp": 2,
+   "why": "Para no km 10 (e = 5, alcance 15), depois no km 12 (e = 20, alcance 35): 2 paradas.",
+   "pts": 1,
+   "code": "PARADAS(D, B, postos)\n  alcance = B ; pos = 0 ; paradas = 0\n  while alcance < D\n    escolhe o posto i com pos < p[i] ≤ alcance e MAIOR p[i]\n    if não existe tal posto\n      return −1\n    pos = p[i]\n    alcance = alcance + e[i]\n    paradas = paradas + 1\n  return paradas\n▷ exemplo: D = 30, B = 10, postos (p, e) = (5, 25), (10, 5), (12, 20)",
+   "fig": null
+  },
+  {
+   "tipo": "dis",
+   "q": "Analise o algoritmo abaixo (seleção de palestras) e responda de forma dissertativa.",
+   "code": "PALESTRAS(P, n)\n  ORDENA(P) por duração (fim − início) crescente\n  escolhidas = ∅\n  for i = 1 to n\n    if P[i] não se sobrepõe a nenhuma palestra de escolhidas\n      escolhidas = escolhidas ∪ {P[i]}\n  return |escolhidas|",
+   "perguntas": [
+    "Qual função de objetivo o algoritmo usa?",
+    "Ela está correta? Dê um contraexemplo com números.",
+    "Que alteração corrige o algoritmo e por que funciona?",
+    "Que propriedades o problema precisa ter para o guloso funcionar?"
+   ],
+   "modelo": [
+    "Escolhe sempre a palestra mais curta que couber (função de objetivo 1).",
+    "Não. Com A = [1,5], B = [4,6], C = [5,9] ela escolhe B (duração 2) e bloqueia A e C: devolve 1, mas o ótimo é 2 ({A, C}).",
+    "Ordenar pelo horário de término (a que termina mais cedo): terminar cedo deixa mais tempo livre; pelo argumento de troca, trocar a primeira palestra de uma ótima pela que termina primeiro não cria sobreposição.",
+    "Subestrutura ótima e propriedade gulosa (a melhor escolha do momento nunca precisa ser reconsiderada)."
+   ],
+   "rubrica": [
+    [
+     "Identifica 'mais curta'",
+     0.5
+    ],
+    [
+     "Contraexemplo (guloso 1, ótimo 2)",
+     0.5
+    ],
+    [
+     "Propõe 'termina mais cedo' e justifica",
+     0.5
+    ],
+    [
+     "Cita subestrutura ótima e propriedade gulosa",
+     0.5
+    ]
+   ],
+   "pts": 2
+  },
+  {
+   "tipo": "mc",
+   "q": "Qual é a diferença entre divisão e conquista e programação dinâmica?",
+   "opts": [
+    "Na divisão e conquista os subproblemas são independentes; na PD eles se sobrepõem",
+    "Na PD os subproblemas são independentes; na divisão e conquista eles se sobrepõem",
+    "Não há diferença",
+    "A PD nunca usa tabela"
+   ],
+   "ok": 0,
+   "why": "Cormen: a PD se aplica quando os subproblemas compartilham subsubproblemas.",
+   "pts": 0.5,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "vf",
+   "q": "Sobre programação dinâmica:",
+   "itens": [
+    "A memoização constrói a tabela de baixo para cima.",
+    "Na forma tabular começamos de cima para baixo, pelos problemas de mais alto nível.",
+    "A PD é aplicável a problemas em que queremos maximizar um valor.",
+    "A PD se aplica justamente quando os subproblemas se sobrepõem."
+   ],
+   "gab": [
+    false,
+    false,
+    true,
+    true
+   ],
+   "expl": [
+    "Memoização é top-down; bottom-up é a tabular.",
+    "A tabular começa pelos menores subproblemas.",
+    "Otimização é o uso típico.",
+    "Sem sobreposição seria divisão e conquista."
+   ],
+   "pts": 1.5,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "combo",
+   "q": "Com relação aos estilos de PD, responda V ou F:",
+   "itens": [
+    "Na memoização o procedimento verifica se o subproblema já foi resolvido antes de calculá-lo.",
+    "A forma tabular costuma ter fatores constantes melhores por ser normalmente iterativa.",
+    "O algoritmo ingênuo do Fibonacci tem complexidade $\\Theta(n)$."
+   ],
+   "gab": [
+    true,
+    true,
+    false
+   ],
+   "expl": [
+    "Texto do slide.",
+    "Sem chamadas recursivas e sem pilha.",
+    "O ingênuo é $\\Theta(\\varphi^n)$."
+   ],
+   "opts": [
+    "F F F",
+    "F V V",
+    "V F V",
+    "V V V",
+    "V V F"
+   ],
+   "certa": "E",
+   "pts": 1,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "Qual é a complexidade de tempo do Fibonacci ingênuo, sem memoização?",
+   "opts": [
+    "$\\Theta(\\varphi^n)$, exponencial",
+    "$\\Theta(n)$",
+    "$\\Theta(n^2)$",
+    "$\\Theta(\\log n)$"
+   ],
+   "ok": 0,
+   "why": "Tabela do slide: ingênua $\\Theta(\\varphi^n)$, memoizada e bottom-up $\\Theta(n)$.",
+   "pts": 0.5,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "num",
+   "q": "Quantas chamadas faz FIB(5) ingênuo (contando a inicial)?",
+   "resp": 15,
+   "why": "FIB(5) gera 15 chamadas, com muitas repetidas.",
+   "pts": 1,
+   "code": "FIB(n)\n  if n ≤ 1\n    return n\n  return FIB(n − 1) + FIB(n − 2)",
+   "fig": null
+  },
+  {
+   "tipo": "num",
+   "q": "Quantas chamadas faz FIB-MEMOIZADO(5), contando a inicial e as que só consultam o dicionário?",
+   "resp": 9,
+   "why": "$2n - 1 = 9$ chamadas: cada FIB(k) é calculado uma vez.",
+   "pts": 1,
+   "code": "FIB-MEMOIZADO(n, m = NIL)\n  if m == NIL\n    m = novo dicionário vazio\n  if n ∈ m\n    return m[n]\n  if n ≤ 1\n    q = n\n  else\n    q = FIB-MEMOIZADO(n − 1, m) + FIB-MEMOIZADO(n − 2, m)\n  m[n] = q\n  return q",
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "No pseudocódigo abaixo, o teste if n ∈ m (return m[n]) foi removido. O que acontece com a complexidade?",
+   "opts": [
+    "Volta a ser exponencial, $\\Theta(\\varphi^n)$: nada é reaproveitado",
+    "Continua $\\Theta(n)$",
+    "Passa a ser $\\Theta(1)$",
+    "O algoritmo devolve valor errado"
+   ],
+   "ok": 0,
+   "why": "Sem consultar o dicionário, os mesmos subproblemas são recalculados como no ingênuo.",
+   "pts": 1,
+   "code": "FIB-MEMOIZADO(n, m = NIL)\n  if m == NIL\n    m = novo dicionário vazio\n                        ▷ (o teste if n ∈ m, return m[n] foi removido)\n  if n ≤ 1\n    q = n\n  else\n    q = FIB-MEMOIZADO(n − 1, m) + FIB-MEMOIZADO(n − 2, m)\n  m[n] = q\n  return q",
+   "fig": null
+  },
+  {
+   "tipo": "num",
+   "q": "No algoritmo abaixo, ao final, quantas posições p[x], com x de 0 a 9, estão VERDADEIRO?",
+   "resp": 9,
+   "why": "Somas possíveis ≤ 9: 0, 2, 3, 4, 5, 6, 7, 8, 9 (só o 1 não). 9 posições.",
+   "pts": 1,
+   "code": "SOMA-SUBCONJUNTO(S, n, t)\n  seja p[0..t] um novo arranjo, todo FALSO\n  p[0] = VERDADEIRO\n  for i = 1 to n\n    for x = t downto S[i]\n      if p[x − S[i]]\n        p[x] = VERDADEIRO\n  return p[t]\n▷ S = [3, 34, 4, 12, 5, 2], t = 9",
+   "fig": null
+  },
+  {
+   "tipo": "num",
+   "q": "Qual valor MOCHILA-A devolve para p = [2, 3], v = [3, 5], W = 6?",
+   "resp": 10,
+   "why": "Laço crescente: o item 1 (peso 2, valor 3) é usado 3 vezes e o item 2 entra: 10.",
+   "pts": 1,
+   "code": "MOCHILA-A(p, v, n, W)\n  seja d[0..W] um novo arranjo, todo 0\n  for i = 1 to n\n    for w = p[i] to W\n      d[w] = max(d[w], d[w − p[i]] + v[i])\n  return d[W]\n▷ p = [2, 3], v = [3, 5], W = 6",
+   "fig": null
+  },
+  {
+   "tipo": "num",
+   "q": "Qual valor MOCHILA-B devolve para p = [2, 3], v = [3, 5], W = 6?",
+   "resp": 8,
+   "why": "Laço decrescente: cada item uma vez, melhor combinação 3 + 5 = 8 (peso 5).",
+   "pts": 1,
+   "code": "MOCHILA-B(p, v, n, W)\n  seja d[0..W] um novo arranjo, todo 0\n  for i = 1 to n\n    for w = W downto p[i]\n      d[w] = max(d[w], d[w − p[i]] + v[i])\n  return d[W]\n▷ p = [2, 3], v = [3, 5], W = 6",
+   "fig": null
+  },
+  {
+   "tipo": "mc",
+   "q": "Qual das duas versões resolve a mochila 0/1 e por quê?",
+   "opts": [
+    "MOCHILA-B, porque d[w − p[i]] ainda representa os itens 1..i−1 quando é lido",
+    "MOCHILA-A, porque percorre w de forma crescente",
+    "As duas, são equivalentes",
+    "Nenhuma delas"
+   ],
+   "ok": 0,
+   "why": "O laço decrescente garante que o item i entre no máximo uma vez. A versão A resolve a mochila ilimitada.",
+   "pts": 1,
+   "code": null,
+   "fig": null
+  },
+  {
+   "tipo": "num",
+   "q": "Moedas [1, 3, 4] e valor 6. Qual é o menor número de moedas (PD)?",
+   "resp": 2,
+   "why": "3 + 3 = 2 moedas. (O guloso 'maior moeda primeiro' faria 4 + 1 + 1 = 3.)",
+   "pts": 1,
+   "code": "TROCO(moedas, m, V)\n  seja d[0..V] um novo arranjo\n  d[0] = 0\n  for x = 1 to V\n    d[x] = ∞\n  for x = 1 to V\n    for j = 1 to m\n      if moedas[j] ≤ x and d[x − moedas[j]] + 1 < d[x]\n        d[x] = d[x − moedas[j]] + 1\n  return d[V]\n▷ moedas = [1, 3, 4], V = 6",
+   "fig": null
+  },
+  {
+   "tipo": "dis",
+   "q": "Analise o algoritmo TROCO abaixo (PD) e responda de forma dissertativa.",
+   "code": "TROCO(moedas, m, V)\n  seja d[0..V] um novo arranjo\n  d[0] = 0\n  for x = 1 to V\n    d[x] = ∞\n  for x = 1 to V\n    for j = 1 to m\n      if moedas[j] ≤ x and d[x − moedas[j]] + 1 < d[x]\n        d[x] = d[x − moedas[j]] + 1\n  return d[V]\n▷ moedas = [1, 3, 4], V = 6",
+   "perguntas": [
+    "Que problema resolve e o que significa d[x]?",
+    "Qual estilo de PD é esse (memoização ou tabular)? Justifique.",
+    "Qual a complexidade de tempo e de espaço?",
+    "Por que o guloso 'maior moeda primeiro' falha para moedas [1, 3, 4] e V = 6, e o que o TROCO devolve?"
+   ],
+   "modelo": [
+    "Menor número de moedas que somam exatamente V; d[x] é esse mínimo para o valor x.",
+    "Tabular (bottom-up): preenche d de 1 até V, usando valores menores já calculados; é iterativo, sem recursão.",
+    "Tempo $O(V \\cdot m)$ e espaço $O(V)$.",
+    "O guloso pega 4 + 1 + 1 = 3 moedas; o ótimo é 3 + 3 = 2, que o TROCO devolve (d[6] = 2)."
+   ],
+   "rubrica": [
+    [
+     "Define o problema e d[x]",
+     0.5
+    ],
+    [
+     "Tabular, bottom-up, com justificativa",
+     0.5
+    ],
+    [
+     "$O(V \\cdot m)$ tempo e $O(V)$ espaço",
+     0.5
+    ],
+    [
+     "Contraexemplo do guloso e resultado 2",
+     0.5
+    ]
+   ],
+   "pts": 2
+  },
+  {
+   "tipo": "dis",
+   "q": "Analise o algoritmo abaixo (N rainhas) e responda de forma dissertativa.",
+   "code": "RAINHAS(N, r, cols)\n  if r == N + 1\n    ▷ processa a solução em cols\n    return\n  for c = 1 to N\n    if ATACA(r, c, cols)      ▷ coluna ou diagonal de alguma rainha já colocada\n      continue\n    PUSH(cols, c)\n    RAINHAS(N, r + 1, cols)\n    POP(cols)",
+   "perguntas": [
+    "O que o algoritmo faz e o que cada nível da recursão representa?",
+    "Onde ocorre o retrocesso no pseudocódigo?",
+    "O que aconteceria se o teste ATACA fosse removido?",
+    "A validação com ATACA é o mesmo que a poda do slide? Justifique."
+   ],
+   "modelo": [
+    "Lista as posições das N rainhas sem ataque; o nível r da recursão é a escolha da coluna da rainha da linha r.",
+    "No POP(cols) após a chamada recursiva: a última escolha é desfeita e o laço tenta a próxima coluna.",
+    "Processaria todas as $N^N$ configurações (256 para N = 4), inclusive as inválidas: continuaria correto como geração, mas sem descartar caminhos cedo.",
+    "O ATACA é o próprio backtracking (descartar o inválido ao construir). Poda, no sentido do slide, é uma otimização adicional que detecta ainda mais cedo que a parcial não leva a solução."
+   ],
+   "rubrica": [
+    [
+     "Explica o que faz e o significado do nível",
+     0.5
+    ],
+    [
+     "Localiza o retrocesso (POP e próxima coluna)",
+     0.5
+    ],
+    [
+     "$N^N = 256$ configurações sem o teste",
+     0.5
+    ],
+    [
+     "Distingue validação do backtracking de poda",
+     0.5
+    ]
+   ],
+   "pts": 2
+  }
+ ]
+};
+
+const TIPOS = { mc: "Múltipla escolha · marque X", vf: "V ou F · item a item", combo: "V ou F · combinação (letra)", num: "Resposta numérica", dis: "Análise de algoritmo · dissertativa" };
+
+function Letras({ opts, valor, set, travado, certa }) {
+  return (
+    <div>
+      {opts.map((o, i) => {
+        const l = "ABCDE"[i];
+        let cls = "bg-white border-neutral-300 hover:bg-neutral-100";
+        if (valor === l) cls = "bg-indigo-100 border-indigo-600";
+        if (travado && l === certa) cls = "bg-emerald-200 border-emerald-600";
+        if (travado && valor === l && l !== certa) cls = "bg-red-200 border-red-600";
+        return <button key={l} disabled={travado} onClick={() => set(l)} className={"inline-block mr-2 mb-2 px-4 py-2 border rounded font-bold " + cls}>{l}) {o}</button>;
+      })}
+    </div>
+  );
+}
+
+function numOk(txt, esperado) {
+  if (txt === undefined || txt === null || String(txt).trim() === "") return false;
+  const v = Number(String(txt).replace(/\./g, "").replace(",", "."));
+  return v === esperado;
+}
+
+function SimuladoG() {
+  const [resp, setResp] = useState({});
+  const [fim, setFim] = useState(false);
+  const [rub, setRub] = useState({});
+  const setR = (i, v) => setResp(r => ({ ...r, [i]: v }));
+  const Q = DATA.questoes;
+  const total = Q.reduce((s, q) => s + q.pts, 0);
+
+  const ganho = (q, i) => {
+    const r = resp[i];
+    if (q.tipo === "mc") return r === q.ok ? q.pts : 0;
+    if (q.tipo === "combo") return r === q.certa ? q.pts : 0;
+    if (q.tipo === "num") return numOk(r, q.resp) ? q.pts : 0;
+    if (q.tipo === "vf") {
+      const a = q.itens.reduce((s, _, j) => s + ((r || [])[j] === q.gab[j] ? 1 : 0), 0);
+      return q.pts * a / q.itens.length;
+    }
+    if (q.tipo === "dis") {
+      const soma = q.rubrica.reduce((s, x) => s + x[1], 0);
+      const m = q.rubrica.reduce((s, x, j) => s + (rub[i + "-" + j] ? x[1] : 0), 0);
+      return q.pts * m / soma;
+    }
+    return 0;
+  };
+  const respondida = (q, i) => {
+    const r = resp[i];
+    if (q.tipo === "vf") return r && r.every(x => x === true || x === false) && r.length === q.itens.length;
+    if (q.tipo === "num") return r !== undefined && String(r).trim() !== "";
+    if (q.tipo === "dis") return true;
+    return r !== undefined;
+  };
+  const nota = Q.reduce((s, q, i) => s + ganho(q, i), 0);
+  const feitas = Q.filter(respondida).length;
+  const f1 = (x) => x.toFixed(1).replace(".", ",");
+
+  const corpo = (q, i) => {
+    const r = resp[i];
+    if (q.tipo === "mc") return (
+      <div>
+        {q.opts.map((o, j) => {
+          let cls = "bg-white border-neutral-300 hover:bg-neutral-100";
+          if (r === j) cls = "bg-indigo-100 border-indigo-600";
+          if (fim && j === q.ok) cls = "bg-emerald-200 border-emerald-600";
+          if (fim && r === j && j !== q.ok) cls = "bg-red-200 border-red-600";
+          return <button key={j} disabled={fim} onClick={() => setR(i, j)} className={"block w-full text-left border rounded px-3 py-2 mb-1.5 text-sm " + cls}>( {r === j ? "X" : " "} ) {"ABCDE"[j]}) {o}</button>;
+        })}
+      </div>
+    );
+    if (q.tipo === "combo") return (
+      <div>
+        <ol className="list-decimal ml-6 text-sm mb-3">{q.itens.map((t, j) => <li key={j}>{t}</li>)}</ol>
+        <p className="text-sm mb-2">A resposta correta é:</p>
+        <Letras opts={q.opts} valor={r} set={(l) => setR(i, l)} travado={fim} certa={q.certa} />
+      </div>
+    );
+    if (q.tipo === "vf") return (
+      <div>
+        {q.itens.map((t, j) => {
+          const cur = (r || [])[j];
+          return (
+            <div key={j} className="mb-2">
+              <p className="text-sm mb-1">{j + 1}. {t}</p>
+              {[true, false].map(b => {
+                let cls = "bg-white border-neutral-300";
+                if (cur === b) cls = "bg-indigo-100 border-indigo-600";
+                if (fim && q.gab[j] === b) cls = "bg-emerald-200 border-emerald-600";
+                if (fim && cur === b && q.gab[j] !== b) cls = "bg-red-200 border-red-600";
+                return <button key={String(b)} disabled={fim} onClick={() => { const n = (r || q.itens.map(() => null)).slice(); n[j] = b; setR(i, n); }} className={"px-4 py-1 border rounded font-bold mr-2 " + cls}>( {cur === b ? "X" : " "} ) {b ? "V" : "F"}</button>;
+              })}
+            </div>
+          );
+        })}
+      </div>
+    );
+    if (q.tipo === "num") return (
+      <div>
+        <input value={r === undefined ? "" : r} disabled={fim} onChange={e => setR(i, e.target.value)} placeholder="resposta" className={"border rounded px-3 py-1.5 text-sm w-48 " + (fim ? (numOk(r, q.resp) ? "bg-emerald-100 border-emerald-500" : "bg-red-100 border-red-500") : "")} />
+        {fim && <span className="text-sm ml-3">Resposta: <b>{String(q.resp).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</b></span>}
+      </div>
+    );
+    if (q.tipo === "dis") return (
+      <div>
+        <ol className="list-decimal ml-6 text-sm mb-3">{q.perguntas.map((t, j) => <li key={j}>{t}</li>)}</ol>
+        <textarea rows="5" placeholder="Escreva sua resposta (ou no papel). A resposta modelo aparece após corrigir." className="w-full border border-neutral-300 rounded p-2 text-sm"></textarea>
+        {fim && (
+          <div className="fadein">
+            <div className="bg-emerald-50 border border-emerald-300 rounded p-3 my-2 text-sm">
+              <p className="font-bold mb-1">Resposta modelo</p>
+              <ol className="list-decimal ml-5">{q.modelo.map((t, j) => <li key={j} className="mb-1">{t}</li>)}</ol>
+            </div>
+            <p className="text-sm mb-1">Marque o que a sua resposta cobriu:</p>
+            {q.rubrica.map((x, j) => (
+              <label key={j} className="block text-sm mb-1">
+                <input type="checkbox" checked={!!rub[i + "-" + j]} onChange={() => setRub({ ...rub, [i + "-" + j]: !rub[i + "-" + j] })} className="mr-2" />{x[0]}
+              </label>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+    return null;
+  };
+
+  const explica = (q) => {
+    if (q.tipo === "vf" || q.tipo === "combo") return <ul className="text-xs mt-2 list-disc ml-5">{q.expl.map((e, j) => <li key={j}>Item {j + 1} ({q.gab[j] ? "V" : "F"}): {e}</li>)}</ul>;
+    if (q.tipo === "dis") return null;
+    return <p className="text-xs mt-2 text-neutral-700">{q.why}</p>;
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-8 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{DATA.nome}</h1>
+      <p className="text-sm text-neutral-600 mb-2">{DATA.desc}</p>
+      <div className="sticky top-0 bg-neutral-50 py-2 z-10 text-sm font-bold border-b">
+        Respondidas: {feitas}/{Q.length} · Valor total: {f1(total)} pontos{fim ? " · Sua nota: " + f1(nota) + " (" + Math.round(100 * nota / total) + "%)" : ""}
+      </div>
+      {Q.map((q, i) => (
+        <Box key={i}>
+          <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Questão {i + 1} · {TIPOS[q.tipo]} · {f1(q.pts)} pt</p>
+          <p className="text-sm font-semibold mb-2">{q.q}</p>
+          {q.code && <Code>{q.code}</Code>}
+          {q.fig && <Code>{q.fig}</Code>}
+          {corpo(q, i)}
+          {fim && <div className="fadein">{explica(q)}<p className="text-xs mt-1 font-bold">Pontos: {f1(ganho(q, i))} de {f1(q.pts)}</p></div>}
+        </Box>
+      ))}
+      {!fim && <button onClick={() => { setFim(true); window.scrollTo(0, 0); }} className="px-5 py-2.5 rounded bg-indigo-700 text-white font-bold hover:bg-indigo-800">Corrigir</button>}
+      {fim && (
+        <div className="fadein">
+          <Callout t="def">nota: <b>{f1(nota)}</b> de {f1(total)} ({Math.round(100 * nota / total)}%). {nota / total >= 0.8 ? "Excelente." : (nota / total >= 0.6 ? "Bom. Revise as questões erradas." : "Releia as lições deste assunto e refaça.")}</Callout>
+          <Callout t="conexao">{DATA.revisar}</Callout>
+          <button onClick={() => { setFim(false); setResp({}); setRub({}); window.scrollTo(0, 0); }} className="px-4 py-2 rounded bg-neutral-200 font-semibold hover:bg-neutral-300">Refazer</button>
+        </div>
+      )}
+    </div>
+  );
+}
+const PAGE = { custom: SimuladoG };
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

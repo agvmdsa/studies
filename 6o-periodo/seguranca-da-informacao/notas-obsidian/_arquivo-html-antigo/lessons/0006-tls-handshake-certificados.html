@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>TLS: handshake e certificados</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+<style>
+/* Segurança da Informação — shared lesson stylesheet, Tufte-inspired */
+:root {
+  --ink: #1a1a1a;
+  --paper: #fdfbf7;
+  --rule: #d8d2c4;
+  --accent: #8a1f11;
+  --code-bg: #f4f1e8;
+  --muted: #6b6559;
+  --ok: #2f6f4e;
+  --bad: #b8341f;
+  --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.55;
+  padding: 3rem 0 6rem;
+}
+h1, h2, h3 { font-family: var(--sans); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2.1rem; border-bottom: 3px solid var(--ink); padding-bottom: .4rem; margin-bottom: .3rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+h2 { font-size: 1.4rem; margin-top: 2.4rem; border-bottom: 1px solid var(--rule); padding-bottom: .2rem; }
+h3 { font-size: 1.1rem; margin-top: 1.6rem; color: var(--accent); }
+p, li { max-width: 68ch; }
+p, ul, ol, blockquote, pre { margin: 0 0 1.15em; }
+ul, ol { padding-left: 1.4em; }
+ul { list-style: disc; }
+ol { list-style: decimal; }
+li { margin-bottom: .3em; }
+li > ul, li > ol { margin-top: .3em; margin-bottom: 0; }
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem; overflow-x: auto; border-left: 3px solid var(--accent); border-radius: 3px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid var(--rule); margin-left: 0; padding-left: 1rem; color: var(--muted); font-style: italic; }
+.sidenote, .marginnote {
+  font-size: .9rem; line-height: 1.5; color: var(--muted); font-family: var(--sans);
+  border-left: 3px solid var(--accent); background: var(--code-bg);
+  padding: .7rem 1rem; border-radius: 4px; margin: 1rem 0;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
+th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-family: var(--sans); }
+.callout {
+  border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  background: var(--code-bg); padding: .9rem 1.1rem; border-radius: 4px; margin: 1.4rem 0;
+}
+.callout.warn { border-left-color: #b8860b; }
+.callout.win { border-left-color: #2f6f4e; }
+.source { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.nav {
+  font-family: var(--sans); font-size: .85rem; display: flex; justify-content: space-between;
+  border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; color: var(--muted);
+}
+.nav a { text-decoration: none; }
+.ask-teacher {
+  font-family: var(--sans); font-size: .85rem; color: var(--muted);
+  border: 1px dashed var(--rule); padding: .7rem 1rem; border-radius: 4px; margin-top: 2rem;
+}
+.quiz { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.quiz summary { font-family: var(--sans); cursor: pointer; font-weight: 600; }
+.quiz .answer { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+
+
+/* --- exam-prep components (adotado do workspace de Machine Learning) --- */
+.toc { background: #f6f4ee; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+.toc h3 { margin-top: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-family: var(--sans); }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin-bottom: .2rem; }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li { counter-increment: step; margin-bottom: .6rem; padding-left: 2.2rem; position: relative; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: .8rem; font-weight: 700; font-family: var(--sans);
+  display: flex; align-items: center; justify-content: center;
+}
+.pegadinha { border-left: 3px solid var(--bad); padding-left: .8rem; margin: .8rem 0; font-size: .92rem; }
+.reconhecer { background: #eef6ee; border-left: 3px solid var(--ok); padding: .6rem .9rem; margin: .8rem 0; font-size: .92rem; border-radius: 4px; }
+.circulo { display: inline-block; border: 2px solid var(--accent); border-radius: 50%; padding: .05em .55em; font-weight: 700; line-height: 1.6; }
+.calc-problem { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.calc-problem .prompt { font-family: var(--sans); font-weight: 700; font-size: .88rem; color: var(--muted); margin-bottom: .6rem; }
+.calc-problem .origem { font-size: .85rem; color: var(--muted); font-style: italic; margin-bottom: .6rem; }
+.calc-problem .model-answer { font-size: .95rem; }
+</style>
+</head>
+<body>
+<nav id="teach-sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-72 overflow-y-auto bg-neutral-900 px-3 py-4 lg:block">
+<div class="mb-4 px-2">
+<div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Segurança da Informação</div>
+<a href="../MISSION.md" class="text-[11px] text-neutral-500 hover:text-neutral-300">Mission / Resources &rarr;</a>
+</div>
+<div class="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-amber-500">AV1 — Aplicações Web</div>
+<a href="0001-motivacao-panorama-seguranca-cibernetica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">01. Motivação e panorama</a>
+
+<a href="0002-protocolo-http.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">02. Protocolo HTTP</a>
+
+<a href="0003-criptografia-simetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">03. Criptografia simétrica</a>
+
+<a href="0004-criptografia-assimetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">04. Criptografia assimétrica</a>
+
+<a href="0005-simetrica-vs-assimetrica-hibrido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">05. Simétrica vs. assimétrica</a>
+
+<a href="0006-tls-handshake-certificados.html" data-current='1' class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">06. TLS: handshake e certificados</a>
+
+<a href="0007-hsts-e-hardening-https.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">07. HSTS e hardening HTTPS</a>
+
+<a href="0008-falhas-gerenciamento-sessao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">08. Falhas de gerenciamento de sessão</a>
+
+<a href="0009-falhas-mecanismo-autenticacao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">09. Falhas de autenticação</a>
+
+<a href="0010-falhas-controle-acesso.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">10. Falhas de controle de acesso</a>
+
+<a href="0011-xss-parte-1-refletido-persistido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">11. XSS — Parte 1</a>
+
+<a href="0012-xss-parte-2-dom-based.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">12. XSS — Parte 2 (DOM)</a>
+
+<a href="0013-csrf-e-cors.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">13. CSRF e CORS</a>
+
+<a href="0014-sql-injection-parte-1-union-error.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">14. SQLi — Parte 1</a>
+
+<a href="0015-sql-injection-parte-2-blind.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">15. SQLi — Parte 2 (Blind)</a>
+
+<a href="0016-injecao-xml-xxe.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">16. Injeção de XML (XXE)</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">AV2 — em breve</div>
+<p class="px-2 text-[12px] text-neutral-600 italic">Corrupção de memória fica para depois.</p>
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-sky-500">Simulados (V/F)</div>
+<a href="../simulados/simulado-2026-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2026.1 (gabarito real)</a>
+
+<a href="../simulados/simulado-2025-2.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.2 (gabarito oficial)</a>
+
+<a href="../simulados/simulado-2025-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.1</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Referência rápida</div>
+<a href="../reference/http-taxonomia-vulnerabilidades-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">HTTP: taxonomia de vulnerabilidades</a>
+
+<a href="../reference/tls-https-hsts-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">TLS / HTTPS / HSTS</a>
+
+<a href="../reference/sessao-autenticacao-controle-acesso-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">Sessão / Auth / Controle de acesso</a>
+
+<a href="../reference/xss-cheat-sheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XSS</a>
+
+<a href="../reference/csrf-cors-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">CSRF / CORS</a>
+
+<a href="../reference/sql-injection-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">SQL Injection</a>
+
+<a href="../reference/xxe-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XXE</a>
+
+</nav>
+<button id="teach-sidebar-toggle" class="fixed left-3 top-3 z-50 rounded bg-neutral-900 px-3 py-2 text-xs text-white lg:hidden">&#9776; Lições</button>
+<script>
+(function(){
+  var sb = document.getElementById('teach-sidebar');
+  var btn = document.getElementById('teach-sidebar-toggle');
+  btn.addEventListener('click', function(){ sb.classList.toggle('hidden'); });
+  var here = location.pathname.split('/').pop();
+  document.querySelectorAll('#teach-sidebar a.sidebar-link').forEach(function(a){
+    var target = a.getAttribute('href').split('/').pop();
+    if (target === here) { a.classList.add('bg-neutral-700','text-white','font-semibold'); }
+  });
+})();
+</script>
+<div class="lg:pl-72"><div class="mx-auto max-w-[1100px] px-4 sm:px-8 lg:px-12">
+
+
+<p class="kicker">Aulas 5–6 · HTTPS: uma breve introdução à criptografia — Partes 2 e 3</p>
+<h1>TLS: handshake e certificados</h1>
+
+<p>Você já escreveu, com as próprias mãos, que "o processo utiliza criptografia assimétrica para estabelecer uma conexão segura e, em seguida, troca para criptografia simétrica para cifrar o tráfego real, por ser mais performática." Está certo — agora vamos abrir essa frase e ver exatamente <em>como</em>, mensagem por mensagem, e por que cada etapa existe.</p>
+
+<div class="toc">
+<h3>Nesta lição</h3>
+<ol>
+<li><a href="#https-tunel-tls">HTTPS é HTTP dentro de um túnel TLS</a></li>
+<li><a href="#para-que-serve-handshake">Para que serve o handshake</a></li>
+<li><a href="#tls12-handshake">TLS 1.2: o handshake "clássico"</a></li>
+<li><a href="#tls13-handshake">TLS 1.3: o handshake em 1-RTT</a></li>
+<li><a href="#assinatura-cadeia-confianca">Da assinatura digital à cadeia de confiança</a></li>
+<li><a href="#certificados-x509">Certificados X.509 e a cadeia de confiança</a></li>
+<li><a href="#anatomia-cipher-suite">Anatomia de um cipher suite</a></li>
+</ol>
+</div>
+
+<h2 id="https-tunel-tls">HTTPS é HTTP dentro de um túnel TLS</h2>
+<p>HTTP roda diretamente sobre TCP. HTTPS introduz uma camada intermediária: o TCP transporta bytes de <strong>TLS</strong> (Transport Layer Security), e é dentro do canal já cifrado e autenticado que a requisição HTTP de fato trafega.</p>
+<pre><code>Aplicação   :  HTTP  (dentro do túnel TLS)
+Segurança   :  TLS
+Transporte  :  TCP  (porta 443)
+Rede        :  IP</code></pre>
+<p>Isso explica um detalhe que você já documentou: acessar <code>http://cesar.school</code> primeiro faz TCP na porta 80, recebe um <code>301</code> com <code>Location</code> apontando para a versão HTTPS, e só então abre uma <em>nova</em> conexão TCP na porta 443 seguida do handshake TLS. Acessar <code>https://cesar.school</code> diretamente pula a etapa insegura e vai direto para a porta 443. Guarde essa janela do redirect — ela é exatamente a falha que a próxima lição (HSTS) resolve.</p>
+
+<h2 id="para-que-serve-handshake">Para que serve o handshake</h2>
+<p>Antes de qualquer byte de HTTP trafegar, cliente e servidor precisam resolver três problemas simultaneamente:</p>
+<ol class="steps">
+<li><strong>Autenticação:</strong> o cliente precisa ter certeza de que está falando com o servidor legítimo, não com um atacante on-path.</li>
+<li><strong>Negociação de algoritmos:</strong> qual cifra simétrica, qual função de hash, qual mecanismo de troca de chave — o <em>cipher suite</em>.</li>
+<li><strong>Estabelecimento de chave:</strong> derivar uma chave simétrica compartilhada sem jamais transmiti-la em claro.</li>
+</ol>
+<p>O truque estrutural, que você já intuiu: criptografia assimétrica resolve (1) e bootstrapa (3); criptografia simétrica faz o trabalho pesado de (a partir daí) cifrar dados de aplicação, porque é ordens de magnitude mais rápida.</p>
+
+<h2 id="tls12-handshake">TLS 1.2: o handshake "clássico" (RSA/DHE key exchange)</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve:</strong> autenticar o servidor, negociar o cipher suite e derivar a chave de sessão, tudo antes de qualquer dado de aplicação trafegar. <strong>Como reconhecer na prova:</strong> pede pra listar/ordenar as mensagens do handshake, explicar o propósito de uma mensagem específica (ex.: "por que o <code>Finished</code> é cifrado?"), ou identificar em qual mensagem um atacante de downgrade seria detectado.
+</div>
+<p>É o fluxo mostrado no slide da disciplina — vale a pena decorar a sequência, porque cada mensagem resolve um problema específico:</p>
+<table>
+<tr><th>Mensagem</th><th>Sentido</th><th>Conteúdo / propósito</th></tr>
+<tr><td><code>ClientHello</code></td><td>cliente → servidor</td><td>versão TLS suportada, número aleatório do cliente, lista de cipher suites suportadas, extensões (ex.: SNI com o hostname desejado)</td></tr>
+<tr><td><code>ServerHello</code></td><td>servidor → cliente</td><td>versão negociada, número aleatório do servidor, cipher suite escolhida dentre as oferecidas</td></tr>
+<tr><td><code>Certificate</code></td><td>servidor → cliente</td><td>cadeia de certificados X.509 do servidor (ver seção seguinte)</td></tr>
+<tr><td><code>ServerKeyExchange</code></td><td>servidor → cliente</td><td>parâmetros efêmeros de Diffie-Hellman (se a cipher suite usa DHE/ECDHE), assinados com a chave privada do servidor para provar posse</td></tr>
+<tr><td><code>ServerHelloDone</code></td><td>servidor → cliente</td><td>sinaliza fim da fase de negociação do servidor</td></tr>
+<tr><td><code>ClientKeyExchange</code></td><td>cliente → servidor</td><td>segredo pré-mestre — cifrado com a chave pública do servidor (RSA) ou o valor público DH efêmero do cliente (DHE/ECDHE)</td></tr>
+<tr><td><code>ChangeCipherSpec</code> (×2)</td><td>ambos os sentidos</td><td>"a partir daqui, tudo cifrado com a cifra simétrica negociada"</td></tr>
+<tr><td><code>Finished</code> (×2)</td><td>ambos os sentidos</td><td>hash/MAC de <em>todo o handshake até aqui</em>, já cifrado com a chave derivada — a primeira mensagem que prova que ambos os lados concordam sobre tudo o que foi trocado</td></tr>
+</table>
+
+<p>Ambos os lados derivam o mesmo <em>master secret</em> a partir do segredo pré-mestre mais os dois números aleatórios (client random + server random) via uma função pseudoaleatória (PRF). Os números aleatórios existem para garantir que, mesmo reusando o mesmo par de chaves de longo prazo, cada sessão produza chaves de sessão diferentes.</p>
+
+<div class="callout">
+<strong>Por que o Finished importa tanto:</strong> ele é a primeira mensagem <em>cifrada</em> do handshake e cobre o hash de tudo que veio antes. Se um atacante on-path alterou qualquer mensagem anterior (por exemplo, forçando a escolha de uma cipher suite fraca — um "downgrade attack"), os hashes calculados por cliente e servidor vão divergir e o handshake falha. É a mesma lógica de defesa que, em 2014, motivou o mecanismo <code>TLS_FALLBACK_SCSV</code> após o ataque POODLE explorar downgrades para SSLv3.
+</div>
+
+<h2 id="tls13-handshake">TLS 1.3: o handshake em 1-RTT</h2>
+<p>RFC 8446 (2018) reprojetou o handshake com dois objetivos: menos idas e voltas, e menos superfície de ataque. Mudanças que valem citar:</p>
+<ul>
+<li><strong>Um round-trip só:</strong> o <code>ClientHello</code> já inclui o valor público de Diffie-Hellman efêmero (extensão <code>key_share</code>), "chutando" o grupo criptográfico mais provável. O servidor responde com <code>ServerHello</code> + <code>{EncryptedExtensions, Certificate, CertificateVerify, Finished}</code> — tudo já cifrado a partir do momento em que o segredo compartilhado é calculável.</li>
+<li><strong>Troca de chave estática RSA foi eliminada.</strong> Só sobrou (EC)DHE. Isso é proposital: RSA key exchange (cifrar o pré-mestre com a chave pública do servidor) não tem <strong>forward secrecy</strong> — se a chave privada do servidor vazar no futuro, todo tráfego gravado anteriormente pode ser decifrado retroativamente. Com Diffie-Hellman efêmero, cada sessão gera um par de chaves DH descartado logo depois; comprometer a chave de longo prazo do servidor não expõe sessões passadas.</li>
+<li><strong>Menos cipher suites, todas AEAD:</strong> caiu fora CBC (vulnerável a BEAST/Lucky13/padding oracle), RC4 (viés estatístico), 3DES (Sweet32) e compressão (CRIME/BREACH). Sobraram <code>TLS_AES_128_GCM_SHA256</code>, <code>TLS_AES_256_GCM_SHA384</code>, <code>TLS_CHACHA20_POLY1305_SHA256</code>.</li>
+<li><strong>0-RTT (resumption):</strong> opcional, permite ao cliente enviar dados de aplicação já na primeira flight, usando uma chave derivada de uma sessão anterior. Ganho de latência real, mas com um custo: dados 0-RTT não têm garantia de proteção contra <em>replay</em> — um atacante pode capturar e reenviar essa primeira mensagem. Por isso a RFC recomenda 0-RTT apenas para requisições idempotentes.</li>
+</ul>
+<p class="source">Fonte primária: RFC 8446 — <em>The Transport Layer Security (TLS) Protocol Version 1.3</em>, IETF, agosto de 2018 (obsoleta a RFC 5246, que especificava o TLS 1.2 mostrado no fluxo acima).</p>
+
+<h2 id="assinatura-cadeia-confianca">Da assinatura digital à cadeia de confiança: o raciocínio do slide atualizado</h2>
+<p>O slide 2026.2 chega em X.509 e CA por um caminho bem mais longo e socrático do que uma versão anterior — e vale reconstruir esse raciocínio passo a passo, porque ele explica <em>por que</em> a PKI existe, não só o que ela é (a lição anterior já te deu o mecanismo de assinatura digital via hash cifrado com chave privada — aqui a pergunta é: assinatura sozinha resolve tudo?):</p>
+<ol class="steps">
+<li><strong>Assinatura prova posse de chave, não identidade.</strong> Você já sabe (lição anterior) que qualquer um com a chave pública de Bob consegue verificar se uma mensagem foi assinada com a chave privada correspondente. Mas isso só prova posse de <em>uma</em> chave privada — não prova, por si só, que essa chave é de fato do "Bob" que você pensa que é.</li>
+<li><strong>O problema recua um passo: de onde vem a chave pública de Bob?</strong> Para verificar a assinatura, Alice precisa ter, previamente, a chave pública genuína de Bob. Se ela recebeu essa chave por um canal que um atacante pode adulterar, o atacante simplesmente substitui a chave pública de Bob pela própria — e a "verificação" passa a confirmar assinaturas forjadas pelo atacante, não por Bob.</li>
+<li><strong>Solução proposta no slide: delegar a checagem, não eliminar a confiança.</strong> Em vez de Alice precisar da chave pública de cada pessoa com quem quer falar, basta ela confiar na chave pública de <em>alguém que se comprometa a checar</em>, por quaisquer meios, que uma dada chave pública pertence mesmo a Bob.</li>
+<li><strong>Isso só empurra o problema pra trás — e o slide reconhece isso de propósito:</strong> "então eu precisaria confiar em uma 'chave pública inicial' de 'alguém conhecido'?" Sim — e é exatamente esse ponto de ancoragem que toda PKI precisa assumir como premissa, não como algo que se prova a partir de mais criptografia.</li>
+<li><strong>Tradução para o vocabulário de HTTPS:</strong> a "chave pública inicial" é o que chamamos de <strong>certificado raiz</strong>; o "alguém conhecido" em quem confiamos de antemão é uma <strong>Autoridade Certificadora (CA)</strong>. Reformulando com precisão: Bob prova que é Bob apresentando um certificado digital assinado por uma CA que Alice já confia.</li>
+</ol>
+
+<div class="pegadinha">
+<strong>Pegadinha: "o certificado, por si só, já autentica o servidor."</strong> Não — a mensagem <code>Certificate</code> sozinha não resolveria nada, porque um certificado é <em>público por definição</em>, então nada impede um atacante de simplesmente copiá-lo. Num cenário de Man-in-the-Middle (Eve querendo se passar por Bob), o que impede Eve de apresentar o certificado de Bob se fingindo de Bob? Nada — se o protocolo parasse na mensagem <code>Certificate</code>. É exatamente por isso que o handshake TLS 1.2 não termina ali: a mensagem <code>ServerKeyExchange</code> que vem logo depois (tabela acima) é assinada com a <strong>chave privada</strong> do servidor — algo que Eve não possui, mesmo tendo o certificado inteiro em mãos. Copiar um certificado é trivial; forjar a assinatura que prova posse da chave privada correspondente é o problema difícil que sustenta toda a garantia.
+</div>
+
+<p>Para entender o que efetivamente amarra uma chave pública a uma identidade dentro do certificado, é preciso olhar os campos que o padrão exige. O slide resume a estrutura mínima de um certificado X.509 como três elementos: a <strong>chave pública</strong> do titular, o <strong>domínio</strong> (tecnicamente, o <em>Subject Alternative Name</em>) e um <strong>hash assinado</strong> pela CA emissora sobre esses dados (representado no slide como <code>Hash(Sign()) → …0f42bc76…</code>). É essa assinatura da CA — verificável por qualquer um com a chave pública da própria CA — que amarra "esta chave pública específica" a "este domínio específico", aos olhos de quem já confia na CA.</p>
+
+<h2 id="certificados-x509">Certificados X.509 e a cadeia de confiança</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve:</strong> amarrar uma chave pública específica a uma identidade específica (domínio), de um jeito que qualquer um confiando na CA raiz consiga verificar. <strong>Como reconhecer na prova:</strong> pede pra explicar como o cliente valida a cadeia (leaf → intermediária → raiz), o que a RFC 5280 checa (validade, hostname, revogação), ou por que copiar um certificado não basta para um MITM (ver pegadinha acima).
+</div>
+
+<p>A mensagem <code>Certificate</code> resolve o problema que ficou em aberto na lição anterior: "quem garante que a chave pública recebida pertence mesmo a quem eu acho que estou falando?" A resposta é uma <strong>Infraestrutura de Chave Pública (PKI)</strong>:</p>
+<ul>
+<li>Um <strong>certificado X.509</strong> associa uma chave pública a uma identidade (domínio, no caso da web) e é assinado digitalmente por uma Autoridade Certificadora (CA).</li>
+<li>Navegadores e sistemas operacionais trazem embutida uma lista de <strong>CAs raiz confiáveis</strong> (você já pode inspecionar a sua: em macOS, no Keychain Access; no Firefox, em Configurações → Privacidade e Segurança → Certificados).</li>
+<li>A verificação sobe a <strong>cadeia de confiança</strong>: certificado do servidor (leaf) → uma ou mais CAs intermediárias → uma CA raiz que já está na lista de confiança do cliente. Cada elo é validado checando a assinatura do elo anterior com a chave pública do próximo.</li>
+</ul>
+<p>Path validation formal (o que exatamente o cliente TLS checa) é especificado na RFC 5280 (<em>Internet X.509 Public Key Infrastructure Certificate and CRL Profile</em>): validade temporal de cada certificado da cadeia, uso permitido da chave (<em>Key Usage</em>/<em>Extended Key Usage</em>), correspondência do hostname pedido contra o <em>Subject Alternative Name</em> do certificado, e status de revogação (via CRL ou OCSP — inclusive OCSP stapling, onde o próprio servidor anexa uma prova de não-revogação durante o handshake, evitando uma consulta extra do cliente).</p>
+
+<div class="callout win">
+<strong>Isso explica por que o Burp Suite funciona como MITM nos seus labs do PortSwigger.</strong> Burp intercepta HTTPS apresentando ao seu navegador um certificado forjado, assinado pela CA própria do Burp — e isso só passa despercebido porque você instalou manualmente essa CA na lista de confiáveis da sua máquina/navegador. Um atacante de verdade, sem esse passo, apresentaria um certificado não assinado por nenhuma CA confiável e o navegador bloquearia a conexão com um erro visível. É a cadeia de confiança fazendo exatamente o que deveria — o "ataque" só funciona porque você, deliberadamente, ampliou a lista de CAs confiáveis da sua máquina de estudo.
+</div>
+
+<h3>E se colocarem um proxy HTTP comum no meio de uma conexão HTTPS?</h3>
+<p>Ele não consegue interpretar nada: a partir do handshake, tudo — incluindo a própria requisição HTTP — está dentro do túnel TLS cifrado, opaco para qualquer intermediário que não tenha a chave de sessão. A pergunta que o slide atualizado faz, com uma redação mais precisa que "não tem o certificado correto": como o proxy decifraria os dados se ele não possui um certificado <em>assinado por alguém que o browser confia</em>? É por isso que proxies HTTPS "legítimos" (corporativos, ou o próprio Burp) precisam terminar o TLS eles mesmos, agindo como um MITM consentido: decifram com o cliente usando um certificado próprio — só aceito porque essa CA própria foi manualmente instalada na lista de confiáveis do cliente — e abrem uma segunda conexão TLS independente com o servidor real.</p>
+
+<h2 id="anatomia-cipher-suite">Anatomia de um cipher suite</h2>
+<p>Em TLS 1.2, o nome do cipher suite é literalmente uma receita: <code>TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256</code> se lê como <em>troca de chave</em> (ECDHE) + <em>autenticação</em> (RSA, para assinar os parâmetros do ServerKeyExchange) + <em>cifra simétrica de bulk</em> (AES-128-GCM) + <em>hash para a PRF/MAC</em> (SHA-256). Em TLS 1.3 os nomes ficaram mais curtos (<code>TLS_AES_128_GCM_SHA256</code>) porque a troca de chave e a autenticação são negociadas em extensões separadas, não fazem mais parte do nome da cifra.</p>
+
+<details class="quiz">
+<summary>Por que o TLS 1.3 removeu a troca de chave estática RSA, mantendo apenas variantes efêmeras de Diffie-Hellman?</summary>
+<div class="answer">Porque RSA key exchange não oferece <em>forward secrecy</em>: o segredo pré-mestre é cifrado com a chave pública de longo prazo do servidor, então se essa chave privada vazar no futuro, um atacante que gravou o tráfego cifrado pode decifrar retroativamente todas as sessões passadas. Com (EC)DHE, cada sessão usa um par de chaves efêmero descartado logo depois do handshake — comprometer a chave de longo prazo do servidor não ajuda a decifrar sessões antigas já encerradas.</div>
+</details>
+
+<details class="quiz">
+<summary>Qual mensagem do handshake TLS 1.2 é a primeira a detectar um downgrade attack, e por quê?</summary>
+<div class="answer">O <code>Finished</code>: é a primeira mensagem cifrada com a chave de sessão já derivada, e carrega um hash/MAC de todas as mensagens de handshake trocadas até ali. Se um atacante on-path adulterou alguma mensagem anterior (por exemplo, removendo cipher suites fortes do <code>ClientHello</code> para forçar uma escolha fraca), os hashes computados por cliente e servidor não vão coincidir e a conexão é abortada.</div>
+</details>
+
+<div class="ask-teacher">
+Pergunte ao professor: como o SNI (Server Name Indication) no ClientHello — necessário para hospedagem virtual de vários domínios HTTPS num único IP — convive com o fato de o ClientHello, em TLS 1.2 e boa parte do TLS 1.3, ser transmitido em claro? (Pista: Encrypted Client Hello, uma extensão ainda em adoção.)
+</div>
+
+<footer class="nav">
+<a href="0005-simetrica-vs-assimetrica-hibrido.html">← Simétrica vs. assimétrica</a>
+<a href="0007-hsts-e-hardening-https.html">HSTS e hardening de HTTPS →</a>
+</footer>
+
+</div>
+</div>
+</body>
+</html>

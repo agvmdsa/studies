@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Cheat sheet — TLS / HTTPS / HSTS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+<style>
+/* Segurança da Informação — shared lesson stylesheet, Tufte-inspired */
+:root {
+  --ink: #1a1a1a;
+  --paper: #fdfbf7;
+  --rule: #d8d2c4;
+  --accent: #8a1f11;
+  --code-bg: #f4f1e8;
+  --muted: #6b6559;
+  --ok: #2f6f4e;
+  --bad: #b8341f;
+  --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.55;
+  padding: 3rem 0 6rem;
+}
+h1, h2, h3 { font-family: var(--sans); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2.1rem; border-bottom: 3px solid var(--ink); padding-bottom: .4rem; margin-bottom: .3rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+h2 { font-size: 1.4rem; margin-top: 2.4rem; border-bottom: 1px solid var(--rule); padding-bottom: .2rem; }
+h3 { font-size: 1.1rem; margin-top: 1.6rem; color: var(--accent); }
+p, li { max-width: 68ch; }
+p, ul, ol, blockquote, pre { margin: 0 0 1.15em; }
+ul, ol { padding-left: 1.4em; }
+ul { list-style: disc; }
+ol { list-style: decimal; }
+li { margin-bottom: .3em; }
+li > ul, li > ol { margin-top: .3em; margin-bottom: 0; }
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem; overflow-x: auto; border-left: 3px solid var(--accent); border-radius: 3px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid var(--rule); margin-left: 0; padding-left: 1rem; color: var(--muted); font-style: italic; }
+.sidenote, .marginnote {
+  font-size: .9rem; line-height: 1.5; color: var(--muted); font-family: var(--sans);
+  border-left: 3px solid var(--accent); background: var(--code-bg);
+  padding: .7rem 1rem; border-radius: 4px; margin: 1rem 0;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
+th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-family: var(--sans); }
+.callout {
+  border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  background: var(--code-bg); padding: .9rem 1.1rem; border-radius: 4px; margin: 1.4rem 0;
+}
+.callout.warn { border-left-color: #b8860b; }
+.callout.win { border-left-color: #2f6f4e; }
+.source { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.nav {
+  font-family: var(--sans); font-size: .85rem; display: flex; justify-content: space-between;
+  border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; color: var(--muted);
+}
+.nav a { text-decoration: none; }
+.ask-teacher {
+  font-family: var(--sans); font-size: .85rem; color: var(--muted);
+  border: 1px dashed var(--rule); padding: .7rem 1rem; border-radius: 4px; margin-top: 2rem;
+}
+.quiz { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.quiz summary { font-family: var(--sans); cursor: pointer; font-weight: 600; }
+.quiz .answer { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+
+
+/* --- exam-prep components (adotado do workspace de Machine Learning) --- */
+.toc { background: #f6f4ee; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+.toc h3 { margin-top: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-family: var(--sans); }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin-bottom: .2rem; }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li { counter-increment: step; margin-bottom: .6rem; padding-left: 2.2rem; position: relative; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: .8rem; font-weight: 700; font-family: var(--sans);
+  display: flex; align-items: center; justify-content: center;
+}
+.pegadinha { border-left: 3px solid var(--bad); padding-left: .8rem; margin: .8rem 0; font-size: .92rem; }
+.reconhecer { background: #eef6ee; border-left: 3px solid var(--ok); padding: .6rem .9rem; margin: .8rem 0; font-size: .92rem; border-radius: 4px; }
+.circulo { display: inline-block; border: 2px solid var(--accent); border-radius: 50%; padding: .05em .55em; font-weight: 700; line-height: 1.6; }
+.calc-problem { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.calc-problem .prompt { font-family: var(--sans); font-weight: 700; font-size: .88rem; color: var(--muted); margin-bottom: .6rem; }
+.calc-problem .origem { font-size: .85rem; color: var(--muted); font-style: italic; margin-bottom: .6rem; }
+.calc-problem .model-answer { font-size: .95rem; }
+</style>
+</head>
+<body>
+<nav id="teach-sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-72 overflow-y-auto bg-neutral-900 px-3 py-4 lg:block">
+<div class="mb-4 px-2">
+<div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Segurança da Informação</div>
+<a href="../MISSION.md" class="text-[11px] text-neutral-500 hover:text-neutral-300">Mission / Resources &rarr;</a>
+</div>
+<div class="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-amber-500">AV1 — Aplicações Web</div>
+<a href="../lessons/0001-motivacao-panorama-seguranca-cibernetica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">01. Motivação e panorama</a>
+
+<a href="../lessons/0002-protocolo-http.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">02. Protocolo HTTP</a>
+
+<a href="../lessons/0003-criptografia-simetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">03. Criptografia simétrica</a>
+
+<a href="../lessons/0004-criptografia-assimetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">04. Criptografia assimétrica</a>
+
+<a href="../lessons/0005-simetrica-vs-assimetrica-hibrido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">05. Simétrica vs. assimétrica</a>
+
+<a href="../lessons/0006-tls-handshake-certificados.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">06. TLS: handshake e certificados</a>
+
+<a href="../lessons/0007-hsts-e-hardening-https.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">07. HSTS e hardening HTTPS</a>
+
+<a href="../lessons/0008-falhas-gerenciamento-sessao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">08. Falhas de gerenciamento de sessão</a>
+
+<a href="../lessons/0009-falhas-mecanismo-autenticacao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">09. Falhas de autenticação</a>
+
+<a href="../lessons/0010-falhas-controle-acesso.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">10. Falhas de controle de acesso</a>
+
+<a href="../lessons/0011-xss-parte-1-refletido-persistido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">11. XSS — Parte 1</a>
+
+<a href="../lessons/0012-xss-parte-2-dom-based.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">12. XSS — Parte 2 (DOM)</a>
+
+<a href="../lessons/0013-csrf-e-cors.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">13. CSRF e CORS</a>
+
+<a href="../lessons/0014-sql-injection-parte-1-union-error.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">14. SQLi — Parte 1</a>
+
+<a href="../lessons/0015-sql-injection-parte-2-blind.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">15. SQLi — Parte 2 (Blind)</a>
+
+<a href="../lessons/0016-injecao-xml-xxe.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">16. Injeção de XML (XXE)</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">AV2 — em breve</div>
+<p class="px-2 text-[12px] text-neutral-600 italic">Corrupção de memória fica para depois.</p>
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-sky-500">Simulados (V/F)</div>
+<a href="../simulados/simulado-2026-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2026.1 (gabarito real)</a>
+
+<a href="../simulados/simulado-2025-2.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.2 (gabarito oficial)</a>
+
+<a href="../simulados/simulado-2025-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.1</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Referência rápida</div>
+<a href="http-taxonomia-vulnerabilidades-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">HTTP: taxonomia de vulnerabilidades</a>
+
+<a href="tls-https-hsts-cheatsheet.html" data-current='1' class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">TLS / HTTPS / HSTS</a>
+
+<a href="sessao-autenticacao-controle-acesso-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">Sessão / Auth / Controle de acesso</a>
+
+<a href="xss-cheat-sheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XSS</a>
+
+<a href="csrf-cors-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">CSRF / CORS</a>
+
+<a href="sql-injection-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">SQL Injection</a>
+
+<a href="xxe-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XXE</a>
+
+</nav>
+<button id="teach-sidebar-toggle" class="fixed left-3 top-3 z-50 rounded bg-neutral-900 px-3 py-2 text-xs text-white lg:hidden">&#9776; Lições</button>
+<script>
+(function(){
+  var sb = document.getElementById('teach-sidebar');
+  var btn = document.getElementById('teach-sidebar-toggle');
+  btn.addEventListener('click', function(){ sb.classList.toggle('hidden'); });
+  var here = location.pathname.split('/').pop();
+  document.querySelectorAll('#teach-sidebar a.sidebar-link').forEach(function(a){
+    var target = a.getAttribute('href').split('/').pop();
+    if (target === here) { a.classList.add('bg-neutral-700','text-white','font-semibold'); }
+  });
+})();
+</script>
+<div class="lg:pl-72"><div class="mx-auto max-w-[1100px] px-4 sm:px-8 lg:px-12">
+
+
+<p class="kicker">Referência rápida · Aulas 4–7 (HTTPS: criptografia, TLS, HSTS)</p>
+<h1>TLS / HTTPS / HSTS — cheat sheet</h1>
+
+<h2>Handshake TLS 1.2 (RSA/DHE key exchange)</h2>
+<div class="reconhecer">
+<strong>Como reconhecer na prova:</strong> pede pra ordenar as mensagens do handshake, identificar qual mensagem resolve autenticação vs. negociação vs. estabelecimento de chave, ou apontar qual mensagem detecta um downgrade attack (resposta: <code>Finished</code>, por ser a primeira cifrada e cobrir o hash de tudo antes).
+</div>
+<table>
+<tr><th>#</th><th>Mensagem</th><th>Quem envia</th><th>Propósito</th></tr>
+<tr><td>1</td><td><code>ClientHello</code></td><td>cliente</td><td>versão TLS, random do cliente, cipher suites suportadas, SNI</td></tr>
+<tr><td>2</td><td><code>ServerHello</code></td><td>servidor</td><td>versão negociada, random do servidor, cipher suite escolhida</td></tr>
+<tr><td>3</td><td><code>Certificate</code></td><td>servidor</td><td>cadeia X.509 (leaf → intermediária(s) → âncora confiável no cliente)</td></tr>
+<tr><td>4</td><td><code>ServerKeyExchange</code></td><td>servidor</td><td>parâmetros DHE/ECDHE assinados (só se a suite usa troca efêmera)</td></tr>
+<tr><td>5</td><td><code>ServerHelloDone</code></td><td>servidor</td><td>fim da fase de negociação do servidor</td></tr>
+<tr><td>6</td><td><code>ClientKeyExchange</code></td><td>cliente</td><td>pré-mestre cifrado com a chave pública do servidor (RSA) ou valor DH do cliente</td></tr>
+<tr><td>7</td><td><code>ChangeCipherSpec</code></td><td>ambos</td><td>"a partir daqui, cifra simétrica negociada"</td></tr>
+<tr><td>8</td><td><code>Finished</code></td><td>ambos</td><td>MAC de todo o handshake, já cifrado — detecta downgrade/tamper</td></tr>
+</table>
+<p class="source">RFC 5246 (TLS 1.2, obsoleta) — modelo geral ainda usado para ensino por ser explícito nas etapas.</p>
+
+<h2>Handshake TLS 1.3 (RFC 8446) — 1-RTT</h2>
+<pre><code>Cliente                                           Servidor
+
+ClientHello
++ key_share (DHE efêmero)          -------->
+                                    &lt;--------  ServerHello
+                                                + key_share
+                                    {EncryptedExtensions}
+                                    {Certificate}
+                                    {CertificateVerify}
+                                    {Finished}
+{Finished}                         -------->
+[Application Data]                &lt;-------&gt;  [Application Data]</code></pre>
+<p>Chaves entre <code>{}</code> já cifradas com chave derivada do handshake. Sem troca de chave estática RSA (só DHE/ECDHE — forward secrecy sempre presente). 0-RTT opcional, sem proteção contra replay.</p>
+
+<h2>Cipher suites</h2>
+<table>
+<tr><th>Componente</th><th>TLS 1.2 (nome completo)</th><th>TLS 1.3</th></tr>
+<tr><td>Exemplo</td><td><code>TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256</code></td><td><code>TLS_AES_128_GCM_SHA256</code></td></tr>
+<tr><td>Key exchange</td><td>parte do nome (ECDHE)</td><td>negociado via extensão <code>supported_groups</code>/<code>key_share</code>, fora do nome</td></tr>
+<tr><td>Autenticação</td><td>parte do nome (RSA/ECDSA)</td><td>negociado via extensão <code>signature_algorithms</code>, fora do nome</td></tr>
+<tr><td>Cifra de bulk</td><td>AES-GCM, AES-CBC (evitar), ChaCha20-Poly1305</td><td>apenas AEAD: AES-GCM, ChaCha20-Poly1305</td></tr>
+<tr><td>Hash (PRF/MAC)</td><td>SHA-256/384</td><td>SHA-256/384</td></tr>
+</table>
+
+<h3>Evitar / obsoletos</h3>
+<table>
+<tr><th>Item</th><th>Problema</th></tr>
+<tr><td>RSA key exchange (não-efêmero)</td><td>sem forward secrecy — chave privada vazada decifra tráfego passado gravado</td></tr>
+<tr><td>Cipher suites com CBC</td><td>padding oracle (Lucky13, BEAST em TLS 1.0)</td></tr>
+<tr><td>RC4</td><td>vieses estatísticos no keystream, biscoito para criptoanálise</td></tr>
+<tr><td>3DES</td><td>bloco de 64 bits — colisão de birthday bound viável (Sweet32)</td></tr>
+<tr><td>Export-grade (40/56-bit)</td><td>chave curta o bastante para força bruta (FREAK, Logjam)</td></tr>
+<tr><td>SSLv2/SSLv3</td><td>quebrados estruturalmente (POODLE em SSLv3); removidos de tudo</td></tr>
+<tr><td>Compressão TLS</td><td>vazamento de tamanho de texto plano via compressão (CRIME)</td></tr>
+</table>
+
+<h2>Cadeia de confiança X.509</h2>
+<div class="reconhecer">
+<strong>Como reconhecer na prova:</strong> pede pra explicar por que um certificado sozinho (copiável, público) não basta para autenticar um servidor — a resposta sempre envolve a assinatura do <code>ServerKeyExchange</code>/<code>CertificateVerify</code> com a chave privada, que um atacante MITM não possui mesmo copiando o certificado inteiro.
+</div>
+<pre><code>[Root CA]  (embutida no SO/navegador, auto-assinada)
+   │  assina
+   ▼
+[CA intermediária]  (0, 1 ou mais elos)
+   │  assina
+   ▼
+[Certificado leaf/end-entity]  (o do servidor)
+   - Subject / Subject Alternative Name (domínios cobertos)
+   - Issuer
+   - Validade (notBefore / notAfter)
+   - Chave pública
+   - Assinatura da CA emissora</code></pre>
+<p>Validação de caminho (RFC 5280): assinaturas válidas subindo a cadeia, validade temporal de cada elo, correspondência de hostname contra SAN, status de revogação (CRL / OCSP / OCSP stapling).</p>
+
+<h2>Headers HTTP de hardening de transporte</h2>
+<table>
+<tr><th>Header</th><th>Status</th><th>Sintaxe / papel</th></tr>
+<tr><td><code>Strict-Transport-Security</code></td><td>ativo — RFC 6797</td><td><code>max-age=&lt;seg&gt;[; includeSubDomains][; preload]</code>. Só é honrado se recebido sobre TLS. Força reescrita interna de <code>http://</code> → <code>https://</code> pelo UA, sem depender de redirect do servidor.</td></tr>
+<tr><td>HSTS preload list</td><td>ativo, fora de banda (não é RFC)</td><td>lista fixa mantida pelo Chromium, embutida em Chrome/Firefox/Safari/Edge; elimina o "bootstrap problem" (primeira conexão sem política em cache). Submissão em hstspreload.org.</td></tr>
+<tr><td>Certificate Transparency</td><td>ativo — RFC 6962, obrigatório via política de CA</td><td>logs públicos append-only de certificados emitidos; permite auditoria/detecção de emissão indevida.</td></tr>
+<tr><td><code>Expect-CT</code></td><td>descontinuado (Chrome removeu 2021)</td><td>pedia enforcement de CT via header; redundante após CT virar obrigatório por padrão.</td></tr>
+<tr><td><code>Public-Key-Pins</code> (HPKP)</td><td>removido de todos os navegadores (~2017–2018)</td><td>pinava chaves/CAs aceitáveis; abandonado por risco de auto-bloqueio irreversível do site.</td></tr>
+<tr><td><code>Upgrade-Insecure-Requests</code></td><td>ativo, mas escopo diferente</td><td>pede ao navegador para preferir HTTPS ao buscar sub-recursos mistos numa página já carregada — não é substituto de HSTS.</td></tr>
+</table>
+
+<h2>Ataques históricos de downgrade/transporte (linha do tempo)</h2>
+<div class="reconhecer">
+<strong>Como reconhecer na prova:</strong> pede pra parear ataque → mecanismo explorado → mitigação (ex.: "por que o TLS 1.3 removeu CBC?" → BEAST/Lucky13; "por que HSTS existe?" → SSL stripping/2009).
+</div>
+<table>
+<tr><th>Ano</th><th>Ataque</th><th>Alvo</th><th>Mitigação</th></tr>
+<tr><td>2009</td><td>SSL stripping (sslstrip, Marlinspike)</td><td>redirect HTTP→HTTPS interceptável</td><td>HSTS (RFC 6797, 2012)</td></tr>
+<tr><td>2011</td><td>BEAST</td><td>CBC com IV previsível em TLS 1.0</td><td>TLS 1.1+/1.2 com IV explícito, depois TLS 1.3 remove CBC</td></tr>
+<tr><td>2014</td><td>POODLE</td><td>padding oracle em SSLv3 CBC</td><td><code>TLS_FALLBACK_SCSV</code>, depois desativação total de SSLv3</td></tr>
+<tr><td>2015</td><td>FREAK / Logjam</td><td>downgrade forçado para cifras export-grade</td><td>remoção de cipher suites export</td></tr>
+<tr><td>2016</td><td>Sweet32</td><td>birthday bound em blocos de 64 bits (3DES)</td><td>preferir AES/ChaCha20</td></tr>
+</table>
+
+<h2>Comandos úteis</h2>
+<pre><code># Inspecionar handshake e certificado de um host
+openssl s_client -connect exemplo.com:443 -tls1_3
+
+# Ver apenas os headers de resposta (checar Strict-Transport-Security)
+curl -I https://exemplo.com
+
+# Ver se o header aparece (e é ignorado) numa origem só HTTP
+curl -I http://exemplo.com</code></pre>
+
+<p class="source">Fontes: RFC 8446 (TLS 1.3), RFC 5246 (TLS 1.2, obsoleta), RFC 5280 (perfil X.509), RFC 6797 (HSTS), RFC 6962 (Certificate Transparency); Stallings, <em>Cryptography and Network Security</em>, cap. 16 (Transport-Level Security); hstspreload.org.</p>
+
+<footer class="nav">
+<a href="../lessons/0007-hsts-e-hardening-https.html">← Lição: HSTS e hardening de HTTPS</a>
+</footer>
+
+</div>
+</div>
+</body>
+</html>

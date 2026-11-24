@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simétrica vs. assimétrica: opostas ou complementares?</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+<style>
+/* Segurança da Informação — shared lesson stylesheet, Tufte-inspired */
+:root {
+  --ink: #1a1a1a;
+  --paper: #fdfbf7;
+  --rule: #d8d2c4;
+  --accent: #8a1f11;
+  --code-bg: #f4f1e8;
+  --muted: #6b6559;
+  --ok: #2f6f4e;
+  --bad: #b8341f;
+  --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.55;
+  padding: 3rem 0 6rem;
+}
+h1, h2, h3 { font-family: var(--sans); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2.1rem; border-bottom: 3px solid var(--ink); padding-bottom: .4rem; margin-bottom: .3rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+h2 { font-size: 1.4rem; margin-top: 2.4rem; border-bottom: 1px solid var(--rule); padding-bottom: .2rem; }
+h3 { font-size: 1.1rem; margin-top: 1.6rem; color: var(--accent); }
+p, li { max-width: 68ch; }
+p, ul, ol, blockquote, pre { margin: 0 0 1.15em; }
+ul, ol { padding-left: 1.4em; }
+ul { list-style: disc; }
+ol { list-style: decimal; }
+li { margin-bottom: .3em; }
+li > ul, li > ol { margin-top: .3em; margin-bottom: 0; }
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem; overflow-x: auto; border-left: 3px solid var(--accent); border-radius: 3px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid var(--rule); margin-left: 0; padding-left: 1rem; color: var(--muted); font-style: italic; }
+.sidenote, .marginnote {
+  font-size: .9rem; line-height: 1.5; color: var(--muted); font-family: var(--sans);
+  border-left: 3px solid var(--accent); background: var(--code-bg);
+  padding: .7rem 1rem; border-radius: 4px; margin: 1rem 0;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
+th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-family: var(--sans); }
+.callout {
+  border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  background: var(--code-bg); padding: .9rem 1.1rem; border-radius: 4px; margin: 1.4rem 0;
+}
+.callout.warn { border-left-color: #b8860b; }
+.callout.win { border-left-color: #2f6f4e; }
+.source { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.nav {
+  font-family: var(--sans); font-size: .85rem; display: flex; justify-content: space-between;
+  border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; color: var(--muted);
+}
+.nav a { text-decoration: none; }
+.ask-teacher {
+  font-family: var(--sans); font-size: .85rem; color: var(--muted);
+  border: 1px dashed var(--rule); padding: .7rem 1rem; border-radius: 4px; margin-top: 2rem;
+}
+.quiz { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.quiz summary { font-family: var(--sans); cursor: pointer; font-weight: 600; }
+.quiz .answer { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+
+
+/* --- exam-prep components (adotado do workspace de Machine Learning) --- */
+.toc { background: #f6f4ee; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+.toc h3 { margin-top: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-family: var(--sans); }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin-bottom: .2rem; }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li { counter-increment: step; margin-bottom: .6rem; padding-left: 2.2rem; position: relative; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: .8rem; font-weight: 700; font-family: var(--sans);
+  display: flex; align-items: center; justify-content: center;
+}
+.pegadinha { border-left: 3px solid var(--bad); padding-left: .8rem; margin: .8rem 0; font-size: .92rem; }
+.reconhecer { background: #eef6ee; border-left: 3px solid var(--ok); padding: .6rem .9rem; margin: .8rem 0; font-size: .92rem; border-radius: 4px; }
+.circulo { display: inline-block; border: 2px solid var(--accent); border-radius: 50%; padding: .05em .55em; font-weight: 700; line-height: 1.6; }
+.calc-problem { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.calc-problem .prompt { font-family: var(--sans); font-weight: 700; font-size: .88rem; color: var(--muted); margin-bottom: .6rem; }
+.calc-problem .origem { font-size: .85rem; color: var(--muted); font-style: italic; margin-bottom: .6rem; }
+.calc-problem .model-answer { font-size: .95rem; }
+</style>
+</head>
+<body>
+<nav id="teach-sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-72 overflow-y-auto bg-neutral-900 px-3 py-4 lg:block">
+<div class="mb-4 px-2">
+<div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Segurança da Informação</div>
+<a href="../MISSION.md" class="text-[11px] text-neutral-500 hover:text-neutral-300">Mission / Resources &rarr;</a>
+</div>
+<div class="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-amber-500">AV1 — Aplicações Web</div>
+<a href="0001-motivacao-panorama-seguranca-cibernetica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">01. Motivação e panorama</a>
+
+<a href="0002-protocolo-http.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">02. Protocolo HTTP</a>
+
+<a href="0003-criptografia-simetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">03. Criptografia simétrica</a>
+
+<a href="0004-criptografia-assimetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">04. Criptografia assimétrica</a>
+
+<a href="0005-simetrica-vs-assimetrica-hibrido.html" data-current='1' class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">05. Simétrica vs. assimétrica</a>
+
+<a href="0006-tls-handshake-certificados.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">06. TLS: handshake e certificados</a>
+
+<a href="0007-hsts-e-hardening-https.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">07. HSTS e hardening HTTPS</a>
+
+<a href="0008-falhas-gerenciamento-sessao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">08. Falhas de gerenciamento de sessão</a>
+
+<a href="0009-falhas-mecanismo-autenticacao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">09. Falhas de autenticação</a>
+
+<a href="0010-falhas-controle-acesso.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">10. Falhas de controle de acesso</a>
+
+<a href="0011-xss-parte-1-refletido-persistido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">11. XSS — Parte 1</a>
+
+<a href="0012-xss-parte-2-dom-based.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">12. XSS — Parte 2 (DOM)</a>
+
+<a href="0013-csrf-e-cors.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">13. CSRF e CORS</a>
+
+<a href="0014-sql-injection-parte-1-union-error.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">14. SQLi — Parte 1</a>
+
+<a href="0015-sql-injection-parte-2-blind.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">15. SQLi — Parte 2 (Blind)</a>
+
+<a href="0016-injecao-xml-xxe.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">16. Injeção de XML (XXE)</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">AV2 — em breve</div>
+<p class="px-2 text-[12px] text-neutral-600 italic">Corrupção de memória fica para depois.</p>
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-sky-500">Simulados (V/F)</div>
+<a href="../simulados/simulado-2026-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2026.1 (gabarito real)</a>
+
+<a href="../simulados/simulado-2025-2.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.2 (gabarito oficial)</a>
+
+<a href="../simulados/simulado-2025-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.1</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Referência rápida</div>
+<a href="../reference/http-taxonomia-vulnerabilidades-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">HTTP: taxonomia de vulnerabilidades</a>
+
+<a href="../reference/tls-https-hsts-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">TLS / HTTPS / HSTS</a>
+
+<a href="../reference/sessao-autenticacao-controle-acesso-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">Sessão / Auth / Controle de acesso</a>
+
+<a href="../reference/xss-cheat-sheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XSS</a>
+
+<a href="../reference/csrf-cors-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">CSRF / CORS</a>
+
+<a href="../reference/sql-injection-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">SQL Injection</a>
+
+<a href="../reference/xxe-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XXE</a>
+
+</nav>
+<button id="teach-sidebar-toggle" class="fixed left-3 top-3 z-50 rounded bg-neutral-900 px-3 py-2 text-xs text-white lg:hidden">&#9776; Lições</button>
+<script>
+(function(){
+  var sb = document.getElementById('teach-sidebar');
+  var btn = document.getElementById('teach-sidebar-toggle');
+  btn.addEventListener('click', function(){ sb.classList.toggle('hidden'); });
+  var here = location.pathname.split('/').pop();
+  document.querySelectorAll('#teach-sidebar a.sidebar-link').forEach(function(a){
+    var target = a.getAttribute('href').split('/').pop();
+    if (target === here) { a.classList.add('bg-neutral-700','text-white','font-semibold'); }
+  });
+})();
+</script>
+<div class="lg:pl-72"><div class="mx-auto max-w-[1100px] px-4 sm:px-8 lg:px-12">
+
+
+<p class="kicker">Aula 4 · HTTPS: uma breve introdução à criptografia — Síntese</p>
+<h1>Simétrica vs. assimétrica: opostas ou complementares?</h1>
+
+<div class="callout win">
+<strong>Resposta direta, antes de qualquer detalhe: são complementares, não opostas.</strong> Elas não competem pelo mesmo trabalho — cada uma resolve um problema que a outra não resolve bem (ou não resolve de forma nenhuma). Todo sistema real que você vai encontrar — HTTPS, SSH, WhatsApp, PGP — usa as <strong>duas ao mesmo tempo</strong>, em papéis diferentes, na mesma conexão. Esta lição existe só para deixar esse "porquê" e esse "como" explícitos.
+</div>
+
+<div class="toc">
+<h3>Nesta lição</h3>
+<ol>
+<li><a href="#pergunta-errada">A pergunta errada: "qual é melhor?"</a></li>
+<li><a href="#tabela-comparativa">Comparação direta, lado a lado</a></li>
+<li><a href="#por-que-lenta">Por que a assimétrica é ordens de magnitude mais lenta</a></li>
+<li><a href="#hibrido">O padrão universal: criptossistema híbrido</a></li>
+<li><a href="#quando-usar">Quando usar cada uma (e quando usar as duas)</a></li>
+</ol>
+</div>
+
+<h2 id="pergunta-errada">A pergunta errada: "qual é melhor?"</h2>
+<p>Se você chegou até aqui perguntando "simétrica e assimétrica são opostas, ou uma complementa a outra?", a resposta curta já foi dada no callout acima. A resposta longa exige trocar a pergunta. "Qual é melhor?" não tem resposta, porque as duas foram desenhadas pra resolver problemas <em>diferentes</em>:</p>
+<ul>
+<li>A criptografia <strong>simétrica</strong> (lição anterior-anterior) resolve: "como cifrar/decifrar dados rapidamente, dado que as duas partes já compartilham uma chave secreta?"</li>
+<li>A criptografia <strong>assimétrica</strong> (lição anterior) resolve: "como duas partes que <em>nunca compartilharam nada</em> estabelecem confiança e/ou combinam um segredo, sobre um canal que um espião está ouvindo?"</li>
+</ul>
+<p>Note que o segundo problema é literalmente um pré-requisito não resolvido do primeiro. A simétrica pressupõe uma chave já compartilhada; ela nunca diz como essa chave chegou lá. É esse buraco — descrito na lição 0003 como "o problema que fica sem solução" — que a assimétrica preenche. Elas não são alternativas concorrentes para o mesmo problema; são dois estágios de um mesmo pipeline.</p>
+
+<div class="pegadinha">
+<strong>Se alguém te perguntar "por que não usar só assimétrica pra tudo, já que ela é mais poderosa?"</strong> — a resposta não é sobre poder, é sobre custo. Veja a seção 3.
+</div>
+
+<h2 id="tabela-comparativa">Comparação direta, lado a lado</h2>
+<table>
+<tr><th>Critério</th><th>Simétrica</th><th>Assimétrica</th></tr>
+<tr><td><strong>Chaves</strong></td><td>uma só, compartilhada pelas duas partes</td><td>duas por parte: pública (livre) + privada (secreta)</td></tr>
+<tr><td><strong>Problema que resolve</strong></td><td>cifrar/decifrar volume de dados rápido</td><td>estabelecer confiança/segredo sem canal seguro prévio</td></tr>
+<tr><td><strong>Base matemática</strong></td><td>operações de bits (XOR, substituição, permutação)</td><td>problemas de teoria dos números (fatoração, log discreto)</td></tr>
+<tr><td><strong>Velocidade</strong></td><td>rapidíssima — GB/s em hardware comum</td><td>lenta — ordens de magnitude mais cara (ver seção 3)</td></tr>
+<tr><td><strong>Tamanho de chave típico</strong></td><td>128–256 bits (AES)</td><td>2048–4096 bits (RSA) para segurança equivalente</td></tr>
+<tr><td><strong>Exemplos</strong></td><td>AES, ChaCha20, DES (obsoleto)</td><td>RSA, Diffie-Hellman, ECDH, ECDSA</td></tr>
+<tr><td><strong>Uso típico isolado</strong></td><td>cifrar o volume de dados de uma sessão já estabelecida</td><td>troca de chave (DH) e assinatura/autenticação (RSA/ECDSA)</td></tr>
+</table>
+
+<h2 id="por-que-lenta">Por que a assimétrica é ordens de magnitude mais lenta</h2>
+<p>A cifra simétrica (AES) opera sobre blocos de 128 bits com operações de bit nativas do processador — inclusive com instruções dedicadas em hardware (AES-NI), que cifram um bloco em poucos ciclos de clock. RSA, em contraste, exige elevar um número de <strong>centenas de dígitos</strong> a um expoente também gigante, módulo outro número gigante — cada uma dessas exponenciações modulares, mesmo otimizada por quadrados sucessivos (o método que você usou nas duas lições anteriores), é muitíssimo mais cara que uma operação de bits.</p>
+<div class="reconhecer">
+<strong>Regra de bolso pra prova:</strong> RSA-2048 é tipicamente citado na literatura (Stallings, NIST) como 100 a 1000 vezes mais lento que AES para a mesma quantidade de dados — a ordem de grandeza exata varia por implementação e hardware, mas a conclusão prática não muda: cifrar um streaming de vídeo inteiro, ou o tráfego HTTPS de uma sessão de navegação, usando só RSA seria inviável na prática.
+</div>
+
+<h2 id="hibrido">O padrão universal: criptossistema híbrido</h2>
+<p>A solução, adotada por praticamente todo protocolo de segurança que existe, é usar as duas cifras <strong>em sequência, cada uma no papel em que é boa</strong>:</p>
+<ol class="steps">
+<li><strong>Fase de handshake (assimétrica).</strong> As duas partes usam Diffie-Hellman (ou RSA) para combinar/estabelecer um segredo compartilhado — pagando o custo computacional alto <em>uma única vez</em>, no início da conexão.</li>
+<li><strong>Derivação de chave.</strong> Esse segredo compartilhado alimenta uma função de derivação de chave (fora do escopo desta disciplina em detalhe) e produz uma chave simétrica — normalmente uma chave AES.</li>
+<li><strong>Fase de dados (simétrica).</strong> Todo o volume real de dados — o HTML da página, as imagens, o payload da API — é cifrado com essa chave simétrica, usando AES-GCM (ou ChaCha20), a velocidades de GB/s.</li>
+</ol>
+<p>Isso é literalmente a frase que você mesmo já escreveu numa nota própria, antes desta lição existir: "o processo utiliza criptografia assimétrica para estabelecer uma conexão segura e, em seguida, troca para criptografia simétrica para cifrar o tráfego real, por ser mais performática." Essa frase é o resumo desta lição inteira — e é exatamente o que a próxima lição (TLS: handshake e certificados) vai te mostrar campo por campo, mensagem por mensagem, no protocolo de verdade.</p>
+
+<div class="callout">
+<strong>Uma analogia, se ajudar a fixar:</strong> a criptografia assimétrica é o carro-forte blindado que transporta a combinação de um cofre, uma única vez, por uma rota vigiada — lento, caro, mas você só precisa dele nesse momento de entrega. A criptografia simétrica é o cofre em si, que depois disso abre e fecha centenas de vezes por segundo, rápido, pro trabalho pesado do dia a dia. Ninguém usa o carro-forte pra guardar os documentos; ninguém manda o cofre pela rua pra combinar a senha com o banco. Cada ferramenta faz o que a outra não faz bem — ou não faz de forma alguma.
+</div>
+
+<h2 id="quando-usar">Quando usar cada uma (e quando usar as duas)</h2>
+
+<div class="calc-problem">
+<div class="prompt">📋 Exercício de fixação — três cenários</div>
+<div class="model-answer">
+<p class="origem">De onde vem a resposta: aplicar a tabela da seção 2 e o raciocínio de custo da seção 3 a cada cenário.</p>
+<p><strong>(a) Você precisa cifrar um backup de 500 GB no seu próprio disco, que só você mesmo vai descriptografar depois.</strong> Só simétrica. Não há segunda parte, não há problema de distribuição de chave para resolver — você já tem a chave (sua senha/passphrase). Usar RSA aqui seria inviável pelo volume de dados (seção 3) e não resolveria nada que a simétrica já não resolvesse.</p>
+<p><strong>(b) Você precisa assinar um contrato digital pequeno, provando que foi você quem o produziu.</strong> Só assimétrica (assinatura digital, chave privada). O volume de dados é pequeno (um hash de poucos bytes), então o custo de RSA/ECDSA é irrelevante — e o problema aqui não é cifrar dado, é provar autoria, que é exatamente o que a assimétrica resolve e a simétrica não tem como resolver (uma chave compartilhada não prova <em>quem</em> das duas partes assinou).</p>
+<p><strong>(c) Seu browser abre <code>https://banco.com</code> por HTTPS.</strong> As duas, em sequência — híbrido. Handshake com DH/RSA pra estabelecer a chave de sessão (as duas partes nunca se falaram antes: problema de distribuição de chave clássico), depois AES-GCM pra cifrar todo o tráfego real da sessão (alto volume, precisa ser rápido). É o cenário mais comum de todos — e é o assunto da próxima lição.</p>
+</div>
+</div>
+
+<details class="quiz">
+<summary>Resumindo em uma frase: por que "opostas" é a palavra errada?</summary>
+<div class="answer">Porque "opostas" sugere que elas competem pra fazer a mesma coisa de jeitos diferentes — não é o caso. Elas resolvem estágios diferentes e complementares do mesmo problema maior ("como duas partes se comunicam com segurança"): a assimétrica resolve o estágio de <em>estabelecimento de confiança/segredo</em>, que não existia antes das duas partes se falarem; a simétrica resolve o estágio de <em>volume de dados</em>, depois que esse segredo já existe. Uma não substitui a outra; uma prepara o terreno pra outra.</div>
+</details>
+
+<footer class="nav">
+<a href="0004-criptografia-assimetrica.html">← Criptografia assimétrica</a>
+<a href="0006-tls-handshake-certificados.html">TLS: handshake e certificados →</a>
+</footer>
+
+</div>
+</div>
+</body>
+</html>

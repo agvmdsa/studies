@@ -1,0 +1,357 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  GEOMETRIA, FONTES E IDIOMA
+% ============================================================
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{csquotes}
+
+% ============================================================
+%  CORES
+% ============================================================
+\usepackage{xcolor}
+\definecolor{inkblue}{HTML}{1B2A4A}
+\definecolor{accentgreen}{HTML}{2E7D32}
+\definecolor{accentred}{HTML}{C62828}
+\definecolor{accentgold}{HTML}{B8860B}
+\definecolor{softgray}{HTML}{F5F5F5}
+
+% ============================================================
+%  CAIXAS DE DESTAQUE
+% ============================================================
+\usepackage[most]{tcolorbox}
+
+\newtcolorbox{socratica}{%
+  colback=inkblue!5, colframe=inkblue, arc=2pt, boxrule=0.6pt,
+  title={\faQuestionCircle\ Pare e pense antes de continuar},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=inkblue,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{dica}{%
+  colback=accentgreen!5, colframe=accentgreen, arc=2pt, boxrule=0.6pt,
+  title={\faLightbulb\ Já vi isso no meu pentest},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgreen,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{pegadinha}{%
+  colback=accentred!5, colframe=accentred, arc=2pt, boxrule=0.6pt,
+  title={\faBug\ Pegadinha de prova},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentred,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{moral}{%
+  colback=accentgold!8, colframe=accentgold, arc=2pt, boxrule=0.6pt,
+  title={\faFlagCheckered\ Moral da história},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{citacao}{%
+  colback=softgray, colframe=inkblue!40, arc=2pt, boxrule=0.4pt,
+  fontupper=\itshape, left=8pt, right=8pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{metodologia}{%
+  colback=accentgold!6, colframe=accentgold!70!black, arc=2pt, boxrule=0.5pt,
+  title={\faInfoCircle\ Nota de metodologia},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold!70!black,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{provareal}{%
+  colback=inkblue!4, colframe=accentgold!85!black, arc=2pt, boxrule=0.7pt,
+  title={\faGraduationCap\ Isso já caiu numa prova real},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold!85!black,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+\newcommand{\legenda}[1]{\begin{center}\footnotesize\itshape\color{gray!60!black} #1\end{center}}
+
+% ============================================================
+%  DIAGRAMAS
+% ============================================================
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit, backgrounds}
+
+% ============================================================
+%  BLOCOS DE CÓDIGO/HEADER
+% ============================================================
+\usepackage{listings}
+\lstdefinestyle{httpstyle}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{softgray},
+  frame=single,
+  rulecolor=\color{inkblue!40},
+  framerule=0.6pt,
+  breaklines=true,
+  columns=fullflexible,
+  xleftmargin=6pt, xrightmargin=6pt,
+  aboveskip=6pt, belowskip=8pt,
+  showstringspaces=false
+}
+\lstset{style=httpstyle}
+
+% ============================================================
+%  TABELAS E LISTAS
+% ============================================================
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{multicol}
+
+% ============================================================
+%  TÍTULOS, CABEÇALHO/RODAPÉ
+% ============================================================
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+\titleformat{\section}{\Large\bfseries\color{inkblue}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries\color{inkblue!80!black}}{\thesubsection.}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Segurança da Informação --- AV1}
+\fancyhead[R]{\small\itshape Man-in-the-Middle}
+\fancyfoot[C]{\small \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ============================================================
+%  ÍCONES
+% ============================================================
+\usepackage{fontawesome5}
+
+% ============================================================
+%  LINKS
+% ============================================================
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=inkblue, urlcolor=accentgold!70!black, citecolor=accentgreen}
+\usepackage{bookmark}
+
+\begin{document}
+
+% ============================================================
+%  CAPA
+% ============================================================
+\begin{titlepage}
+\centering
+\vspace*{2.5cm}
+{\Huge\bfseries\color{inkblue} Man-in-the-Middle}\\[0.6em]
+{\Large\color{gray!40!black} ARP spoofing, SSL stripping e por que HSTS existe}\\[2.5cm]
+{\large Segurança da Informação --- AV1 --- Nota transversal}\\[0.3em]
+{\large Notas de estudo baseadas nas aulas do prof. Henrique Ferraz Arcoverde}\\[0.3em]
+{\large CESAR School --- Bacharelado em Ciência da Computação --- 2026.2}
+\vfill
+{\small Compilado em \today}
+\end{titlepage}
+
+\begin{metodologia}
+MITM não tem uma aula própria na ementa -- ele aparece espalhado entre a aula de criptografia/HTTPS (\emph{onde} o TLS protege) e a aula de gerenciamento de sessão (\emph{por que} a flag \texttt{Secure} existe). Esta nota reúne tudo que o professor disse sobre o assunto num único lugar, na ordem em que ele mesmo construiu o raciocínio na ``aula quinta'' -- a transcrição mais detalhada e tecnicamente densa que existe sobre este tópico específico. Praticamente todo o conteúdo abaixo é transcrição real, não slide.
+\end{metodologia}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{O que é um MITM, e por que a posição de rede é tudo}
+% ============================================================
+
+Man-in-the-middle é um atacante que se posiciona, na camada de rede, entre a vítima e o destino legítimo da comunicação -- de forma que todo o tráfego passa por ele antes de seguir adiante (ou não seguir, se ele decidir interceptar).
+
+\begin{socratica}
+Quem consegue ocupar essa posição? Pense em três exemplos concretos antes de continuar.
+\end{socratica}
+
+A resposta do professor foi direta: qualquer um que já controle um ponto da rota. \emph{``Se o cara controla o roteador -- o cara do Wi-Fi de casa -- ele já está no meio do caminho. Se alguém do provedor quiser te `foder', ele já está no meio do caminho.''} A pergunta interessante não é ``como alguém chega nessa posição'' de forma genérica -- é: dado que ele já está nessa posição, \textbf{o que ele consegue e o que ele não consegue fazer}. É essa a pergunta que estrutura o resto desta nota.
+
+% ============================================================
+\section{O pré-requisito em rede local: ARP spoofing}
+% ============================================================
+
+Numa rede local (LAN), a posição de MITM mais trivial de conseguir não exige nenhuma falha de aplicação -- exige só um protocolo de 1982 sem nenhuma noção de autenticação.
+
+\subsection{Por que o ARP existe}
+
+Quando uma máquina entra numa rede, o DHCP entrega, entre outras coisas, o endereço IP do \emph{gateway} -- para onde mandar tudo que precisa saltar fora da rede local. Só que uma máquina não consegue simplesmente ``mandar um pacote para um IP'' na camada de enlace: ela precisa do endereço físico (MAC, 6 bytes, normalmente em hexadecimal) do próximo salto. Na internet, essa resolução de nome para endereço é feita por DNS; dentro da rede local, a resolução equivalente de \textbf{IP para MAC} é feita pelo \textbf{ARP} (Address Resolution Protocol).
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small, align=center}]
+\foreach \i/\name/\col in {
+  0/HTTP (aplicação)/accentgreen!12,
+  1/TLS/accentgreen!12,
+  2/TCP (transporte)/inkblue!8,
+  3/IP (rede)/inkblue!8,
+  4/ARP -- aqui, sem cifra nenhuma/accentred!20,
+  5/Ethernet ou Wi-Fi (enlace)/gray!15
+} {
+  \node[draw, rounded corners, minimum width=6.4cm, minimum height=0.85cm, fill=\col, draw=gray!50] at (0,-\i*1.05) {\name};
+}
+\end{tikzpicture}
+\end{center}
+\legenda{ARP opera entre a camada de enlace e a de rede -- \textbf{abaixo} de onde TLS entra em jogo. Um atacante que só controla ARP vê e altera bytes nessa camada, mas tudo que está acima (TLS, HTTP) já chega cifrado quando ele intercepta.}
+
+\subsection{O mecanismo do spoofing: uma corrida sem árbitro}
+
+O ARP não tem autenticação nem criptografia -- qualquer máquina da rede pode simplesmente anunciar ``eu sou o dono deste IP'', mesmo sem que ninguém tenha perguntado. Um atacante configura sua própria máquina para sempre responder ``eu sou o gateway'' a qualquer pergunta ARP; se ele ganhar a corrida contra a resposta legítima do gateway real, a vítima passa a mandar todo o tráfego de saída para o atacante, que apenas repassa adiante.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small, align=center}]
+\node[draw, circle, fill=accentgreen!10, draw=accentgreen, minimum size=1.3cm] (vitima) at (0,0) {Vítima};
+\node[draw, circle, fill=inkblue!10, draw=inkblue, minimum size=1.3cm] (gateway) at (-3.4,-2.6) {Gateway\\real};
+\node[draw, circle, fill=accentred!12, draw=accentred, minimum size=1.3cm] (atacante) at (3.4,-2.6) {\faUserSecret\\Atacante};
+\draw[-{Latex}, dashed, semithick, black!55] (vitima) -- node[left, font=\footnotesize, align=center, fill=white, inner sep=1.5pt, rounded corners]{``quem é o\\gateway?''} (gateway);
+\draw[-{Latex}, dashed, semithick, black!55] (vitima) -- node[right, font=\footnotesize, align=center, fill=white, inner sep=1.5pt, rounded corners]{``quem é o\\gateway?''} (atacante);
+\draw[-{Latex}, thick, gray!70!black] (gateway) to[bend right=12] node[left, font=\footnotesize, align=center, fill=white, inner sep=1.5pt, rounded corners]{``sou eu''\\(perdeu a corrida)} (vitima);
+\draw[-{Latex}, thick, accentred] (atacante) to[bend left=12] node[right, font=\footnotesize, align=center, fill=white, inner sep=1.5pt, rounded corners]{``sou eu''\\(ganhou a corrida)} (vitima);
+\end{tikzpicture}
+\end{center}
+\legenda{Condição de corrida (\emph{race condition}): as duas respostas chegam, e a vítima aceita a que chegar por último ou mais convincente. Não é sobre ``quebrar'' nada -- é sobre gritar mais alto e mais rápido num protocolo que não verifica identidade de ninguém.}
+
+\begin{pegadinha}
+ARP spoofing e IP spoofing não são a mesma coisa, e a rede não fica ``confusa'' por duplicação de identidade -- o atacante especificamente evita usar o mesmo MAC de outra máquina, porque isso geraria conflito e descartaria pacotes (o oposto do que ele quer). O que ele faz é anunciar que o \textbf{MAC dele} corresponde ao \textbf{IP do gateway} -- uma mentira sobre associação IP$\leftrightarrow$MAC, não uma duplicação de MAC.
+\end{pegadinha}
+
+\subsection{Não existe correção de protocolo -- só mitigação manual}
+
+\begin{moral}
+O professor foi direto sobre isso: \emph{``a triste notícia é: não há solução -- a única solução possível é configurar manualmente na sua máquina qual é o MAC do gateway.''} ARP estático (entrada fixa, nunca resolvida de novo via broadcast) é a única mitigação real -- é o mesmo princípio de um arquivo \texttt{/etc/hosts} fixando um endereço, evitando perguntar de novo e correr o risco de receber uma resposta forjada.
+\end{moral}
+
+\begin{citacao}
+Anedota pessoal, contada em aula: na Tempest (empresa onde o professor trabalhou), o nível de paranoia era alto -- \emph{``quando o professor chegou na empresa, a primeira coisa que fez foi pedir o endereço físico da placa de rede do gateway para configurar estaticamente''}, evitando spoofing dentro da própria rede corporativa.
+\end{citacao}
+
+% ============================================================
+\section{O que o MITM consegue -- e não consegue -- fazer contra HTTPS}
+% ============================================================
+
+\begin{socratica}
+A vítima está navegando 100\% em HTTPS. O atacante já está posicionado via ARP spoofing. O que ele consegue ver? O que ele consegue alterar?
+\end{socratica}
+
+Ele consegue ver que \emph{existe} tráfego saindo da vítima para o servidor -- o tamanho dos pacotes, o momento, o destino (SNI, se não estiver protegido). O que ele \textbf{não} consegue é entender o conteúdo, porque TLS já combinou uma chave simétrica e já provou a identidade do servidor via certificado antes de qualquer byte de aplicação trafegar. A posição de rede, por si só, não quebra a cifra.
+
+\begin{moral}
+Isso é o ponto central que separa MITM de rede de MITM de aplicação: estar no meio do caminho não é o mesmo que ler o conteúdo. TLS continua fazendo seu trabalho mesmo com um adversário ocupando a posição de gateway.
+\end{moral}
+
+% ============================================================
+\section{O vetor real: quando a vítima passa por HTTP, mesmo que a aplicação seja 100\% HTTPS}
+% ============================================================
+
+Se o MITM de rede sozinho não lê HTTPS, onde está o risco prático? Exatamente no momento em que \emph{qualquer} tráfego da vítima passa por HTTP puro -- mesmo que seja um site completamente sem relação com a aplicação-alvo.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small, align=center}]
+\node[draw, circle, fill=accentgreen!10, draw=accentgreen, minimum size=1.4cm] (vitima) at (0,0) {Vítima};
+\node[draw, circle, fill=accentred!12, draw=accentred, minimum size=1.4cm] (atacante) at (4.2,0) {\faUserSecret\\Atacante};
+\node[draw, circle, fill=inkblue!8, draw=inkblue, minimum size=1.4cm] (servidor) at (8.4,0) {Servidor\\(vumbank.store)};
+\draw[-{Latex}, thick, accentgreen] (vitima) to[bend left=18] node[above, font=\tiny, align=center]{HTTPS -- vê que existe tráfego,\\não entende o conteúdo} (servidor);
+\draw[-{Latex}, thick, accentred] (vitima) -- node[below, font=\tiny, align=center]{HTTP puro (outro site) --\\vê e altera livremente} (atacante);
+\end{tikzpicture}
+\end{center}
+
+O roteiro completo, do jeito que o professor construiu passo a passo em aula:
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item A vítima está autenticada em \texttt{vumbank.store}, navegando normalmente em HTTPS. O atacante vê os pacotes trafegando, mas não entende o conteúdo.
+  \item Em algum momento, por qualquer motivo, a vítima acessa um site qualquer em \textbf{HTTP puro} -- sem relação nenhuma com o banco.
+  \item O atacante, já posicionado, intercepta essa resposta HTTP (sem TLS, não há nenhuma garantia de integridade) e \textbf{injeta} uma tag na página: \texttt{<img src="http://vumbank.store/qualquercoisa.jpg">}.
+  \item O navegador da vítima, ao renderizar essa página, dispara \textbf{automaticamente} uma requisição para buscar essa ``imagem'' -- em HTTP, exatamente como a tag pedia, para o domínio \texttt{vumbank.store}.
+  \item Essa requisição é para o \textbf{mesmo host} da aplicação bancária. Se o cookie de sessão não tiver a flag \texttt{Secure}, o navegador o anexa normalmente -- porque, sem essa flag, o cookie é enviado em qualquer requisição, HTTP ou HTTPS, para o mesmo domínio.
+  \item O atacante, já no meio do caminho, captura esse cookie em texto claro. Sequestro completo de sessão -- sem nunca ter quebrado TLS, sem nunca ter lido uma única requisição HTTPS de verdade.
+\end{enumerate}
+
+\begin{pegadinha}
+Essa requisição pela ``imagem'' é cross-\emph{origin} (protocolo mudou de HTTPS para HTTP -- origem inclui protocolo), mas \textbf{não} é bloqueada por \texttt{SameSite}: mudança de protocolo dentro do mesmo host não conta como troca de \emph{site} para fins de SameSite. A única coisa que impediria o envio do cookie aqui é a flag \texttt{Secure} -- nada mais.
+\end{pegadinha}
+
+\begin{moral}
+Mesmo que sua aplicação seja 100\% HTTPS e nunca tenha a porta 80 aberta, isso \textbf{não} é motivo para pular a flag \texttt{Secure} no cookie. Não existe ``túnel mágico'' onde o dado desaparece no navegador e reaparece só no destino -- toda comunicação passa por uma sequência de saltos de rede, e qualquer um deles pode interceptar uma tentativa de conexão HTTP antes de ela sair da rede local. O atacante nem precisa que o \emph{seu} servidor tenha a porta 80 aberta -- ele mesmo finge ser o servidor na porta 80 para a vítima, sem nunca tocar no servidor real.
+\end{moral}
+
+% ============================================================
+\section{SSL stripping: bloqueando o redirecionamento antes que ele aconteça}
+% ============================================================
+
+Existe uma forma ainda mais direta de manter a vítima presa em HTTP: nunca deixar o redirecionamento automático para HTTPS (o clássico \texttt{301} de \texttt{http://} para \texttt{https://}) chegar até ela.
+
+\begin{lstlisting}
+HTTP/1.1 301 Moved Permanently
+Location: https://vumbank.store/
+\end{lstlisting}
+
+Se o atacante já está posicionado, ele intercepta esse primeiro request (que sai em HTTP puro, antes de qualquer TLS) e \textbf{nunca repassa o redirecionamento de verdade}. Em vez disso, ele mesmo estabelece a conexão HTTPS legítima com o servidor real -- fazendo o papel de cliente por trás das cortinas -- e devolve para a vítima uma cópia da resposta inteiramente em HTTP, reescrevendo qualquer link \texttt{https://} para \texttt{http://} ao longo do caminho. A vítima nunca vê o cadeado; nunca chega a negociar TLS com ninguém.
+
+\begin{pegadinha}
+Por que o atacante não consegue simplesmente fingir ser o servidor via HTTPS também, evitando o SSL stripping? Porque ele não tem um certificado válido, assinado por uma CA confiável, para o domínio da vítima. Em HTTP, não precisa de certificado nenhum -- é exatamente essa assimetria que torna o ataque possível.
+\end{pegadinha}
+
+% ============================================================
+\section{HSTS: o ``trato'' que fecha essa janela}
+% ============================================================
+
+A pergunta que o professor formulou em aula, quase como um desafio: será que dá para dizer ao navegador, de uma vez por todas, \emph{``camarada, vamos fazer um trato: daqui para frente, não importa o que aconteça, só fale comigo em HTTPS''}? A resposta é sim -- e o mecanismo se chama \textbf{HSTS} (HTTP Strict Transport Security, RFC 6797).
+
+\begin{lstlisting}
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+\end{lstlisting}
+
+\texttt{max-age} (obrigatório) diz por quantos segundos o navegador deve lembrar dessa política -- \texttt{31536000} segundos é exatamente 365 dias. \texttt{includeSubDomains} (opcional) estende a mesma regra a todos os subdomínios. A partir do momento em que o navegador recebe esse header sobre uma conexão HTTPS já válida, ele passa a reescrever internamente qualquer tentativa de \texttt{http://} para aquele host, transformando-a em \texttt{https://} \emph{antes} de qualquer pacote sair para a rede -- mesmo que o usuário digite explicitamente \texttt{http://} na barra de endereço.
+
+\begin{citacao}
+Sobre a prática de começar com um \texttt{max-age} curto e ir esticando gradualmente: o professor usou uma analogia direta -- \emph{``partida elétrica de moto é uma conveniência, mas se você depender só dela e ela falhar, você fica na mão; melhor ainda ter o pedal de arranque manual disponível como fallback''}. Publicar um \texttt{max-age} de um ano de uma vez, e só depois descobrir um problema no seu HTTPS, tranca os usuários do lado de fora sem fallback até o prazo expirar.
+\end{citacao}
+
+\subsection{HSTS não é imposição de protocolo -- é uma sugestão que o cliente escolhe obedecer}
+
+\begin{socratica}
+Se você fizer a mesma requisição não pelo navegador, mas pelo \texttt{curl}, pedindo explicitamente HTTP depois de já ter recebido o header HSTS numa resposta anterior -- o que acontece?
+\end{socratica}
+
+O \texttt{curl} obedece ao que \emph{você} pediu, não ao que o header sugeriu -- porque \texttt{curl} não implementa HSTS por padrão. Quem decide se respeita esse ``contrato'' é sempre o cliente HTTP. É a mesma lição de nunca confiar no cliente, só que invertida: aqui é o \textbf{servidor} que não tem como forçar tecnicamente nada -- ele só pode contar com a cooperação de quem implementou aquele cliente específico.
+
+\begin{pegadinha}
+Existe uma janela em que HSTS pode falhar mesmo estando corretamente configurado: a \textbf{primeiríssima} requisição a um host, antes do navegador já ter registrado a política daquele domínio (\emph{trust-on-first-use} / ``bootstrap problem''). Se um MITM interceptar exatamente essa primeira vez, ainda consegue forçar HTTP -- é a lacuna que a \emph{preload list} do Chromium existe para fechar (lista fixa embutida no navegador, sem depender de nenhuma primeira conexão).
+\end{pegadinha}
+
+% ============================================================
+\section{Onde isso se conecta com o resto da disciplina}
+% ============================================================
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Certificados e TLS} -- a razão pela qual o atacante não consegue simplesmente fingir HTTPS livremente: forjar a assinatura que prova posse da chave privada correspondente ao certificado é o problema difícil. O Burp Suite consegue interceptar HTTPS em laboratório exatamente porque instalamos manualmente a CA dele como confiável -- um atacante de verdade não tem esse privilégio.
+  \item \textbf{A flag \texttt{Secure} do cookie} -- a defesa direta contra o cenário da Seção 4 desta nota. \texttt{Secure} impede o cookie de vazar numa requisição HTTP que já aconteceu; HSTS impede essa requisição de acontecer, em primeiro lugar. As duas são complementares, não substitutas uma da outra.
+\end{itemize}
+
+% ============================================================
+\section{Provas reais}
+% ============================================================
+
+\begin{provareal}
+Testado em \textbf{duas provas de anos diferentes}, em formatos diferentes:
+\begin{itemize}[leftmargin=1.2em]
+  \item 2025.2 -- como alternativa \textbf{incorreta} de múltipla escolha: \emph{``O uso de HTTPS impede qualquer tipo de ataque man-in-the-middle, independentemente da configuração do cliente.''}
+  \item 2026.1 -- como afirmação de V/F: \emph{``O uso de HTTPS impede completamente qualquer forma de ataque Man-in-the-Middle, independentemente da validação de certificados.''} -- \textbf{Falso}.
+\end{itemize}
+Nos dois casos, o erro é o mesmo: tratar HTTPS como uma garantia automática e incondicional. Se o cliente ignora erros de certificado, ou se a CA raiz está comprometida, ou se a vítima nunca chega a negociar TLS de verdade (SSL stripping) -- a proteção depende de a validação correta \emph{de fato acontecer}, não é um escudo que existe independentemente do comportamento do cliente.
+\end{provareal}
+
+\begin{provareal}
+\emph{``O HSTS é um cabeçalho HTTP de resposta que informa ao browser que aquele site deve ser acesso exclusivamente através do protocolo HTTPS.''} -- \textbf{Verdadeiro} (simulado 2025.1). Definição direta da mitigação que fecha esta nota, sem pegadinha.
+\end{provareal}
+
+% ============================================================
+\section{Fechamento: o mapa de pegadinhas desta nota}
+% ============================================================
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{ARP spoofing não tem correção de protocolo} -- só mitigação manual (ARP estático). Não confundir com ``duplicar MAC'' -- o atacante mente sobre associação IP↔MAC, sem gerar conflito.
+  \item \textbf{Posição de rede $\neq$ leitura de conteúdo} -- MITM via ARP vê que existe tráfego HTTPS, não entende o conteúdo. O risco real está no que passa por HTTP puro.
+  \item \textbf{HTTPS não é uma garantia incondicional contra MITM} -- depende de validação de certificado de fato ocorrer; e mesmo com TLS perfeito, o cookie sem \texttt{Secure} ainda pode ser roubado através de qualquer requisição HTTP paralela ao mesmo host.
+  \item \textbf{HSTS é uma sugestão que o cliente escolhe obedecer}, não uma imposição de protocolo -- \texttt{curl} prova isso na prática.
+\end{enumerate}
+
+\end{document}

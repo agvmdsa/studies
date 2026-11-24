@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Criptografia simétrica: a mesma chave cifra e decifra</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+<style>
+/* Segurança da Informação — shared lesson stylesheet, Tufte-inspired */
+:root {
+  --ink: #1a1a1a;
+  --paper: #fdfbf7;
+  --rule: #d8d2c4;
+  --accent: #8a1f11;
+  --code-bg: #f4f1e8;
+  --muted: #6b6559;
+  --ok: #2f6f4e;
+  --bad: #b8341f;
+  --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.55;
+  padding: 3rem 0 6rem;
+}
+h1, h2, h3 { font-family: var(--sans); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2.1rem; border-bottom: 3px solid var(--ink); padding-bottom: .4rem; margin-bottom: .3rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+h2 { font-size: 1.4rem; margin-top: 2.4rem; border-bottom: 1px solid var(--rule); padding-bottom: .2rem; }
+h3 { font-size: 1.1rem; margin-top: 1.6rem; color: var(--accent); }
+p, li { max-width: 68ch; }
+p, ul, ol, blockquote, pre { margin: 0 0 1.15em; }
+ul, ol { padding-left: 1.4em; }
+ul { list-style: disc; }
+ol { list-style: decimal; }
+li { margin-bottom: .3em; }
+li > ul, li > ol { margin-top: .3em; margin-bottom: 0; }
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem; overflow-x: auto; border-left: 3px solid var(--accent); border-radius: 3px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid var(--rule); margin-left: 0; padding-left: 1rem; color: var(--muted); font-style: italic; }
+.sidenote, .marginnote {
+  font-size: .9rem; line-height: 1.5; color: var(--muted); font-family: var(--sans);
+  border-left: 3px solid var(--accent); background: var(--code-bg);
+  padding: .7rem 1rem; border-radius: 4px; margin: 1rem 0;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
+th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-family: var(--sans); }
+.callout {
+  border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  background: var(--code-bg); padding: .9rem 1.1rem; border-radius: 4px; margin: 1.4rem 0;
+}
+.callout.warn { border-left-color: #b8860b; }
+.callout.win { border-left-color: #2f6f4e; }
+.source { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.nav {
+  font-family: var(--sans); font-size: .85rem; display: flex; justify-content: space-between;
+  border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; color: var(--muted);
+}
+.nav a { text-decoration: none; }
+.ask-teacher {
+  font-family: var(--sans); font-size: .85rem; color: var(--muted);
+  border: 1px dashed var(--rule); padding: .7rem 1rem; border-radius: 4px; margin-top: 2rem;
+}
+.quiz { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.quiz summary { font-family: var(--sans); cursor: pointer; font-weight: 600; }
+.quiz .answer { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+
+
+/* --- exam-prep components (adotado do workspace de Machine Learning) --- */
+.toc { background: #f6f4ee; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+.toc h3 { margin-top: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-family: var(--sans); }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin-bottom: .2rem; }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li { counter-increment: step; margin-bottom: .6rem; padding-left: 2.2rem; position: relative; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: .8rem; font-weight: 700; font-family: var(--sans);
+  display: flex; align-items: center; justify-content: center;
+}
+.pegadinha { border-left: 3px solid var(--bad); padding-left: .8rem; margin: .8rem 0; font-size: .92rem; }
+.reconhecer { background: #eef6ee; border-left: 3px solid var(--ok); padding: .6rem .9rem; margin: .8rem 0; font-size: .92rem; border-radius: 4px; }
+.circulo { display: inline-block; border: 2px solid var(--accent); border-radius: 50%; padding: .05em .55em; font-weight: 700; line-height: 1.6; }
+.calc-problem { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.calc-problem .prompt { font-family: var(--sans); font-weight: 700; font-size: .88rem; color: var(--muted); margin-bottom: .6rem; }
+.calc-problem .origem { font-size: .85rem; color: var(--muted); font-style: italic; margin-bottom: .6rem; }
+.calc-problem .model-answer { font-size: .95rem; }
+</style>
+</head>
+<body>
+<nav id="teach-sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-72 overflow-y-auto bg-neutral-900 px-3 py-4 lg:block">
+<div class="mb-4 px-2">
+<div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Segurança da Informação</div>
+<a href="../MISSION.md" class="text-[11px] text-neutral-500 hover:text-neutral-300">Mission / Resources &rarr;</a>
+</div>
+<div class="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-amber-500">AV1 — Aplicações Web</div>
+<a href="0001-motivacao-panorama-seguranca-cibernetica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">01. Motivação e panorama</a>
+
+<a href="0002-protocolo-http.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">02. Protocolo HTTP</a>
+
+<a href="0003-criptografia-simetrica.html" data-current='1' class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">03. Criptografia simétrica</a>
+
+<a href="0004-criptografia-assimetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">04. Criptografia assimétrica</a>
+
+<a href="0005-simetrica-vs-assimetrica-hibrido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">05. Simétrica vs. assimétrica</a>
+
+<a href="0006-tls-handshake-certificados.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">06. TLS: handshake e certificados</a>
+
+<a href="0007-hsts-e-hardening-https.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">07. HSTS e hardening HTTPS</a>
+
+<a href="0008-falhas-gerenciamento-sessao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">08. Falhas de gerenciamento de sessão</a>
+
+<a href="0009-falhas-mecanismo-autenticacao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">09. Falhas de autenticação</a>
+
+<a href="0010-falhas-controle-acesso.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">10. Falhas de controle de acesso</a>
+
+<a href="0011-xss-parte-1-refletido-persistido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">11. XSS — Parte 1</a>
+
+<a href="0012-xss-parte-2-dom-based.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">12. XSS — Parte 2 (DOM)</a>
+
+<a href="0013-csrf-e-cors.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">13. CSRF e CORS</a>
+
+<a href="0014-sql-injection-parte-1-union-error.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">14. SQLi — Parte 1</a>
+
+<a href="0015-sql-injection-parte-2-blind.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">15. SQLi — Parte 2 (Blind)</a>
+
+<a href="0016-injecao-xml-xxe.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">16. Injeção de XML (XXE)</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">AV2 — em breve</div>
+<p class="px-2 text-[12px] text-neutral-600 italic">Corrupção de memória fica para depois.</p>
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-sky-500">Simulados (V/F)</div>
+<a href="../simulados/simulado-2026-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2026.1 (gabarito real)</a>
+
+<a href="../simulados/simulado-2025-2.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.2 (gabarito oficial)</a>
+
+<a href="../simulados/simulado-2025-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.1</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Referência rápida</div>
+<a href="../reference/http-taxonomia-vulnerabilidades-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">HTTP: taxonomia de vulnerabilidades</a>
+
+<a href="../reference/tls-https-hsts-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">TLS / HTTPS / HSTS</a>
+
+<a href="../reference/sessao-autenticacao-controle-acesso-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">Sessão / Auth / Controle de acesso</a>
+
+<a href="../reference/xss-cheat-sheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XSS</a>
+
+<a href="../reference/csrf-cors-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">CSRF / CORS</a>
+
+<a href="../reference/sql-injection-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">SQL Injection</a>
+
+<a href="../reference/xxe-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XXE</a>
+
+</nav>
+<button id="teach-sidebar-toggle" class="fixed left-3 top-3 z-50 rounded bg-neutral-900 px-3 py-2 text-xs text-white lg:hidden">&#9776; Lições</button>
+<script>
+(function(){
+  var sb = document.getElementById('teach-sidebar');
+  var btn = document.getElementById('teach-sidebar-toggle');
+  btn.addEventListener('click', function(){ sb.classList.toggle('hidden'); });
+  var here = location.pathname.split('/').pop();
+  document.querySelectorAll('#teach-sidebar a.sidebar-link').forEach(function(a){
+    var target = a.getAttribute('href').split('/').pop();
+    if (target === here) { a.classList.add('bg-neutral-700','text-white','font-semibold'); }
+  });
+})();
+</script>
+<div class="lg:pl-72"><div class="mx-auto max-w-[1100px] px-4 sm:px-8 lg:px-12">
+
+
+<p class="kicker">Aula 4 · HTTPS: uma breve introdução à criptografia — Parte 1 (1 de 2)</p>
+<h1>Criptografia simétrica: a mesma chave cifra e decifra</h1>
+
+<p>Você já explorou XSS e SQLi em labs reais, então sabe reconhecer uma falha de <em>lógica de aplicação</em>. HTTPS é diferente: a segurança não vem de "validar direito a entrada", vem de matemática que torna certos problemas computacionalmente inviáveis. Esta lição cobre a forma mais antiga de criptografia — onde a mesma chave cifra e decifra — e termina exatamente no ponto onde ela trava: um problema que, sem outra ferramenta, não tem solução. Esse problema é o gancho para a próxima lição.</p>
+
+<div class="toc">
+<h3>Nesta lição</h3>
+<ol>
+<li><a href="#o-que-e-criptografia">O que é criptografia, e para que ela serve</a></li>
+<li><a href="#criptologia-criptografia-criptoanalise">Criptologia ≠ criptografia ≠ criptoanálise</a></li>
+<li><a href="#modelo-cifra-simetrica">O modelo de cifra simétrica</a></li>
+<li><a href="#cifra-cesar">Cifra de César: o caso mais simples possível</a></li>
+<li><a href="#principio-kerckhoffs">O Princípio de Kerckhoffs</a></li>
+<li><a href="#fluxo-vs-bloco">Cifra de fluxo vs. cifra de bloco</a></li>
+<li><a href="#funcoes-hash">Funções de hash criptográfico: a terceira categoria</a></li>
+<li><a href="#distribuicao-chaves">O problema que fica sem solução: distribuição de chaves</a></li>
+</ol>
+</div>
+
+<div class="reconhecer">
+<strong>Pra que serve esta lição:</strong> dar vocabulário preciso — plaintext, chave, algoritmo, ciphertext — pra qualquer cifra onde cifrar e decifrar usam a mesma chave, do César ao AES. <strong>Como reconhecer na prova:</strong> se a pergunta menciona "a mesma chave" ou pede para você aplicar uma operação e sua inversa direta (somar/subtrair, XOR/XOR), é simétrica. Se aparecer "chave pública" ou "chave privada", você já saltou pra próxima lição.
+</div>
+
+<h2 id="o-que-e-criptografia">O que é criptografia, e para que ela serve</h2>
+<p>O slide abre com definições formais que valem reter, porque cravam o vocabulário certo. Criptografia (do grego <em>kryptós</em>, "escondido", e <em>gráphein</em>, "escrita") é a área da criptologia que estuda e pratica princípios e técnicas para comunicação segura na presença de terceiros, chamados "adversários" — definição citada literalmente da Wikipédia no próprio slide. Duas citações de referência reforçam o ponto com ênfases diferentes: Ross Anderson (<em>Security Engineering</em>) descreve criptografia como o encontro entre engenharia de segurança e matemática, a tecnologia-chave para proteger sistemas distribuídos; Katz &amp; Lindell (<em>Introduction to Modern Cryptography</em>) a definem como o estudo científico de técnicas para proteger informação digital, transações e computações distribuídas.</p>
+<p>Mais relevante para prova: o slide lista explicitamente <strong>quatro</strong> garantias que a criptografia se propõe a entregar. Memorize os quatro nomes exatos — a prova cobra a diferença entre eles:</p>
+<ul>
+<li><strong>Confidencialidade:</strong> garantia de que apenas os recipientes dos dados podem entendê-los.</li>
+<li><strong>Integridade:</strong> garantia de que os dados não serão modificados sem que essa modificação seja detectada.</li>
+<li><strong>Não-repúdio:</strong> garantia de que quem cria ou envia uma informação não seja capaz de negar que o fez.</li>
+<li><strong>Autenticação:</strong> garantia de que o emissor e/ou o receptor é capaz de checar a identidade da origem e/ou destino da mensagem.</li>
+</ul>
+<div class="reconhecer">
+<strong>Como reconhecer na prova:</strong> se o enunciado fala em "encriptar/decriptar dados", é confidencialidade. Se fala em "detectar alteração", é integridade. Se fala em "provar quem enviou, sem poder negar depois", é não-repúdio. Se fala em "verificar identidade de quem fala", é autenticação. Guarde essa lista: a assinatura digital (lição seguinte) entrega três dessas quatro garantias de uma vez — integridade, autenticação e não-repúdio — mas não confidencialidade por si só.
+</div>
+
+<div class="callout">
+<strong>Piada de professor, à prova de esquecimento.</strong> O slide da aula 0x02 se chama <em>"Julius Caesar"</em>; na versão usada quando esta lição foi escrita, ele trazia como subtítulo a string <code>Hzn oerir erivfnb fboer pevcgbtensvn</code>. Aplique um deslocamento de 13 posições (ROT13) em cada letra e você obtém: <em>"Uma breve revisão sobre criptografia"</em>. O material pedia para quebrar isso como primeiro exercício — é a Cifra de César se autodemonstrando.
+<p class="source">Fonte: slide 0x02 "Julius Caesar", disciplina Segurança da Informação (CESAR School); exercício correspondente em <code>Atividades/CRIPTO - CESAR.md</code>.</p>
+</div>
+
+<div class="ask-teacher">
+<strong>Verificado por hash MD5 (0x02-julius-caesar-full.pdf, semestre 2026.2 vs. versão anterior):</strong> o slide de título foi simplificado — hoje traz só o texto <em>"Julius Caesar."</em>, sem a linha "Segurança da Informação" e <strong>sem</strong> a string cifrada em ROT13 (confirmado por extração de texto do PDF atualizado, página 1). Pergunte ao professor se o exercício de "quebrar o subtítulo" ainda é proposto verbalmente em 2026.2 ou se foi descontinuado junto com o slide — mantivemos a história aqui porque ela ainda ilustra bem força-bruta trivial sobre um espaço de 26 chaves, independente do slide atual trazer ou não a string.
+</div>
+
+<h2 id="criptologia-criptografia-criptoanalise">Criptologia ≠ criptografia ≠ criptoanálise</h2>
+<p>O curso é explícito nessa distinção porque ela aparece em prova: <strong>criptologia</strong> é o campo inteiro, que se divide em <strong>criptografia</strong> (construir esquemas de cifragem) e <strong>criptoanálise</strong> (quebrá-los). Frequência de letras, força bruta, ataques de oráculo — tudo isso é criptoanálise, e é o motor histórico que empurra a criptografia para frente: cada cifra "morre" para uma técnica de criptoanálise específica.</p>
+
+<h2 id="modelo-cifra-simetrica">O modelo de cifra simétrica</h2>
+<p>Stallings formaliza cinco componentes que valem para qualquer cifra simétrica, do César ao AES: <em>plaintext</em> (entrada), <em>encryption algorithm</em>, <em>secret key</em>, <em>ciphertext</em> (saída) e <em>decryption algorithm</em> (o mesmo algoritmo, executado ao contrário). A característica que define "simétrica" é usar a <strong>mesma chave</strong> para cifrar e decifrar — foi a única forma de criptografia que existiu até a década de 1970 (você vai ver exatamente o que quebrou esse monopólio na próxima lição).</p>
+
+<div class="sidenote">Fronteira que o professor marca explicitamente: para uma <strong>função de resumo (hash)</strong> não faz sentido perguntar "decifrar com qual chave?" — hash é unidirecional por definição, não existe operação inversa nem chave envolvida. "Cifrar/decifrar" só se aplica a esquemas que pressupõem reversibilidade.</div>
+
+<h2 id="cifra-cesar">Cifra de César: o caso mais simples possível</h2>
+<p>Formalmente, para um alfabeto de 26 letras e um deslocamento (chave) $k$:</p>
+$$E(x) = (x + k) \bmod 26 \quad \text{(cifrar)}, \qquad D(x) = (x - k) \bmod 26 \quad \text{(decifrar)}$$
+<p>É uma cifra de substituição monoalfabética: cada letra do texto plano mapeia sempre para a mesma letra cifrada. Isso é exatamente o que a torna quebrável — e há duas rotas de ataque distintas, que vale não confundir:</p>
+
+<ol class="steps">
+<li><strong>Força bruta trivial.</strong> O espaço de chaves é $k \in \{0, \ldots, 25\}$ — 26 possibilidades (25 úteis). Testar todas é questão de milissegundos, sem nenhum conhecimento de criptoanálise. Foi exatamente o exercício que você resolveu para decifrar o subtítulo do slide.</li>
+<li><strong>Análise de frequência (o ataque que importa de verdade).</strong> Generalize a cifra de César para uma <em>substituição monoalfabética arbitrária</em> (qualquer permutação das 26 letras, não só um deslocamento fixo): o espaço de chaves explode para $26! \approx 4 \times 10^{26}$ — força bruta deixa de ser viável. Mesmo assim, a cifra continua quebrada, porque a substituição preserva a <em>distribuição estatística</em> das letras do idioma. Em português, "A" e "E" são muito mais frequentes que "K" ou "Z"; a letra cifrada mais frequente no texto quase certamente corresponde a uma dessas. Essa técnica foi documentada pela primeira vez pelo polímata árabe Al-Kindi por volta do século IX, no <em>Manuscrito sobre a Decifração de Mensagens Criptográficas</em> — antes disso, cifras de substituição eram consideradas inquebráveis.</li>
+</ol>
+
+<div class="pegadinha">
+<strong>O ponto pedagógico que a prova cobra:</strong> tamanho de espaço de chaves e resistência à criptoanálise são propriedades <em>independentes</em>. Uma cifra pode ter chave gigante e ainda vazar estrutura estatística do texto plano — o espaço de $4 \times 10^{26}$ chaves não salva a substituição monoalfabética da análise de frequência.
+</div>
+
+<p class="source">Fonte: Stallings, <em>Cryptography and Network Security</em>, cap. 2 (Classical Encryption Techniques), item 2.1 — leitura indicada no próprio slide da disciplina.</p>
+
+<h2 id="principio-kerckhoffs">O Princípio de Kerckhoffs</h2>
+<blockquote>"The cipher method must not be required to be secret, and it must be able to fall into the hands of the enemy without inconvenience."</blockquote>
+<p>Formulado por Auguste Kerckhoffs em 1883, é o divisor de águas entre criptografia "de brinquedo" e criptografia de engenharia: <strong>a segurança do sistema deve residir inteiramente na chave, nunca no sigilo do algoritmo</strong>. AES, RSA, SHA-256 — todos são especificações públicas, revisadas por milhares de criptoanalistas; o que protege seus dados é o valor secreto da chave, não a obscuridade do desenho. Isso é o oposto do "security through obscurity" que você já viu falhar em contextos de aplicação web.</p>
+
+<div class="pegadinha">
+<strong>Pegadinha: "se o atacante não sabe que uso Cifra de César, ele não consegue quebrar."</strong> Falso. Kerckhoffs assume o pior caso — atacante conhece o algoritmo — e mesmo assim a cifra de César cai em milissegundos. Ocultar o algoritmo (o "e" de e-mail trocado por "3", por exemplo) no máximo atrasa um atacante casual; nunca conte com isso como controle de segurança real.
+</div>
+
+<p>Formulação mais precisa, exatamente como o slide coloca a consequência prática de Kerckhoffs: os algoritmos precisam ser tais que, <strong>mesmo que um adversário conheça o mecanismo e possua exemplos de texto cifrado, ele seja incapaz de inferir a chave utilizada, bem como o texto plano original</strong>. Isso não significa "impossível" — o slide é explícito nesse ponto: tecnicamente é sempre possível, em teoria, obter o texto plano a partir do algoritmo ou do próprio texto cifrado (por exaustão, se nada mais). O que se busca de verdade é tornar esse cenário de ataque <strong>impraticável</strong> — caro o bastante em tempo/recursos para deixar de ser uma ameaça real. Daí decorrem os dois grandes tipos de ataque contra uma cifra simétrica, na taxonomia do próprio slide:</p>
+<ul>
+<li><strong>Ataques de força bruta (ou de dicionário):</strong> tentar todas as combinações possíveis de chave — ou, na variante "de dicionário", um subconjunto plausível dela (senhas comuns, palavras de um idioma) em vez do espaço inteiro.</li>
+<li><strong>Ataques de criptoanálise:</strong> deduzir o texto plano a partir de características presentes no texto cifrado, na combinação texto cifrado/texto plano, ou nas características do próprio algoritmo — é a categoria em que entra a análise de frequência vista acima.</li>
+</ul>
+
+<h2 id="fluxo-vs-bloco">Cifra de fluxo vs. cifra de bloco</h2>
+<p>Toda cifra simétrica moderna cai em uma dessas duas famílias:</p>
+<table>
+<tr><th>Característica</th><th>Cifra de fluxo</th><th>Cifra de bloco</th></tr>
+<tr><td>Unidade de operação</td><td>bit a bit / byte a byte</td><td>blocos fixos (64, 128 bits)</td></tr>
+<tr><td>Exemplos</td><td>RC4, ChaCha20, Salsa20</td><td>AES, DES, Blowfish</td></tr>
+<tr><td>Desempenho</td><td>mais rápida em fluxos contínuos</td><td>mais lenta para dados contínuos</td></tr>
+<tr><td>Latência</td><td>baixa — ideal para tempo real</td><td>pode ser alta (exige buffering)</td></tr>
+<tr><td>Padding</td><td>não requer</td><td>requer, se a mensagem não é múltiplo do bloco</td></tr>
+<tr><td>Sensibilidade a erros</td><td>um erro afeta só 1 unidade</td><td>um erro pode afetar todo o bloco</td></tr>
+<tr><td>Reuso perigoso</td><td>reuso de <em>keystream</em>/nonce é catastrófico</td><td>depende do modo de operação</td></tr>
+<tr><td>Facilidade de paralelismo</td><td>tipicamente serial (ChaCha20 é paralelizável)</td><td>depende do modo (GCM é paralelizável, CBC não)</td></tr>
+<tr><td>Aplicações comuns</td><td>streaming de dados, VPNs, VoIP</td><td>criptografia de disco/arquivos, TLS</td></tr>
+<tr><td>Uso em TLS</td><td>ChaCha20 (TLS 1.3, dispositivos sem AES-NI)</td><td>AES-GCM (o mais comum)</td></tr>
+</table>
+
+<div class="reconhecer">
+<strong>Como reconhecer qual família uma cifra é:</strong> se ela processa a mensagem inteira, bit a bit, contra um fluxo pseudoaleatório do mesmo tamanho (via XOR) → fluxo. Se ela exige que você divida a mensagem em pedaços de tamanho fixo antes de cifrar (e complete o último pedaço com padding) → bloco.
+</div>
+
+<p>O slide propõe uma tricotomia que vale ter clara antes de entrar em keystream: <strong>TRNG</strong> (True Random Number Generator) vs. <strong>PRNG</strong> (Pseudo-Random Number Generator) vs. <strong>CSPRNG</strong>. Um TRNG extrai aleatoriedade de processos físicos — o resultado de jogar dados, ruído num semicondutor, <em>jitter</em> num circuito digital, o decaimento radioativo de um material — e sua saída, por definição, não pode ser replicada. Um PRNG, em contraste, computa sua sequência de forma recursiva a partir de uma <em>seed</em> inicial, com saída que se distribui de maneira bastante próxima a aleatória, mas totalmente determinística: dada a mesma seed, sempre reproduz a mesma sequência — útil para simulações, testes e geração de dados estatisticamente aleatórios, mas não para chaves.</p>
+
+<div class="ask-teacher">
+<strong>Pergunta que o slide levanta e não responde em texto na sequência capturada:</strong> "qual o problema em usar um TRNG [em criptografia]?" Pergunte ao professor qual é a resposta esperada — provavelmente algo na linha de: TRNG depende de hardware específico e de eventos físicos, o que o torna lento e nem sempre disponível na vazão de bits que um keystream de cifra de fluxo exige; um CSPRNG resolve isso combinando imprevisibilidade (a garantia de segurança que falta ao PRNG comum) com a velocidade de um algoritmo em software.
+</div>
+
+<p>Cifras de fluxo funcionam expandindo a chave, via um <strong>CSPRNG</strong> (Cryptographically Secure Pseudorandom Number Generator), em um <em>keystream</em> do tamanho da mensagem, que é então combinado via XOR com o texto plano. A distinção crítica que a disciplina cobra: um <strong>PRNG comum é previsível</strong> — se o atacante observa parte da saída, ele pode inferir a semente ou os próximos valores. Um CSPRNG é construído para que isso seja computacionalmente inviável mesmo com acesso a parte do keystream. <strong>Nunca use PRNGs (ex.: <code>rand()</code>, Mersenne Twister) para gerar chaves ou nonces criptográficos</strong> — é uma classe de vulnerabilidade real, não teórica (veja o caso histórico do gerador de sessões do PHP e de RNGs fracos em carteiras de criptomoeda, retomado na lição de gerenciamento de sessão).</p>
+
+<h3>Modos de operação de cifra de bloco: por que isso cai em prova</h3>
+<p>Uma cifra de bloco só sabe cifrar um bloco fixo. O <strong>modo de operação</strong> define como estender isso a mensagens de tamanho arbitrário. Dois merecem atenção:</p>
+<ul>
+<li><strong>ECB (Electronic Codebook):</strong> cifra cada bloco de forma independente com a mesma chave. Blocos de texto plano idênticos produzem blocos cifrados idênticos — baixíssima difusão. A demonstração clássica é a imagem do pinguim do logo do Tux cifrada em ECB: o contorno da imagem permanece visível no ciphertext. Regra prática: <strong>nunca use ECB</strong>.</li>
+<li><strong>CBC (Cipher Block Chaining):</strong> faz XOR do bloco de texto plano com o <em>ciphertext do bloco anterior</em> antes de cifrar; o primeiro bloco usa um <strong>IV (vetor de inicialização)</strong> aleatório e imprevisível no lugar de um "bloco anterior". Resolve a difusão do ECB, mas exige um IV correto — um IV previsível (ex.: reuso, contador simples) habilita ataques como o <em>padding oracle</em> contra implementações que vazam se o padding do plaintext decifrado é válido.</li>
+</ul>
+
+<p>O diagrama do slide nomeia cinco modos de operação ao todo — <strong>ECB, CBC, CFB (Cipher Feedback), OFB (Output Feedback) e CTR (Counter Mode)</strong> — mas só ECB e CBC recebem tratamento detalhado em aula. A régua de profundidade explicada no ask-teacher abaixo se aplica igualmente aqui: o mecanismo exato de CFB/OFB/CTR fica de fora do que a prova cobra; reconhecer os nomes e saber que cada um resolve o problema de difusão do ECB de um jeito distinto é suficiente.</p>
+
+<details class="quiz">
+<summary>Qual a diferença entre um IV e um nonce, e por que ela importa na prática?</summary>
+<div class="answer">Um <strong>IV</strong> é usado em cifras de bloco (ex.: CBC) para introduzir entropia no primeiro bloco; precisa ser <strong>imprevisível</strong> — um IV previsível abre caminho para ataques de oráculo de preenchimento. Um <strong>nonce</strong> é usado em cifras de fluxo (ChaCha20) e em modos de autenticação (GCM); precisa ser apenas <strong>único</strong> por chave, não necessariamente aleatório (pode ser um contador). A consequência de violar cada requisito é diferente: reutilizar um nonce com a mesma chave em uma cifra de fluxo é catastrófico — permite recuperar o XOR de dois textos planos a partir do XOR dos dois ciphertexts.</div>
+</details>
+
+<div class="ask-teacher">
+<strong>Calibração de profundidade, dita explicitamente em aula.</strong> O professor foi direto sobre por que ele não detalha a mecânica interna de cada cifra específica: "para entender o HTTPS eu posso abstrair: eu cifro". Quando um aluno perguntou se o "nonce" compõe a chave ou a senha, a resposta foi que o nome exato do parâmetro em cada algoritmo é irrelevante — o que importa entender <em>estruturalmente</em> é <strong>por que</strong> ele existe: garantir que, para duas mensagens iguais cifradas com a mesma chave, a saída seja diferente. Saber a minúcia de como o IV é usado no AES-CBC vs. no Salsa20, ou a diferença exata de mecanismo entre ECB, CBC e GCM, é "curiosidade pessoal" segundo ele — o corte de profundidade que vale pra prova é a propriedade que o mecanismo garante, não a implementação byte a byte. Use isso como régua para saber onde parar de estudar cada mecanismo específico.
+</div>
+
+<h2 id="funcoes-hash">Funções de hash criptográfico: a terceira categoria</h2>
+<p>O slide insere aqui uma categoria que não é nem simétrica nem assimétrica — uma função de hash criptográfico não usa chave nenhuma. Definição formal, citada do próprio Stallings: é computacionalmente inviável (a) encontrar um dado que produza um resultado de hash pré-especificado (<strong>propriedade de mão única</strong>, <em>one-way property</em>) ou (b) encontrar dois dados diferentes que produzam o mesmo resultado de hash (<strong>propriedade livre de colisão</strong>, <em>collision-free property</em>).</p>
+<p>No diagrama do slide, os componentes são: <strong>L</strong> (o tamanho em bits da mensagem — arbitrário), <strong>M</strong> (a mensagem submetida à função), <strong>H</strong> (a função de hash) e <strong>h</strong> (o valor de hash resultante, de tamanho fixo, obtido a partir de M). Isso é exatamente a fronteira que a seção anterior já marcou: hash não cifra nem decifra — só resume, de forma unidirecional.</p>
+<p>O slide lista quatro aplicações — vale reconhecer todas, porque cada uma aparece em contextos distintos do curso:</p>
+<ul>
+<li><strong>Autenticação de mensagens:</strong> utilizada para avaliar a integridade dos dados.</li>
+<li><strong>Assinaturas digitais:</strong> amplamente utilizadas para avaliar a assinatura e verificação de certificados digitais (você vai ver o mecanismo completo — hash cifrado com a chave privada do emissor — na próxima lição).</li>
+<li><strong>Derivação de chaves:</strong> utilizadas para a geração de chaves em protocolos de comunicação (é o que alimenta a chave de sessão simétrica no final do handshake TLS, algumas lições adiante).</li>
+<li><strong>Armazenamento de senhas:</strong> utilizadas para armazenar resumos de senhas em sistemas, em vez da senha em si.</li>
+</ul>
+
+<h2 id="distribuicao-chaves">O problema que fica sem solução: distribuição de chaves</h2>
+<p>Até o fim dos anos 1970, para duas partes se comunicarem com segurança usando qualquer uma das cifras acima, elas precisavam primeiro trocar uma chave secreta <em>por um canal já seguro</em> — um problema circular quando as partes nunca se encontraram fisicamente (o cenário exato de um browser falando com um servidor web que nunca viu antes).</p>
+
+<p>O professor insiste na formulação certa da pergunta, porque a errada não tem solução: não é "como <em>transmitir</em> um segredo por um canal inseguro" — se alguém fala um segredo em voz alta numa sala cheia, todo mundo escuta e ele deixa de ser segredo, ponto final. A pergunta certa é: <strong>"como duas partes podem <em>combinar</em> um segredo, com um espião ouvindo toda a conversa, de forma que só as duas cheguem ao mesmo valor final?"</strong></p>
+
+<div class="callout warn">
+<strong>Até os anos 1970, isso era considerado impossível.</strong> Boa parte da comunidade criptográfica achava que não havia solução — houve até tentativas de prova formal de que o problema era insolúvel. Tudo o que você viu nesta lição — César, Kerckhoffs, fluxo/bloco, ECB/CBC — é <em>irrelevante</em> para resolver este problema específico: nenhuma dessas técnicas ajuda duas partes a combinar uma chave sem já terem uma chave.
+</div>
+
+<p>Isso não é um detalhe menor à margem da criptografia simétrica — é o motivo pelo qual ela, sozinha, nunca poderia sustentar a internet que você usa hoje. Toda vez que seu browser abre uma conexão HTTPS com um site que nunca visitou, as duas pontas não compartilham nenhum segredo prévio. Se a única ferramenta disponível fosse tudo que você viu até aqui, HTTPS simplesmente não existiria.</p>
+
+<div class="ask-teacher">
+<strong>A pergunta que fecha esta lição, exatamente como o professor a formulou:</strong> "será que tem alguma forma da gente combinar um segredo com todo mundo escutando nossa conversa, e ainda assim, ao final, só duas pessoas conhecerem esse segredo?" Guarde essa pergunta — ela é o assunto inteiro da próxima lição.
+</div>
+
+<footer class="nav">
+<a href="0002-protocolo-http.html">← Protocolo HTTP</a>
+<a href="0004-criptografia-assimetrica.html">Criptografia assimétrica →</a>
+</footer>
+
+</div>
+</div>
+</body>
+</html>

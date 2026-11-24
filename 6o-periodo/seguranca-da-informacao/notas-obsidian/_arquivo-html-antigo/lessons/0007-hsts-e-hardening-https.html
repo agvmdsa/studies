@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>HSTS e hardening de HTTPS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+<style>
+/* Segurança da Informação — shared lesson stylesheet, Tufte-inspired */
+:root {
+  --ink: #1a1a1a;
+  --paper: #fdfbf7;
+  --rule: #d8d2c4;
+  --accent: #8a1f11;
+  --code-bg: #f4f1e8;
+  --muted: #6b6559;
+  --ok: #2f6f4e;
+  --bad: #b8341f;
+  --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.55;
+  padding: 3rem 0 6rem;
+}
+h1, h2, h3 { font-family: var(--sans); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2.1rem; border-bottom: 3px solid var(--ink); padding-bottom: .4rem; margin-bottom: .3rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+h2 { font-size: 1.4rem; margin-top: 2.4rem; border-bottom: 1px solid var(--rule); padding-bottom: .2rem; }
+h3 { font-size: 1.1rem; margin-top: 1.6rem; color: var(--accent); }
+p, li { max-width: 68ch; }
+p, ul, ol, blockquote, pre { margin: 0 0 1.15em; }
+ul, ol { padding-left: 1.4em; }
+ul { list-style: disc; }
+ol { list-style: decimal; }
+li { margin-bottom: .3em; }
+li > ul, li > ol { margin-top: .3em; margin-bottom: 0; }
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem; overflow-x: auto; border-left: 3px solid var(--accent); border-radius: 3px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid var(--rule); margin-left: 0; padding-left: 1rem; color: var(--muted); font-style: italic; }
+.sidenote, .marginnote {
+  font-size: .9rem; line-height: 1.5; color: var(--muted); font-family: var(--sans);
+  border-left: 3px solid var(--accent); background: var(--code-bg);
+  padding: .7rem 1rem; border-radius: 4px; margin: 1rem 0;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
+th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-family: var(--sans); }
+.callout {
+  border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  background: var(--code-bg); padding: .9rem 1.1rem; border-radius: 4px; margin: 1.4rem 0;
+}
+.callout.warn { border-left-color: #b8860b; }
+.callout.win { border-left-color: #2f6f4e; }
+.source { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.nav {
+  font-family: var(--sans); font-size: .85rem; display: flex; justify-content: space-between;
+  border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; color: var(--muted);
+}
+.nav a { text-decoration: none; }
+.ask-teacher {
+  font-family: var(--sans); font-size: .85rem; color: var(--muted);
+  border: 1px dashed var(--rule); padding: .7rem 1rem; border-radius: 4px; margin-top: 2rem;
+}
+.quiz { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.quiz summary { font-family: var(--sans); cursor: pointer; font-weight: 600; }
+.quiz .answer { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+
+
+/* --- exam-prep components (adotado do workspace de Machine Learning) --- */
+.toc { background: #f6f4ee; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+.toc h3 { margin-top: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-family: var(--sans); }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin-bottom: .2rem; }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li { counter-increment: step; margin-bottom: .6rem; padding-left: 2.2rem; position: relative; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: .8rem; font-weight: 700; font-family: var(--sans);
+  display: flex; align-items: center; justify-content: center;
+}
+.pegadinha { border-left: 3px solid var(--bad); padding-left: .8rem; margin: .8rem 0; font-size: .92rem; }
+.reconhecer { background: #eef6ee; border-left: 3px solid var(--ok); padding: .6rem .9rem; margin: .8rem 0; font-size: .92rem; border-radius: 4px; }
+.circulo { display: inline-block; border: 2px solid var(--accent); border-radius: 50%; padding: .05em .55em; font-weight: 700; line-height: 1.6; }
+.calc-problem { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.calc-problem .prompt { font-family: var(--sans); font-weight: 700; font-size: .88rem; color: var(--muted); margin-bottom: .6rem; }
+.calc-problem .origem { font-size: .85rem; color: var(--muted); font-style: italic; margin-bottom: .6rem; }
+.calc-problem .model-answer { font-size: .95rem; }
+</style>
+</head>
+<body>
+<nav id="teach-sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-72 overflow-y-auto bg-neutral-900 px-3 py-4 lg:block">
+<div class="mb-4 px-2">
+<div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Segurança da Informação</div>
+<a href="../MISSION.md" class="text-[11px] text-neutral-500 hover:text-neutral-300">Mission / Resources &rarr;</a>
+</div>
+<div class="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-amber-500">AV1 — Aplicações Web</div>
+<a href="0001-motivacao-panorama-seguranca-cibernetica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">01. Motivação e panorama</a>
+
+<a href="0002-protocolo-http.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">02. Protocolo HTTP</a>
+
+<a href="0003-criptografia-simetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">03. Criptografia simétrica</a>
+
+<a href="0004-criptografia-assimetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">04. Criptografia assimétrica</a>
+
+<a href="0005-simetrica-vs-assimetrica-hibrido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">05. Simétrica vs. assimétrica</a>
+
+<a href="0006-tls-handshake-certificados.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">06. TLS: handshake e certificados</a>
+
+<a href="0007-hsts-e-hardening-https.html" data-current='1' class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">07. HSTS e hardening HTTPS</a>
+
+<a href="0008-falhas-gerenciamento-sessao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">08. Falhas de gerenciamento de sessão</a>
+
+<a href="0009-falhas-mecanismo-autenticacao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">09. Falhas de autenticação</a>
+
+<a href="0010-falhas-controle-acesso.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">10. Falhas de controle de acesso</a>
+
+<a href="0011-xss-parte-1-refletido-persistido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">11. XSS — Parte 1</a>
+
+<a href="0012-xss-parte-2-dom-based.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">12. XSS — Parte 2 (DOM)</a>
+
+<a href="0013-csrf-e-cors.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">13. CSRF e CORS</a>
+
+<a href="0014-sql-injection-parte-1-union-error.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">14. SQLi — Parte 1</a>
+
+<a href="0015-sql-injection-parte-2-blind.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">15. SQLi — Parte 2 (Blind)</a>
+
+<a href="0016-injecao-xml-xxe.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">16. Injeção de XML (XXE)</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">AV2 — em breve</div>
+<p class="px-2 text-[12px] text-neutral-600 italic">Corrupção de memória fica para depois.</p>
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-sky-500">Simulados (V/F)</div>
+<a href="../simulados/simulado-2026-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2026.1 (gabarito real)</a>
+
+<a href="../simulados/simulado-2025-2.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.2 (gabarito oficial)</a>
+
+<a href="../simulados/simulado-2025-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.1</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Referência rápida</div>
+<a href="../reference/http-taxonomia-vulnerabilidades-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">HTTP: taxonomia de vulnerabilidades</a>
+
+<a href="../reference/tls-https-hsts-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">TLS / HTTPS / HSTS</a>
+
+<a href="../reference/sessao-autenticacao-controle-acesso-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">Sessão / Auth / Controle de acesso</a>
+
+<a href="../reference/xss-cheat-sheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XSS</a>
+
+<a href="../reference/csrf-cors-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">CSRF / CORS</a>
+
+<a href="../reference/sql-injection-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">SQL Injection</a>
+
+<a href="../reference/xxe-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XXE</a>
+
+</nav>
+<button id="teach-sidebar-toggle" class="fixed left-3 top-3 z-50 rounded bg-neutral-900 px-3 py-2 text-xs text-white lg:hidden">&#9776; Lições</button>
+<script>
+(function(){
+  var sb = document.getElementById('teach-sidebar');
+  var btn = document.getElementById('teach-sidebar-toggle');
+  btn.addEventListener('click', function(){ sb.classList.toggle('hidden'); });
+  var here = location.pathname.split('/').pop();
+  document.querySelectorAll('#teach-sidebar a.sidebar-link').forEach(function(a){
+    var target = a.getAttribute('href').split('/').pop();
+    if (target === here) { a.classList.add('bg-neutral-700','text-white','font-semibold'); }
+  });
+})();
+</script>
+<div class="lg:pl-72"><div class="mx-auto max-w-[1100px] px-4 sm:px-8 lg:px-12">
+
+
+<p class="kicker">Aula 7 · HTTPS: uma breve introdução à criptografia — Parte 4</p>
+<h1>HSTS e hardening de HTTPS</h1>
+
+<p>Handshake correto, certificado válido, cifra forte negociada — e mesmo assim existe uma janela em que um atacante on-path consegue manter a vítima presa em HTTP para sempre, sem que nenhuma das garantias da lição anterior chegue a entrar em jogo. Essa lição é sobre essa janela e sobre o único mecanismo padronizado que a fecha.</p>
+
+<div class="toc">
+<h3>Nesta lição</h3>
+<ol>
+<li><a href="#arp-spoofing">Pré-requisito conceitual: ARP spoofing</a></li>
+<li><a href="#problema-navegador-nao-sabe">O problema: o site "só" está em HTTPS, mas o navegador não sabe disso ainda</a></li>
+<li><a href="#hsts-formalmente">O que é HSTS, formalmente</a></li>
+<li><a href="#regra-canal-seguro">A regra que sua pergunta "Deu certo?" está testando</a></li>
+<li><a href="#bootstrap-problem">A limitação da especificação: o problema do "bootstrap"</a></li>
+<li><a href="#preload-list">Fechando o bootstrap: a HSTS preload list</a></li>
+<li><a href="#outros-mecanismos">Outros mecanismos de hardening de transporte</a></li>
+</ol>
+</div>
+
+<div class="ask-teacher">
+<strong>Nota de reconciliação com o slide 2026.2.</strong> O arquivo <code>0x02-julius-caesar-full.pdf</code> (verificado via hash MD5 como a versão atualizada deste semestre, comparado dígito a dígito com a versão anterior) cobre criptografia simétrica/assimétrica, Diffie-Hellman, RSA, assinatura digital, X.509/CA e o handshake TLS — mas <strong>não contém nenhum conteúdo sobre HSTS, ARP spoofing ou SSL stripping</strong> (confirmado por busca no texto extraído do PDF inteiro, 204 páginas). Ou seja: essa lição não deriva desse arquivo específico — o conteúdo abaixo vem da transcrição real de aula da Parte 4 ("HTTPS: uma breve introdução à criptografia"). Pergunte ao professor se existe um slide 0x03 (ou equivalente) dedicado a HSTS para o semestre 2026.2, para reconciliar esta lição contra ele também.
+</div>
+
+<h2 id="arp-spoofing">Pré-requisito conceitual: como o atacante chega "no meio do caminho" (ARP spoofing)</h2>
+<div class="reconhecer">
+<strong>Pra que serve entender isso:</strong> todo o resto da lição pressupõe um atacante <em>on-path</em>; ARP spoofing é o mecanismo concreto mais comum de se conseguir essa posição numa LAN. <strong>Como reconhecer na prova:</strong> pede pra explicar por que ARP não tem autenticação, ou o que exatamente um atacante posicionado via ARP spoofing consegue (e não consegue) ver/alterar numa sessão HTTPS.
+</div>
+<p>Todo o resto desta lição pressupõe um atacante <em>on-path</em> — alguém capaz de interceptar e alterar o tráfego entre a vítima e o gateway antes que ele saia da rede local. Vale entender exatamente como isso é trivial de conseguir numa LAN, porque é esse mecanismo concreto — não uma abstração de "adversário no meio" — que dá tanto ao SSL stripping quanto ao roubo de cookie sem <code>Secure</code> (lição anterior) um ponto de apoio real.</p>
+
+<p>Quando sua máquina entra numa rede, o <strong>DHCP</strong> entrega, entre outras coisas, o endereço IP do <strong>gateway padrão</strong> — a máquina para a qual você manda qualquer tráfego destinado a fora da rede local. Só que um endereço IP não basta para entregar um quadro na camada de enlace: a placa de rede precisa saber o <strong>endereço físico (MAC)</strong> do próximo salto, um identificador de 6 bytes gravado na própria interface. Essa resolução IP → MAC, dentro da rede local, é feita pelo <strong>ARP</strong> (Address Resolution Protocol) — o mesmo papel que o DNS cumpre na internet ao resolver nome → endereço IP, só que uma camada abaixo e só dentro do segmento local: só faz sentido falar em ARP dentro da LAN, nunca para tráfego roteado pela internet.</p>
+
+<div class="callout warn">
+<strong>ARP não tem autenticação nem criptografia nenhuma.</strong> Qualquer máquina na rede pode responder a uma requisição ARP alheia — ou simplesmente anunciar via broadcast, sem que ninguém pergunte — dizendo "eu sou o dono deste IP, meu MAC é este". Um atacante configura sua máquina para responder, sempre, que ele é o dono do IP do gateway. Isso cria uma <strong>condição de corrida</strong>: tanto o gateway real quanto o atacante respondem "eu sou o gateway"; se o atacante ganhar a corrida (ou só responder de forma mais insistente), a vítima passa a mandar todo o tráfego destinado à internet para a máquina do atacante, que apenas repassa para o gateway real — um <strong>man-in-the-middle via ARP spoofing</strong>. Não existe correção de protocolo para isso: a única mitigação é uma entrada ARP estática configurada manualmente na máquina (o equivalente, em espírito, a fixar um IP no arquivo de hosts para não depender de DNS) ou isolamento de rede (client/AP isolation, que impede clientes Wi-Fi de conversarem diretamente entre si — é o que evita esse ataque, por exemplo, na rede acadêmica do CESAR).
+</div>
+
+<p>Onde isso "mora" no modelo OSI: o ARP fica entre a camada de enlace e a camada de rede — ele parte de um endereço IP (camada de rede) para produzir o endereço MAC (camada de enlace) necessário para encapsular o quadro. Não existe cifragem alguma nesse nível: tudo o que está acima (TCP, TLS, HTTP) sequer existe do ponto de vista do ARP. Por isso um atacante posicionado via ARP spoofing não consegue ler o conteúdo de uma sessão HTTPS em curso — mas consegue ver e alterar qualquer coisa que trafegue em HTTP puro, porque a única coisa que ele conquistou foi posição na rede, não uma quebra de criptografia.</p>
+
+<div class="sidenote">SSID não tem nada a ver com isso — é só o identificador da rede numa camada abaixo (Wi-Fi ou cabeada muda o meio físico, não o conceito de resolução de endereço). Toda interface de rede tem endereço MAC, e a necessidade de resolvê-lo a partir do IP independe da tecnologia de acesso.</div>
+
+<h2 id="problema-navegador-nao-sabe">O problema: o site "só" está em HTTPS, mas o navegador não sabe disso ainda</h2>
+<p>Você já documentou o fluxo exato quando alguém digita um domínio sem esquema ou clica num link antigo em <code>http://</code>: o navegador abre uma conexão TCP na porta 80, recebe uma resposta <code>301 Moved Permanently</code> com um cabeçalho <code>Location</code> apontando para a versão <code>https://</code>, e só então (numa <em>segunda</em> conexão) faz o handshake TLS. Esse primeiro request/response, por definição, trafega em texto plano.</p>
+
+<div class="callout warn">
+<strong>É exatamente essa janela que o SSL stripping explora.</strong> Em 2009, Moxie Marlinspike apresentou na Black Hat DC a técnica e a ferramenta <em>sslstrip</em> (repositório histórico assinado por "moxie0" — mesmo apelido usado por ele em outras ferramentas de segurança da época, o que corrobora a atribuição amplamente documentada): um atacante on-path (rede Wi-Fi comprometida, ARP spoofing na LAN — exatamente o mecanismo descrito acima) intercepta a requisição HTTP inicial e nunca deixa o redirect para HTTPS acontecer de verdade — ele mesmo estabelece a conexão HTTPS legítima com o servidor real, mas devolve para a vítima uma cópia da página inteiramente em HTTP, reescrevendo todo link <code>https://</code> encontrado para <code>http://</code> na hora. A vítima nunca vê o cadeado; o atacante lê e altera tudo em trânsito. Nenhuma garantia de TLS entra em jogo, porque a vítima nunca chega a negociar TLS com ninguém.
+</div>
+
+<div class="reconhecer">
+<strong>Pra que serve entender SSL stripping:</strong> é o ataque concreto que HSTS existe para neutralizar. <strong>Como reconhecer na prova:</strong> um cenário descreve um atacante on-path que reescreve <code>https://</code> para <code>http://</code> em tempo real, sem nunca deixar a vítima negociar TLS de verdade — se o enunciado menciona "a vítima nunca vê o cadeado", é SSL stripping.
+</div>
+
+<p>Passo a passo, com a mecânica de rede já em mãos:</p>
+<ol class="steps">
+<li>A vítima manda o <code>GET / HTTP/1.1</code> inicial para a porta 80.</li>
+<li>O atacante, já posicionado via ARP spoofing, responde ele mesmo — "espera aí, eu te respondo" — em vez de deixar a requisição chegar ao servidor de verdade.</li>
+<li>Ele mesmo abre, em paralelo, a conexão HTTPS legítima com o servidor real (isso é possível porque quem inicia esse TLS é o atacante, não a vítima, e ele não precisa provar nada a si mesmo).</li>
+<li>Ele passa a atuar como tradutor: HTTPS de um lado, HTTP do outro, retransmitindo o conteúdo. A vítima nunca migra de fato para HTTPS — ela não percebe nada de errado porque a navegação parece funcionar normalmente, só que sem o cadeado na barra de endereço, um detalhe que a maioria dos usuários simplesmente não checa.</li>
+</ol>
+<p>A técnica só funciona porque, para se passar pelo servidor em HTTP, o atacante não precisa de certificado nenhum — a exigência de certificado só apareceria se a vítima tentasse negociar TLS diretamente com ele, o que o ataque garante que nunca aconteça.</p>
+
+<div class="callout">
+<strong>A mesma porta que o SSL stripping usa é a que permite roubo de cookie sem a flag <code>Secure</code>.</strong> Mesmo numa aplicação 100% HTTPS, um MITM pode injetar, em qualquer página HTTP não relacionada por onde a vítima passe, uma tag como <code>&lt;img src="http://vumbank.store/x.png"&gt;</code> e forçar o navegador a emitir uma sub-requisição HTTP de verdade para o domínio da aplicação. Sem a flag <code>Secure</code>, o navegador anexa o cookie de sessão a essa requisição normalmente — tecnicamente é uma origem diferente (protocolo mudou), mas <code>SameSite</code> não bloqueia mudança de protocolo dentro do mesmo site, e nada mais impede o envio. O detalhe completo desse cenário de ameaça está na <a href="0008-falhas-gerenciamento-sessao.html">lição de gerenciamento de sessão</a>; o que importa aqui é a ligação direta com HSTS: SSL stripping e esse roubo de cookie exploram exatamente a mesma abertura — a possibilidade de o navegador chegar a emitir uma requisição HTTP real para o host. HSTS fecha essa porta de um jeito estruturalmente mais forte do que a flag <code>Secure</code> sozinha: um <strong>Known HSTS Host</strong> tem <em>toda e qualquer</em> requisição para ele — navegação top-level, sub-requisição de imagem, script, o que for — reescrita de <code>http://</code> para <code>https://</code> <em>dentro do próprio navegador</em>, antes de qualquer pacote sair para a rede. A requisição HTTP forjada que o atacante tenta induzir simplesmente deixa de existir. Resumindo a divisão de trabalho: <code>Secure</code> impede o cookie de vazar numa requisição HTTP que já aconteceu; HSTS impede essa requisição de acontecer, em primeiro lugar (contanto que o bootstrap já tenha ocorrido — ver adiante).
+</div>
+
+<p>O modelo de ameaça, na sua própria formulação anterior: "e se o adversário forçar o browser a realizar uma requisição em HTTP, de modo a viabilizar um ataque de MITM?" HSTS é a resposta padronizada a essa pergunta.</p>
+
+<h2 id="hsts-formalmente">O que é HSTS, formalmente</h2>
+<div class="reconhecer">
+<strong>Pra que serve:</strong> eliminar a janela de HTTP puro que o SSL stripping explora, fazendo o próprio navegador reescrever internamente qualquer tentativa de <code>http://</code> para <code>https://</code> — sem depender de um redirect do servidor. <strong>Como reconhecer na prova:</strong> o enunciado cita o header <code>Strict-Transport-Security</code>, pergunta se ele é honrado numa resposta HTTP pura (não é), ou pede a diferença entre a proteção de <code>Secure</code> (cookie) e a de HSTS (requisição inteira).
+</div>
+<p>HTTP Strict Transport Security é definido na <strong>RFC 6797</strong> (Hodges, Jackson e Barth, IETF, novembro de 2012). A ideia central: o servidor diz ao navegador, uma vez, "de agora em diante e por N segundos, nunca mais fale comigo por HTTP puro — nem eu envio, nem você tenta". O navegador guarda essa instrução (a <strong>HSTS Policy</strong>) associada ao host, que passa a ser um <strong>Known HSTS Host</strong>, e a partir daí reescreve internamente qualquer tentativa de navegação para <code>http://</code> naquele host para <code>https://</code> <em>antes</em> de qualquer pacote sair para a rede — sem depender de um redirect do servidor, que é justamente o elo fraco que o sslstrip explora.</p>
+
+<h3>O cabeçalho</h3>
+<pre><code>Strict-Transport-Security: max-age=&lt;segundos&gt;[; includeSubDomains][; preload]</code></pre>
+<table>
+<tr><th>Diretiva</th><th>Obrigatória?</th><th>Significado</th></tr>
+<tr><td><code>max-age</code></td><td>sim</td><td>por quantos segundos o navegador deve tratar o host como HTTPS-only a partir do recebimento desta resposta</td></tr>
+<tr><td><code>includeSubDomains</code></td><td>não</td><td>estende a política a <em>todos</em> os subdomínios do host, não só ao host exato</td></tr>
+<tr><td><code>preload</code></td><td>não</td><td>não faz parte da RFC 6797 — é apenas um sinalizador de convenção (ver seção sobre preload list, abaixo)</td></tr>
+</table>
+
+<div class="callout win">
+<strong>É literalmente o que você configurou no lab06:</strong>
+<pre><code>header("Strict-Transport-Security: max-age=31536000; includeSubDomains");</code></pre>
+<code>31536000</code> segundos = 365 dias. Com <code>includeSubDomains</code>, todo subdomínio de <code>cesar.school</code> herdaria a mesma exigência.
+</div>
+
+<h3>Demonstração completa: navegador reescreve, curl não obedece (lab16-hsts)</h3>
+<p>A conta por trás do número: $31536000 \div 60 \div 60 \div 24 = 365$ — exatamente um ano, e é o valor usado no <code>lab16-hsts</code>, junto de <code>includeSubDomains</code>.</p>
+<p><strong>Teste no navegador:</strong> depois de acessar <code>vumbank.store</code> uma vez via HTTPS e receber esse header, digite explicitamente <code>http://vumbank.store/...</code> na barra de endereço. No DevTools, a requisição aparece rotulada como <strong>"Request to HTTPS"</strong> — o navegador reescreveu o esquema internamente, antes de qualquer coisa ir para a rede. Não existe, em nenhum momento, uma requisição HTTP real saindo da máquina para ser interceptada; é diferente de um redirect 301 do servidor, que exige uma primeira troca de fato em HTTP. A reescrita HSTS acontece inteiramente do lado do cliente.</p>
+<p><strong>Teste com <code>curl</code>:</strong> o cabeçalho <code>Strict-Transport-Security</code> chega normalmente na resposta HTTPS. Mas se a chamada seguinte de <code>curl</code> especificar <code>http://</code> explicitamente, ele <strong>não</strong> reescreve para HTTPS — <code>curl</code> não implementa HSTS por padrão. Quem decide se obedece a política é sempre o cliente HTTP, nunca o protocolo em si: o header é, na prática, uma <strong>sugestão vinculante apenas para quem escolhe implementar</strong> o comportamento — vinculante para navegadores porque eles optaram por respeitá-la, mas nada impede um cliente qualquer de simplesmente ignorá-la. É a mesma lição de "nunca confie no cliente" aplicada ao próprio mecanismo de defesa: o servidor não tem como forçar tecnicamente nada; ele só pode contar com a cooperação de quem implementa o cliente.</p>
+
+<div class="callout warn">
+<strong>Boa prática operacional: comece com <code>max-age</code> curto e aumente a cada deploy bem-sucedido.</strong> Ao ativar HSTS pela primeira vez, prefira um valor pequeno (por exemplo, um dia) e vá esticando gradualmente — mais uma hora, depois mais um dia — conforme cada implantação confirma que o HTTPS está estável. O motivo: se algo quebrar no seu HTTPS depois de você já ter publicado um <code>max-age</code> longo, todo navegador que já cacheou a política fica <strong>sem fallback possível para HTTP</strong> até o prazo expirar — mesmo corrigindo o problema rapidamente, os usuários continuam trancados de fora enquanto isso. É o mesmo raciocínio de engenharia que também explica por que o HPKP foi abandonado (tabela mais abaixo): um mecanismo hard-fail cacheado no cliente vira, por definição, uma arma de auto-DoS se a configuração falhar. A analogia é a partida elétrica de uma moto: é conveniente, mas se ela falhar num dia ruim e você não tiver o pedal de arranque manual como plano B — especialmente logo depois de mexer em algo —, você fica na mão.
+</div>
+
+<h2 id="regra-canal-seguro">A regra que sua pergunta "Deu certo?" está testando</h2>
+<p>A RFC 6797 é explícita sobre o modelo de processamento do lado do navegador: um <strong>User Agent deve ignorar completamente</strong> qualquer cabeçalho <code>Strict-Transport-Security</code> recebido em uma resposta que não tenha chegado por um canal de transporte seguro (isto é, já dentro de TLS). Se o seu lab respondia esse header a partir de uma origem em <code>http://</code>, a resposta correta a "Deu certo?" é <strong>não — e não deveria mesmo funcionar</strong>.</p>
+
+<div class="callout">
+<strong>Por que essa regra existe (não é acidente de design):</strong> se o navegador aceitasse instruções de HSTS vindas por HTTP puro, um atacante on-path — o mesmíssimo atacante que o mecanismo tenta neutralizar — poderia forjar <em>qualquer</em> header sobre esse canal, incluindo um forjado com <code>max-age=0</code> para desativar a política de um site legítimo, ou versões maliciosas para hosts que ele não controla. A confiabilidade da política de HSTS depende inteiramente de ela só poder ser <em>declarada</em> ou <em>revogada</em> através de um canal que já prova posse do certificado do domínio.
+</div>
+
+<p>Consequência prática: a <em>única</em> forma de desativar HSTS antes do fim do <code>max-age</code> é servir, sobre uma conexão HTTPS já válida, uma nova resposta com <code>max-age=0</code> — o que exige que seu certificado ainda esteja funcionando. Quebrou o certificado com HSTS ativo? Não há como "desligar" remotamente até o <code>max-age</code> expirar.</p>
+
+<h2 id="bootstrap-problem">A limitação que a especificação assume de saída: o problema do "bootstrap"</h2>
+<p>HSTS protege a partir da <em>segunda</em> visita — ele é, por natureza, <strong>trust-on-first-use (TOFU)</strong>. Na primeiríssima vez que um navegador específico fala com um host que ele nunca viu, não existe ainda nenhuma HSTS Policy em cache; esse primeiríssimo request está exposto exatamente ao mesmo ataque de downgrade que motivou o mecanismo. Isso não é uma inferência informal: a RFC 6797 nomeia e descreve esse cenário explicitamente na <strong>seção 14.6, "Bootstrap MITM Vulnerability"</strong> (número de seção confirmado por consulta direta ao texto publicado da RFC) — sem uma política pré-existente, não há nada para o navegador impor, e um atacante on-path presente na primeira conexão pode simplesmente suprimir o próprio header <code>Strict-Transport-Security</code> antes que o navegador chegue a processá-lo.</p>
+
+<div class="sidenote">Isso não é diferente, em espírito, do problema de "primeira conexão" em SSH quando você aceita uma fingerprint de host nunca vista — a diferença é que HSTS não pede confirmação ao usuário; ele silenciosamente não protege nada até a política ser cacheada.</div>
+
+<h2 id="preload-list">Fechando o bootstrap: a HSTS preload list</h2>
+<p>Se o navegador já soubesse, <em>antes de qualquer conexão</em>, que um domínio é HTTPS-only, não haveria janela alguma de exposição. É exatamente isso que o <strong>HSTS preload list</strong> faz: uma lista fixa de domínios, compilada e mantida pelo projeto Chromium, embutida diretamente no binário dos principais navegadores (Chrome, Firefox, Safari, Edge todos consomem essa mesma lista). Para um domínio na lista, não existe primeira conexão em HTTP — o navegador recusa a tentativa desde a inicialização, sem nunca ter falado com o servidor antes.</p>
+<p>A própria RFC 6797 já antecipa as duas peças dessa solução, de forma explicitamente <strong>não normativa</strong>, na seção 12 ("User Agent Implementation Advice"): a <strong>seção 12.2, "User-Declared HSTS Policy"</strong>, descreve a possibilidade de o próprio usuário declarar manualmente que um domínio é um HSTS Host, sem depender de tê-lo visitado antes por HTTPS; a <strong>seção 12.3, "HSTS Pre-Loaded List"</strong>, descreve — na própria RFC, comparando explicitamente com a prática de embutir certificados de CA raiz no navegador em tempo de build — o mecanismo que virou, na prática, a preload list mantida hoje pelo Chromium. Ambas as seções tratam essas mitigações como recomendação de implementação, não como requisito de protocolo; é por isso que a preload list opera inteiramente fora de banda, via submissão manual, e não como parte do fluxo definido pela RFC.</p>
+<p>A submissão é feita em <a href="https://hstspreload.org">hstspreload.org</a> e exige, tipicamente: certificado válido servido em todo o domínio e subdomínios, redirecionamento de HTTP para HTTPS no domínio base, e o próprio header <code>Strict-Transport-Security</code> servido com <code>includeSubDomains</code>, <code>preload</code> e um <code>max-age</code> alto (na ordem de um ano ou mais — confira o valor mínimo exato exigido no momento da submissão, o projeto já revisou esse número no passado).</p>
+
+<div class="pegadinha">
+<strong>Armadilha conceitual comum:</strong> a diretiva <code>preload</code> no cabeçalho HTTP <em>não é</em> parte da RFC 6797 e, por si só, <strong>não muda o comportamento do navegador</strong>. É uma diretiva desconhecida do ponto de vista do protocolo — a própria RFC manda o UA ignorar diretivas que não reconhece. Ela funciona apenas como um sinal para humanos e ferramentas de que o operador do site pretende (ou já conseguiu) submeter o domínio à lista mantida fora de banda pelo Chromium. Adicionar <code>preload</code> ao header sem de fato submeter o domínio ao hstspreload.org não tem efeito nenhum.
+</div>
+
+<h3>O preço de entrar na lista: praticamente irreversível</h3>
+<ul>
+<li><strong>includeSubDomains torna-se obrigatório de fato:</strong> todo subdomínio, incluindo aquele serviço interno esquecido em <code>dev.</code> ou <code>legacy.</code>, precisa de HTTPS válido — ou fica inacessível.</li>
+<li><strong>Remoção é lenta:</strong> tirar um domínio da lista depende do ciclo de release dos navegadores; a propagação de uma remoção para todos os usuários pode levar meses.</li>
+<li>Diferente de um erro de certificado comum (onde o navegador oferece "avançar mesmo assim"), hosts HSTS — preloaded ou não, dentro do <code>max-age</code> — recebem um <strong>hard fail</strong> sem opção de clique para prosseguir. É intencional: se alguém está de fato interceptando a conexão, dar ao usuário a opção de ignorar o aviso anularia a proteção.</li>
+</ul>
+
+<h2 id="outros-mecanismos">Outros mecanismos de hardening de transporte</h2>
+<table>
+<tr><th>Mecanismo</th><th>Status</th><th>Papel</th></tr>
+<tr><td>HSTS (<code>Strict-Transport-Security</code>)</td><td>ativo, padrão de fato</td><td>força HTTPS-only para um host por um período, após o primeiro contato confiável</td></tr>
+<tr><td>Certificate Transparency (RFC 6962)</td><td>ativo, mas via requisito de CA, não mais via header</td><td>logs públicos e append-only de todo certificado emitido; permite detectar emissões fraudulentas ou por engano contra um domínio</td></tr>
+<tr><td><code>Expect-CT</code></td><td>descontinuado (Chrome removeu o suporte em 2021)</td><td>pedia ao navegador para exigir prova de Certificate Transparency antes de confiar num certificado — tornou-se redundante quando a exigência de CT passou a ser obrigatória por política das CAs/navegadores para todo certificado publicamente confiável, independente de header</td></tr>
+<tr><td>HPKP (<code>Public-Key-Pins</code>, RFC 7469)</td><td>removido de todos os navegadores principais (~2017–2018)</td><td>fixava (pinava) quais chaves públicas/CAs eram aceitáveis para um domínio; abandonado porque um site que perdesse a chave pinada (ou configurasse errado) podia se auto-bloquear de forma irrecuperável — virou vetor de "ransomware de certificado"</td></tr>
+</table>
+
+<p>O padrão que emerge desses dois mecanismos descontinuados (Expect-CT e HPKP) é um alerta de engenharia relevante para qualquer controle de segurança "hard-fail" configurável via header: quanto mais rígido e mais dependente de cache no cliente, maior o risco de o próprio mecanismo virar uma ferramenta de negação de serviço contra o site que o ativou. HSTS sobreviveu a essa pressão evolutiva porque seu modo de falha (recusar HTTP) é exatamente o que se quer por padrão, mesmo em cenário de erro de configuração.</p>
+
+<details class="quiz">
+<summary>Você configura corretamente o header Strict-Transport-Security, mas o serve numa resposta 200 OK entregue por http://exemplo.com (não https). O navegador aplica a política?</summary>
+<div class="answer">Não. A RFC 6797 exige que o User Agent ignore qualquer Strict-Transport-Security recebido fora de um canal de transporte seguro. O header só é processado quando chega dentro de uma conexão TLS já validada — caso contrário, um atacante on-path (o mesmo que HSTS existe para neutralizar) poderia forjar ou revogar políticas livremente.</div>
+</details>
+
+<details class="quiz">
+<summary>Um usuário nunca visitou seubanco.com antes e o site tem HSTS configurado corretamente. Ele está protegido contra SSL stripping nesse primeiríssimo acesso?</summary>
+<div class="answer">Não, a menos que o domínio esteja na HSTS preload list. Sem uma política em cache prévia (o "bootstrap problem", RFC 6797 §14.6), o primeiro request pode ainda sair em HTTP puro e ser interceptado antes que o navegador saiba que deveria exigir HTTPS. A preload list existe exatamente para eliminar essa exposição, embutindo a política no navegador antes de qualquer conexão de rede.</div>
+</details>
+
+<details class="quiz">
+<summary>Um atacante ganha a corrida de ARP spoofing contra o gateway de uma LAN. Isso permite a ele ler o conteúdo de uma sessão HTTPS da vítima?</summary>
+<div class="answer">Não diretamente. ARP spoofing só garante posição de rede — o atacante passa a ver (e pode alterar) os quadros que trafegam por ele, mas o conteúdo de uma sessão TLS continua cifrado e autenticado pelo certificado do servidor real; ARP não opera em camada nenhuma onde TLS já exista. O que o ARP spoofing viabiliza é o próximo passo: interceptar qualquer tráfego que a vítima venha a fazer em HTTP puro — o request inicial num host que ainda não é um Known HSTS Host, por exemplo —, que é onde o SSL stripping e o roubo de cookie sem <code>Secure</code> entram em jogo.</div>
+</details>
+
+<div class="pegadinha">
+<details class="quiz">
+<summary>Você testou HSTS no navegador e funcionou perfeitamente — digitou <code>http://</code> e a requisição foi reescrita para HTTPS antes de sair para a rede. Isso significa que uma chamada de <code>curl http://mesmo-host</code> vai se comportar do mesmo jeito?</summary>
+<div class="answer">Não. HSTS não é uma garantia de protocolo — é uma política que cada cliente HTTP escolhe (ou não) respeitar. Navegadores implementam a reescrita porque optaram por fazer isso; <code>curl</code>, por padrão, não implementa HSTS e vai simplesmente emitir a requisição em HTTP se você pedir isso explicitamente, mesmo tendo acabado de receber o header <code>Strict-Transport-Security</code> numa resposta anterior. O cabeçalho é uma instrução cujo cumprimento depende inteiramente da cooperação do cliente.</div>
+</details>
+</div>
+
+<div class="ask-teacher">
+Pergunte ao professor: no seu pentest documentado, algum dos 17 achados envolvia ausência de HSTS ou um max-age insuficiente? Vale revisitar aquele relatório com essa lente — "ausência de HSTS" costuma ser um finding de severidade baixa/informativa isolado, mas vira crítico quando combinado com cookies de sessão sem o atributo Secure.
+</div>
+
+<footer class="nav">
+<a href="0006-tls-handshake-certificados.html">← TLS: handshake e certificados</a>
+<a href="0008-falhas-gerenciamento-sessao.html">Falhas no gerenciamento de sessão →</a>
+</footer>
+
+</div>
+</div>
+</body>
+</html>

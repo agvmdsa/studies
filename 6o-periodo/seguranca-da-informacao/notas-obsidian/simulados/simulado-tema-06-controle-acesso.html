@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado por Tema 06 — Controle de acesso — Segurança da Informação</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'] }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  pre { white-space: pre-wrap; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3">Simulados por tema (15 questões)</p>
+  <a href="simulado-tema-01-motivacao.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 01 — Motivação e panorama</a>
+  <a href="simulado-tema-02-protocolo-http.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 02 — Protocolo HTTP</a>
+  <a href="simulado-tema-03-criptografia-https.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 03 — Criptografia e HTTPS</a>
+  <a href="simulado-tema-04-gerenciamento-sessao.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 04 — Gerenciamento de sessão</a>
+  <a href="simulado-tema-05-autenticacao.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 05 — Autenticação</a>
+  <a href="simulado-tema-06-controle-acesso.html" class="bg-red-800 text-white block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 06 — Controle de acesso</a>
+  <a href="simulado-tema-07-xss.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 07 — XSS</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mt-4 mb-2">Simulados mistos (01-07)</p>
+  <a href="simulado-treino-01-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 01</a>
+  <a href="simulado-treino-02-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 02</a>
+  <a href="simulado-treino-03-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 03</a>
+  <a href="simulado-treino-04-aulas-01-07.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 04</a>
+  <a href="simulado-treino-05-aulas-01-07.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 05</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mt-4 mb-2">Gabaritos reais</p>
+  <a href="simulado-2025-1.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2025.1</a>
+  <a href="simulado-2025-2.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2025.2</a>
+  <a href="simulado-2026-1.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2026.1</a>
+</nav>
+
+<div class="ml-52">
+<div class="max-w-3xl mx-auto px-6 py-10">
+
+  <table class="w-full border border-neutral-400 text-sm mb-6">
+    <tr class="bg-neutral-200">
+      <td class="border border-neutral-400 px-2 py-1 font-bold" colspan="2">AVALIAÇÃO — SIMULADO POR TEMA 06 — Controle de acesso</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>DISCIPLINA:</b> Segurança da Informação</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>UNIDADE:</b> AV1 (simulado de treino, foco único no tema 06)</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>PROFESSOR(A):</b> Henrique Ferraz Arcoverde</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>INSTITUIÇÃO:</b> CESAR School — 2026.2</td>
+    </tr>
+  </table>
+
+  <div class="text-sm mb-6 space-y-1">
+    <p class="font-bold">Atenção (mergulho fundo num tema só, tamanho maior que a prova real):</p>
+    <ul class="list-disc pl-6">
+      <li>Nota máxima: <b>10,0 pontos</b> (15 questões, peso normalizado — cada questão vale o mesmo, a nota final é sempre sobre 10).</li>
+      <li>Duração: <b>1h</b> — o cronômetro abaixo começa quando você clicar em "Começar".</li>
+      <li>Questões <b>V/F</b> (5 afirmações cada): marcar <b>qualquer</b> afirmação errada <b>zera a questão inteira</b>. Deixar em branco não zera nada, só custa o ponto daquela afirmação específica.</li>
+      <li>Questões <b>objetivas</b> (múltipla escolha, 5 alternativas): só uma alternativa é correta — tudo ou nada, sem crédito parcial.</li>
+      <li>Todas as 15 perguntas cobrem apenas a nota 06 Controle de acesso — IDOR, escalação horizontal/vertical, mass assignment, anti-padrões (client-side, Referer, cookie, JWT), interface administrativa exposta.</li>
+      <li>Sem consulta a material. Sem IA.</li>
+    </ul>
+  </div>
+
+  <div id="pre-exam" class="mb-8 text-center">
+    <button id="start-btn" class="bg-red-800 text-white px-6 py-2 rounded font-bold hover:bg-red-900">Começar simulado (1h)</button>
+  </div>
+
+  <div id="timer-bar" class="hidden sticky top-0 bg-neutral-50 border-b border-neutral-300 py-2 mb-6 flex justify-between items-center z-10">
+    <span class="font-mono text-lg" id="timer">60:00</span>
+    <span class="text-sm text-neutral-500">Nota atual não é exibida até você entregar</span>
+  </div>
+
+  <form id="exam-form" class="hidden space-y-10">
+
+<!-- Q09 -->
+    <div class="question border border-red-300 rounded p-4 bg-red-50" data-qid="q1" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 01 — 06 Controle de acesso (1,0 ponto, V/F — qualquer erro zera) <span class="text-red-700">⚠ contém spoiler de prova</span></p>
+      <div class="item" data-correct="V">
+        <p>A) O papel de um cookie de sessão no processo de autenticação/autorização é identificar o usuário — ele não deveria, por si só, definir o controle de acesso.</p>
+        <label><input type="radio" name="q1-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">⚠ SPOILER DE PROVA: formulação literal do professor — "o papel do cookie é identificar o usuário e apenas identificar o usuário." Ele confirmou que vai perguntar isso e que a turma vai errar.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) O header Referer pode ser usado com segurança como mecanismo primário de controle de acesso, pois indica de forma confiável a origem de uma requisição.</p>
+        <label><input type="radio" name="q1-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Referer é dado do cliente, forjável — nunca é fonte de verdade de autorização.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) Armazenar um valor como admin=true diretamente em um cookie separado, checado pela aplicação para liberar funcionalidades administrativas, segue o modelo correto de controle de acesso.</p>
+        <label><input type="radio" name="q1-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Anti-padrão clássico — o dado de autorização nunca deve viver, editável, no lado do cliente.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Se a assinatura de um JWT não for verificada pelo servidor a cada requisição, um atacante pode alterar o payload (como o perfil do usuário) sem ser detectado.</p>
+        <label><input type="radio" name="q1-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Um JWT é só um payload codificado (não cifrado) acompanhado de uma assinatura. Se o servidor não recalcula e confere essa assinatura a cada requisição, ele está confiando cegamente no conteúdo que o próprio cliente enviou — e o cliente pode decodificar, editar o campo de perfil/role e recodificar o token sem precisar quebrar nenhuma criptografia.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) A determinação do controle de acesso deve ocorrer no backend, associada ao identificador de sessão, e nunca no corpo do dado que o cliente controla.</p>
+        <label><input type="radio" name="q1-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É o princípio que explica por que cookie admin=true, Referer e JWT sem assinatura checada são todos o mesmo erro visto de ângulos diferentes: em todos os três, a decisão de "o que esse usuário pode fazer" foi delegada a um dado que o próprio cliente pode reescrever livremente, em vez de ficar presa a algo que só o servidor controla (a sessão autenticada).</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+<!-- Q10 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q2" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 02 — 06 Controle de acesso (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q2" value="A"> A) IDOR ocorre quando a aplicação usa um identificador fornecido pelo cliente para localizar um recurso, sem validar que esse identificador pertence à sessão autenticada atual.</label>
+        <label class="block"><input type="radio" name="q2" value="B"> B) IDOR é, por definição, um problema exclusivo de falta de autenticação — não pode ocorrer com um usuário devidamente autenticado.</label>
+        <label class="block"><input type="radio" name="q2" value="C"> C) Utilizar identificadores do tipo UUID em vez de números sequenciais elimina completamente o risco de IDOR.</label>
+        <label class="block"><input type="radio" name="q2" value="D"> D) IDOR ocorre apenas em requisições do método GET, nunca em POST, PUT ou DELETE.</label>
+        <label class="block"><input type="radio" name="q2" value="E"> E) A melhor mitigação para IDOR é ocultar o identificador do recurso na interface, sem necessidade de checagem adicional no backend.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">IDOR é definido pela ausência de checagem de ownership sobre o identificador — não depende do formato do ID, do método HTTP, nem de autenticação em si.</div>
+    </div>
+
+<!-- Q09 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q3" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 03 — 06 Controle de acesso (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Escalação horizontal ocorre quando um usuário acessa recursos de outro usuário do mesmo perfil, sem mudar de nível de permissão.</p>
+        <label><input type="radio" name="q3-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Definição correta — mesmo perfil, ação indevida sobre outro usuário do mesmo nível.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) Escalação vertical necessariamente denota uma mudança hierárquica "para cima", de um perfil menos privilegiado para um mais privilegiado.</p>
+        <label><input type="radio" name="q3-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">O professor foi explícito: escalação vertical não denota hierarquia.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) Um usuário superadministrador capaz de impersonar qualquer outro usuário, por design documentado do sistema, é um exemplo de escalação de privilégio indevida.</p>
+        <label><input type="radio" name="q3-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É uma exceção deliberada e documentada do sistema, não uma escalação indevida.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Um erro em que um professor visualiza a nota de um aluno que já é seu aluno, através de uma interface incorreta, é tecnicamente um bug, mas de prioridade de correção baixa.</p>
+        <label><input type="radio" name="q3-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Exemplo explícito de bug real porém irrelevante, dado em aula.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) A escalação de privilégios, como conceito, é originária das aplicações web e não se aplica a sistemas operacionais tradicionais.</p>
+        <label><input type="radio" name="q3-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É o oposto: o conceito precede a web, vem dos sistemas operacionais.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+<!-- Q09 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q4" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 04 — 06 Controle de acesso (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q4" value="A"> A) Um arquivo estático (como um PDF) não pode, por si só, decidir se deve ser entregue a um usuário — a checagem de autorização precisa ocorrer em algum ponto anterior à entrega direta do arquivo.</label>
+        <label class="block"><input type="radio" name="q4" value="B"> B) Colocar um recurso estático protegido diretamente em uma CDN é seguro, pois CDNs sempre verificam a sessão do usuário antes de entregar o conteúdo.</label>
+        <label class="block"><input type="radio" name="q4" value="C"> C) Validar o controle de acesso apenas na página inicial (Home) de uma aplicação é suficiente, pois todas as páginas seguintes herdam automaticamente essa checagem.</label>
+        <label class="block"><input type="radio" name="q4" value="D"> D) Usar uma URL de difícil adivinhação (como em um bucket S3) é, isoladamente, uma forma robusta de autenticação para arquivos sensíveis.</label>
+        <label class="block"><input type="radio" name="q4" value="E"> E) Interfaces administrativas expostas publicamente são seguras desde que o caminho da URL não seja divulgado, mesmo sem exigir login.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Um arquivo estático não executa código, então não pode decidir sozinho se deve ser entregue — CDNs não checam sessão, checagem só na Home não protege páginas seguintes, e URL difícil de adivinhar não é autenticação real.</div>
+    </div>
+
+<!-- Q07 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q5" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 05 — 06 Controle de acesso (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Uma interface administrativa acessível pela internet, mesmo sem link visível na aplicação, ainda pode ser descoberta por técnicas de fuzzing de diretório.</p>
+        <label><input type="radio" name="q5-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Segurança por obscuridade não resiste a fuzzing.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) Restringir o acesso a uma interface administrativa por uma lista de IPs permitidos (allowlist de rede) substitui a necessidade de autenticação e autorização próprias dessa interface.</p>
+        <label><input type="radio" name="q5-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Restrição de rede é camada extra, não substituto — pode falhar.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) Toda escalação de privilégio, todo IDOR, e toda interface administrativa mal exposta podem ser vistos como manifestações diferentes de um mesmo problema mais amplo: gerenciamento ineficaz de perfis de acesso.</p>
+        <label><input type="radio" name="q5-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Causa raiz unificadora do tópico inteiro.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) Um endpoint dinâmico que esqueceu de aplicar o middleware de autenticação, mesmo que o resto da aplicação exija login normalmente, não representa risco, pois o restante do sistema está protegido.</p>
+        <label><input type="radio" name="q5-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Um único endpoint sem checagem já é acesso direto não autenticado — risco real.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) Restrições de rede (VPN, allowlist de IP) para uma interface administrativa devem ser tratadas como uma camada extra de defesa, não como substituto da autenticação/autorização própria da interface.</p>
+        <label><input type="radio" name="q5-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Reforça o item B pelo ângulo positivo.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+<!-- Q10 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q6" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 06 — 06 Controle de acesso (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q6" value="A"> A) Local File Inclusion (LFI) não é, por si só, uma falha — é um recurso legítimo de linguagens como PHP; só se torna vulnerabilidade quando o caminho do arquivo incluído é montado a partir de um dado controlado pelo usuário.</label>
+        <label class="block"><input type="radio" name="q6" value="B"> B) Qualquer uso de inclusão de arquivo (include/require) numa aplicação PHP já constitui, por definição, uma vulnerabilidade de LFI.</label>
+        <label class="block"><input type="radio" name="q6" value="C"> C) Remote File Inclusion (RFI) é habilitado por padrão na maioria dos frameworks modernos, sendo um risco comum mesmo sem configuração explícita.</label>
+        <label class="block"><input type="radio" name="q6" value="D"> D) A causa de uma vulnerabilidade de SQL Injection é a linguagem SQL em si, não a forma como a aplicação constrói suas consultas.</label>
+        <label class="block"><input type="radio" name="q6" value="E"> E) ACL, RBAC, DAC e MAC são nomes diferentes para o mesmo modelo único de controle de acesso, sem diferenças reais entre eles.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">"Local file include não é um bug, é uma feature" — só vira LFI quando o caminho é controlado pelo usuário (B falso generaliza demais). RFI não vem habilitado por padrão em nenhum framework conhecido (C falso). Causa de SQLi é a concatenação insegura, não a linguagem SQL (D falso — vício de linguagem). ACL/RBAC/DAC/MAC são modelos distintos (E falso).</div>
+    </div>
+
+<!-- Q05 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q7" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 07 — 06 Controle de acesso (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="F">
+        <p>A) Migrar de sessão tradicional baseada em cookie para uma arquitetura baseada em token (JWT/OAuth) traz ganho significativo para qualquer aplicação, independentemente da escala de usuários.</p>
+        <label><input type="radio" name="q7-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q7-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Só faz sentido em escala de milhões de acessos simultâneos.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) CDNs são adequadas para entregar conteúdo estático replicado geograficamente, mas não executam a aplicação (não conseguem rodar um endpoint dinâmico de checagem de permissão).</p>
+        <label><input type="radio" name="q7-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q7-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Ponto crítico da aula — CDN só entrega estático.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) Um bucket S3 com uma URL de link único e temporário, gerado pela aplicação após checar a sessão do usuário, ainda assim não permite que o servidor saiba quem efetivamente baixou o arquivo depois do link ser entregue ao cliente.</p>
+        <label><input type="radio" name="q7-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q7-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">O download parte direto do browser do cliente pra S3, sem passar pelo backend.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) Mover um arquivo estático protegido para fora do diretório público e servi-lo via um endpoint dinâmico que checa a sessão do usuário elimina o problema de controle de acesso, sem nenhum custo adicional de desempenho.</p>
+        <label><input type="radio" name="q7-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q7-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Resolve o controle de acesso, mas tem custo real de desempenho — trade-off explícito citado em aula.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) Aplicações de mídia em grande escala, como serviços de streaming de vídeo, justificam arquiteturas de CDN/S3 mais elaboradas do que aplicações comuns de baixo volume.</p>
+        <label><input type="radio" name="q7-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q7-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Critério de escala citado explicitamente (YouTube/Netflix/Spotify vs. aplicação comum).</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+<!-- Q09 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q8" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 08 — 06 Controle de acesso (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q8" value="A"> A) ACL, RBAC (grupos/papéis), DAC e MAC são todos exemplos possíveis de modelos usados para implementar controle de acesso — a disciplina não exige uma sigla específica, apenas o conceito de perfil de usuário.</label>
+        <label class="block"><input type="radio" name="q8" value="B"> B) RBAC e DAC são o mesmo modelo de controle de acesso, apenas com nomenclaturas diferentes usadas por autores distintos.</label>
+        <label class="block"><input type="radio" name="q8" value="C"> C) MAC (controle de acesso mandatório) permite que o próprio usuário decida livremente quem mais pode acessar um recurso que ele criou.</label>
+        <label class="block"><input type="radio" name="q8" value="D"> D) Um sistema só pode implementar um único modelo de controle de acesso por vez, nunca combinando mais de um.</label>
+        <label class="block"><input type="radio" name="q8" value="E"> E) ACL é um modelo aplicável exclusivamente a sistemas operacionais, nunca a aplicações web.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">RBAC e DAC são modelos distintos (B falso). MAC é justamente o oposto de DAC — a decisão não é do usuário dono do recurso (C inverte). Sistemas reais frequentemente combinam modelos (D falso). ACL se aplica também a aplicações web (E falso).</div>
+    </div>
+
+    <!-- Q09 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q9" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 09 — 06 Controle de acesso (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q9" value="A"> A) Escalação horizontal ocorre quando um usuário acessa ou modifica dados de outro usuário do mesmo nível de privilégio; escalação vertical ocorre quando um usuário alcança um nível de privilégio superior ao seu — a vertical costuma ser classificada como mais crítica porque compromete toda a árvore de decisão da aplicação, não só o escopo de dados que ela alcança.</label>
+        <label class="block"><input type="radio" name="q9" value="B"> B) Escalação horizontal e escalação vertical são termos intercambiáveis, usados por fontes diferentes para descrever exatamente a mesma falha.</label>
+        <label class="block"><input type="radio" name="q9" value="C"> C) Escalação horizontal é sempre classificada como mais crítica que a vertical, pois afeta diretamente dados de outros usuários.</label>
+        <label class="block"><input type="radio" name="q9" value="D"> D) Escalação vertical só é considerada uma falha real quando o usuário alcança o nível mais alto de privilégio do sistema (superadministrador) — qualquer elevação menor não conta como escalação vertical.</label>
+        <label class="block"><input type="radio" name="q9" value="E"> E) A gravidade de uma escalação de privilégio nunca depende do escopo do que ela compromete, apenas de quantos usuários são afetados diretamente.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Vertical é um multiplicador — uma vez com privilégio elevado, o atacante herda todo IDOR e toda função administrativa — por isso costuma ser crítica enquanto o IDOR horizontal fica classificado como alto, nunca o contrário (C e E invertem essa lógica de escopo). B erra ao tratar os dois como sinônimos — são falhas distintas, uma sobre acessar dados de terceiros, outra sobre alcançar privilégio maior. D generaliza longe demais: qualquer ganho de privilégio acima do nível original já conta como escalação vertical, não só o caso extremo de virar superadministrador.</div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q10" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 10 — 06 Controle de acesso (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q10" value="A"> A) Um usuário superadministrador capaz de impersonar qualquer outro usuário, por design documentado do sistema, é uma exceção deliberada — diferente disso, um bug real onde a ação indevida está totalmente contida no que o próprio usuário já poderia fazer é tecnicamente uma falha, mas de prioridade de correção baixa.</label>
+        <label class="block"><input type="radio" name="q10" value="B"> B) Tanto o superadministrador documentado quanto o bug de baixo impacto citado devem ser tratados com a mesma prioridade crítica de correção.</label>
+        <label class="block"><input type="radio" name="q10" value="C"> C) Um usuário superadministrador é sempre um sinal de escalação de privilégio indevida, independentemente de ser um recurso documentado do sistema.</label>
+        <label class="block"><input type="radio" name="q10" value="D"> D) Um bug em que a ação indevida está contida no que o usuário já poderia fazer de qualquer forma deveria ser tratado com a mesma urgência que uma escalada vertical crítica.</label>
+        <label class="block"><input type="radio" name="q10" value="E"> E) Não existe, na prática, nenhuma exceção legítima ao princípio de que qualquer capacidade de agir como outro perfil é sempre uma falha grave de segurança.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Superadmin é exceção de design documentada, não escalação indevida (C falso — o que importa é estar documentado e ser intencional, não a mera existência do poder). O bug "contido" é real, mas de baixa prioridade, porque o dano máximo possível já é algo que o próprio usuário poderia fazer de qualquer forma — não há ganho real pro atacante (B e D erram ao tratar isso com a mesma urgência de uma escalação vertical, que multiplica o acesso a coisas que o usuário jamais poderia fazer). E generaliza longe demais: a exceção documentada do superadmin já é uma prova de que existe exceção legítima.</div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q11" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 11 — 06 Controle de acesso (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q11" value="A"> A) Mass assignment ocorre quando o servidor faz bind direto do corpo de uma requisição num modelo de dados que inclui campos sensíveis (como role ou is_admin) sem filtrar o que o usuário tem permissão de alterar — diferente do IDOR tradicional, que é a ausência de uma comparação entre o dono do recurso e o usuário da sessão.</label>
+        <label class="block"><input type="radio" name="q11" value="B"> B) Mass assignment e IDOR tradicional descrevem exatamente a mesma falha, apenas com nomes diferentes usados por fontes distintas.</label>
+        <label class="block"><input type="radio" name="q11" value="C"> C) Mass assignment só pode ocorrer em rotas de leitura (GET), nunca em rotas de escrita como POST ou PUT.</label>
+        <label class="block"><input type="radio" name="q11" value="D"> D) A defesa contra mass assignment é sempre esconder o campo sensível no formulário do front-end, sem necessidade de tratamento adicional no backend.</label>
+        <label class="block"><input type="radio" name="q11" value="E"> E) IDOR tradicional é causado pela ausência de uma allowlist de campos editáveis, exatamente como o mass assignment.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Mass assignment (B falso) não é sinônimo de IDOR: um é sobre campos aceitos sem filtro no bind do payload, o outro é sobre a ausência de comparação de dono do recurso — mecanismos diferentes, mesma família de "controle de acesso quebrado". Também não é exclusivo de leitura (C falso): ele acontece justamente em rotas de escrita, como o POST de auto-edição de perfil. Esconder o campo só no front-end não resolve nada (D falso), porque um atacante pode montar a requisição manualmente e enviar o campo mesmo sem ele aparecer no formulário — o filtro tem que existir no servidor. E IDOR tradicional não usa allowlist de campos (E falso); sua causa é a falta de checagem de ownership, não a falta de uma lista de campos editáveis.</div>
+    </div>
+
+    <!-- Q12 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q12" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 12 — 06 Controle de acesso (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Escalação horizontal ocorre quando um usuário acessa ou modifica dados pertencentes a outro usuário do mesmo nível de privilégio, sem alcançar nenhum privilégio adicional.</p>
+        <label><input type="radio" name="q12-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Definição central de escalação horizontal — acesso lateral a dados de terceiros, sem ganho de privilégio.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) Escalação vertical é sempre menos grave que a horizontal, pois afeta só um usuário por vez.</p>
+        <label><input type="radio" name="q12-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É o oposto: vertical é multiplicador, compromete a árvore de decisão inteira.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) Um superadministrador capaz de agir como qualquer outro usuário, quando documentado como recurso do sistema, não deveria ser classificado como uma escalação de privilégio indevida.</p>
+        <label><input type="radio" name="q12-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Exceção deliberada e documentada, não falha.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) Um bug onde a ação indevida realizada por um usuário está inteiramente contida no que ele já tinha permissão de fazer é, por definição, inofensivo e não deveria nem ser registrado como bug.</p>
+        <label><input type="radio" name="q12-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Ainda é tecnicamente um bug real, só que de prioridade de correção baixa — não é "inofensivo, não registrar".</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) A única forma de ocorrer escalação vertical é através de uma falha de mass assignment que altera diretamente um campo de papel/privilégio no banco de dados.</p>
+        <label><input type="radio" name="q12-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Mass assignment é um mecanismo possível, não o único — falta de checagem de função administrativa (missing function-level access control) também gera escalação vertical, sem envolver bind de payload nenhum.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q13 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q13" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 13 — 06 Controle de acesso (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) No padrão de código vulnerável a IDOR, a falha típica é a ausência de uma linha comparando o dono do recurso encontrado com o usuário da sessão antes de responder à requisição.</p>
+        <label><input type="radio" name="q13-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Exatamente o padrão vulnerável mostrado na nota (busca sem checar ownership).</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) A correção para IDOR consiste em adicionar uma verificação como "se o dono do recurso for diferente do usuário da sessão e ele não for admin, retornar 403" antes de entregar o recurso.</p>
+        <label><input type="radio" name="q13-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Padrão de correção mostrado na nota.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) Mass assignment é mitigado ocultando o campo sensível apenas na interface do usuário, sem necessidade de qualquer tratamento no backend.</p>
+        <label><input type="radio" name="q13-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Não basta "não mostrar no formulário"; tem que ser descartado no backend mesmo que venha no payload.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) A correção formal para mass assignment é uma allowlist explícita dos campos que o próprio usuário pode alterar em rotas de auto-edição, descartando no servidor qualquer campo fora dela, mesmo que venha no payload.</p>
+        <label><input type="radio" name="q13-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Correção formal citada na nota (o que resolve o caso V-09).</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) Uma rota de mudança de papel/privilégio (role) deveria viver na mesma rota de auto-edição de perfil do usuário comum, sem necessidade de revalidação adicional.</p>
+        <label><input type="radio" name="q13-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Mudança de papel exige rota administrativa separada, que revalida que quem chama já é admin.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q14 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q14" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 14 — 06 Controle de acesso (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) IDOR pode ocorrer tanto em requisições GET quanto em POST, PUT ou DELETE — a causa raiz é sempre a ausência de checagem de posse, não o método HTTP usado.</p>
+        <label><input type="radio" name="q14-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">A definição vale para qualquer ação sobre o objeto, não só leitura.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Testar "se eu remover ou editar isto num cliente HTTP cru, sem passar pela UI, a autorização ainda vale?" é uma pergunta útil para revelar falhas de controle de acesso que dependem só da interface.</p>
+        <label><input type="radio" name="q14-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Pergunta-chave citada na nota pra revisão de código/Burp Repeater.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) A decisão de autorização, para ser confiável, deve ser recalculada no servidor a cada requisição, usando a identidade que vem da sessão.</p>
+        <label><input type="radio" name="q14-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Causa raiz central resumida na abertura da nota.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) Uma vez que um usuário é autenticado com sucesso, a aplicação pode confiar que todas as suas ações subsequentes já foram implicitamente autorizadas, sem necessidade de revalidação por rota.</p>
+        <label><input type="radio" name="q14-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">"Autenticado" prova identidade uma vez; "autorizado" precisa ser reconfirmado sempre, em cada rota sensível.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) Broken Access Control é reconhecida como a categoria número 1 do OWASP Top 10 (2021, A01).</p>
+        <label><input type="radio" name="q14-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Citado explicitamente na abertura da nota.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q15 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q15" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 15 — 06 Controle de acesso (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Nomes como admin, isAdmin, isAuthenticated, control, allow e hasPrivilege aparecem recorrentemente como candidatos a flag de privilégio mal colocada em cookie ou parâmetro.</p>
+        <label><input type="radio" name="q15-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Lista de nomes candidatos citada explicitamente na nota.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) Mass assignment é uma categoria de controle de acesso quebrado completamente independente e sem relação nenhuma com os "lugares errados de confiar" (cookie, parâmetro) discutidos no restante do tópico.</p>
+        <label><input type="radio" name="q15-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É outra manifestação da mesma causa raiz — o parâmetro role=admin do V-09 é exatamente esse padrão.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) A gravidade da escalação vertical, comparada à horizontal, vem do fato de que, uma vez admin, o atacante herda acesso a todo IDOR e toda função administrativa da aplicação.</p>
+        <label><input type="radio" name="q15-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Efeito "multiplicador" descrito na nota.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) É impossível que uma aplicação real combine, ao mesmo tempo, uma falha de IDOR horizontal e uma falha de mass assignment vertical.</p>
+        <label><input type="radio" name="q15-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Nada impede isso — o próprio pentest citado na nota tem ambas simultaneamente (V-06/V-07 horizontal e V-09 vertical).</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) A referência formal que documenta os princípios de deny by default e revalidação em toda requisição, citada como leitura complementar do tópico, é o OWASP Authorization Cheat Sheet.</p>
+        <label><input type="radio" name="q15-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Referência citada no rodapé da nota.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <div class="text-center pt-4">
+      <button type="button" id="submit-btn" class="bg-red-800 text-white px-8 py-3 rounded font-bold hover:bg-red-900">Entregar simulado</button>
+    </div>
+  </form>
+
+  <div id="result" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="text-2xl font-bold" id="score-line"></p>
+    <p class="text-sm text-neutral-600 mt-1">As explicações de cada questão foram reveladas acima. Releia as que você errou antes de seguir pro próximo tópico.</p>
+  </div>
+
+  <div id="log-section" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="font-bold mb-1">Registro de respostas</p>
+    <p class="text-sm text-neutral-600 mb-2">Copie esse texto e cole numa conversa comigo depois pra eu revisar onde você errou, ou salve a página (Cmd+S) pra manter isso gravado no próprio arquivo.</p>
+    <textarea id="log-text" readonly class="w-full border border-neutral-300 rounded p-2 h-72 font-mono text-xs bg-neutral-100"></textarea>
+    <div class="flex gap-3 mt-2">
+      <button type="button" id="copy-log-btn" class="bg-neutral-700 text-white px-4 py-2 rounded text-sm hover:bg-neutral-800">Copiar registro</button>
+      <button type="button" id="clear-log-btn" class="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700">Limpar respostas e recomeçar</button>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'seginfo-simulado-tema-06-log';
+  var startBtn = document.getElementById('start-btn');
+  var preExam = document.getElementById('pre-exam');
+  var timerBar = document.getElementById('timer-bar');
+  var examForm = document.getElementById('exam-form');
+  var timerEl = document.getElementById('timer');
+  var submitBtn = document.getElementById('submit-btn');
+  var resultEl = document.getElementById('result');
+  var scoreLine = document.getElementById('score-line');
+  var logSection = document.getElementById('log-section');
+  var logText = document.getElementById('log-text');
+  var timerInterval = null;
+  var secondsLeft = 60 * 60;
+
+  document.addEventListener('mousedown', function(e) {
+    if (e.target && e.target.matches && e.target.matches('input[type=radio]')) {
+      e.target._wasChecked = e.target.checked;
+    }
+  });
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.matches && e.target.matches('input[type=radio]')) {
+      if (e.target._wasChecked) {
+        e.target.checked = false;
+      }
+    }
+  });
+
+  function formatTime(s) {
+    var m = Math.floor(s / 60);
+    var sec = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function tick() {
+    secondsLeft -= 1;
+    timerEl.textContent = formatTime(Math.max(secondsLeft, 0));
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      grade();
+    }
+  }
+
+  startBtn.addEventListener('click', function() {
+    preExam.classList.add('hidden');
+    timerBar.classList.remove('hidden');
+    examForm.classList.remove('hidden');
+    timerInterval = setInterval(tick, 1000);
+  });
+
+  submitBtn.addEventListener('click', function() {
+    if (timerInterval) clearInterval(timerInterval);
+    grade();
+  });
+
+  function grade() {
+    var total = 0;
+    var earned = 0;
+    var logLines = [];
+    logLines.push('=== Simulado por Tema 06 — Controle de acesso — Segurança da Informação ===');
+    logLines.push('Preenchido em: ' + new Date().toLocaleString('pt-BR'));
+    logLines.push('');
+
+    document.querySelectorAll('.question').forEach(function(q) {
+      var type = q.dataset.type;
+      var weight = parseFloat(q.dataset.weight);
+      var titulo = q.querySelector('p.font-bold').textContent.trim();
+      logLines.push('--- ' + titulo + ' ---');
+      total += weight;
+      var exp = q.querySelector('.explanation');
+
+      if (type === 'mc') {
+        var correct = q.dataset.correct;
+        var name = q.querySelector('input[type=radio]').name;
+        var selected = q.querySelector('input[name="' + name + '"]:checked');
+        var chosen = selected ? selected.value : '(em branco)';
+        var got = (selected && selected.value === correct) ? weight : 0;
+        earned += got;
+        var expText = q.querySelector('.exp-text').textContent.trim();
+        logLines.push('Sua resposta: ' + chosen + ' | Gabarito: ' + correct + ' | ' + (got === weight ? 'CORRETO' : 'ERRADO') + ' (' + got.toFixed(2) + '/' + weight.toFixed(2) + ')');
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = (got === weight ? '<b class="text-green-700">Correto.</b> ' : '<b class="text-red-700">Incorreto.</b> ') +
+            'Alternativa certa: <b>' + correct + '</b>. Pontos obtidos: ' + got.toFixed(2) + ' / ' + weight.toFixed(2) + '. ' + expText;
+        }
+      }
+
+      if (type === 'vf') {
+        var items = q.querySelectorAll('.item');
+        var perItem = weight / items.length;
+        var anyWrong = false;
+        var gotItemsCount = 0;
+        var lines = [];
+        items.forEach(function(item, idx) {
+          var correctVal = item.dataset.correct;
+          var itemName = item.querySelector('input[type=radio]').name;
+          var selected = item.querySelector('input[name="' + itemName + '"]:checked');
+          var chosen = selected ? selected.value : '(em branco)';
+          var itemExp = item.querySelector('.item-exp').textContent.trim();
+          var status;
+          if (!selected) {
+            status = 'branco';
+          } else if (selected.value === correctVal) {
+            status = 'certo';
+            gotItemsCount++;
+          } else {
+            status = 'errado';
+            anyWrong = true;
+          }
+          lines.push(String.fromCharCode(65 + idx) + ') gabarito <b>' + correctVal + '</b> — sua resposta: ' + chosen +
+            ' — <span class="' + (status === 'certo' ? 'text-green-700' : (status === 'errado' ? 'text-red-700' : 'text-neutral-500')) + '">' + status + '</span><br><span class="text-neutral-500">' + itemExp + '</span>');
+          logLines.push('Item ' + String.fromCharCode(65 + idx) + ': sua resposta = ' + chosen + ' | gabarito = ' + correctVal + ' | ' + status.toUpperCase());
+        });
+        var gotQ = anyWrong ? 0 : (gotItemsCount / items.length) * weight;
+        earned += gotQ;
+        logLines.push('Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2) + (anyWrong ? ' (ZERADA — havia afirmação errada)' : ''));
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = lines.join('<br><br>') + '<br><br><b>Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2) + '</b>' +
+            (anyWrong ? ' — <span class="text-red-700">zerada, havia pelo menos uma afirmação marcada errada</span>.' : ' (nenhuma afirmação errada; itens em branco só custaram o próprio ponto).');
+        }
+      }
+
+      logLines.push('');
+    });
+
+    resultEl.classList.remove('hidden');
+    var grade10 = (earned / total) * 10;
+    scoreLine.textContent = 'Nota final: ' + grade10.toFixed(2) + ' / 10  (' + earned.toFixed(2) + ' de ' + total.toFixed(2) + ' pontos)';
+    resultEl.scrollIntoView({ behavior: 'smooth' });
+
+    logLines.push('=== Nota final: ' + grade10.toFixed(2) + ' / 10 (' + earned.toFixed(2) + ' de ' + total.toFixed(2) + ' pontos) ===');
+    var fullLog = logLines.join('\n');
+    logText.value = fullLog;
+    logSection.classList.remove('hidden');
+    try { localStorage.setItem(STORAGE_KEY, fullLog); } catch (e) {}
+  }
+
+  document.getElementById('copy-log-btn').addEventListener('click', function() {
+    function fallbackCopy() {
+      logText.focus();
+      logText.select();
+      try {
+        document.execCommand('copy');
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      } catch (e) {
+        alert('Não consegui copiar automaticamente — o texto já está selecionado, use Cmd+C.');
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(logText.value).then(function() {
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      }).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  document.getElementById('clear-log-btn').addEventListener('click', function() {
+    if (!confirm('Isso vai limpar todas as respostas marcadas e o registro salvo. Continuar?')) return;
+    document.querySelectorAll('#exam-form input[type=radio]').forEach(function(r) { r.checked = false; });
+    document.querySelectorAll('.explanation').forEach(function(e) { e.classList.add('hidden'); e.innerHTML = ''; });
+    logText.value = '';
+    logSection.classList.add('hidden');
+    resultEl.classList.add('hidden');
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    clearInterval(timerInterval);
+    secondsLeft = 60 * 60;
+    timerEl.textContent = formatTime(secondsLeft);
+    examForm.classList.add('hidden');
+    timerBar.classList.add('hidden');
+    preExam.classList.remove('hidden');
+  });
+
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      logText.value = saved;
+      logSection.classList.remove('hidden');
+    }
+  } catch (e) {}
+})();
+</script>
+
+</body>
+</html>

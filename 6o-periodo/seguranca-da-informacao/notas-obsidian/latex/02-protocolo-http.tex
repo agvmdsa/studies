@@ -1,0 +1,524 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  GEOMETRIA, FONTES E IDIOMA
+% ============================================================
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{csquotes}
+
+% ============================================================
+%  CORES
+% ============================================================
+\usepackage{xcolor}
+\definecolor{inkblue}{HTML}{1B2A4A}
+\definecolor{accentgreen}{HTML}{2E7D32}
+\definecolor{accentred}{HTML}{C62828}
+\definecolor{accentgold}{HTML}{B8860B}
+\definecolor{softgray}{HTML}{F5F5F5}
+
+% ============================================================
+%  CAIXAS DE DESTAQUE
+% ============================================================
+\usepackage[most]{tcolorbox}
+
+\newtcolorbox{socratica}{%
+  colback=inkblue!5, colframe=inkblue, arc=2pt, boxrule=0.6pt,
+  title={\faQuestionCircle\ Pare e pense antes de continuar},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=inkblue,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{dica}{%
+  colback=accentgreen!5, colframe=accentgreen, arc=2pt, boxrule=0.6pt,
+  title={\faLightbulb\ Já vi isso no meu pentest},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgreen,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{pegadinha}{%
+  colback=accentred!5, colframe=accentred, arc=2pt, boxrule=0.6pt,
+  title={\faBug\ Pegadinha de prova},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentred,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{moral}{%
+  colback=accentgold!8, colframe=accentgold, arc=2pt, boxrule=0.6pt,
+  title={\faFlagCheckered\ Moral da história},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{citacao}{%
+  colback=softgray, colframe=inkblue!40, arc=2pt, boxrule=0.4pt,
+  fontupper=\itshape, left=8pt, right=8pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{metodologia}{%
+  colback=accentgold!6, colframe=accentgold!70!black, arc=2pt, boxrule=0.5pt,
+  title={\faInfoCircle\ Nota de metodologia},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold!70!black,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{provareal}{%
+  colback=inkblue!4, colframe=accentgold!85!black, arc=2pt, boxrule=0.7pt,
+  title={\faGraduationCap\ Isso já caiu numa prova real},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold!85!black,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+\newcommand{\legenda}[1]{\begin{center}\footnotesize\itshape\color{gray!60!black} #1\end{center}}
+
+% ============================================================
+%  DIAGRAMAS
+% ============================================================
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit, backgrounds}
+
+% ============================================================
+%  BLOCOS DE REQUISIÇÃO/RESPOSTA HTTP
+% ============================================================
+\usepackage{listings}
+\lstdefinestyle{httpstyle}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{softgray},
+  frame=single,
+  rulecolor=\color{inkblue!40},
+  framerule=0.6pt,
+  breaklines=true,
+  columns=fullflexible,
+  xleftmargin=6pt, xrightmargin=6pt,
+  aboveskip=6pt, belowskip=8pt,
+  showstringspaces=false
+}
+\lstset{style=httpstyle}
+
+% ============================================================
+%  TABELAS E LISTAS
+% ============================================================
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{multicol}
+
+% ============================================================
+%  TÍTULOS, CABEÇALHO/RODAPÉ
+% ============================================================
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+\titleformat{\section}{\Large\bfseries\color{inkblue}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries\color{inkblue!80!black}}{\thesubsection.}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Segurança da Informação --- AV1}
+\fancyhead[R]{\small\itshape Protocolo HTTP}
+\fancyfoot[C]{\small \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ============================================================
+%  ÍCONES
+% ============================================================
+\usepackage{fontawesome5}
+
+% ============================================================
+%  LINKS
+% ============================================================
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=inkblue, urlcolor=accentgold!70!black, citecolor=accentgreen}
+\usepackage{bookmark}
+
+\begin{document}
+
+% ============================================================
+%  CAPA
+% ============================================================
+\begin{titlepage}
+\centering
+\vspace*{2.5cm}
+{\Huge\bfseries\color{inkblue} Protocolo HTTP}\\[0.6em]
+{\Large\color{gray!40!black} O protocolo que finge não lembrar de você}\\[2.5cm]
+{\large Segurança da Informação --- AV1, Aula 2}\\[0.3em]
+{\large Notas de estudo baseadas nas aulas do prof. Henrique Ferraz Arcoverde}\\[0.3em]
+{\large CESAR School --- Bacharelado em Ciência da Computação --- 2026.2}
+\vfill
+{\small Compilado em \today}
+\end{titlepage}
+
+\begin{metodologia}
+Também não tenho transcrição de aula ao vivo especificamente para esta lição -- o conteúdo, incluindo a demonstração do \texttt{vulnbank.com.br}, vem do slide oficial 2026.2. A voz didática segue o mesmo padrão observado nas aulas que \emph{foram} transcritas (autenticação, sessão): pergunta antes da resposta, demonstração antes da formalização, ``moral da história'' fechando cada bloco. Os fatos técnicos e os blocos de requisição/resposta são reproduzidos fielmente do slide.
+\end{metodologia}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Três coisas sustentam quase toda vulnerabilidade que vem depois}
+% ============================================================
+
+HTTP é o protocolo de camada de aplicação que carrega praticamente tudo que esta disciplina vai explorar daqui em diante. É requisição/resposta, roda sobre TCP -- porta 80, ou 443 quando tem TLS por cima -- e a RFC 2616 descreve isso de forma direta: o cliente manda uma requisição, o servidor devolve uma linha de status seguida de uma mensagem parecida com MIME.
+
+\begin{socratica}
+Se você tivesse que apontar, dentre tudo que HTTP faz, só três aspectos que realmente importam para segurança web -- não para performance, não para SEO, só para segurança -- quais seriam? Pense antes de continuar.
+\end{socratica}
+
+A resposta do professor para essa pergunta é sempre a mesma, em três frentes: a semântica exata dos \textbf{métodos} (o que cada verbo promete ou não promete fazer), os \textbf{headers} virando superfície de ataque quando a aplicação confia neles sem desconfiar, e -- o ponto mais importante de todos, o que vai motivar a demonstração inteira desta lição -- o fato de o protocolo \textbf{não guardar nenhum estado}.
+
+% ============================================================
+\section{O modelo requisição/resposta, e por que o Burp consegue existir}
+% ============================================================
+
+A mesma seção da RFC que define o modelo requisição/resposta também define, formalmente, três papéis que um intermediário pode assumir entre cliente e servidor:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Proxy} -- reescreve e repassa a requisição para o servidor identificado na URI.
+  \item \textbf{Gateway} -- traduz para um protocolo subjacente diferente.
+  \item \textbf{Tunnel} -- repassa bytes sem entender o conteúdo, usado para atravessar firewalls.
+\end{itemize}
+
+Isso não é curiosidade de RFC -- é exatamente o que o Burp Suite faz quando você o usa como proxy interceptador, e é o motivo de existir o método \texttt{CONNECT}: ele estabelece o túnel que deixa o Burp ver tráfego HTTPS entre o navegador e o servidor real. O slide oficial da disciplina justifica isso sem rodeio: seria muito inconveniente estudar segurança de aplicações web sem poder alterar requisições e respostas de um jeito simples.
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=1.5cm,
+  every node/.style={font=\small, align=center},
+  box/.style={draw, rounded corners, fill=inkblue!6, draw=inkblue, minimum height=1.1cm, minimum width=2.5cm}
+]
+\node[box] (browser) {Navegador};
+\node[box, right=of browser, fill=accentgold!14, draw=accentgold] (proxy) {Proxy\\(Burp, porta 8080)};
+\node[box, right=of proxy] (gateway) {Gateway\\de rede};
+\node[box, right=of gateway, fill=accentgreen!10, draw=accentgreen] (internet) {Internet\\(servidor real)};
+\draw[-{Latex}, thick] (browser) -- (proxy);
+\draw[-{Latex}, thick] (proxy) -- (gateway);
+\draw[-{Latex}, thick] (gateway) -- (internet);
+\node[below=0.25cm of proxy, font=\tiny] {intercepta, reescreve,\\repassa};
+\end{tikzpicture}
+\end{center}
+\legenda{A topologia que você já usa na prática: navegador $\rightarrow$ proxy de interceptação na porta 8080 $\rightarrow$ gateway de rede $\rightarrow$ internet. É o mesmo desenho para tráfego HTTP puro na porta 80.}
+
+\begin{pegadinha}
+Desde o HTTP/1.1, conexões persistentes (\emph{keep-alive}) deixam reaproveitar a mesma conexão TCP para várias requisições. Isso é otimização de \textbf{transporte}. Não confunda com estado de \textbf{aplicação} -- a conexão TCP continuar aberta não significa que o servidor ``lembra'' quem você é entre requisições. São duas camadas independentes, e é fácil misturar as duas na hora da prova.
+\end{pegadinha}
+
+% ============================================================
+\section{A anatomia da mensagem}
+% ============================================================
+
+A gramática é simples de propósito: uma linha de requisição (\texttt{Method SP Request-URI SP HTTP-Version CRLF}) ou de status (\texttt{HTTP-Version SP Status-Code SP Reason-Phrase CRLF}), seguida de headers, seguida de uma linha em branco, seguida de um corpo opcional. Vale memorizar essa estrutura porque toda técnica de \emph{HTTP request smuggling} explora justamente ambiguidades nela -- a última seção desta nota volta a isso.
+
+% ============================================================
+\section{Métodos: safe e idempotente não são só jargão de RFC}
+% ============================================================
+
+\begin{socratica}
+``Safe'' parece querer dizer ``sem efeito nenhum''. Será que é isso mesmo? E ``idempotente'' -- será que quer dizer ``não faz nada''? Segure as duas respostas até o fim desta seção.
+\end{socratica}
+
+A RFC define duas propriedades formais por método. \textbf{Safe} significa que o método não deveria produzir efeito colateral no servidor além de recuperação de informação. \textbf{Idempotente} significa que repetir a mesma requisição $N$ vezes ($N>0$) produz o mesmo efeito líquido de uma vez só. Essas duas propriedades -- não o nome do verbo -- são o motivo real pelo qual cada método vira, ou não, um vetor natural de ataque.
+
+\begin{table}[h]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{l c c X}
+\toprule
+\textbf{Método} & \textbf{Safe} & \textbf{Idemp.} & \textbf{Relevância de segurança} \\
+\midrule
+\texttt{GET}  & sim & sim & ação sensível atrás de GET = CSRF trivial; fica em log, histórico e no \texttt{Referer} de terceiros \\
+\texttt{HEAD} & sim & sim & idêntico a GET sem corpo; scanners usam para sondar existência/tamanho sem baixar conteúdo \\
+\texttt{POST} & não & não & muda estado; repetir pode duplicar o efeito (duas compras, por exemplo); alvo clássico de CSRF \\
+\texttt{PUT} & não & sim & path controlado pelo cliente $\rightarrow$ caminho direto para upload arbitrário ou path traversal \\
+\texttt{DELETE} & não & sim & deletar o que já foi deletado não muda o resultado \\
+\texttt{OPTIONS} & sim & sim & descoberta de capacidades; é o método das \emph{preflight requests} de CORS \\
+\texttt{TRACE} & sim & sim & ecoa a requisição recebida; historicamente explorado em Cross-Site Tracing (XST) para ler headers \texttt{HttpOnly} via JS -- por isso deveria vir desabilitado em produção \\
+\texttt{CONNECT} & não & não & estabelece o túnel bruto que proxies HTTP(S), Burp incluso, usam para intermediar TLS \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Agora as respostas da pergunta de abertura: ``safe'' não é sinônimo de ``sem efeito nenhum''.
+
+\begin{pegadinha}
+A própria RFC reconhece que um recurso dinâmico pode gerar efeito colateral numa GET -- um contador de visitas, por exemplo. A distinção formal é que o \emph{usuário} não pediu esse efeito e não deve ser responsabilizado por ele. Isso não abre exceção para colocar ações sensíveis atrás de GET -- pelo contrário, reforça por que fazer isso é falha grave de design.
+\end{pegadinha}
+
+% ============================================================
+\section{Códigos de status: o primeiro sinal, antes de qualquer corpo}
+% ============================================================
+
+As classes 1xx a 5xx dizem muito antes de você ler uma linha do corpo da resposta.
+
+\begin{table}[h]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Classe} & \textbf{Exemplos} & \textbf{O que sinaliza} \\
+\midrule
+1xx & Informational & raramente relevante para segurança \\
+2xx & \texttt{200 OK}, \texttt{201 Created} & sucesso; \texttt{201} deveria vir acompanhado de um header \texttt{Location} \\
+3xx & \texttt{301}/\texttt{308} vs. \texttt{302}/\texttt{307} & permanente vs. temporário -- mas o detalhe fino é que \texttt{307}/\texttt{308} preservam método e corpo do redirecionamento, enquanto \texttt{301}/\texttt{302} historicamente \textbf{não} garantem isso, o que importa tanto para \emph{open redirect} quanto para lógica de retry de clientes automatizados \\
+4xx & \texttt{401} vs. \texttt{403} vs. \texttt{429} & autenticação vs. autorização vs. rate limiting ausente ou insuficiente \\
+5xx & \texttt{500} & erro; se vaza stack trace em produção, já é por si só um finding de exposição de informação \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A distinção mais cobrada em prova, dentro de 4xx, é \texttt{401 Unauthorized} (falha de \textbf{autenticação} -- quem você é não foi validado) contra \texttt{403 Forbidden} (falha de \textbf{autorização} -- você foi autenticado, mas não tem permissão). Confundir os dois na implementação do controle de acesso é um erro comum.
+
+\begin{pegadinha}
+Um sistema que devolve \texttt{404} para um recurso que existe mas que o usuário não tem permissão de ver -- em vez de \texttt{403} -- não está ``errado'': está evitando enumeração de recursos de propósito. É uma decisão de design, não uma falha.
+\end{pegadinha}
+
+% ============================================================
+\section{Os headers que a aplicação decide confiar cegamente}
+% ============================================================
+
+Boa parte da superfície de ataque de uma aplicação web mora exatamente nos headers que ela decide confiar sem questionar.
+
+\begin{table}[h]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Header} & \textbf{Por que importa} \\
+\midrule
+\texttt{Host} & obrigatório em HTTP/1.1 -- a ausência dele deveria gerar \texttt{400 Bad Request} -- e permite \emph{virtual hosting} (vários sites, um IP só); se a aplicação o usa sem desconfiar (para montar link de reset de senha, por exemplo), abre a porta para \emph{host header injection} / \emph{password reset poisoning} \\
+\texttt{Referer} & carrega a URL de origem, inclusive tokens que estejam na query string; nunca deveria ser usado como controle de segurança -- pode ser omitido por política de privacidade do navegador \\
+\texttt{Origin} & só esquema+domínio+porta, sem path; por não ser suprimido como o \texttt{Referer}, é a escolha mais confiável para decisões de CORS/CSRF \\
+\texttt{User-Agent} & identifica cliente/navegador; usado (mal, geralmente) para fingerprinting ou bloqueios triviais de contornar \\
+\texttt{Authorization} & credenciais (Basic, Bearer token); mecanismo padrão de uma requisição stateless ``provar quem é'' a cada chamada \\
+\texttt{X-Forwarded-For} & nem é padronizado pela RFC 2616 -- é convenção de proxies; se o backend confia sem validar a origem, é trivialmente forjável: vetor clássico de bypass de allowlist por IP \\
+\texttt{Cookie} / \texttt{Set-Cookie} & RFC 6265; o mecanismo prático de contornar a ausência de estado -- assunto central da próxima lição \\
+\texttt{Strict-Transport-Security} & resolve um problema ortogonal ao de estado -- força HTTPS, e fica para a lição adiante sobre HSTS \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{provareal}
+Bloco V/F do simulado 2025.2 (topic ``Protocolo HTTP''):
+\begin{itemize}[leftmargin=1.2em]
+  \item \emph{``O método GET é utilizado para enviar dados sensíveis ao servidor através do corpo (body) da requisição.''} -- \textbf{Falso}.
+  \item \emph{``O protocolo HTTP é stateless, ou seja, cada requisição é independente e o servidor não mantém, por padrão, informações de estado entre requisições consecutivas de um mesmo cliente.''} -- \textbf{Verdadeiro}.
+  \item \emph{``Cabeçalhos HTTP permitem transmitir metadados adicionais sobre a requisição ou resposta, como tipo de conteúdo, autenticação ou cache.''} -- \textbf{Verdadeiro}.
+  \item \emph{``A linha de requisição contém o método HTTP, o caminho do recurso e a versão do protocolo.''} -- \textbf{Verdadeiro}.
+  \item \emph{``Uma requisição HTTP é composta, tipicamente, por uma linha de requisição, cabeçalhos (headers) e um corpo (body), quando aplicável.''} -- \textbf{Verdadeiro}.
+\end{itemize}
+\end{provareal}
+
+% ============================================================
+\section{A demonstração: um ``internet banking'' sem estado}
+% ============================================================
+
+Antes de simplesmente dizer ``HTTP é \emph{stateless}, por isso existem cookies'', vale reproduzir o roteiro de tentativa e erro que o slide oficial 2026.2 monta com um banco fictício, \texttt{vulnbank.com.br} -- porque é literalmente o que foi demonstrado em aula, e porque expõe na prática o antipadrão de credenciais em query string que a seção de headers já sinalizava só na teoria.
+
+\subsection{Tentativa 1 --- nenhuma identificação}
+
+\begin{socratica}
+O cliente pergunta o saldo sem dizer, em lugar nenhum da requisição, quem ele é. Você acha que isso vai funcionar?
+\end{socratica}
+
+\begin{lstlisting}
+GET /saldo.php HTTP/1.1
+Host: vulnbank.com.br
+User-agent: ffz browser
+\end{lstlisting}
+
+\begin{lstlisting}
+HTTP/1.1 401 Unauthorized
+Server: ffz server
+Content-length: 92
+
+Eu não sei quem é você, não posso fornecer o saldo.
+\end{lstlisting}
+
+Falha esperada: nada na requisição diz ao servidor quem está perguntando.
+
+\subsection{Tentativa 2 --- credenciais na query string}
+
+\begin{lstlisting}
+GET /saldo.php?login=hfa&senha=112233 HTTP/1.1
+Host: vulnbank.com.br
+User-agent: ffz browser
+\end{lstlisting}
+
+\begin{lstlisting}
+HTTP/1.1 200 OK
+Server: ffz server
+Content-length: 73
+
+Olá hfa, seu saldo é R$1337,00.
+\end{lstlisting}
+
+O próprio slide chama isso de ``Sucesso!'' entre aspas -- porque funciona, mas é exatamente o antipadrão que o header \texttt{Referer} já sinalizava: credenciais em query string ficam gravadas em log de servidor e no histórico do navegador, e vazam para terceiros via \texttt{Referer} a partir de qualquer link clicado nessa página.
+
+\subsection{Tentativa 3 --- a ``sessão'' não sobrevive até a próxima requisição}
+
+\begin{socratica}
+Você acabou de ``logar'' na tentativa 2. Agora pede uma transferência. Ela vai funcionar sem repetir login e senha?
+\end{socratica}
+
+\begin{lstlisting}
+POST /transferir.php HTTP/1.1
+Host: vulnbank.com.br
+User-agent: ffz browser
+Content-length: 24
+
+destino=bff&valor=100,00
+\end{lstlisting}
+
+\begin{lstlisting}
+HTTP/1.1 401 Unauthorized
+Server: ffz server
+Content-length: 98
+
+Eu não sei quem é você, não posso fazer a transferência.
+\end{lstlisting}
+
+Esse é o ponto pedagógico central de toda a demonstração: a transferência não carregava login/senha de novo, então falha -- não existe sessão guardada em lugar nenhum entre uma requisição e outra.
+
+\begin{moral}
+Isso é o que ``stateless'' quer dizer, na prática e não só na teoria. O servidor não tem, por definição do próprio protocolo, nenhuma forma nativa de saber que duas requisições vieram do ``mesmo usuário'' que fez a anterior.
+\end{moral}
+
+\subsection{Um mecanismo caseiro de estado, antes de revelar cookies}
+
+Isso trouxe o problema de como fazer o servidor ``lembrar'' de alguém entre requisições sem que o protocolo ofereça isso nativamente. Antes de revelar cookies como solução formal, o slide mostra o professor inventando à mão um mecanismo caseiro de estado, com nomes de header inventados só para esta demonstração:
+
+\begin{lstlisting}
+POST /login.php HTTP/1.1
+Host: vulnbank.com.br
+User-agent: ffz browser
+Content-length: 24
+
+login=hfa&valor=112233
+\end{lstlisting}
+
+\begin{lstlisting}
+HTTP/1.1 200 OK
+Server: ffz server
+Salve-Segredo: Nome-Segredo=d78b6f30225cdc811adfe8d4e7c9fd34
+Content-length: 48
+
+Bem-vindo, HFA!
+\end{lstlisting}
+
+\begin{lstlisting}
+GET /saldo.php HTTP/1.1
+Host: vulnbank.com.br
+User-agent: ffz browser
+Segredo: Nome-Segredo=d78b6f30225cdc811adfe8d4e7c9fd34
+\end{lstlisting}
+
+\begin{lstlisting}
+HTTP/1.1 200 OK
+Server: ffz server
+Content-length: 73
+
+Olá hfa, seu saldo é R$1337,00.
+\end{lstlisting}
+
+\texttt{Salve-Segredo} e \texttt{Segredo} não são headers padronizados -- são nomes inventados só para esta demonstração. Isso só funciona porque o cliente do exemplo foi programado manualmente para guardar o valor recebido e reenviá-lo depois. Um navegador de verdade não faz isso sozinho para um header arbitrário qualquer.
+
+\begin{metodologia}
+Ambiguidades a confirmar com o professor: os nomes \texttt{Salve-Segredo}/\texttt{Segredo} são inventados só para este exemplo -- vale confirmar se a prova cobra o nome literal desses headers ou só o conceito (mecanismo caseiro de estado via header custom que o navegador não reenvia sozinho). A porta 8080 no diagrama de proxy também vale confirmar: é só a convenção padrão do Burp, ou algo que a disciplina trata como fixo.
+\end{metodologia}
+
+\begin{provareal}
+Bloco V/F do simulado 2025.1 (topic ``Web''):
+\begin{itemize}[leftmargin=1.2em]
+  \item \emph{``O protocolo HTTP é um protocolo statefull, uma vez que é possível realizar uma navegação autenticada.''} -- \textbf{Falso}.
+  \item \emph{``O protocolo HTTP faz uso de códigos de resposta para indicar nas requisições o que se deseja realizar.''} -- \textbf{Falso}: isso confunde código de status com método -- quem indica o que se deseja realizar é o \textbf{método}, não o código de resposta.
+  \item \emph{``Os Cookies são atribuídos ao cliente pelo servidor através do cabeçalho Cookie.''} -- \textbf{Falso}: o servidor atribui via \texttt{Set-Cookie}; o cliente devolve via \texttt{Cookie}.
+\end{itemize}
+\end{provareal}
+
+\subsection{Cookies: a versão padronizada do mesmo truque}
+
+É exatamente aqui que entram os cookies: o mecanismo de cookies (RFC 6265) é a versão padronizada desse mesmo truque, com \texttt{Set-Cookie} no lugar de ``Salve-Segredo'' e \texttt{Cookie} no lugar de ``Segredo'' -- a diferença crucial é que todo navegador já implementa nativamente o comportamento de guardar o que veio em \texttt{Set-Cookie} e reenviar em \texttt{Cookie} a cada requisição seguinte para o mesmo domínio, sem a aplicação precisar reinventar isso do zero:
+
+\begin{lstlisting}
+POST /login.php HTTP/1.1
+Host: vulnbank.com.br
+User-agent: ffz browser
+Content-length: 24
+
+login=hfa&valor=112233
+\end{lstlisting}
+
+\begin{lstlisting}
+HTTP/1.1 200 OK
+Server: ffz server
+Set-Cookie: PHPSESSID=d78b6f30225cdc811adfe8d4e7c9fd34
+Content-length: 48
+
+Bem-vindo, HFA!
+\end{lstlisting}
+
+\begin{lstlisting}
+GET /saldo.php HTTP/1.1
+Host: vulnbank.com.br
+User-agent: ffz browser
+Cookie: PHPSESSID=d78b6f30225cdc811adfe8d4e7c9fd34
+\end{lstlisting}
+
+\begin{lstlisting}
+HTTP/1.1 200 OK
+Server: ffz server
+Content-length: 73
+
+Olá hfa, seu saldo é R$1337,00.
+\end{lstlisting}
+
+Mesmo valor de segredo da tentativa anterior, mesma lógica -- só que agora é o navegador, e não a aplicação, quem garante que o valor volta em toda requisição seguinte.
+
+\begin{pegadinha}
+E aí vem a pergunta que puxa o gatilho da próxima lição: o que aconteceria se alguém obtivesse acesso aos cookies de um usuário? Isso é sequestro de sessão -- e é assunto inteiro da próxima nota, \emph{Gerenciamento de sessão}.
+\end{pegadinha}
+
+% ============================================================
+\section{HTTP é stateless --- o que isso realmente significa}
+% ============================================================
+
+Stateless quer dizer que o protocolo não guarda nenhuma memória entre requisições: cada requisição precisa carregar, sozinha, toda a informação necessária para ser processada -- credenciais, identificadores, contexto. A Tentativa 3 lá de cima é a prova prática disso: a ``sessão'' da tentativa 2 simplesmente não existe mais na requisição seguinte.
+
+Isso não significa que não dá para autenticar por requisição -- significa o oposto: já que o servidor não lembra de nada, cada requisição precisa provar quem é sozinha, e é daí que vêm mecanismos como o header \texttt{Authorization} e os cookies de sessão. É uma restrição de design que gerou uma classe inteira de mecanismos -- e de vulnerabilidades para contorná-la, o assunto de CSRF e CORS mais adiante na disciplina.
+
+\begin{provareal}
+Bloco V/F do simulado 2026.1 (topic ``HTTP stateless''), mesmo tema desta seção:
+\begin{itemize}[leftmargin=1.2em]
+  \item \emph{``Em um protocolo stateless como HTTP, duas requisições idênticas enviadas pelo mesmo cliente são, por padrão, independentes do ponto de vista do protocolo.''} -- \textbf{Verdadeiro}.
+  \item \emph{``Mecanismos como cookies podem ser utilizados para adicionar estado sobre um protocolo stateless.''} -- \textbf{Verdadeiro}.
+  \item \emph{``O fato de HTTP ser stateless impede completamente a implementação de sessões autenticadas em aplicações web.''} -- \textbf{Falso}.
+  \item \emph{``Em aplicações web modernas, o servidor nunca armazena qualquer estado relacionado ao usuário.''} -- \textbf{Falso}: é o \emph{protocolo} que é stateless, não a aplicação.
+  \item \emph{``O protocolo HTTP é considerado stateless porque, por padrão, cada requisição é tratada independentemente das anteriores.''} -- \textbf{Verdadeiro}.
+\end{itemize}
+\end{provareal}
+
+% ============================================================
+\section{Uma ambiguidade que vira vulnerabilidade: request smuggling}
+% ============================================================
+
+A ambiguidade entre os headers \texttt{Content-Length} e \texttt{Transfer-Encoding: chunked} -- usados para dizer onde termina o corpo de uma requisição -- é a raiz técnica do HTTP request smuggling. Se o servidor de borda (proxy/CDN) e o servidor de aplicação discordam sobre qual dos dois manda, um atacante consegue fazer o front-end interpretar uma requisição como uma coisa e o back-end interpretar como duas, ``contrabandeando'' uma segunda requisição para dentro da conexão de outro usuário.
+
+\begin{metodologia}
+É pesquisa moderna (James Kettle, PortSwigger) e não entra no escopo desta prova -- mas é a prova mais clara de que a ``anatomia simples'' da mensagem HTTP escondia ambiguidade real e explorável. Vale registrar como curiosidade, não como matéria cobrada.
+\end{metodologia}
+
+\begin{citacao}
+O telnet cru já mostrou isso: digitar \texttt{GET / HTTP/1.1} seguido de \texttt{Host: www.google.com} direto num socket TCP via telnet, sem nenhuma abstração, já mostrou que HTTP é só texto sobre uma conexão TCP -- exatamente o que o Burp reconstrói visualmente quando intercepta uma requisição.
+\end{citacao}
+
+% ============================================================
+\section{A ponte para o HTTPS}
+% ============================================================
+
+O slide fecha esta aula com uma pergunta de propósito sem resposta ainda: o que aconteceu quando o acesso foi feito via HTTPS -- que erro é aquele, e como resolver? É o erro de certificado que aparece quando se coloca um proxy de interceptação (Burp/ZAP) no meio de uma conexão HTTPS.
+
+Entender por que o TLS reclama de um proxy no meio do caminho -- e como contornar isso de propósito, instalando o certificado da própria ferramenta -- exige entender criptografia simétrica e assimétrica primeiro, que é exatamente por onde a próxima lição começa.
+
+\end{document}

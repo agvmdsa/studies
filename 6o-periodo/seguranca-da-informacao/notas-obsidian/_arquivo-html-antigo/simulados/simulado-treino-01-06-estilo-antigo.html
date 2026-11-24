@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado de treino — Aulas 01-06 (gerado)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root {
+  --ink: #1a1a1a; --paper: #fdfbf7; --rule: #d8d2c4; --accent: #8a1f11;
+  --code-bg: #f4f1e8; --muted: #6b6559; --ok: #2f6f4e; --bad: #b8341f;
+  --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 18px; line-height: 1.5; padding: 3rem 0 8rem; }
+h1 { font-family: var(--sans); font-size: 1.9rem; border-bottom: 3px solid var(--ink); padding-bottom: .4rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--muted); }
+a { color: var(--accent); }
+.callout { border: 1px solid var(--rule); border-left: 4px solid var(--accent); background: var(--code-bg); padding: .9rem 1.1rem; border-radius: 4px; margin: 1.2rem 0; font-size:.92rem;}
+.callout.warn { border-left-color: #b8860b; }
+.callout.win { border-left-color: #2f6f4e; background: #eef6ee; }
+.q { border: 1px solid var(--rule); border-radius: 8px; padding: 1.1rem 1.3rem; margin: 1.6rem 0; background: #fff; }
+.q-num { font-family: var(--sans); font-weight: 700; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.q h3 { font-family: var(--sans); margin: .2rem 0 .8rem; font-size: 1.05rem; }
+.st { display: flex; align-items: flex-start; gap: .8rem; padding: .55rem 0; border-top: 1px dashed var(--rule); }
+.st:first-of-type { border-top: none; }
+.st-text { flex: 1; font-size: .95rem; }
+.st-btns { display: flex; gap: .4rem; flex-shrink: 0; }
+.st-btns button { width: 2.1rem; height: 2.1rem; border-radius: 50%; border: 2px solid var(--rule); background: #fff; font-family: var(--sans); font-weight: 700; cursor: pointer; font-size:.85rem; }
+.st-btns button.on-v { background: var(--ok); border-color: var(--ok); color: #fff; }
+.st-btns button.on-f { background: var(--bad); border-color: var(--bad); color: #fff; }
+.st.ok { background: #eef6ee; }
+.st.bad { background: #fbeceb; }
+.st.blank { background: #f4f1e8; }
+.st-exp { flex-basis: 100%; font-size: .84rem; color: var(--muted); font-family: var(--sans); margin-top: .4rem; }
+.opt { display: block; padding: .55rem .8rem; border: 1px solid var(--rule); border-radius: 6px; margin: .45rem 0; cursor: pointer; font-size: .93rem; }
+.opt input { margin-right: .6rem; }
+.opt.is-correct { background: #eef6ee; border-color: var(--ok); }
+.opt.is-wrong { background: #fbeceb; border-color: var(--bad); }
+.q-exp { font-size: .85rem; color: var(--muted); font-family: var(--sans); margin-top: .7rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+.score-tag { font-family: var(--sans); font-weight: 700; font-size: .78rem; padding: .1rem .5rem; border-radius: 10px; margin-left: .5rem; }
+.score-tag.zero { background: #fbeceb; color: var(--bad); }
+.score-tag.full { background: #eef6ee; color: var(--ok); }
+.score-tag.partial { background: #fdf3d9; color: #8a6d1a; }
+.spoiler-flag { display:inline-block; background:#8a1f11; color:#fff; font-family:var(--sans); font-size:.68rem; font-weight:700; letter-spacing:.03em; padding:.15rem .5rem; border-radius:10px; margin-left:.4rem; vertical-align:middle; }
+#bar { position: sticky; bottom: 0; background: #1a1a1a; color: #fff; padding: 1rem 1.5rem; margin: 2.5rem -1.5rem -8rem; font-family: var(--sans); display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap; gap:.6rem; }
+#bar button { background: var(--accent); color: #fff; border: none; padding: .55rem 1.1rem; border-radius: 6px; font-weight: 700; cursor: pointer; font-family: var(--sans); }
+#bar button.secondary { background: #444; }
+main { max-width: 780px; margin: 0 auto; padding: 0 1.5rem; }
+.source { font-family: var(--sans); font-size: .78rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<p class="kicker">Simulado de treino · gerado a partir das notas 01-06 + transcrições de aula + spoilers confirmados pelo professor</p>
+<h1>Simulado de treino — Aulas 01 a 06</h1>
+
+<div class="callout warn">
+<strong>Isso não é uma prova real:</strong> diferente dos outros 3 simulados na pasta (gabaritos oficiais de provas de 2025.1, 2025.2 e 2026.1), este foi gerado a partir do seu material de estudo (notas 01-06, transcrições de aula em <code>transcripts/raw/</code> e o apanhado de spoilers em <code>learning-records/0004-spoilers-de-prova-do-professor.md</code>) para treino adicional. Trate como simulado extra, não como gabarito oficial.
+</div>
+
+<div class="callout win">
+<strong>2 questões contêm um spoiler de prova confirmado pelo próprio professor</strong> (marcadas com <span class="spoiler-flag">SPOILER</span>): Q10 (HttpOnly vs. Secure — "10-20% da turma erra, os nomes enganam") e Q15 (papel do cookie/Referer/token — "vou botar essa questão esse ano e o pessoal vai errar"). Se você errar essas duas, revise a fonte antes de mais nada.
+</div>
+
+<div class="callout">
+<strong>Formato misto, metade e metade:</strong> questões 1, 3, 5, 7, 9, 11, 12, 14, 16 e 18 são de escolha única (só uma alternativa é correta). Questões 2, 4, 6, 8, 10, 13, 15, 17, 19 e 20 são V/F com 5 afirmações — qualquer uma marcada errada zera a questão inteira; deixar em branco só custa o ponto daquela afirmação específica. Peso maior em Controle de Acesso (06), por ser o conteúdo mais recente.
+</div>
+
+<div id="quiz"></div>
+
+<div id="bar">
+  <span id="bar-status">20 questões · 0 respondidas</span>
+  <span>
+    <button class="secondary" onclick="resetAll()">Reiniciar</button>
+    <button onclick="gradeAll()">Corrigir prova</button>
+  </span>
+</div>
+
+</main>
+
+<script>
+const QUESTIONS = [
+{num:1, topic:"01 Motivação e panorama", kind:"single", correct:0, exp:"Vulnerabilidade e exploit são conceitos distintos — uma pode existir sem o outro. CVE é a instância catalogada (B inverte com CWE, que é a categoria); CVSS mede severidade técnica, não exploração ativa no mundo real (isso é o papel do KEV).", options:[
+  "Uma vulnerabilidade pode existir em um sistema mesmo sem que exista um exploit conhecido ou publicado para explorá-la.",
+  "CVE é a categoria genérica de uma falha, enquanto CWE identifica uma instância específica dela.",
+  "Uma pontuação CVSS alta garante que a vulnerabilidade está sendo ativamente explorada no mundo real.",
+  "0-day é qualquer vulnerabilidade que já foi corrigida pelo fornecedor há mais de um dia.",
+  "O vetor CVSS mede exclusivamente o impacto financeiro estimado de uma vulnerabilidade."
+]},
+{num:2, topic:"01 Motivação e panorama", kind:"vf", statements:[
+  {text:"A tríade CIA representa Confidencialidade, Integridade e Disponibilidade.", c:"V", exp:"Definição padrão."},
+  {text:"O princípio de privilégio mínimo recomenda conceder a cada usuário/processo apenas os acessos estritamente necessários para sua função.", c:"V", exp:"Definição correta."},
+  {text:"Segurança por padrão significa que sistemas devem vir configurados da forma mais permissiva possível, restringindo-se apenas após um incidente.", c:"F", exp:"É o oposto: segurança por padrão significa que o estado inicial/padrão já deve ser o mais seguro possível."},
+  {text:"Diminuir a superfície de ataque envolve reduzir funcionalidades, serviços e interfaces expostos que podem ser explorados.", c:"V", exp:"Definição correta."},
+  {text:"O princípio de Kerckhoffs estabelece que a segurança de um sistema deve residir no segredo do algoritmo utilizado, não na chave.", c:"F", exp:"É o oposto: a segurança deve residir inteiramente na chave; o algoritmo pode ser público."}
+]},
+{num:3, topic:"02 Protocolo HTTP", kind:"single", correct:0, exp:"GET é 'safe' por definição — não deveria ter efeitos colaterais. PUT e DELETE SÃO idempotentes (opção 2 inverte); POST NÃO é idempotente (opção 4 inverte); ação sensível atrás de GET é um risco de CSRF, não uma boa prática (opção 3).", options:[
+  "O método GET é considerado 'safe' porque, por definição, não deveria produzir efeitos colaterais no servidor — é usado apenas para recuperar um recurso.",
+  "PUT e DELETE não são idempotentes, pois cada chamada gera um efeito diferente no servidor.",
+  "Colocar uma ação sensível (como transferência de valores) atrás de um GET é uma boa prática de performance, pois permite cache do resultado.",
+  "POST é idempotente, ou seja, repetir a mesma requisição múltiplas vezes sempre produz o mesmo efeito final no servidor.",
+  "O método OPTIONS é usado para solicitar exclusão de um recurso no servidor."
+]},
+{num:4, topic:"02 Protocolo HTTP", kind:"vf", statements:[
+  {text:"HTTP é stateless, ou seja, por padrão, o servidor não mantém informações de estado entre requisições consecutivas de um mesmo cliente.", c:"V", exp:"Definição central de stateless."},
+  {text:"O código de status 401 indica falha de autorização, enquanto 403 indica falha de autenticação.", c:"F", exp:"É o oposto: 401 = falta de autenticação; 403 = autenticado, mas sem autorização (403 = Forbidden)."},
+  {text:"O header Referer, por si só, não deveria ser utilizado como mecanismo de controle de acesso, pois é um dado controlado pelo cliente.", c:"V", exp:"Pegadinha recorrente — Referer identifica origem, nunca autoriza (ver Q15)."},
+  {text:"Retornar 404 em vez de 403 para um recurso que existe mas não é acessível ao usuário atual pode ajudar a evitar enumeração de recursos.", c:"V", exp:"Técnica de mitigação real citada em aula."},
+  {text:"A conexão TCP persistente (keep-alive) implica que o servidor está mantendo estado de aplicação sobre aquele cliente entre requisições.", c:"F", exp:"Conexão persistente é uma otimização de transporte — não é a mesma coisa que estado de aplicação (sessão)."}
+]},
+{num:5, topic:"02 Protocolo HTTP", kind:"single", correct:0, exp:"307/308 garantem preservação de método e corpo (diferente do comportamento historicamente inconsistente de 301/302, onde browsers antigos podiam trocar POST por GET no redirecionamento).", options:[
+  "Os códigos 307 e 308 garantem explicitamente que o método HTTP e o corpo da requisição original sejam preservados no redirecionamento, diferente do comportamento historicamente inconsistente de 301/302.",
+  "308 é um redirecionamento temporário e 301 é permanente, sendo os únicos dois códigos de redirecionamento existentes no HTTP.",
+  "301 e 308 sempre alteram o método da requisição de POST para GET.",
+  "302 garante formalmente a preservação do método HTTP original, sendo por isso preferível a 307.",
+  "Todos os códigos de redirecionamento (301, 302, 307, 308) são idênticos em comportamento, sendo a escolha entre eles apenas estética."
+]},
+{num:6, topic:"03 Criptografia e HTTPS", kind:"vf", statements:[
+  {text:"HTTPS utiliza criptografia assimétrica para cifrar a totalidade do tráfego de dados da aplicação durante toda a sessão.", c:"F", exp:"É híbrido: assimétrica só no handshake/troca de chave; o tráfego real é cifrado com chave simétrica derivada."},
+  {text:"Um certificado autoassinado, por si só, é considerado tão confiável quanto um certificado emitido por uma CA reconhecida pelo navegador.", c:"F", exp:"Autoassinado não passa pela cadeia de confiança do navegador/SO — daí os avisos de 'conexão não segura'."},
+  {text:"HSTS instrui o navegador a nunca mais acessar aquele domínio via HTTP puro, reescrevendo internamente qualquer tentativa de http:// para https://.", c:"V", exp:"Definição correta de HSTS."},
+  {text:"A criptografia assimétrica resolve o problema histórico de distribuição de chaves, permitindo que duas partes combinem um segredo sem transmiti-lo diretamente pela rede.", c:"V", exp:"Motivação histórica central do Diffie-Hellman."},
+  {text:"O TLS 1.3 eliminou a troca de chave estática via RSA, utilizando exclusivamente Diffie-Hellman efêmero para prover forward secrecy.", c:"V", exp:"Correto — DH efêmero garante que uma chave privada vazada no futuro não compromete sessões passadas."}
+]},
+{num:7, topic:"03 Criptografia e HTTPS", kind:"single", correct:0, exp:"DH e RSA são baseados em problemas matemáticos diferentes e não intercambiáveis — logaritmo discreto (DH) vs. fatoração de primos (RSA). DH também não cifra dados, só combina segredo (opção 3 inverte isso, atribuindo a capacidade de cifrar ao DH via a opção 3 dizer o oposto sobre RSA).", options:[
+  "Diffie-Hellman tem sua segurança baseada no problema do logaritmo discreto, enquanto o RSA se baseia na dificuldade de fatorar números primos grandes — são problemas matemáticos distintos.",
+  "DH e RSA utilizam exatamente o mesmo problema matemático subjacente, apenas com implementações diferentes.",
+  "O Diffie-Hellman é usado para cifrar e decifrar mensagens diretamente, sendo funcionalmente equivalente ao RSA.",
+  "RSA resolve o problema de combinação de segredo compartilhado, mas não é capaz de cifrar mensagens.",
+  "A segurança do RSA depende do logaritmo discreto, e a do Diffie-Hellman depende da fatoração de primos."
+]},
+{num:8, topic:"03 Criptografia e HTTPS", kind:"vf", statements:[
+  {text:"O modo de operação ECB é considerado inseguro porque blocos de texto plano idênticos produzem blocos de texto cifrado idênticos.", c:"V", exp:"Falha estrutural do ECB — nenhum CSPRNG conserta isso."},
+  {text:"Um nonce (number used once) precisa ser mantido em segredo, assim como a chave, para garantir a segurança do esquema.", c:"F", exp:"Nonce não precisa ser secreto — precisa ser único/imprevisível. É comum viajar em claro junto com o texto cifrado."},
+  {text:"Funções de hash são reversíveis, permitindo recuperar a mensagem original a partir do valor de hash.", c:"F", exp:"Hash é via única por definição — nunca se 'desfaz', só se compara."},
+  {text:"Um algoritmo de hash deve satisfazer, entre outras propriedades, ser 'one-way' e 'collision free'.", c:"V", exp:"Duas propriedades centrais de uma função de hash criptográfica."},
+  {text:"Cifras de fluxo processam a mensagem bit a bit ou byte a byte, sem dividir os dados em blocos de tamanho fixo.", c:"V", exp:"Diferença central entre cifra de fluxo e cifra de bloco."}
+]},
+{num:9, topic:"03 Criptografia e HTTPS", kind:"single", correct:0, exp:"Erro clássico e recorrente entre turmas: cifrar com a chave PÚBLICA do destinatário é a regra — nunca com a privada do remetente. Depois de cifrado, nem quem cifrou consegue decifrar de volta (opção 2 é falsa por isso).", options:[
+  "Para enviar uma mensagem cifrada de forma que só o destinatário consiga decifrá-la, o remetente deve cifrar utilizando a chave pública do destinatário.",
+  "O remetente deve cifrar a mensagem utilizando sua própria chave privada para garantir que só o destinatário consiga decifrá-la.",
+  "Depois de cifrada com a chave pública do destinatário, o próprio remetente ainda é capaz de decifrar a mensagem, pois foi ele quem a escreveu.",
+  "A chave pública de um sistema assimétrico deve permanecer secreta para garantir a segurança do esquema.",
+  "Cifrar com a chave privada do remetente e decifrar com a chave pública dele é o método usado para garantir confidencialidade da mensagem."
+]},
+{num:10, topic:"04 Gerenciamento de sessão", kind:"vf", statements:[
+  {text:"O atributo HttpOnly impede que o cookie seja enviado pelo navegador em requisições feitas via HTTP puro (não cifradas).", c:"F", exp:"⚠️ SPOILER DE PROVA: isso descreve o atributo Secure, não o HttpOnly. HttpOnly não tem nada a ver com o protocolo — o professor avisou que 10-20% da turma erra essa troca, 'porque os nomes enganam'."},
+  {text:"O atributo Secure garante que o cookie somente seja transmitido em conexões HTTPS.", c:"V", exp:"Definição correta de Secure."},
+  {text:"O atributo HttpOnly impede que o cookie seja acessado por mecanismos client-side, como JavaScript.", c:"V", exp:"Definição correta de HttpOnly."},
+  {text:"SameSite controla se e quando um cookie é enviado em requisições originadas de um contexto cross-site, ajudando a mitigar CSRF.", c:"V", exp:"Definição correta de SameSite."},
+  {text:"Um mesmo cookie pode ter simultaneamente os atributos Secure, HttpOnly e SameSite ativos, pois são independentes entre si.", c:"V", exp:"São atributos ortogonais — podem coexistir no mesmo cookie."}
+]},
+{num:11, topic:"04 Gerenciamento de sessão", kind:"single", correct:0, exp:"O nome 'session fixation' é enganoso: o bug real é do SERVIDOR não regenerar o token na transição pra autenticado. A correção é técnica (session_regenerate_id()), não depende de HTTPS nem de trocar de arquitetura.", options:[
+  "Session fixation é uma falha do lado do servidor, que não regenera o identificador de sessão na transição de um estado não autenticado para autenticado.",
+  "Session fixation ocorre quando o atacante consegue quebrar criptograficamente o algoritmo de geração do token de sessão.",
+  "A correção para session fixation é sempre migrar para um mecanismo baseado em JWT.",
+  "Session fixation é impossível de ocorrer se a aplicação usar HTTPS em toda a navegação.",
+  "Session fixation é um ataque em que o atacante gera, sozinho, todo o valor de sessão da vítima sem qualquer participação do servidor."
+]},
+{num:12, topic:"05 Autenticação", kind:"single", correct:0, exp:"Ponto pedagógico chave repetido em aula: risco = probabilidade × impacto, e MFA atua na segunda variável, não na primeira — não interfere na etapa de login em si, só intercepta depois.", options:[
+  "MFA não reduz a probabilidade de a força bruta ter sucesso na etapa de login em si; ele reduz o impacto de esse sucesso ocorrer, adicionando uma barreira posterior.",
+  "MFA elimina completamente a possibilidade de força bruta ter sucesso contra o mecanismo de login.",
+  "MFA reduz a probabilidade de sucesso da força bruta no login, mas não afeta o impacto de um comprometimento.",
+  "Risco é definido exclusivamente pelo impacto de um evento, independentemente de sua probabilidade de ocorrer.",
+  "MFA é um substituto completo para uma política de senha forte, tornando-a inteiramente dispensável."
+]},
+{num:13, topic:"05 Autenticação", kind:"vf", statements:[
+  {text:"Password spraying testa muitas senhas diferentes contra uma única conta específica, em alta velocidade.", c:"F", exp:"Isso descreve força bruta tradicional. Spraying é o inverso: poucas senhas, testadas contra muitas contas."},
+  {text:"Diferenças na mensagem de erro entre 'usuário inexistente' e 'senha incorreta' podem ser exploradas para enumeração de usuários.", c:"V", exp:"Vetor clássico de user enumeration."},
+  {text:"Armazenar senhas com hash e sal é estritamente melhor do que armazenar apenas com hash, mesmo que a política de senha do usuário seja fraca.", c:"V", exp:"O sal sempre ajuda a neutralizar tabelas pré-computadas entre usuários — não piora nada."},
+  {text:"Bloqueio de conta após N tentativas erradas é um mecanismo de proteção que nunca pode ser usado para enumerar usuários.", c:"F", exp:"A ausência de bloqueio em login inexistente (vs. presença de bloqueio num login existente) já denuncia se a conta existe."},
+  {text:"Autenticação contextual pode analisar fatores como localização geográfica ou dispositivo para decidir se exige verificação adicional.", c:"V", exp:"Definição de autenticação contextual/baseada em risco."}
+]},
+{num:14, topic:"05 Autenticação", kind:"single", correct:0, exp:"A evolução correta é: texto plano → cifra reversível → hash sem sal → hash com sal, nunca reversível na etapa final. Hash sem sal ainda é vulnerável a rainbow tables entre usuários (opção 2 é falsa).", options:[
+  "A evolução recomendada no armazenamento de senhas é sair de texto plano, passando por cifra reversível, até chegar a hash com sal — nunca reversível.",
+  "Armazenar senhas cifradas com uma chave reversível é a prática recomendada atual, pois permite recuperar a senha original em caso de perda.",
+  "Hash sem sal já é suficiente para proteger senhas contra ataques de tabela pré-computada (rainbow tables) entre múltiplos usuários.",
+  "Texto plano é uma prática aceitável de armazenamento desde que o banco de dados esteja protegido por um firewall.",
+  "O sal (salt) tem como função principal aumentar a velocidade do algoritmo de hash, não sua segurança."
+]},
+{num:15, topic:"06 Controle de acesso", kind:"vf", statements:[
+  {text:"O papel de um cookie de sessão no processo de autenticação/autorização é identificar o usuário — ele não deveria, por si só, definir o controle de acesso.", c:"V", exp:"⚠️ SPOILER DE PROVA: formulação literal do professor — 'o papel do cookie é identificar o usuário e apenas identificar o usuário. Ele não é utilizado para definir o controle de acesso.' Ele confirmou que vai perguntar isso e que a turma vai errar."},
+  {text:"O header Referer pode ser usado com segurança como mecanismo primário de controle de acesso, pois indica de forma confiável a origem de uma requisição.", c:"F", exp:"Referer é dado do cliente, forjável — nunca é fonte de verdade de autorização."},
+  {text:"Armazenar um valor como admin=true diretamente em um cookie separado, checado pela aplicação para liberar funcionalidades administrativas, segue o modelo correto de controle de acesso.", c:"F", exp:"Anti-padrão clássico — o dado de autorização nunca deve viver, editável, no lado do cliente."},
+  {text:"Se a assinatura de um JWT não for verificada pelo servidor a cada requisição, um atacante pode alterar o payload (como o perfil do usuário) sem ser detectado.", c:"V", exp:"Exatamente o erro real e recorrente do anti-padrão de JWT sem checar assinatura."},
+  {text:"A determinação do controle de acesso deve ocorrer no backend, associada ao identificador de sessão, e nunca no corpo do dado que o cliente controla.", c:"V", exp:"Princípio unificador de todos os anti-padrões desta aula."}
+]},
+{num:16, topic:"06 Controle de acesso", kind:"single", correct:0, exp:"IDOR é definido pela ausência de checagem de ownership sobre o identificador — não depende do formato do ID (UUID não resolve, opção 2) nem do método HTTP (opção 3), e não tem relação com autenticação em si (opção 1).", options:[
+  "IDOR ocorre quando a aplicação usa um identificador fornecido pelo cliente para localizar um recurso, sem validar que esse identificador pertence à sessão autenticada atual.",
+  "IDOR é, por definição, um problema exclusivo de falta de autenticação — não pode ocorrer com um usuário devidamente autenticado.",
+  "Utilizar identificadores do tipo UUID em vez de números sequenciais elimina completamente o risco de IDOR.",
+  "IDOR ocorre apenas em requisições do método GET, nunca em POST, PUT ou DELETE.",
+  "A melhor mitigação para IDOR é ocultar o identificador do recurso na interface, sem necessidade de checagem adicional no backend."
+]},
+{num:17, topic:"06 Controle de acesso", kind:"vf", statements:[
+  {text:"Escalação horizontal ocorre quando um usuário acessa recursos de outro usuário do mesmo perfil, sem mudar de nível de permissão.", c:"V", exp:"Definição correta — mesmo perfil, ação indevida sobre outro usuário do mesmo nível."},
+  {text:"Escalação vertical necessariamente denota uma mudança hierárquica 'para cima', de um perfil menos privilegiado para um mais privilegiado.", c:"F", exp:"O professor foi explícito: escalação vertical não denota hierarquia — o inverso (professor agindo como aluno) também é escalação vertical."},
+  {text:"Um usuário superadministrador capaz de impersonar qualquer outro usuário, por design documentado do sistema, é um exemplo de escalação de privilégio indevida.", c:"F", exp:"É uma exceção deliberada e documentada do sistema, não uma escalação indevida."},
+  {text:"Um erro em que um professor visualiza a nota de um aluno que já é seu aluno, através de uma interface incorreta, é tecnicamente um bug, mas de prioridade de correção baixa.", c:"V", exp:"Exemplo explícito de bug real porém irrelevante, dado em aula."},
+  {text:"A escalação de privilégios, como conceito, é originária das aplicações web e não se aplica a sistemas operacionais tradicionais.", c:"F", exp:"É o oposto: o conceito precede a web, vem dos sistemas operacionais."}
+]},
+{num:18, topic:"06 Controle de acesso", kind:"single", correct:0, exp:"Um arquivo estático não executa código, então não pode decidir sozinho se deve ser entregue — CDNs não checam sessão (opção 2), checagem só na Home não protege páginas seguintes (opção 3), e URL difícil de adivinhar não é autenticação real (opção 4).", options:[
+  "Um arquivo estático (como um PDF) não pode, por si só, decidir se deve ser entregue a um usuário — a checagem de autorização precisa ocorrer em algum ponto anterior à entrega direta do arquivo.",
+  "Colocar um recurso estático protegido diretamente em uma CDN é seguro, pois CDNs sempre verificam a sessão do usuário antes de entregar o conteúdo.",
+  "Validar o controle de acesso apenas na página inicial (Home) de uma aplicação é suficiente, pois todas as páginas seguintes herdam automaticamente essa checagem.",
+  "Usar uma URL de difícil adivinhação (como em um bucket S3) é, isoladamente, uma forma robusta de autenticação para arquivos sensíveis.",
+  "Interfaces administrativas expostas publicamente são seguras desde que o caminho da URL não seja divulgado, mesmo sem exigir login."
+]},
+{num:19, topic:"06 Controle de acesso", kind:"vf", statements:[
+  {text:"ACL, RBAC (grupos/papéis), DAC e MAC são todos exemplos possíveis de modelos usados para implementar controle de acesso.", c:"V", exp:"Todos citados em aula como modelos possíveis ('sopa de letras')."},
+  {text:"Formalmente, escalação de privilégio consiste na capacidade de realizar uma ação que não foi originalmente concedida a partir de um determinado perfil.", c:"V", exp:"Definição formal dada em aula."},
+  {text:"Local File Inclusion (LFI) é, por definição, sempre uma vulnerabilidade, independentemente de o caminho do arquivo incluído ser ou não controlado pelo usuário.", c:"F", exp:"'Local file include não é um bug, é uma feature' — só é vulnerabilidade quando o caminho é controlado por dado do usuário."},
+  {text:"Remote File Inclusion (RFI) é a variante em que o include aceita uma URL externa para ser incluída e executada.", c:"V", exp:"Definição correta de RFI, variante remota do LFI."},
+  {text:"A causa de uma vulnerabilidade de SQL Injection é a linguagem SQL em si, e não a forma como a aplicação constrói suas consultas.", c:"F", exp:"Vício de linguagem citado pelo professor: SQL é uma linguagem de consulta, não uma vulnerabilidade — a causa é a concatenação insegura de dado do usuário na query."}
+]},
+{num:20, topic:"06 Controle de acesso", kind:"vf", statements:[
+  {text:"Migrar de sessão tradicional baseada em cookie para uma arquitetura baseada em token (JWT/OAuth) traz ganho significativo para qualquer aplicação, independentemente da escala de usuários.", c:"F", exp:"Só faz sentido em escala de milhões de acessos simultâneos — em aplicações de 5-10 mil usuários, só introduz complexidade sem ganho."},
+  {text:"CDNs são adequadas para entregar conteúdo estático replicado geograficamente, mas não executam a aplicação (não conseguem rodar um endpoint dinâmico de checagem de permissão).", c:"V", exp:"Ponto crítico da aula — CDN só entrega estático, nunca executa código de checagem."},
+  {text:"Um bucket S3 com uma URL de link único e temporário, gerado pela aplicação após checar a sessão do usuário, ainda assim não permite que o servidor saiba quem efetivamente baixou o arquivo depois do link ser entregue ao cliente.", c:"V", exp:"O download parte direto do browser do cliente pra S3, sem passar pelo backend — não há como associar o download a um usuário específico depois disso."},
+  {text:"Mover um arquivo estático protegido para fora do diretório público e servi-lo via um endpoint dinâmico que checa a sessão do usuário elimina o problema de controle de acesso, sem nenhum custo adicional de desempenho.", c:"F", exp:"Resolve o controle de acesso, mas tem custo real de desempenho (ler disco a cada requisição) — trade-off explícito citado em aula."},
+  {text:"Aplicações de mídia em grande escala, como serviços de streaming de vídeo, justificam arquiteturas de CDN/S3 mais elaboradas do que aplicações comuns de baixo volume.", c:"V", exp:"Critério de escala citado explicitamente (YouTube/Netflix/Spotify vs. aplicação comum)."}
+]}
+];
+
+let answers = {};
+let graded = false;
+
+function pick(qi, si, val) {
+  if (graded) return;
+  const key = qi+'_'+si;
+  answers[key] = (answers[key] === val) ? null : val;
+  render();
+}
+
+function pickSingle(qi, optIdx) {
+  if (graded) return;
+  answers['single_'+qi] = optIdx;
+  render();
+}
+
+function render() {
+  const el = document.getElementById('quiz');
+  let answeredCount = 0;
+  let html = '';
+  QUESTIONS.forEach((q, qi) => {
+    html += `<div class="q"><div class="q-num">Questão ${q.num} <span id="tag-${qi}"></span></div><h3>${q.topic}</h3>`;
+    if (q.kind === 'single') {
+      const sel = answers['single_'+qi];
+      if (sel !== undefined) answeredCount++;
+      const letters = ['A','B','C','D','E'];
+      q.options.forEach((opt, oi) => {
+        let cls = '';
+        if (graded) {
+          if (oi === q.correct) cls = 'is-correct';
+          else if (sel === oi) cls = 'is-wrong';
+        }
+        html += `<label class="opt ${cls}"><input type="radio" name="single_${qi}" ${sel===oi?'checked':''} ${graded?'disabled':''} onclick="pickSingle(${qi},${oi})"> ${letters[oi]}) ${opt}</label>`;
+      });
+      if (graded) html += `<div class="q-exp"><strong>Correta: ${letters[q.correct]}.</strong> ${q.exp}</div>`;
+    } else {
+      q.statements.forEach((st, si) => {
+        const key = qi+'_'+si;
+        const sel = answers[key];
+        if (sel) answeredCount++;
+        let rowClass = '';
+        if (graded) {
+          if (!sel) rowClass = 'blank';
+          else rowClass = (sel === st.c) ? 'ok' : 'bad';
+        }
+        html += `<div class="st ${rowClass}">
+          <div class="st-text">${String.fromCharCode(65+si)}) ${st.text}</div>
+          <div class="st-btns">
+            <button class="${sel==='V'?'on-v':''}" ${graded?'disabled':''} onclick="pick(${qi},${si},'V')">V</button>
+            <button class="${sel==='F'?'on-f':''}" ${graded?'disabled':''} onclick="pick(${qi},${si},'F')">F</button>
+          </div>
+          ${graded ? `<div class="st-exp"><strong>${st.c==='V'?'Verdadeiro':'Falso'}.</strong> ${st.exp}</div>` : ''}
+        </div>`;
+      });
+    }
+    html += `</div>`;
+  });
+  el.innerHTML = html;
+  document.getElementById('bar-status').textContent = `${QUESTIONS.length} questões · ${answeredCount} itens respondidos`;
+  if (graded) applyTags();
+}
+
+function applyTags() {
+  let totalScore = 0;
+  QUESTIONS.forEach((q, qi) => {
+    let score = 0;
+    if (q.kind === 'single') {
+      const sel = answers['single_'+qi];
+      score = (sel === q.correct) ? 1 : 0;
+    } else {
+      const sts = q.statements;
+      let wrong = 0, correct = 0;
+      sts.forEach((st, si) => {
+        const sel = answers[qi+'_'+si];
+        if (sel) { if (sel === st.c) correct++; else wrong++; }
+      });
+      score = wrong > 0 ? 0 : correct / sts.length;
+    }
+    totalScore += score;
+    const tagEl = document.getElementById('tag-'+qi);
+    if (tagEl) {
+      let cls = score === 0 ? 'zero' : (score === 1 ? 'full' : 'partial');
+      tagEl.innerHTML = `<span class="score-tag ${cls}">${score.toFixed(2)} / 1.00</span>`;
+    }
+  });
+  const grade10 = (totalScore / QUESTIONS.length) * 10;
+  document.getElementById('bar-status').innerHTML = `Nota final: <strong>${grade10.toFixed(2)} / 10</strong> (${totalScore.toFixed(2)} de ${QUESTIONS.length} pontos)`;
+}
+
+function gradeAll() {
+  graded = true;
+  render();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function resetAll() {
+  answers = {};
+  graded = false;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

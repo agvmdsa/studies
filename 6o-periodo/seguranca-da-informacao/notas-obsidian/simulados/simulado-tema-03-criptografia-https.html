@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado por Tema 03 — Criptografia e HTTPS — Segurança da Informação</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'] }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  pre { white-space: pre-wrap; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3">Simulados por tema (15 questões)</p>
+  <a href="simulado-tema-01-motivacao.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 01 — Motivação e panorama</a>
+  <a href="simulado-tema-02-protocolo-http.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 02 — Protocolo HTTP</a>
+  <a href="simulado-tema-03-criptografia-https.html" class="bg-red-800 text-white block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 03 — Criptografia e HTTPS</a>
+  <a href="simulado-tema-04-gerenciamento-sessao.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 04 — Gerenciamento de sessão</a>
+  <a href="simulado-tema-05-autenticacao.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 05 — Autenticação</a>
+  <a href="simulado-tema-06-controle-acesso.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 06 — Controle de acesso</a>
+  <a href="simulado-tema-07-xss.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 07 — XSS</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mt-4 mb-2">Simulados mistos (01-07)</p>
+  <a href="simulado-treino-01-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 01</a>
+  <a href="simulado-treino-02-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 02</a>
+  <a href="simulado-treino-03-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 03</a>
+  <a href="simulado-treino-04-aulas-01-07.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 04</a>
+  <a href="simulado-treino-05-aulas-01-07.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 05</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mt-4 mb-2">Gabaritos reais</p>
+  <a href="simulado-2025-1.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2025.1</a>
+  <a href="simulado-2025-2.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2025.2</a>
+  <a href="simulado-2026-1.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2026.1</a>
+</nav>
+
+<div class="ml-52">
+<div class="max-w-3xl mx-auto px-6 py-10">
+
+  <table class="w-full border border-neutral-400 text-sm mb-6">
+    <tr class="bg-neutral-200">
+      <td class="border border-neutral-400 px-2 py-1 font-bold" colspan="2">AVALIAÇÃO — SIMULADO POR TEMA 03 — Criptografia e HTTPS</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>DISCIPLINA:</b> Segurança da Informação</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>UNIDADE:</b> AV1 (simulado de treino, foco único no tema 03)</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>PROFESSOR(A):</b> Henrique Ferraz Arcoverde</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>INSTITUIÇÃO:</b> CESAR School — 2026.2</td>
+    </tr>
+  </table>
+
+  <div class="text-sm mb-6 space-y-1">
+    <p class="font-bold">Atenção (mergulho fundo num tema só, tamanho maior que a prova real):</p>
+    <ul class="list-disc pl-6">
+      <li>Nota máxima: <b>10,0 pontos</b> (15 questões, peso normalizado — cada questão vale o mesmo, a nota final é sempre sobre 10).</li>
+      <li>Duração: <b>1h</b> — o cronômetro abaixo começa quando você clicar em "Começar".</li>
+      <li>Questões <b>V/F</b> (5 afirmações cada): marcar <b>qualquer</b> afirmação errada <b>zera a questão inteira</b>. Deixar em branco não zera nada, só custa o ponto daquela afirmação específica.</li>
+      <li>Questões <b>objetivas</b> (múltipla escolha, 5 alternativas): só uma alternativa é correta — tudo ou nada, sem crédito parcial.</li>
+      <li>Todas as 15 perguntas cobrem apenas a nota 03 Criptografia e HTTPS — simétrica/assimétrica/hash, as 4 garantias, TLS/handshake, HSTS, cadeia de certificados, MITM/HTTPS.</li>
+      <li>Sem consulta a material. Sem IA.</li>
+    </ul>
+  </div>
+
+  <div id="pre-exam" class="mb-8 text-center">
+    <button id="start-btn" class="bg-red-800 text-white px-6 py-2 rounded font-bold hover:bg-red-900">Começar simulado (1h)</button>
+  </div>
+
+  <div id="timer-bar" class="hidden sticky top-0 bg-neutral-50 border-b border-neutral-300 py-2 mb-6 flex justify-between items-center z-10">
+    <span class="font-mono text-lg" id="timer">60:00</span>
+    <span class="text-sm text-neutral-500">Nota atual não é exibida até você entregar</span>
+  </div>
+
+  <form id="exam-form" class="hidden space-y-10">
+
+<!-- Q04 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q1" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 01 — 03 Criptografia e HTTPS (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="F">
+        <p>A) HTTPS utiliza criptografia assimétrica para cifrar a totalidade do tráfego de dados da aplicação durante toda a sessão.</p>
+        <label><input type="radio" name="q1-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É híbrido: assimétrica só no handshake; o tráfego real é cifrado com chave simétrica derivada.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) Um certificado autoassinado, por si só, é considerado tão confiável quanto um certificado emitido por uma CA reconhecida pelo navegador.</p>
+        <label><input type="radio" name="q1-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Um certificado autoassinado não é validado por nenhuma CA confiável — qualquer atacante pode gerar um pra si mesmo em segundos. Por isso ele não prova identidade nenhuma; é exatamente o que dispara o aviso de "conexão não segura" no navegador.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) HSTS instrui o navegador a nunca mais acessar aquele domínio via HTTP puro, reescrevendo internamente qualquer tentativa de http:// para https://.</p>
+        <label><input type="radio" name="q1-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Definição correta de HSTS.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) A criptografia assimétrica resolve o problema histórico de distribuição de chaves, permitindo que duas partes combinem um segredo sem transmiti-lo diretamente pela rede.</p>
+        <label><input type="radio" name="q1-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Motivação histórica central do Diffie-Hellman.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) O TLS 1.3 eliminou a troca de chave estática via RSA, utilizando exclusivamente Diffie-Hellman efêmero para prover forward secrecy.</p>
+        <label><input type="radio" name="q1-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">DH efêmero garante que uma chave privada vazada no futuro não compromete sessões passadas.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+<!-- Q05 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q2" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 02 — 03 Criptografia e HTTPS (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q2" value="A"> A) Diffie-Hellman tem sua segurança baseada no problema do logaritmo discreto, enquanto o RSA se baseia na dificuldade de fatorar números primos grandes — são problemas matemáticos distintos.</label>
+        <label class="block"><input type="radio" name="q2" value="B"> B) DH e RSA utilizam exatamente o mesmo problema matemático subjacente, apenas com implementações diferentes.</label>
+        <label class="block"><input type="radio" name="q2" value="C"> C) O Diffie-Hellman é usado para cifrar e decifrar mensagens diretamente, sendo funcionalmente equivalente ao RSA.</label>
+        <label class="block"><input type="radio" name="q2" value="D"> D) RSA resolve o problema de combinação de segredo compartilhado, mas não é capaz de cifrar mensagens.</label>
+        <label class="block"><input type="radio" name="q2" value="E"> E) A segurança do RSA depende do logaritmo discreto, e a do Diffie-Hellman depende da fatoração de primos.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">DH e RSA são baseados em problemas matemáticos diferentes — logaritmo discreto (DH) vs. fatoração de primos (RSA), e não são intercambiáveis. DH também não cifra dados, só combina segredo.</div>
+    </div>
+
+<!-- Q03 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q3" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 03 — 03 Criptografia e HTTPS (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) O modo de operação ECB é considerado inseguro porque blocos de texto plano idênticos produzem blocos de texto cifrado idênticos.</p>
+        <label><input type="radio" name="q3-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">ECB não encadeia os blocos entre si nem usa vetor de inicialização — cada bloco é cifrado isoladamente com a mesma chave. Por isso dois blocos de entrada iguais sempre viram dois blocos de saída iguais, vazando padrões do conteúdo original (o efeito "contorno do Tux" ainda visível na imagem cifrada, citado na nota).</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) Um nonce (number used once) precisa ser mantido em segredo, assim como a chave, para garantir a segurança do esquema.</p>
+        <label><input type="radio" name="q3-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">O nonce é público por definição — ele viaja junto com a mensagem cifrada. A função dele não é esconder nada, é garantir que a mesma chave, reusada, produza uma saída diferente a cada vez. Quem precisa ficar secreto é só a chave.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) Funções de hash são reversíveis, permitindo recuperar a mensagem original a partir do valor de hash.</p>
+        <label><input type="radio" name="q3-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Hash é via única por definição — nunca se "desfaz", só se compara.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Um algoritmo de hash deve satisfazer, entre outras propriedades, ser "one-way" e "collision free".</p>
+        <label><input type="radio" name="q3-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Duas propriedades centrais de uma função de hash criptográfica.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) Cifras de fluxo processam a mensagem bit a bit ou byte a byte, sem dividir os dados em blocos de tamanho fixo.</p>
+        <label><input type="radio" name="q3-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Diferença central entre cifra de fluxo e cifra de bloco.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+<!-- Q04 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q4" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 04 — 03 Criptografia e HTTPS (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q4" value="A"> A) Para enviar uma mensagem cifrada de forma que só o destinatário consiga decifrá-la, o remetente deve cifrar utilizando a chave pública do destinatário.</label>
+        <label class="block"><input type="radio" name="q4" value="B"> B) O remetente deve cifrar a mensagem utilizando sua própria chave privada para garantir que só o destinatário consiga decifrá-la.</label>
+        <label class="block"><input type="radio" name="q4" value="C"> C) Depois de cifrada com a chave pública do destinatário, o próprio remetente ainda é capaz de decifrar a mensagem, pois foi ele quem a escreveu.</label>
+        <label class="block"><input type="radio" name="q4" value="D"> D) A chave pública de um sistema assimétrico deve permanecer secreta para garantir a segurança do esquema.</label>
+        <label class="block"><input type="radio" name="q4" value="E"> E) Cifrar com a chave privada do remetente e decifrar com a chave pública dele é o método usado para garantir confidencialidade da mensagem.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Erro clássico e recorrente entre turmas: cifrar com a chave PÚBLICA do destinatário é a regra — nunca com a privada do remetente. Depois de cifrado, nem quem cifrou consegue decifrar de volta.</div>
+    </div>
+
+<!-- Q05 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q5" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 05 — 03 Criptografia e HTTPS (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q5" value="A"> A) A cifra de César é quebrável tanto por força bruta (apenas 26 deslocamentos possíveis) quanto por análise de frequência, caso generalizada para uma substituição arbitrária de letras.</label>
+        <label class="block"><input type="radio" name="q5" value="B"> B) A cifra de César se torna segura contra análise de frequência desde que o algoritmo de deslocamento seja mantido em segredo.</label>
+        <label class="block"><input type="radio" name="q5" value="C"> C) O tamanho do espaço de chaves de uma cifra é sempre proporcional à sua resistência contra criptoanálise.</label>
+        <label class="block"><input type="radio" name="q5" value="D"> D) Análise de frequência só é aplicável a cifras de bloco modernas como o AES, não a cifras clássicas de substituição.</label>
+        <label class="block"><input type="radio" name="q5" value="E"> E) O princípio de Kerckhoffs recomenda manter tanto o algoritmo quanto a chave em segredo, para maximizar a segurança.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Segurança por obscuridade do algoritmo (B) não segura nada, por Kerckhoffs (E inverte o princípio). Tamanho do espaço de chaves e resistência à criptoanálise são propriedades independentes (C falso — César generalizada tem espaço gigantesco mas ainda cai por análise de frequência). Análise de frequência é clássica de cifras de substituição, não de AES (D inverte).</div>
+    </div>
+
+<!-- Q06 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q6" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 06 — 03 Criptografia e HTTPS (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="F">
+        <p>A) Uma assinatura digital, feita cifrando o hash de uma mensagem com a chave privada do remetente, garante confidencialidade da mensagem.</p>
+        <label><input type="radio" name="q6-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q6-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Assinatura garante autoria/integridade/não-repúdio — não confidencialidade (qualquer um com a chave pública "decifra").</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Assinar o hash de uma mensagem, em vez da mensagem inteira, é uma prática comum por questões de custo computacional.</p>
+        <label><input type="radio" name="q6-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q6-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Cifrar a mensagem inteira com criptografia assimétrica é caro — assina-se o hash por eficiência.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) Qualquer pessoa com a chave pública do remetente pode verificar uma assinatura digital, o que não compromete a prova de autoria.</p>
+        <label><input type="radio" name="q6-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q6-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Verificação é pública por design; só quem tem a chave PRIVADA poderia ter produzido a assinatura.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) RSA e as demais formas de criptografia assimétrica garantem não-repúdio por si só, mesmo sem o uso de assinatura digital.</p>
+        <label><input type="radio" name="q6-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q6-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Cifragem simples (RSA usado pra confidencialidade) não garante não-repúdio — isso é papel específico da assinatura digital.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) A criptografia simétrica e a assimétrica são tecnologias complementares, e não mutuamente exclusivas, na maioria dos sistemas reais como o HTTPS.</p>
+        <label><input type="radio" name="q6-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q6-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Modelo híbrido do HTTPS — assimétrica no handshake, simétrica no tráfego.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+<!-- Q03 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q7" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 07 — 03 Criptografia e HTTPS (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) O handshake TLS 1.2 clássico inclui, entre outras, as mensagens ClientHello, ServerHello, Certificate e Finished, nessa ordem geral.</p>
+        <label><input type="radio" name="q7-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q7-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Sequência clássica do handshake TLS 1.2.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Um certificado leaf (do site) é assinado por uma CA intermediária, que por sua vez é assinada por uma CA raiz confiada pelo navegador/SO — formando uma cadeia de confiança.</p>
+        <label><input type="radio" name="q7-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q7-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Cadeia de confiança padrão X.509.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) A mensagem Certificate, sozinha, já autentica completamente o servidor, sem necessidade de nenhuma etapa posterior no handshake.</p>
+        <label><input type="radio" name="q7-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q7-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Certificado é público, copiável — a prova de posse da chave privada correspondente é o que falta.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Forward secrecy garante que, mesmo que a chave privada de longo prazo do servidor seja comprometida no futuro, sessões passadas continuam protegidas — isso é obtido usando Diffie-Hellman efêmero.</p>
+        <label><input type="radio" name="q7-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q7-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Cada sessão gera um par de chaves efêmero, descartado depois.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) A mensagem Finished carrega um hash de tudo que foi trocado até aquele ponto do handshake — se algo foi alterado no meio do caminho, os hashes calculados pelos dois lados divergem e o handshake falha.</p>
+        <label><input type="radio" name="q7-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q7-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Mecanismo de integridade do próprio handshake.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+<!-- Q04 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q8" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 08 — 03 Criptografia e HTTPS (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q8" value="A"> A) O "tamanho" do RSA (ex.: RSA-2048) se refere à quantidade de bits necessários para representar o módulo público N, não ao tamanho da mensagem que pode ser cifrada de uma vez.</label>
+        <label class="block"><input type="radio" name="q8" value="B"> B) Os dois primos P e Q usados para gerar as chaves RSA podem ser iguais, desde que sejam suficientemente grandes.</label>
+        <label class="block"><input type="radio" name="q8" value="C"> C) RSA-2048 significa que a mensagem cifrada pode ter, no máximo, 2048 caracteres de texto.</label>
+        <label class="block"><input type="radio" name="q8" value="D"> D) φ(N), a função totiente de Euler, é calculada multiplicando N por ele mesmo, independentemente dos primos que o compõem.</label>
+        <label class="block"><input type="radio" name="q8" value="E"> E) O inverso multiplicativo usado para calcular a chave privada d é obtido através de uma simples exponenciação de e módulo N.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">P e Q devem ser DISTINTOS — reusar o mesmo primo colapsa a segurança (B falso). O tamanho do RSA é sobre bits do módulo, não tamanho da mensagem (C falso). φ(N) = (P-1)×(Q-1), depende dos primos (D falso). Inverso multiplicativo é uma operação distinta de exponenciação, calculada via algoritmo estendido de Euclides (E falso) — confusão clássica citada em aula.</div>
+    </div>
+
+<!-- Q02 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q9" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 09 — 03 Criptografia e HTTPS (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q9" value="A"> A) HSTS protege a partir da segunda visita ao domínio (trust-on-first-use); a preload list resolve essa brecha da primeira visita para domínios cadastrados nela, embutida diretamente no binário dos navegadores.</label>
+        <label class="block"><input type="radio" name="q9" value="B"> B) HSTS protege já na primeira visita ao domínio, sem exceção, independentemente de o domínio estar ou não numa lista de preload.</label>
+        <label class="block"><input type="radio" name="q9" value="C"> C) A preload list é uma lista mantida individualmente por cada usuário, configurável manualmente nas preferências do navegador.</label>
+        <label class="block"><input type="radio" name="q9" value="D"> D) HSTS é um atributo de cookie, análogo ao Secure, e não um cabeçalho de resposta HTTP.</label>
+        <label class="block"><input type="radio" name="q9" value="E"> E) Uma vez configurado o HSTS, o navegador para de validar o certificado do site, pois já confia inteiramente no domínio.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Sem preload, a primeira visita ainda é vulnerável (trust-on-first-use) — B é falso. Preload list é embutida no navegador, não configurável por usuário (C falso). HSTS é cabeçalho de resposta, não atributo de cookie (D falso). HSTS não elimina validação de certificado (E falso).</div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q10" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 10 — 03 Criptografia e HTTPS (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q10" value="A"> A) Integridade garante que qualquer alteração no conteúdo durante o trânsito seja detectável, enquanto confidencialidade garante que só o destinatário pretendido consiga entender o conteúdo — são garantias distintas, uma não implica a outra.</label>
+        <label class="block"><input type="radio" name="q10" value="B"> B) Um esquema que garante confidencialidade automaticamente garante integridade, já que cifrar os dados impede qualquer modificação no meio do caminho.</label>
+        <label class="block"><input type="radio" name="q10" value="C"> C) Não-repúdio significa apenas que a mensagem chegou ao destinatário, sem nenhuma relação com provar quem foi o emissor.</label>
+        <label class="block"><input type="radio" name="q10" value="D"> D) Autenticação, no contexto criptográfico, permite checar a identidade apenas do destinatário de uma mensagem, nunca a do emissor.</label>
+        <label class="block"><input type="radio" name="q10" value="E"> E) Criptografia promete apenas duas garantias distintas: confidencialidade e integridade.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">As quatro garantias (confidencialidade, integridade, não-repúdio, autenticação) são independentes — cifrar não impede alteração em trânsito sem que isso seja percebido, se não houver também garantia de integridade.</div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q11" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 11 — 03 Criptografia e HTTPS (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q11" value="A"> A) Cifrar um backup de 500 GB que só o próprio dono vai descriptografar depois pede apenas criptografia simétrica — não existe uma segunda parte nem problema de distribuição de chave nesse cenário.</label>
+        <label class="block"><input type="radio" name="q11" value="B"> B) Esse mesmo cenário de backup pessoal exige obrigatoriamente um handshake assimétrico antes de cifrar os dados, mesmo sem existir uma segunda parte envolvida.</label>
+        <label class="block"><input type="radio" name="q11" value="C"> C) Assinar digitalmente um documento pequeno, provando quem o produziu, é resolvido por criptografia simétrica, já que o volume de dados é pequeno.</label>
+        <label class="block"><input type="radio" name="q11" value="D"> D) RSA é tipicamente mais rápido que AES para cifrar grandes volumes de dados contínuos, como um backup ou um streaming de vídeo.</label>
+        <label class="block"><input type="radio" name="q11" value="E"> E) Criptografia simétrica e assimétrica resolvem exatamente o mesmo problema, sendo escolhidas apenas por preferência de implementação.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">O critério é o problema resolvido, não uma hierarquia de "melhor": sem segunda parte, simétrica já basta; provar autoria é problema de assimétrica; RSA é ordens de magnitude mais lento que AES para grande volume.</div>
+    </div>
+
+    <!-- Q12 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q12" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 12 — 03 Criptografia e HTTPS (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q12" value="A"> A) Um atacante capaz de se posicionar entre cliente e servidor (man-in-the-middle) não consegue, isoladamente, ler ou alterar o conteúdo de uma sessão HTTPS legítima — a garantia do TLS não depende de por onde os pacotes são roteados, e só é quebrada se a validação do certificado falhar ou for ignorada.</label>
+        <label class="block"><input type="radio" name="q12" value="B"> B) Um atacante man-in-the-middle já consegue ler e alterar o conteúdo de qualquer sessão HTTPS que passe por ele, mesmo sem nenhuma outra técnica adicional.</label>
+        <label class="block"><input type="radio" name="q12" value="C"> C) SSL stripping funciona decifrando diretamente o tráfego HTTPS já estabelecido entre cliente e servidor.</label>
+        <label class="block"><input type="radio" name="q12" value="D"> D) Uma vez que o atacante consegue se posicionar como intermediário na rede, o certificado apresentado pelo servidor deixa de ser verificado pelo navegador da vítima.</label>
+        <label class="block"><input type="radio" name="q12" value="E"> E) Um atacante man-in-the-middle consegue interceptar HTTPS legítimo sem que o navegador da vítima jamais perceba, mesmo com o certificado sendo validado corretamente.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Posição de rede (MITM) não é a mesma coisa que quebrar TLS — a cifragem e a autenticação do TLS não dependem de quem está roteando os pacotes. SSL stripping explora outra coisa: a janela HTTP que ainda existe antes do redirecionamento pra HTTPS acontecer — nunca decifra TLS diretamente, só impede a vítima de chegar a negociá-lo. O navegador continua validando o certificado normalmente mesmo com um MITM na rede; é só quando essa validação falha ou é ignorada pelo usuário que o ataque passa despercebido.</div>
+    </div>
+
+    <!-- Q13 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q13" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 13 — 03 Criptografia e HTTPS (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Criptologia é o campo mais amplo que engloba tanto a criptografia (construir esquemas de cifragem) quanto a criptoanálise (quebrá-los).</p>
+        <label><input type="radio" name="q13-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Definição formal da nota.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) Criptoanálise e criptografia são sinônimos, dois nomes para a mesma atividade de construir cifras.</p>
+        <label><input type="radio" name="q13-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">São lados opostos: um constrói, o outro quebra.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) O modelo de cinco peças de uma cifra simétrica inclui texto plano, algoritmo de cifragem, chave secreta, texto cifrado e algoritmo de decifragem.</p>
+        <label><input type="radio" name="q13-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Modelo válido de qualquer cifra simétrica, da mais rudimentar ao AES.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Derivação de chaves de sessão ao final do handshake TLS é uma das aplicações citadas de funções de hash.</p>
+        <label><input type="radio" name="q13-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Uma das quatro aplicações centrais de hash citadas na nota.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) Funções de hash usam uma chave secreta compartilhada entre as partes, assim como a criptografia simétrica.</p>
+        <label><input type="radio" name="q13-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Hash não usa chave alguma; é isso que a diferencia estruturalmente de simétrica e assimétrica.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q14 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q14" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 14 — 03 Criptografia e HTTPS (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Antes de qualquer dado de aplicação trafegar, o handshake TLS precisa resolver simultaneamente três problemas: autenticação do servidor, negociação de algoritmos (cipher suite) e estabelecimento de uma chave simétrica compartilhada.</p>
+        <label><input type="radio" name="q14-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Os três problemas centrais que o handshake resolve ao mesmo tempo.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) O TLS 1.3 reduziu o handshake pra uma única ida e volta (1-RTT), incluindo o valor público de Diffie-Hellman efêmero já na própria mensagem ClientHello.</p>
+        <label><input type="radio" name="q14-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Uma das duas mudanças centrais do TLS 1.3.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) A flag Secure de um cookie e o mecanismo HSTS resolvem exatamente o mesmo problema, sendo redundante usar os dois ao mesmo tempo.</p>
+        <label><input type="radio" name="q14-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Secure impede vazamento numa requisição HTTP que já aconteceu; HSTS impede essa requisição de acontecer, em primeiro lugar.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Um cipher suite negociado durante o handshake TLS define, entre outras coisas, qual algoritmo de cifra simétrica e qual função de hash serão usados na sessão.</p>
+        <label><input type="radio" name="q14-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É exatamente isso que a negociação de cipher suite decide.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) A negociação de algoritmos (cipher suite) ocorre depois que os dados de aplicação já começaram a trafegar, como uma etapa de ajuste fino da conexão.</p>
+        <label><input type="radio" name="q14-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Ocorre antes de qualquer dado de aplicação, durante o handshake.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q15 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q15" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 15 — 03 Criptografia e HTTPS (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="F">
+        <p>A) HSTS protege o domínio já a partir da primeira conexão feita pelo navegador, sem exceção alguma.</p>
+        <label><input type="radio" name="q15-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É o oposto: por padrão, HSTS só protege a partir da segunda visita (trust-on-first-use) — a primeira conexão a um domínio nunca visitado ainda está exposta.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) A lista de preload de HSTS existe justamente para cobrir a brecha da primeira conexão de um navegador com um domínio que ele nunca visitou antes.</p>
+        <label><input type="radio" name="q15-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Motivo de existir a preload list — sem esse cache prévio, a primeira conexão fica exposta ao downgrade que o HSTS resolve só a partir da segunda visita.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) Uma Autoridade Certificadora intermediária comprometida pode emitir certificados fraudulentos que ainda assim são aceitos pelo navegador como legítimos, porque a cadeia de confiança remonta a uma CA raiz confiável.</p>
+        <label><input type="radio" name="q15-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Comprometer qualquer elo da cadeia — não só a raiz — permite emissão de certificados fraudulentos aceitos normalmente pelo navegador.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) A revogação de um certificado comprometido é sempre percebida instantaneamente por todos os navegadores, sem depender de nenhum mecanismo adicional de checagem.</p>
+        <label><input type="radio" name="q15-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Revogação depende de o cliente checar mecanismos como CRL/OCSP — não é instantânea nem garantida de forma universal.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) Um certificado com data de validade expirada não deveria ser aceito pelo navegador, mesmo que a cadeia de confiança até a CA raiz esteja correta.</p>
+        <label><input type="radio" name="q15-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Validade temporal é checada independentemente do resto da cadeia estar correta — um certificado expirado falha mesmo com cadeia válida.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <div class="text-center pt-4">
+      <button type="button" id="submit-btn" class="bg-red-800 text-white px-8 py-3 rounded font-bold hover:bg-red-900">Entregar simulado</button>
+    </div>
+  </form>
+
+  <div id="result" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="text-2xl font-bold" id="score-line"></p>
+    <p class="text-sm text-neutral-600 mt-1">As explicações de cada questão foram reveladas acima. Releia as que você errou antes de seguir pro próximo tópico.</p>
+  </div>
+
+  <div id="log-section" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="font-bold mb-1">Registro de respostas</p>
+    <p class="text-sm text-neutral-600 mb-2">Copie esse texto e cole numa conversa comigo depois pra eu revisar onde você errou, ou salve a página (Cmd+S) pra manter isso gravado no próprio arquivo.</p>
+    <textarea id="log-text" readonly class="w-full border border-neutral-300 rounded p-2 h-72 font-mono text-xs bg-neutral-100"></textarea>
+    <div class="flex gap-3 mt-2">
+      <button type="button" id="copy-log-btn" class="bg-neutral-700 text-white px-4 py-2 rounded text-sm hover:bg-neutral-800">Copiar registro</button>
+      <button type="button" id="clear-log-btn" class="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700">Limpar respostas e recomeçar</button>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'seginfo-simulado-tema-03-log';
+  var startBtn = document.getElementById('start-btn');
+  var preExam = document.getElementById('pre-exam');
+  var timerBar = document.getElementById('timer-bar');
+  var examForm = document.getElementById('exam-form');
+  var timerEl = document.getElementById('timer');
+  var submitBtn = document.getElementById('submit-btn');
+  var resultEl = document.getElementById('result');
+  var scoreLine = document.getElementById('score-line');
+  var logSection = document.getElementById('log-section');
+  var logText = document.getElementById('log-text');
+  var timerInterval = null;
+  var secondsLeft = 60 * 60;
+
+  document.addEventListener('mousedown', function(e) {
+    if (e.target && e.target.matches && e.target.matches('input[type=radio]')) {
+      e.target._wasChecked = e.target.checked;
+    }
+  });
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.matches && e.target.matches('input[type=radio]')) {
+      if (e.target._wasChecked) {
+        e.target.checked = false;
+      }
+    }
+  });
+
+  function formatTime(s) {
+    var m = Math.floor(s / 60);
+    var sec = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function tick() {
+    secondsLeft -= 1;
+    timerEl.textContent = formatTime(Math.max(secondsLeft, 0));
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      grade();
+    }
+  }
+
+  startBtn.addEventListener('click', function() {
+    preExam.classList.add('hidden');
+    timerBar.classList.remove('hidden');
+    examForm.classList.remove('hidden');
+    timerInterval = setInterval(tick, 1000);
+  });
+
+  submitBtn.addEventListener('click', function() {
+    if (timerInterval) clearInterval(timerInterval);
+    grade();
+  });
+
+  function grade() {
+    var total = 0;
+    var earned = 0;
+    var logLines = [];
+    logLines.push('=== Simulado por Tema 03 — Criptografia e HTTPS — Segurança da Informação ===');
+    logLines.push('Preenchido em: ' + new Date().toLocaleString('pt-BR'));
+    logLines.push('');
+
+    document.querySelectorAll('.question').forEach(function(q) {
+      var type = q.dataset.type;
+      var weight = parseFloat(q.dataset.weight);
+      var titulo = q.querySelector('p.font-bold').textContent.trim();
+      logLines.push('--- ' + titulo + ' ---');
+      total += weight;
+      var exp = q.querySelector('.explanation');
+
+      if (type === 'mc') {
+        var correct = q.dataset.correct;
+        var name = q.querySelector('input[type=radio]').name;
+        var selected = q.querySelector('input[name="' + name + '"]:checked');
+        var chosen = selected ? selected.value : '(em branco)';
+        var got = (selected && selected.value === correct) ? weight : 0;
+        earned += got;
+        var expText = q.querySelector('.exp-text').textContent.trim();
+        logLines.push('Sua resposta: ' + chosen + ' | Gabarito: ' + correct + ' | ' + (got === weight ? 'CORRETO' : 'ERRADO') + ' (' + got.toFixed(2) + '/' + weight.toFixed(2) + ')');
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = (got === weight ? '<b class="text-green-700">Correto.</b> ' : '<b class="text-red-700">Incorreto.</b> ') +
+            'Alternativa certa: <b>' + correct + '</b>. Pontos obtidos: ' + got.toFixed(2) + ' / ' + weight.toFixed(2) + '. ' + expText;
+        }
+      }
+
+      if (type === 'vf') {
+        var items = q.querySelectorAll('.item');
+        var perItem = weight / items.length;
+        var anyWrong = false;
+        var gotItemsCount = 0;
+        var lines = [];
+        items.forEach(function(item, idx) {
+          var correctVal = item.dataset.correct;
+          var itemName = item.querySelector('input[type=radio]').name;
+          var selected = item.querySelector('input[name="' + itemName + '"]:checked');
+          var chosen = selected ? selected.value : '(em branco)';
+          var itemExp = item.querySelector('.item-exp').textContent.trim();
+          var status;
+          if (!selected) {
+            status = 'branco';
+          } else if (selected.value === correctVal) {
+            status = 'certo';
+            gotItemsCount++;
+          } else {
+            status = 'errado';
+            anyWrong = true;
+          }
+          lines.push(String.fromCharCode(65 + idx) + ') gabarito <b>' + correctVal + '</b> — sua resposta: ' + chosen +
+            ' — <span class="' + (status === 'certo' ? 'text-green-700' : (status === 'errado' ? 'text-red-700' : 'text-neutral-500')) + '">' + status + '</span><br><span class="text-neutral-500">' + itemExp + '</span>');
+          logLines.push('Item ' + String.fromCharCode(65 + idx) + ': sua resposta = ' + chosen + ' | gabarito = ' + correctVal + ' | ' + status.toUpperCase());
+        });
+        var gotQ = anyWrong ? 0 : (gotItemsCount / items.length) * weight;
+        earned += gotQ;
+        logLines.push('Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2) + (anyWrong ? ' (ZERADA — havia afirmação errada)' : ''));
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = lines.join('<br><br>') + '<br><br><b>Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2) + '</b>' +
+            (anyWrong ? ' — <span class="text-red-700">zerada, havia pelo menos uma afirmação marcada errada</span>.' : ' (nenhuma afirmação errada; itens em branco só custaram o próprio ponto).');
+        }
+      }
+
+      logLines.push('');
+    });
+
+    resultEl.classList.remove('hidden');
+    var grade10 = (earned / total) * 10;
+    scoreLine.textContent = 'Nota final: ' + grade10.toFixed(2) + ' / 10  (' + earned.toFixed(2) + ' de ' + total.toFixed(2) + ' pontos)';
+    resultEl.scrollIntoView({ behavior: 'smooth' });
+
+    logLines.push('=== Nota final: ' + grade10.toFixed(2) + ' / 10 (' + earned.toFixed(2) + ' de ' + total.toFixed(2) + ' pontos) ===');
+    var fullLog = logLines.join('\n');
+    logText.value = fullLog;
+    logSection.classList.remove('hidden');
+    try { localStorage.setItem(STORAGE_KEY, fullLog); } catch (e) {}
+  }
+
+  document.getElementById('copy-log-btn').addEventListener('click', function() {
+    function fallbackCopy() {
+      logText.focus();
+      logText.select();
+      try {
+        document.execCommand('copy');
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      } catch (e) {
+        alert('Não consegui copiar automaticamente — o texto já está selecionado, use Cmd+C.');
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(logText.value).then(function() {
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      }).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  document.getElementById('clear-log-btn').addEventListener('click', function() {
+    if (!confirm('Isso vai limpar todas as respostas marcadas e o registro salvo. Continuar?')) return;
+    document.querySelectorAll('#exam-form input[type=radio]').forEach(function(r) { r.checked = false; });
+    document.querySelectorAll('.explanation').forEach(function(e) { e.classList.add('hidden'); e.innerHTML = ''; });
+    logText.value = '';
+    logSection.classList.add('hidden');
+    resultEl.classList.add('hidden');
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    clearInterval(timerInterval);
+    secondsLeft = 60 * 60;
+    timerEl.textContent = formatTime(secondsLeft);
+    examForm.classList.add('hidden');
+    timerBar.classList.add('hidden');
+    preExam.classList.remove('hidden');
+  });
+
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      logText.value = saved;
+      logSection.classList.remove('hidden');
+    }
+  } catch (e) {}
+})();
+</script>
+
+</body>
+</html>

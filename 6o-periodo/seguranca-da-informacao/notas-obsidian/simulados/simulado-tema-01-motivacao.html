@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado por Tema 01 — Motivação e panorama — Segurança da Informação</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'] }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  pre { white-space: pre-wrap; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3">Simulados por tema (15 questões)</p>
+  <a href="simulado-tema-01-motivacao.html" class="bg-red-800 text-white block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 01 — Motivação e panorama</a>
+  <a href="simulado-tema-02-protocolo-http.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 02 — Protocolo HTTP</a>
+  <a href="simulado-tema-03-criptografia-https.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 03 — Criptografia e HTTPS</a>
+  <a href="simulado-tema-04-gerenciamento-sessao.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 04 — Gerenciamento de sessão</a>
+  <a href="simulado-tema-05-autenticacao.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 05 — Autenticação</a>
+  <a href="simulado-tema-06-controle-acesso.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 06 — Controle de acesso</a>
+  <a href="simulado-tema-07-xss.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 07 — XSS</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mt-4 mb-2">Simulados mistos (01-07)</p>
+  <a href="simulado-treino-01-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 01</a>
+  <a href="simulado-treino-02-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 02</a>
+  <a href="simulado-treino-03-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 03</a>
+  <a href="simulado-treino-04-aulas-01-07.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 04</a>
+  <a href="simulado-treino-05-aulas-01-07.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 05</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mt-4 mb-2">Gabaritos reais</p>
+  <a href="simulado-2025-1.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2025.1</a>
+  <a href="simulado-2025-2.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2025.2</a>
+  <a href="simulado-2026-1.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2026.1</a>
+</nav>
+
+<div class="ml-52">
+<div class="max-w-3xl mx-auto px-6 py-10">
+
+  <table class="w-full border border-neutral-400 text-sm mb-6">
+    <tr class="bg-neutral-200">
+      <td class="border border-neutral-400 px-2 py-1 font-bold" colspan="2">AVALIAÇÃO — SIMULADO POR TEMA 01 — Motivação e panorama</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>DISCIPLINA:</b> Segurança da Informação</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>UNIDADE:</b> AV1 (simulado de treino, foco único no tema 01)</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>PROFESSOR(A):</b> Henrique Ferraz Arcoverde</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>INSTITUIÇÃO:</b> CESAR School — 2026.2</td>
+    </tr>
+  </table>
+
+  <div class="text-sm mb-6 space-y-1">
+    <p class="font-bold">Atenção (mergulho fundo num tema só, tamanho maior que a prova real):</p>
+    <ul class="list-disc pl-6">
+      <li>Nota máxima: <b>10,0 pontos</b> (15 questões, peso normalizado — cada questão vale o mesmo, a nota final é sempre sobre 10).</li>
+      <li>Duração: <b>1h</b> — o cronômetro abaixo começa quando você clicar em "Começar".</li>
+      <li>Questões <b>V/F</b> (5 afirmações cada): marcar <b>qualquer</b> afirmação errada <b>zera a questão inteira</b>. Deixar em branco não zera nada, só custa o ponto daquela afirmação específica.</li>
+      <li>Questões <b>objetivas</b> (múltipla escolha, 5 alternativas): só uma alternativa é correta — tudo ou nada, sem crédito parcial.</li>
+      <li>Todas as 15 perguntas cobrem apenas a nota 01 Motivação e panorama — definição de segurança, CVE/CVSS/CWE/KEV, 0-day, tríade CIA, princípios arquiteturais de defesa.</li>
+      <li>Sem consulta a material. Sem IA.</li>
+    </ul>
+  </div>
+
+  <div id="pre-exam" class="mb-8 text-center">
+    <button id="start-btn" class="bg-red-800 text-white px-6 py-2 rounded font-bold hover:bg-red-900">Começar simulado (1h)</button>
+  </div>
+
+  <div id="timer-bar" class="hidden sticky top-0 bg-neutral-50 border-b border-neutral-300 py-2 mb-6 flex justify-between items-center z-10">
+    <span class="font-mono text-lg" id="timer">60:00</span>
+    <span class="text-sm text-neutral-500">Nota atual não é exibida até você entregar</span>
+  </div>
+
+  <form id="exam-form" class="hidden space-y-10">
+
+<!-- Q01 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q1" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 01 — 01 Motivação e panorama (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q1" value="A"> A) Uma vulnerabilidade pode existir em um sistema mesmo sem que exista um exploit conhecido ou publicado para explorá-la.</label>
+        <label class="block"><input type="radio" name="q1" value="B"> B) CVE é a categoria genérica de uma falha, enquanto CWE identifica uma instância específica dela.</label>
+        <label class="block"><input type="radio" name="q1" value="C"> C) Uma pontuação CVSS alta garante que a vulnerabilidade está sendo ativamente explorada no mundo real.</label>
+        <label class="block"><input type="radio" name="q1" value="D"> D) 0-day é qualquer vulnerabilidade que já foi corrigida pelo fornecedor há mais de um dia.</label>
+        <label class="block"><input type="radio" name="q1" value="E"> E) O vetor CVSS mede exclusivamente o impacto financeiro estimado de uma vulnerabilidade.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Vulnerabilidade e exploit são conceitos distintos — uma pode existir sem o outro. CVE é a instância catalogada (B inverte com CWE, que é a categoria); CVSS mede severidade técnica, não exploração ativa no mundo real (isso é o papel do KEV).</div>
+    </div>
+
+<!-- Q01 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q2" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 02 — 01 Motivação e panorama (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) A tríade CIA representa Confidencialidade, Integridade e Disponibilidade.</p>
+        <label><input type="radio" name="q2-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q2-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">CIA é a sigla das três garantias que qualquer vulnerabilidade quebra: Confidencialidade (só quem tem autorização vê o dado), Integridade (dado não muda sem detecção) e Disponibilidade (sistema continua respondendo).</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) O princípio de privilégio mínimo recomenda conceder a cada usuário/processo apenas os acessos estritamente necessários para sua função.</p>
+        <label><input type="radio" name="q2-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q2-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É a causa raiz por trás de toda escalada de privilégio na disciplina: se cada usuário/processo só tem o acesso que precisa, um comprometimento fica contido — não vira acesso total.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) Segurança por padrão significa que sistemas devem vir configurados da forma mais permissiva possível, restringindo-se apenas após um incidente.</p>
+        <label><input type="radio" name="q2-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q2-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É o oposto: segurança por padrão significa que o estado inicial já deve ser o mais seguro possível, e só é afrouxado depois, se necessário — nunca o contrário de "restringir reagindo a incidente".</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Diminuir a superfície de ataque envolve reduzir funcionalidades, serviços e interfaces expostos que podem ser explorados.</p>
+        <label><input type="radio" name="q2-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q2-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Cada endpoint/parâmetro/funcionalidade a menos exposta é uma hipótese de vulnerabilidade a menos pra testar — por isso remover uma função de upload não usada elimina a classe de falha inteira, não só mitiga.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) O princípio de Kerckhoffs estabelece que a segurança de um sistema deve residir no segredo do algoritmo utilizado, não na chave.</p>
+        <label><input type="radio" name="q2-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q2-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É o oposto: a segurança deve residir inteiramente na chave; o algoritmo pode ser público.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+<!-- Q02 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q3" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 03 — 01 Motivação e panorama (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Um 0-day é uma vulnerabilidade para a qual não existe correção oficial disponível no momento em que é explorada ou divulgada.</p>
+        <label><input type="radio" name="q3-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Definição correta de 0-day.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) CWE (Common Weakness Enumeration) identifica uma vulnerabilidade específica em um produto, enquanto CVE representa a categoria geral do problema.</p>
+        <label><input type="radio" name="q3-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É o oposto: CVE = instância catalogada; CWE = categoria/classe do problema.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) KEV (Known Exploited Vulnerabilities) lista vulnerabilidades que comprovadamente já foram exploradas em ataques reais, sendo um sinal de prioridade mais forte que apenas a pontuação CVSS.</p>
+        <label><input type="radio" name="q3-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">CVSS mede severidade técnica; KEV confirma exploração ativa real — sinais diferentes e complementares.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) A tríade CIA e os princípios arquiteturais de segurança (privilégio mínimo, defesa em camadas etc.) são conceitos mutuamente exclusivos — usar um implica não poder usar o outro.</p>
+        <label><input type="radio" name="q3-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">São complementares, não mutuamente exclusivos — a tríade descreve garantias, os princípios descrevem como alcançá-las.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) Um bug de software só se torna uma vulnerabilidade de segurança quando existe um exploit publicamente disponível para ele.</p>
+        <label><input type="radio" name="q3-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Vulnerabilidade e exploit são conceitos distintos — uma vulnerabilidade pode existir e ser catalogada sem que exista exploit conhecido.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+<!-- Q01 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q4" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 04 — 01 Motivação e panorama (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q4" value="A"> A) Reduzir a superfície de ataque significa diminuir o número de funcionalidades, serviços e pontos de entrada expostos; defesa em profundidade é sobre usar múltiplas camadas de proteção independentes — são princípios complementares, não a mesma coisa.</label>
+        <label class="block"><input type="radio" name="q4" value="B"> B) Reduzir a superfície de ataque e defesa em profundidade são exatamente o mesmo princípio, apenas com nomes diferentes.</label>
+        <label class="block"><input type="radio" name="q4" value="C"> C) Defesa em profundidade recomenda concentrar todo o investimento de segurança em um único mecanismo muito robusto.</label>
+        <label class="block"><input type="radio" name="q4" value="D"> D) Quanto mais funcionalidades uma aplicação expõe, menor é sua superfície de ataque, pois há mais opções de mitigação disponíveis.</label>
+        <label class="block"><input type="radio" name="q4" value="E"> E) Segurança por padrão significa que o sistema deve iniciar na configuração mais permissiva possível, sendo restringido apenas depois de um incidente real.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">São princípios distintos e complementares. Defesa em profundidade é sobre múltiplas camadas independentes, não uma só (C inverte). Mais funcionalidades expostas é MAIS superfície de ataque, não menos (D inverte). Segurança por padrão é o oposto de permissivo por padrão (E inverte).</div>
+    </div>
+
+<!-- Q10 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q5" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 05 — 01 Motivação e panorama (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Nem toda vulnerabilidade catalogada possui um exploit disponível — os dois conceitos são distintos e independentes.</p>
+        <label><input type="radio" name="q5-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Vulnerabilidade e exploit são conceitos separados.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Defesa em profundidade pressupõe que nenhuma camada de proteção isolada deveria ser considerada suficiente por si só.</p>
+        <label><input type="radio" name="q5-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Defesa em camadas (defense in depth) parte de que validação de input, WAF, privilégio mínimo e logging são camadas independentes — se uma falhar, as outras ainda seguram o ataque. Nenhuma sozinha deve ser tratada como suficiente.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) Um 0-day deixa de ser considerado como tal assim que é divulgado publicamente, independentemente de existir ou não uma correção oficial disponível.</p>
+        <label><input type="radio" name="q5-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">0-day se define pela ausência de correção disponível, não pela divulgação pública em si.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) CVSS mede a severidade técnica potencial de uma vulnerabilidade; KEV confirma que ela já foi explorada ativamente em ataques reais — são sinais complementares, não substitutos um do outro.</p>
+        <label><input type="radio" name="q5-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">CVSS ≠ exploração ativa — esse é o papel do KEV.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) Um sistema que aplica múltiplas camadas de segurança independentes (defesa em profundidade) está protegido contra qualquer tipo de ataque, incluindo negação de serviço.</p>
+        <label><input type="radio" name="q5-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Nenhuma combinação de camadas garante proteção total — criptografia/defesa em camadas não impede, por exemplo, um DoS.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q06 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q6" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 06 — 01 Motivação e panorama (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q6" value="A"> A) Segundo a definição usada no curso, "software seguro" é aquele que oferece garantias racionais de que certos eventos indesejados específicos não ocorrerão — não uma promessa de ausência total de risco.</label>
+        <label class="block"><input type="radio" name="q6" value="B"> B) Um caixa eletrônico (ATM) é objetivamente mais seguro que um aplicativo de internet banking, independentemente do tipo de ameaça considerada.</label>
+        <label class="block"><input type="radio" name="q6" value="C"> C) Segurança, na definição do curso, significa a ausência completa de qualquer risco, perigo ou perda.</label>
+        <label class="block"><input type="radio" name="q6" value="D"> D) Perguntar "isso é seguro?" sem especificar contra qual ameaça já é suficiente para obter uma resposta objetiva e completa.</label>
+        <label class="block"><input type="radio" name="q6" value="E"> E) A definição de software seguro usada no curso garante proteção contra qualquer evento indesejado, não apenas contra eventos específicos previamente definidos.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Segurança é sempre relativa a uma ameaça específica (por isso ATM vs. internet banking não tem resposta certa sem qualificar contra o quê); a definição do curso promete garantia racional contra eventos específicos, nunca ausência total de risco.</div>
+    </div>
+
+    <!-- Q07 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q7" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 07 — 01 Motivação e panorama (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q7" value="A"> A) O escopo da disciplina é segurança contra omissões técnicas — falhas do próprio software — não segurança física, processual ou engenharia social isoladamente, embora esses domínios se cruzem na prática de um pentest real.</label>
+        <label class="block"><input type="radio" name="q7" value="B"> B) A disciplina trata com igual profundidade de segurança física (cadeados, câmeras) e segurança de software.</label>
+        <label class="block"><input type="radio" name="q7" value="C"> C) Falhas processuais (políticas internas de uma empresa) são o principal objeto de estudo da disciplina.</label>
+        <label class="block"><input type="radio" name="q7" value="D"> D) Engenharia social isolada, sem nenhuma falha técnica de software envolvida, é o tipo de vulnerabilidade mais estudado no curso.</label>
+        <label class="block"><input type="radio" name="q7" value="E"> E) Omissões técnicas e falhas físicas/processuais nunca se cruzam na prática de um pentest real, sendo domínios completamente isolados.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">O curso é explícito sobre tratar só omissões técnicas; física/processual/engenharia social isolada ficam fora do escopo central, mesmo se cruzando na prática real de um pentest.</div>
+    </div>
+
+    <!-- Q08 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q8" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 08 — 01 Motivação e panorama (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q8" value="A"> A) Um 0-day é, por definição, uma vulnerabilidade que o fabricante ainda não conhece no momento em que é descoberta — e, com frequência, já está sendo explorada na prática antes mesmo de o fabricante saber de sua existência.</label>
+        <label class="block"><input type="radio" name="q8" value="B"> B) Um 0-day só pode existir se o fabricante já tiver sido notificado formalmente sobre a falha.</label>
+        <label class="block"><input type="radio" name="q8" value="C"> C) A existência de um 0-day pressupõe necessariamente que nenhum exploit para ele exista ainda, nem mesmo em uso restrito.</label>
+        <label class="block"><input type="radio" name="q8" value="D"> D) Um bug deixa de ser um 0-day assim que qualquer pesquisador de segurança, fora do fabricante, toma conhecimento dele.</label>
+        <label class="block"><input type="radio" name="q8" value="E"> E) 0-day é um termo usado exclusivamente para vulnerabilidades em sistemas operacionais, nunca em aplicações web.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">A definição do curso é sobre desconhecimento do fabricante, não sobre notificação formal ou ausência de exploração; 0-day não é exclusivo de nenhuma categoria de software.</div>
+    </div>
+
+    <!-- Q09 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q9" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 09 — 01 Motivação e panorama (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q9" value="A"> A) O vetor CVSS decompõe a severidade de uma vulnerabilidade em métricas técnicas legíveis (como a via de exploração, a complexidade do ataque e o impacto em confidencialidade/integridade/disponibilidade), permitindo interpretar a gravidade sem precisar calcular a nota manualmente.</label>
+        <label class="block"><input type="radio" name="q9" value="B"> B) O vetor CVSS é uma nota única e opaca, sem nenhuma métrica ou componente detalhado por trás do número final.</label>
+        <label class="block"><input type="radio" name="q9" value="C"> C) A métrica que descreve a via de exploração, no vetor CVSS, mede exclusivamente se a vulnerabilidade afeta a disponibilidade do sistema.</label>
+        <label class="block"><input type="radio" name="q9" value="D"> D) Um CVSS alto exige, obrigatoriamente, que o atacante tenha privilégios elevados e precise de interação do usuário para ser explorado.</label>
+        <label class="block"><input type="radio" name="q9" value="E"> E) A métrica que descreve o alcance do impacto, no vetor CVSS, mede o número de servidores físicos afetados por uma vulnerabilidade específica.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">O vetor é decomposto em métricas legíveis (não é uma caixa-preta); a via de exploração mede como o ataque acontece (rede/local/etc.), não o impacto em disponibilidade; um CVSS alto pode ocorrer mesmo sem exigir privilégio ou interação nenhuma; nenhuma métrica do CVSS conta servidores físicos afetados.</div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q10" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 10 — 01 Motivação e panorama (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q10" value="A"> A) Uma entrada de CVE identifica uma vulnerabilidade específica e tipicamente indica sua severidade, a categoria da causa raiz (CWE) e o software afetado.</label>
+        <label class="block"><input type="radio" name="q10" value="B"> B) Toda vulnerabilidade catalogada como CVE recebe obrigatoriamente um nome de marketing público, independentemente de seu impacto.</label>
+        <label class="block"><input type="radio" name="q10" value="C"> C) O CWE de uma entrada CVE identifica a versão exata do software onde a falha foi corrigida.</label>
+        <label class="block"><input type="radio" name="q10" value="D"> D) A confirmação de que uma vulnerabilidade já foi explorada ativamente (presença no catálogo KEV) é um campo automático, preenchido em toda CVE no momento de sua publicação.</label>
+        <label class="block"><input type="radio" name="q10" value="E"> E) Uma entrada CVE nunca inclui informação sobre como corrigir a vulnerabilidade, apenas a descreve tecnicamente.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Nome de marketing é exceção, não regra — a maioria das entradas CVE não recebe nome de marca. CWE identifica a categoria/causa raiz da falha, não a versão corrigida. KEV não é um campo automático da CVE — é uma checagem à parte, feita contra um catálogo separado de exploração confirmada. E a maioria das entradas inclui alguma orientação de correção, então "nunca inclui" também é falso.</div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q11" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 11 — 01 Motivação e panorama (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Um IDOR que expõe a fatura de outro usuário é um exemplo de falha de confidencialidade.</p>
+        <label><input type="radio" name="q11-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q11-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Exemplo dado na nota, dado acessado por quem não tem autorização.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Um CSRF que força uma troca de e-mail sem consentimento da vítima é uma falha de integridade, não de confidencialidade.</p>
+        <label><input type="radio" name="q11-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q11-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Dado alterado sem autorização, não vazado.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) A ausência de rate limiting, permitindo esgotar recursos do sistema, é classificada exclusivamente como uma falha de confidencialidade.</p>
+        <label><input type="radio" name="q11-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q11-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É disponibilidade (sistema deixa de responder a usuário legítimo).</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Um ataque de força bruta pode ser considerado, secundariamente, um ataque de disponibilidade contra a conta específica que está sendo alvo.</p>
+        <label><input type="radio" name="q11-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q11-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Nuance explícita da nota (bloqueio da própria conta-alvo).</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) Um XSS que rouba o cookie de sessão de um usuário é um exemplo de falha de confidencialidade.</p>
+        <label><input type="radio" name="q11-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q11-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Dado de sessão exposto a quem não deveria ter acesso.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q12 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q12" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 12 — 01 Motivação e panorama (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Um SQL Injection encontrado por um pesquisador é a vulnerabilidade; o payload específico usado para extrair dados do banco é o exploit.</p>
+        <label><input type="radio" name="q12-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">A vulnerabilidade é a falha em si (o SQLi existe no código); o exploit é o meio concreto de tirar proveito dela (o payload que efetivamente extrai dados). Uma pode existir sem a outra.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Uma vulnerabilidade pode existir por anos sem que exista nenhum exploit público conhecido para ela.</p>
+        <label><input type="radio" name="q12-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Os dois conceitos são independentes.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) Um exploit só pode existir depois que o fabricante do software reconhece oficialmente a vulnerabilidade correspondente.</p>
+        <label><input type="radio" name="q12-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">0-day é justamente o caso onde o exploit (às vezes) já existe antes do fabricante saber.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Nem todo bug de software é uma vulnerabilidade de segurança — só é vulnerabilidade quando o defeito quebra uma garantia da tríade CIA.</p>
+        <label><input type="radio" name="q12-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Definição formal da cadeia bug→vulnerabilidade.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) É impossível que um exploit público esteja circulando sem que o fabricante tenha reconhecido a falha correspondente.</p>
+        <label><input type="radio" name="q12-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">O inverso também acontece, conforme a própria nota destaca.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q13 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q13" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 13 — 01 Motivação e panorama (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Remover uma funcionalidade de upload arbitrário de arquivo, quando ela não é estritamente necessária, elimina inteiramente essa classe de vulnerabilidade da aplicação.</p>
+        <label><input type="radio" name="q13-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Reduzir superfície de ataque elimina a hipótese inteira, não só mitiga.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) O princípio de "avaliar relação de confiança" assume que um sistema upstream pode estar fornecendo dados forjados ou incorretos, e não deveria ser confiado cegamente.</p>
+        <label><input type="radio" name="q13-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">O princípio assume que qualquer sistema upstream pode estar mentindo ou enviando dado forjado — por isso um dado como o header de origem de uma requisição, que qualquer cliente pode escrever, nunca deveria ser tratado como fonte de verdade sem validação.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) Um header de identificação de origem controlado pelo cliente pode ser confiado com segurança, pois é definido exclusivamente por infraestrutura legítima, nunca pelo próprio cliente final.</p>
+        <label><input type="radio" name="q13-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É forjável por qualquer cliente — exatamente o tipo de dado que o princípio de "avaliar relação de confiança" manda nunca aceitar sem validação.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) "Negar por padrão" significa que, na ausência de uma regra explícita de permissão, o acesso deveria ser negado, não permitido.</p>
+        <label><input type="radio" name="q13-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">"Negar por padrão" inverte o ônus: em vez de permitir tudo que não foi explicitamente proibido, o sistema só libera o que foi explicitamente autorizado — qualquer lacuna de regra vira bloqueio, não brecha.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) Defesa em camadas significa aplicar a mesma validação repetidamente em um único ponto do sistema, para reforçar essa camada específica.</p>
+        <label><input type="radio" name="q13-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É sobre camadas independentes (validação de entrada, controle de acesso, monitoramento, etc.), não repetição da mesma camada num único ponto.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q14 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q14" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 14 — 01 Motivação e panorama (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Path traversal e upload arbitrário de arquivo são, tipicamente, falhas relacionadas ao princípio de superfície de ataque mal controlada.</p>
+        <label><input type="radio" name="q14-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Ambos expõem funcionalidade/entrada desnecessária ao atacante (arquivo acessível fora do esperado, upload sem necessidade real) — exatamente o que o princípio de reduzir superfície de ataque recomenda eliminar.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) IDOR e escalada de privilégio são, tipicamente, falhas relacionadas ao princípio de privilégio mínimo.</p>
+        <label><input type="radio" name="q14-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Nos dois casos o problema é o usuário conseguir agir com um privilégio (acessar dado alheio, virar admin) que vai além do estritamente necessário pra sua própria função.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) Um fluxo de recuperação de senha inseguro frequentemente falha porque depende de uma única camada de proteção (o token), sem nenhuma verificação adicional — ausência de defesa em camadas.</p>
+        <label><input type="radio" name="q14-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Exemplo dado explicitamente na nota.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) Segurança por padrão e defesa em camadas são, na prática, exatamente o mesmo princípio, apenas aplicado em contextos diferentes.</p>
+        <label><input type="radio" name="q14-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">São princípios distintos (configuração inicial segura vs. múltiplas camadas independentes).</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) Uma vez que um princípio arquitetural é identificado como violado numa falha, os demais princípios deixam automaticamente de ser relevantes para aquela mesma falha.</p>
+        <label><input type="radio" name="q14-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Os princípios não são mutuamente exclusivos; uma falha pode violar mais de um simultaneamente.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q15 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q15" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 15 — 01 Motivação e panorama (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) O catálogo CVE (Common Vulnerabilities and Exposures) contém centenas de milhares de entradas catalogadas, um número que cresce continuamente.</p>
+        <label><input type="radio" name="q15-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Mais de 353 mil entradas segundo o slide 2026.2, crescendo diariamente.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) A maioria das vulnerabilidades catalogadas como CVE recebe um nome de marketing público, como ocorreu com Heartbleed ou Log4Shell.</p>
+        <label><input type="radio" name="q15-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É exceção, não regra; a maioria não recebe nome.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) O campo CWE de uma entrada CVE indica a categoria/padrão de causa raiz da falha, permitindo que times de desenvolvimento corrijam a classe inteira do problema, não só aquela instância específica.</p>
+        <label><input type="radio" name="q15-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Diferença central entre CVE (instância) e CWE (categoria).</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Uma entrada de CVE pode indicar se já existe um exploit público conhecido para aquela vulnerabilidade específica, e separadamente, se ela já foi confirmada como ativamente explorada (presença no catálogo KEV).</p>
+        <label><input type="radio" name="q15-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Dois campos distintos, ambos presentes no exemplo do slide (CVE-2023-24684).</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) O identificador CVE de uma vulnerabilidade específica é o mesmo usado para identificar a categoria geral daquele tipo de falha (isso é papel do CWE, não do CVE).</p>
+        <label><input type="radio" name="q15-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">CVE identifica a instância específica; CWE identifica a categoria — são identificadores diferentes com propósitos diferentes.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <div class="text-center pt-4">
+      <button type="button" id="submit-btn" class="bg-red-800 text-white px-8 py-3 rounded font-bold hover:bg-red-900">Entregar simulado</button>
+    </div>
+  </form>
+
+  <div id="result" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="text-2xl font-bold" id="score-line"></p>
+    <p class="text-sm text-neutral-600 mt-1">As explicações de cada questão foram reveladas acima. Releia as que você errou antes de seguir pro próximo tópico.</p>
+  </div>
+
+  <div id="log-section" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="font-bold mb-1">Registro de respostas</p>
+    <p class="text-sm text-neutral-600 mb-2">Copie esse texto e cole numa conversa comigo depois pra eu revisar onde você errou, ou salve a página (Cmd+S) pra manter isso gravado no próprio arquivo.</p>
+    <textarea id="log-text" readonly class="w-full border border-neutral-300 rounded p-2 h-72 font-mono text-xs bg-neutral-100"></textarea>
+    <div class="flex gap-3 mt-2">
+      <button type="button" id="copy-log-btn" class="bg-neutral-700 text-white px-4 py-2 rounded text-sm hover:bg-neutral-800">Copiar registro</button>
+      <button type="button" id="clear-log-btn" class="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700">Limpar respostas e recomeçar</button>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'seginfo-simulado-tema-01-log';
+  var startBtn = document.getElementById('start-btn');
+  var preExam = document.getElementById('pre-exam');
+  var timerBar = document.getElementById('timer-bar');
+  var examForm = document.getElementById('exam-form');
+  var timerEl = document.getElementById('timer');
+  var submitBtn = document.getElementById('submit-btn');
+  var resultEl = document.getElementById('result');
+  var scoreLine = document.getElementById('score-line');
+  var logSection = document.getElementById('log-section');
+  var logText = document.getElementById('log-text');
+  var timerInterval = null;
+  var secondsLeft = 60 * 60;
+
+  document.addEventListener('mousedown', function(e) {
+    if (e.target && e.target.matches && e.target.matches('input[type=radio]')) {
+      e.target._wasChecked = e.target.checked;
+    }
+  });
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.matches && e.target.matches('input[type=radio]')) {
+      if (e.target._wasChecked) {
+        e.target.checked = false;
+      }
+    }
+  });
+
+  function formatTime(s) {
+    var m = Math.floor(s / 60);
+    var sec = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function tick() {
+    secondsLeft -= 1;
+    timerEl.textContent = formatTime(Math.max(secondsLeft, 0));
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      grade();
+    }
+  }
+
+  startBtn.addEventListener('click', function() {
+    preExam.classList.add('hidden');
+    timerBar.classList.remove('hidden');
+    examForm.classList.remove('hidden');
+    timerInterval = setInterval(tick, 1000);
+  });
+
+  submitBtn.addEventListener('click', function() {
+    if (timerInterval) clearInterval(timerInterval);
+    grade();
+  });
+
+  function grade() {
+    var total = 0;
+    var earned = 0;
+    var logLines = [];
+    logLines.push('=== Simulado por Tema 01 — Motivação e panorama — Segurança da Informação ===');
+    logLines.push('Preenchido em: ' + new Date().toLocaleString('pt-BR'));
+    logLines.push('');
+
+    document.querySelectorAll('.question').forEach(function(q) {
+      var type = q.dataset.type;
+      var weight = parseFloat(q.dataset.weight);
+      var titulo = q.querySelector('p.font-bold').textContent.trim();
+      logLines.push('--- ' + titulo + ' ---');
+      total += weight;
+      var exp = q.querySelector('.explanation');
+
+      if (type === 'mc') {
+        var correct = q.dataset.correct;
+        var name = q.querySelector('input[type=radio]').name;
+        var selected = q.querySelector('input[name="' + name + '"]:checked');
+        var chosen = selected ? selected.value : '(em branco)';
+        var got = (selected && selected.value === correct) ? weight : 0;
+        earned += got;
+        var expText = q.querySelector('.exp-text').textContent.trim();
+        logLines.push('Sua resposta: ' + chosen + ' | Gabarito: ' + correct + ' | ' + (got === weight ? 'CORRETO' : 'ERRADO') + ' (' + got.toFixed(2) + '/' + weight.toFixed(2) + ')');
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = (got === weight ? '<b class="text-green-700">Correto.</b> ' : '<b class="text-red-700">Incorreto.</b> ') +
+            'Alternativa certa: <b>' + correct + '</b>. Pontos obtidos: ' + got.toFixed(2) + ' / ' + weight.toFixed(2) + '. ' + expText;
+        }
+      }
+
+      if (type === 'vf') {
+        var items = q.querySelectorAll('.item');
+        var perItem = weight / items.length;
+        var anyWrong = false;
+        var gotItemsCount = 0;
+        var lines = [];
+        items.forEach(function(item, idx) {
+          var correctVal = item.dataset.correct;
+          var itemName = item.querySelector('input[type=radio]').name;
+          var selected = item.querySelector('input[name="' + itemName + '"]:checked');
+          var chosen = selected ? selected.value : '(em branco)';
+          var itemExp = item.querySelector('.item-exp').textContent.trim();
+          var status;
+          if (!selected) {
+            status = 'branco';
+          } else if (selected.value === correctVal) {
+            status = 'certo';
+            gotItemsCount++;
+          } else {
+            status = 'errado';
+            anyWrong = true;
+          }
+          lines.push(String.fromCharCode(65 + idx) + ') gabarito <b>' + correctVal + '</b> — sua resposta: ' + chosen +
+            ' — <span class="' + (status === 'certo' ? 'text-green-700' : (status === 'errado' ? 'text-red-700' : 'text-neutral-500')) + '">' + status + '</span><br><span class="text-neutral-500">' + itemExp + '</span>');
+          logLines.push('Item ' + String.fromCharCode(65 + idx) + ': sua resposta = ' + chosen + ' | gabarito = ' + correctVal + ' | ' + status.toUpperCase());
+        });
+        var gotQ = anyWrong ? 0 : (gotItemsCount / items.length) * weight;
+        earned += gotQ;
+        logLines.push('Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2) + (anyWrong ? ' (ZERADA — havia afirmação errada)' : ''));
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = lines.join('<br><br>') + '<br><br><b>Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2) + '</b>' +
+            (anyWrong ? ' — <span class="text-red-700">zerada, havia pelo menos uma afirmação marcada errada</span>.' : ' (nenhuma afirmação errada; itens em branco só custaram o próprio ponto).');
+        }
+      }
+
+      logLines.push('');
+    });
+
+    resultEl.classList.remove('hidden');
+    var grade10 = (earned / total) * 10;
+    scoreLine.textContent = 'Nota final: ' + grade10.toFixed(2) + ' / 10  (' + earned.toFixed(2) + ' de ' + total.toFixed(2) + ' pontos)';
+    resultEl.scrollIntoView({ behavior: 'smooth' });
+
+    logLines.push('=== Nota final: ' + grade10.toFixed(2) + ' / 10 (' + earned.toFixed(2) + ' de ' + total.toFixed(2) + ' pontos) ===');
+    var fullLog = logLines.join('\n');
+    logText.value = fullLog;
+    logSection.classList.remove('hidden');
+    try { localStorage.setItem(STORAGE_KEY, fullLog); } catch (e) {}
+  }
+
+  document.getElementById('copy-log-btn').addEventListener('click', function() {
+    function fallbackCopy() {
+      logText.focus();
+      logText.select();
+      try {
+        document.execCommand('copy');
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      } catch (e) {
+        alert('Não consegui copiar automaticamente — o texto já está selecionado, use Cmd+C.');
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(logText.value).then(function() {
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      }).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  document.getElementById('clear-log-btn').addEventListener('click', function() {
+    if (!confirm('Isso vai limpar todas as respostas marcadas e o registro salvo. Continuar?')) return;
+    document.querySelectorAll('#exam-form input[type=radio]').forEach(function(r) { r.checked = false; });
+    document.querySelectorAll('.explanation').forEach(function(e) { e.classList.add('hidden'); e.innerHTML = ''; });
+    logText.value = '';
+    logSection.classList.add('hidden');
+    resultEl.classList.add('hidden');
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    clearInterval(timerInterval);
+    secondsLeft = 60 * 60;
+    timerEl.textContent = formatTime(secondsLeft);
+    examForm.classList.add('hidden');
+    timerBar.classList.add('hidden');
+    preExam.classList.remove('hidden');
+  });
+
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      logText.value = saved;
+      logSection.classList.remove('hidden');
+    }
+  } catch (e) {}
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,571 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  GEOMETRIA, FONTES E IDIOMA
+% ============================================================
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{csquotes}
+
+% ============================================================
+%  CORES
+% ============================================================
+\usepackage{xcolor}
+\definecolor{inkblue}{HTML}{1B2A4A}
+\definecolor{accentgreen}{HTML}{2E7D32}
+\definecolor{accentred}{HTML}{C62828}
+\definecolor{accentgold}{HTML}{B8860B}
+\definecolor{softgray}{HTML}{F5F5F5}
+
+% ============================================================
+%  CAIXAS DE DESTAQUE
+% ============================================================
+\usepackage[most]{tcolorbox}
+
+\newtcolorbox{socratica}{%
+  colback=inkblue!5, colframe=inkblue, arc=2pt, boxrule=0.6pt,
+  title={\faQuestionCircle\ Pare e pense antes de continuar},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=inkblue,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{dica}{%
+  colback=accentgreen!5, colframe=accentgreen, arc=2pt, boxrule=0.6pt,
+  title={\faLightbulb\ Já vi isso no meu pentest},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgreen,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{pegadinha}{%
+  colback=accentred!5, colframe=accentred, arc=2pt, boxrule=0.6pt,
+  title={\faBug\ Pegadinha de prova},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentred,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{moral}{%
+  colback=accentgold!8, colframe=accentgold, arc=2pt, boxrule=0.6pt,
+  title={\faFlagCheckered\ Moral da história},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{citacao}{%
+  colback=softgray, colframe=inkblue!40, arc=2pt, boxrule=0.4pt,
+  fontupper=\itshape, left=8pt, right=8pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{metodologia}{%
+  colback=accentgold!6, colframe=accentgold!70!black, arc=2pt, boxrule=0.5pt,
+  title={\faInfoCircle\ Nota de metodologia},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold!70!black,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{provareal}{%
+  colback=inkblue!4, colframe=accentgold!85!black, arc=2pt, boxrule=0.7pt,
+  title={\faGraduationCap\ Isso já caiu numa prova real},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold!85!black,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+\newcommand{\legenda}[1]{\begin{center}\footnotesize\itshape\color{gray!60!black} #1\end{center}}
+
+% ============================================================
+%  DIAGRAMAS
+% ============================================================
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit, backgrounds, matrix}
+
+% ============================================================
+%  TABELAS E LISTAS
+% ============================================================
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{multicol}
+
+% ============================================================
+%  TÍTULOS, CABEÇALHO/RODAPÉ
+% ============================================================
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+\titleformat{\section}{\Large\bfseries\color{inkblue}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries\color{inkblue!80!black}}{\thesubsection.}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Segurança da Informação --- AV1}
+\fancyhead[R]{\small\itshape Criptografia e HTTPS}
+\fancyfoot[C]{\small \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ============================================================
+%  ÍCONES
+% ============================================================
+\usepackage{fontawesome5}
+
+% ============================================================
+%  LINKS
+% ============================================================
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=inkblue, urlcolor=accentgold!70!black, citecolor=accentgreen}
+\usepackage{bookmark}
+
+\begin{document}
+
+% ============================================================
+%  CAPA
+% ============================================================
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Huge\bfseries\color{inkblue} Criptografia e HTTPS}\\[0.6em]
+{\Large\color{gray!40!black} Simétrica, assimétrica, TLS e HSTS --- a jornada completa}\\[2cm]
+{\large Segurança da Informação --- AV1, Aulas 3--7}\\[0.3em]
+{\large Notas de estudo baseadas nas aulas do prof. Henrique Ferraz Arcoverde}\\[0.3em]
+{\large CESAR School --- Bacharelado em Ciência da Computação --- 2026.2}
+\vfill
+{\small Compilado em \today}
+\end{titlepage}
+
+\begin{metodologia}
+Diferente das duas notas anteriores, \textbf{esta aula tem transcrição de aula ao vivo} (25/08). Sempre que possível, as analogias e observações abaixo são as palavras do próprio professor, não uma reconstrução a partir de slide. Ele mesmo abre esta aula falando sobre o processo de estudo: \enquote{faz parte do estudo a gente passar por um momento que dói, machuca, é cansativo -- mas se não passar por isso você não aprende}. E sobre profundidade: na era de LLMs, \enquote{pouco importa você saber certas coisas de trivia} -- o que importa é o encadeamento do raciocínio. É por isso que ele deliberadamente não detalha o funcionamento interno do AES: \enquote{para entender o HTTPS eu posso abstrair: eu cifro}. Esta nota segue o mesmo julgamento de valor para o RSA ($N=187$): o exemplo completo existe na transcrição bruta, mas não é reproduzido aqui, porque nenhuma prova objetiva ou V/F desta disciplina jamais pediu uma conta -- confirmado por três provas reais de anos diferentes, citadas ao longo desta nota. Já o exemplo numérico do Diffie-Hellman ($p=17$) aparece de forma compacta na Seção~\ref{sec:dh} -- não porque caia em prova assim, mas porque é exatamente o exemplo do vídeo que o próprio professor exibiu em aula ao vivo para introduzir o tópico, e a correlação direta cor$\leftrightarrow$número ajuda a fixar por que a comutatividade da exponenciação modular é o coração do truque.
+\end{metodologia}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{O que criptografia promete entregar}
+% ============================================================
+
+Depois de XSS e SQLi você já sabe reconhecer uma falha de \emph{lógica de aplicação}: alguém validou mal uma entrada, confiou no cliente, esqueceu de escapar uma string. HTTPS é de uma natureza diferente. A segurança aqui não vem de validar nada -- vem de matemática que torna certos problemas computacionalmente inviáveis de resolver sem uma informação secreta.
+
+Criptografia (do grego ``escrita escondida'') é a parte da criptologia que constrói técnicas de comunicação segura na presença de um adversário. Ela promete quatro garantias distintas, e a prova gosta de testar se você separa bem as quatro:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Confidencialidade} -- só o destinatário entende o conteúdo.
+  \item \textbf{Integridade} -- qualquer modificação no meio do caminho é detectável.
+  \item \textbf{Não-repúdio} -- quem enviou não pode depois negar que enviou.
+  \item \textbf{Autenticação} -- emissor e/ou receptor conseguem checar a identidade um do outro.
+\end{itemize}
+
+Guarde essa lista -- a assinatura digital, mais adiante nesta nota, entrega três das quatro de uma vez (integridade, autenticação, não-repúdio), mas \textbf{não} entrega confidencialidade por si só.
+
+Vale também separar três palavras que se parecem mas não são sinônimos: \textbf{criptologia} é o campo inteiro; \textbf{criptografia} é o lado de construir esquemas de cifragem; \textbf{criptoanálise} é o lado de quebrá-los. É um jogo de gato e rato histórico -- cada cifra ``morre'' para uma técnica de criptoanálise específica, e a criptografia responde com a próxima geração.
+
+\begin{provareal}
+\emph{``O uso exclusivo de criptografia garante a segurança completa de um sistema, dispensando outras camadas de proteção.''} -- \textbf{Falso} (simulado 2025.2). Criptografia protege confidencialidade, mas não impede, por exemplo, um ataque de negação de serviço. É o mesmo princípio de defesa em camadas da Aula 1 -- nenhum controle isolado é suficiente.
+\end{provareal}
+
+% ============================================================
+\section{Criptografia simétrica: a mesma chave cifra e decifra}
+% ============================================================
+
+A forma mais antiga de criptografia -- e a única que existiu até a década de 1970 -- usa uma única chave secreta tanto para cifrar quanto para decifrar.
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=1.1cm and 1.5cm,
+  every node/.style={font=\small, align=center},
+  box/.style={draw, rounded corners, minimum height=1cm, minimum width=2.2cm, fill=inkblue!6, draw=inkblue},
+  keybox/.style={draw, circle, minimum size=0.9cm, fill=accentgold!16, draw=accentgold}
+]
+\node[box] (pt1) {Texto\\plano};
+\node[box, right=of pt1] (enc) {Algoritmo de\\cifragem};
+\node[box, right=of enc] (ct) {Texto\\cifrado};
+\node[box, right=of ct] (dec) {Algoritmo de\\decifragem};
+\node[box, right=of dec] (pt2) {Texto\\plano};
+\node[keybox, above=0.5cm of enc] (k1) {\faKey};
+\node[keybox, above=0.5cm of dec] (k2) {\faKey};
+\draw[-{Latex}] (pt1) -- (enc);
+\draw[-{Latex}] (enc) -- (ct);
+\draw[-{Latex}] (ct) -- (dec);
+\draw[-{Latex}] (dec) -- (pt2);
+\draw[-{Latex}, dashed, accentgold] (k1) -- (enc);
+\draw[-{Latex}, dashed, accentgold] (k2) -- (dec);
+\end{tikzpicture}
+\end{center}
+\legenda{As cinco peças do modelo, válidas de qualquer cifra simétrica, da mais rudimentar ao AES -- a mesma chave secreta (\faKey) aparece nas duas pontas.}
+
+\begin{provareal}
+Testado de forma quase idêntica em \textbf{três provas de anos diferentes} (2025.1, 2025.2 e 2026.1): \emph{``Em esquemas de criptografia simétrica, a mesma chave é utilizada tanto para cifrar quanto para decifrar mensagens.''} -- \textbf{Verdadeiro} nas três. É a definição mais básica e mais recorrente de toda a disciplina -- praticamente garantido de aparecer.
+\end{provareal}
+
+\subsection{Cifra de César: simples e quebrável por dois motivos diferentes}
+
+O exemplo mais simples possível é a cifra de César: cada letra desloca-se um número fixo de posições. É quebrável por duas rotas independentes, e a prova gosta de testar se você não as confunde:
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Força bruta trivial} -- só 26 deslocamentos possíveis, testar todos leva milissegundos.
+  \item \textbf{Análise de frequência} -- mesmo generalizando para uma substituição arbitrária das 26 letras (espaço de chaves astronômico, força bruta inviável), a cifra continua quebrada porque preserva a distribuição estatística das letras do idioma. Técnica documentada por Al-Kindi no século IX.
+\end{enumerate}
+
+\begin{moral}
+Tamanho do espaço de chaves e resistência à criptoanálise são propriedades \textbf{independentes}. Uma cifra pode ter um número gigantesco de chaves possíveis e ainda assim vazar estrutura do texto plano.
+\end{moral}
+
+\begin{citacao}
+``O método de cifragem não precisa ser secreto, e deve poder cair em mãos do inimigo sem inconveniente.'' -- Princípio de Kerckhoffs (1883)
+\end{citacao}
+
+\begin{pegadinha}
+Achar que ``se o atacante não sabe que uso cifra de César, ele não consegue quebrar'' é falso. Kerckhoffs assume o pior caso -- atacante conhecendo o algoritmo por completo -- e mesmo assim César cai em milissegundos. Ocultar o algoritmo no máximo atrasa um atacante casual; a segurança tem que residir inteiramente na chave.
+\end{pegadinha}
+
+\subsection{Fluxo, bloco e hash}
+
+\begin{tcbitemize}[raster columns=3, raster equal height, raster row skip=6pt, raster column skip=6pt,
+  colback=inkblue!4, colframe=inkblue, arc=2pt, boxrule=0.5pt, size=fbox, fonttitle=\bfseries\small]
+
+\tcbitem[title={Cifras de fluxo}]
+RC4, ChaCha20. Processam bit a bit contra um fluxo pseudoaleatório do mesmo tamanho, via XOR. Rápidas, mas reusar o mesmo \emph{keystream} com a mesma chave é catastrófico.
+
+\tcbitem[title={Cifras de bloco}]
+AES, DES. Dividem a mensagem em blocos fixos. ECB é quebrado (padrão visível -- nunca use); CBC encadeia blocos com um vetor de inicialização imprevisível.
+
+\tcbitem[title={Funções de hash}]
+Sem chave alguma. Mão única + livre de colisão. Não existe ``decifrar um hash'' -- é unidirecional por definição, nunca comparável a cifragem.
+
+\end{tcbitemize}
+
+\begin{provareal}
+\emph{``Em cifras de fluxo, os dados são divididos em blocos de tamanho fixo antes de serem cifrados.''} -- \textbf{Falso} (simulado 2025.2). Isso descreve cifra de \textbf{bloco}. Cifra de fluxo processa bit a bit ou byte a byte, sem dividir em blocos fixos.
+\end{provareal}
+
+\begin{provareal}
+\emph{``Para que seja considerado seguro, o modo de operação ECB deve ser utilizado sempre através de um CSPRNG (Cryptographically-Secure Pseudo-Random Number Generator).''} -- \textbf{Falso} (simulado 2025.1). ECB é inseguro por design (blocos iguais geram texto cifrado igual) -- nenhum CSPRNG conserta esse problema estrutural. A recomendação correta é nunca usar ECB.
+\end{provareal}
+
+As aplicações mais citadas de funções de hash: \textbf{autenticação de mensagens} (checar integridade), \textbf{assinaturas digitais}, \textbf{derivação de chaves} (alimenta a chave de sessão no handshake TLS) e \textbf{armazenamento de senhas} (guardar o resumo, nunca a senha em si).
+
+\begin{provareal}
+\emph{``Um algoritmo de hash é tal que 2 propriedades precisam ser satisfeitas: a função deve ser `one-way' e `collision free'.''} -- \textbf{Verdadeiro} (simulado 2025.1).
+\end{provareal}
+
+\begin{provareal}
+\emph{``Funções de hash são reversíveis: a partir do hash é possível recuperar a mensagem original.''} -- \textbf{Falso} (simulado 2025.2). Hash é via única por definição -- nunca se ``desfaz'', só se compara.
+\end{provareal}
+
+\subsection{Nonce: por que a mesma mensagem nunca deveria virar o mesmo texto cifrado duas vezes}
+
+\textbf{Nonce} é abreviação de \emph{number used once} -- um valor usado só uma vez por chave. É a peça que falta na explicação do ECB, lá atrás: o motivo de blocos de texto plano idênticos gerarem blocos cifrados idênticos em ECB é justamente a \textbf{ausência} de um nonce/vetor de inicialização entrando na conta. Em CBC, cifras de fluxo, e em modos autenticados como AES-GCM (o que o TLS moderno usa), um nonce (ou IV -- \emph{initialization vector}, o nome específico usado em modos de bloco como CBC) é combinado com a chave a cada operação, garantindo que cifrar a mesma mensagem duas vezes, com a mesma chave, produza saídas diferentes.
+
+Duas propriedades que a prova gosta de testar por confusão com ``segredo'':
+
+\begin{itemize}[leftmargin=1.4em]
+  \item Um nonce/IV \textbf{não precisa ser secreto} -- é comum ele viajar em claro, junto com o texto cifrado, porque quem decifra precisa dele para refazer a operação.
+  \item Um nonce/IV precisa ser \textbf{único} (nunca repetir com a mesma chave) e, em vários esquemas, \textbf{imprevisível}. Reusar o mesmo nonce com a mesma chave é exatamente o tipo de falha catastrófica já citada para cifras de fluxo (reusar o \emph{keystream}) -- e é o motivo de CBC exigir um vetor de inicialização imprevisível a cada cifragem, não fixo.
+\end{itemize}
+
+\begin{citacao}
+Um colega perguntou em aula se o \emph{nonce} compõe a chave ou a senha. O professor respondeu que o nome exato do parâmetro em cada algoritmo é irrelevante -- o que importa é que ele garante que, para duas mensagens iguais com chaves iguais, a saída seja diferente. Isso é o que importa entender estruturalmente; a minúcia de como cada algoritmo implementa isso (o IV do AES vs. o nonce do ChaCha20, por exemplo) é curiosidade pessoal, não matéria de prova.
+\end{citacao}
+
+% ============================================================
+\section{O problema que a simétrica sozinha nunca resolveu}
+% ============================================================
+
+\begin{socratica}
+Duas partes que nunca se encontraram fisicamente precisam se comunicar com segurança usando uma cifra simétrica. Elas precisam, antes de mais nada, combinar a mesma chave secreta. Como fazer isso por um canal que um espião está ouvindo, sem que o espião também descubra a chave?
+\end{socratica}
+
+A formulação certa da pergunta importa, porque a errada não tem solução: não é ``como \emph{transmitir} um segredo por um canal inseguro'' -- se alguém fala um segredo em voz alta numa sala cheia, todo mundo escuta e ele deixa de ser segredo, ponto final. A pergunta certa, nas palavras do professor, é como duas partes podem \textbf{combinar} um segredo, com um espião ouvindo toda a conversa, de forma que só as duas cheguem ao mesmo valor final.
+
+\begin{moral}
+Até os anos 1970, isso era considerado impossível por boa parte da comunidade -- havia até tentativas de prova formal de que o problema era insolúvel. Nada que a criptografia simétrica oferece ajuda aqui: nenhuma técnica de cifragem diz como duas partes combinam uma chave sem já terem uma chave.
+\end{moral}
+
+\begin{provareal}
+\emph{``Uma das principais vantagens da criptografia assimétrica é prover uma solução viável para o problema de distribuição de chaves.''} -- \textbf{Verdadeiro} (simulado 2026.1). É a motivação histórica central de tudo que vem a seguir nesta nota.
+\end{provareal}
+
+Duas linhas de pesquisa resolveram isso, de forma independente, em meados dos anos 1970: Ralph Merkle, sozinho, com a ideia dos \emph{Merkle Puzzles} (rejeitada para publicação em 1974 por falta de rigor formal, embora a intuição estivesse correta), e Whitfield Diffie com Martin Hellman, publicando \emph{New Directions in Cryptography} em 1976 -- o paper fundador da criptografia de chave pública como campo formal. Hellman, que viria a ser orientador de doutorado de Merkle, defendeu publicamente por anos que a contribuição deveria ser creditada como ``Diffie-Hellman-Merkle''. Em 2015, Diffie e Hellman receberam o A.M. Turing Award por essa contribuição; Merkle foi reconhecido informalmente pelos próprios premiados, sem prêmio formal equivalente.
+
+% ============================================================
+\section{Diffie-Hellman: combinando um segredo em público}
+\label{sec:dh}
+% ============================================================
+
+A intuição inteira cabe numa analogia de mistura de tintas -- e ela é puramente conceitual, não precisa de número nenhum para funcionar.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\footnotesize, align=center}]
+\matrix (m) [matrix of nodes,
+  nodes={draw, circle, minimum size=1.05cm, font=\scriptsize, align=center},
+  column sep=1.7cm, row sep=1.1cm] {
+  |[fill=accentred!45]| Segredo\\Alice & |[fill=accentgold!55]| Cor base\\(pública) & |[fill=inkblue!35]| Segredo\\Bob \\
+  |[fill=orange!65]| Mistura A & & |[fill=green!45]| Mistura B \\
+  |[fill=brown!45]| Final\\Alice & \Large$=$ & |[fill=brown!45]| Final\\Bob \\
+};
+\draw[-{Latex}] (m-1-1) -- (m-2-1);
+\draw[-{Latex}] (m-1-2) -- (m-2-1);
+\draw[-{Latex}] (m-1-2) -- (m-2-3);
+\draw[-{Latex}] (m-1-3) -- (m-2-3);
+\draw[-{Latex}, thick, accentred] (m-2-1) to[bend right=12] node[midway, above, sloped, font=\tiny]{envia p/ Bob} (m-3-3);
+\draw[-{Latex}, thick, inkblue] (m-2-3) to[bend left=12] node[midway, above, sloped, font=\tiny]{envia p/ Alice} (m-3-1);
+\draw[-{Latex}, dashed] (m-1-1) to[bend left=25] (m-3-1);
+\draw[-{Latex}, dashed] (m-1-3) to[bend right=25] (m-3-3);
+\end{tikzpicture}
+\end{center}
+\legenda{Passo a passo: (1) cor base pública, visível ao espião; (2) cada um escolhe uma cor secreta; (3) cada um mistura sua cor com a base e \emph{envia a mistura}, nunca a cor pura; (4) cada um pega a mistura recebida e adiciona sua própria cor secreta de novo; (5) os dois chegam à mesma cor final, porque misturar é comutativo. O espião só viu as misturas trafegando -- nunca as cores privadas isoladas.}
+
+Traduzido para números: ``misturar'' vira exponenciação modular com um número primo grande -- fácil de calcular num sentido. ``Desmisturar'' vira descobrir o expoente original a partir do resultado -- isso é o \textbf{problema do logaritmo discreto}, caríssimo computacionalmente para números grandes, e é a base de segurança do DH. É um problema matemático \emph{diferente} do que sustenta o RSA (fatoração de primos, próxima seção) -- os dois não são intercambiáveis numa prova.
+
+\begin{citacao}
+O vídeo que o professor efetivamente exibiu em aula ao vivo para introduzir este tópico é uma animação clássica (canal \emph{Art of the Problem}) que conta exatamente essa história -- primeiro com tintas, depois traduzindo passo a passo para números. Se a analogia de cores acima ainda não ``clicou'' de primeira, vale assistir de novo: é a mesma coisa, só que animada.
+\end{citacao}
+
+Vale a pena percorrer os números uma única vez, devagar, porque é a forma mais rápida de internalizar por que a mistura é comutativa também em aritmética modular. Estes são os mesmos números do exemplo que o professor deu ao vivo:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+& \textbf{Analogia de cores} & \textbf{Tradução em números} \\
+\midrule
+Parâmetro público & Amarelo (cor base) & $p = 17$ (primo), $g = 3$ (gerador/raiz primitiva) \\
+Segredo de Alice & Vermelho & $a = 15$ \\
+Mistura pública de Alice & Amarelo + vermelho, enviada a Bob & $A = 3^{15} \bmod 17 = 6$ \\
+Segredo de Bob & Azul & $b = 13$ \\
+Mistura pública de Bob & Amarelo + azul, enviada a Alice & $B = 3^{13} \bmod 17 = 12$ \\
+Alice recebe a mistura de Bob e soma seu segredo & Amarelo+azul+vermelho & $B^{a} \bmod 17 = 12^{15} \bmod 17 = 10$ \\
+Bob recebe a mistura de Alice e soma seu segredo & Amarelo+vermelho+azul & $A^{b} \bmod 17 = 6^{13} \bmod 17 = 10$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\legenda{As duas últimas linhas chegam ao mesmo $10$ por caminhos diferentes -- exatamente como misturar amarelo+vermelho+azul dá a mesma cor final não importa qual segredo privado foi ``adicionado por último''. Isso é a comutatividade da multiplicação no expoente: $B^a \bmod p = g^{ba} \bmod p = g^{ab} \bmod p = A^b \bmod p$. Eve, vendo só $p$, $g$, $A$ e $B$ trafegando, precisaria resolver o logaritmo discreto para achar $a$ ou $b$ -- inviável para primos de centenas de dígitos.}
+
+\begin{moral}
+Nenhuma prova desta disciplina jamais pediu para refazer essa conta -- mas ver os números uma vez, lado a lado com a cor correspondente, é o que transforma ``comutatividade'' de palavra abstrata em algo concreto: os dois lados chegam ao mesmo lugar porque a ordem de aplicar os expoentes (ou de adicionar as cores) não muda o resultado final.
+\end{moral}
+
+\begin{pegadinha}
+Citada explicitamente em aula como a pegadinha central deste tópico: \emph{``O DH é utilizado para cifrar dados usando criptografia assimétrica.''} \textbf{Falso.} DH não cifra dado nenhum -- ele só permite que duas partes combinem um segredo compartilhado sobre um canal inseguro. Quem cifra/decifra dados de fato é outro algoritmo (RSA, a seguir). O próprio professor deu o truque para não confundir os dois na prova: ao pensar em DH puro, evite o vocabulário ``chave pública/privada'' -- isso pertence ao modelo de cifragem assimétrica. Pense em ``número privado'' e ``valor público calculado''.
+\end{pegadinha}
+
+\begin{provareal}
+\emph{``O protocolo Diffie--Hellman permite que duas partes estabeleçam uma chave secreta comum sem que ela seja transmitida pela rede.''} -- \textbf{Verdadeiro} (simulado 2025.2). Note a formulação cuidadosa: ``estabeleçam uma chave secreta comum'', não ``cifrem dados'' -- é exatamente a distinção da pegadinha acima, só que testada pela afirmação verdadeira em vez da falsa.
+\end{provareal}
+
+% ============================================================
+\section{RSA: agora sim, cifrando dados de verdade}
+% ============================================================
+
+DH resolveu o problema de combinar um segredo -- mas continua sem existir, até aqui, um algoritmo que efetivamente cifre e decifre uma mensagem usando duas chaves diferentes. É esse o papel do RSA (Rivest, Shamir, Adleman, 1977), o primeiro algoritmo assimétrico capaz de fazer exatamente isso -- e que também rendeu aos seus três criadores um Turing Award.
+
+Cada parte gera duas chaves matematicamente relacionadas: uma pública, distribuída livremente, e uma privada, que nunca sai da posse do dono.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small, align=center}, node distance=1.6cm]
+\node[draw, rounded corners, fill=accentgreen!10, draw=accentgreen, minimum width=3.6cm, minimum height=1.1cm] (pub) {\faLockOpen\ Chave pública de Alice\\(distribuída livremente)};
+\node[draw, rounded corners, fill=accentred!10, draw=accentred, minimum width=3.6cm, minimum height=1.1cm, below=1.8cm of pub] (priv) {\faLock\ Chave privada de Alice\\(nunca sai da posse dela)};
+\node[left=2.6cm of pub, font=\small] (bob) {Bob};
+\node[right=2.6cm of pub, align=center] (msg) {Mensagem\\cifrada};
+\draw[-{Latex}, thick] (bob) -- node[above, sloped, font=\tiny]{cifra com a pública} (pub);
+\draw[-{Latex}, thick] (pub) -- (msg);
+\draw[-{Latex}, thick, accentgreen] (priv) -- node[below, sloped, font=\tiny]{só esta chave decifra} (msg);
+\end{tikzpicture}
+\end{center}
+\legenda{A analogia do próprio professor: pense na chave pública como um cadeado já aberto que você distribui em cem cópias idênticas -- todas destrancáveis só pela chave que você guarda. Bob escreve o bilhete, fecha a caixa com um cadeado aberto de Alice. A partir desse instante, \textbf{nem quem fechou a caixa consegue reabri-la}.}
+
+\begin{citacao}
+Ponto de confusão comum, citado pelo próprio professor: ``mas ele sabe a mensagem, ele acabou de escrever ela!'' -- sim, Bob sabe o conteúdo porque a escreveu. Mas o \emph{resultado} da operação de cifragem não pode mais ser decifrado por ele -- só por quem tem a chave privada correspondente à chave pública usada para cifrar.
+\end{citacao}
+
+\begin{pegadinha}
+Erro clássico de aluno, citado pelo professor como recorrente inclusive em turmas anteriores: achar que se cifra com a chave privada do \emph{remetente}. Errado -- a conta é sempre em função do \textbf{destinatário}: cifra-se com a chave pública do destinatário, decifra-se com a chave privada do destinatário. A chave do remetente nunca entra na equação de cifragem (ela aparece em outro contexto: assinatura digital, a seguir).
+\end{pegadinha}
+
+\begin{provareal}
+Este é, palavra por palavra, o mesmo erro conceitual virando questão de prova: \emph{``Dado um sistema criptográfico assimétrico, Alice deseja enviar uma mensagem cifrada para Bob. Para tal, ela cifra a mensagem utilizando a chave pública de Bob. A partir deste momento apenas Alice e Bob são capazes de decifrar a mensagem.''} -- \textbf{Falso} (simulado 2025.1). Depois de cifrar com a chave pública de Bob, nem a própria Alice consegue mais decifrar -- só quem tem a chave \textbf{privada} de Bob (só Bob).
+\end{provareal}
+
+\begin{provareal}
+E o espelho exato do mesmo conceito, testado ao contrário: \emph{``Em um sistema de criptografia assimétrica, a chave pública deve permanecer secreta para garantir a segurança.''} -- \textbf{Falso} (simulado 2026.1). É o oposto: a chave pública é livremente distribuída; é a chave \textbf{privada} que precisa permanecer secreta.
+\end{provareal}
+
+O RSA usa como problema difícil a \textbf{fatoração de inteiros grandes} -- dado um número enorme que é produto de dois primos, é inviável recuperar os dois primos originais sem já conhecê-los.
+
+\begin{citacao}
+Sobre a regra de nunca reusar o mesmo primo duas vezes na geração das chaves, o professor foi taxativo, com humor: \enquote{se você não lembrar isso eu vou ficar puto.} Reusar o mesmo primo colapsa toda a segurança do esquema.
+\end{citacao}
+
+\begin{provareal}
+\emph{``O algoritmo RSA baseia sua segurança na dificuldade de fatorar números primos grandes.''} -- \textbf{Verdadeiro} (simulado 2025.2). Não confundir com o logaritmo discreto do DH -- são dois problemas matemáticos diferentes, cada um sustentando um algoritmo diferente.
+\end{provareal}
+
+Duas regras práticas que a prova gosta de cobrar sem exigir conta: os dois primos escolhidos precisam ser \textbf{diferentes entre si}, e o ``tamanho'' do RSA (RSA-2048, RSA-4096) se refere aos bits necessários para representar o módulo público, não ao tamanho da mensagem cifrada.
+
+\begin{citacao}
+O próprio professor reconheceu que essa mecânica -- cifrar com um expoente e decifrar com outro completamente diferente -- \enquote{pode parecer mágica} à primeira vista. Ele comparou essa estranheza inicial à de entender inverso multiplicativo pela primeira vez, como quando ainda não se sabia o que ``multiplicação'' significava: uma vez entendido o conceito matemático subjacente, a simetria da operação faz sentido. Não é mágica.
+\end{citacao}
+
+\subsection{De cifragem a assinatura: um giro de 180°}
+
+Sobra uma pergunta: como Bob sabe que a chave para a qual ele está cifrando de fato pertence à Alice? Isso só será resolvido de verdade com certificados (seção de TLS). Antes disso, um passo intermediário: o que acontece se alguém cifra uma mensagem com a \emph{própria} chave privada, em vez da chave pública do destinatário?
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small, align=center}]
+\node[draw, rounded corners, fill=accentred!8, draw=accentred, minimum width=3.7cm, minimum height=1.1cm] (priv) {\faLock\ Hash cifrado com a\\chave PRIVADA do emissor};
+\node[right=2.4cm of priv, draw, rounded corners, fill=accentgreen!8, draw=accentgreen, minimum width=3.7cm, minimum height=1.1cm] (pub) {\faLockOpen\ Qualquer um verifica com a\\chave PÚBLICA do emissor};
+\draw[-{Latex}, thick] (priv) -- node[above]{assinatura} (pub);
+\end{tikzpicture}
+\end{center}
+
+Qualquer um com a chave pública correspondente consegue ``decifrar'' -- então isso não dá confidencialidade nenhuma. Mas dá outra coisa: \textbf{prova de autoria}, porque só quem possui aquela chave privada poderia ter produzido aquele resultado. Na prática, assina-se o \emph{hash} da mensagem (caro cifrar a mensagem inteira), não a mensagem em si.
+
+% ============================================================
+\section{Simétrica e assimétrica: complementares, não opostas}
+% ============================================================
+
+\begin{socratica}
+Se a criptografia assimétrica resolve mais problemas que a simétrica (distribuição de chave \emph{e} cifragem), por que não usar só ela para tudo?
+\end{socratica}
+
+Não é questão de poder, é questão de custo. AES opera sobre blocos de 128 bits com operações de bit nativas do processador -- cifra a velocidades de gigabytes por segundo em hardware comum. RSA exige elevar um número de centenas de dígitos a um expoente também gigante, módulo outro número gigante -- ordens de magnitude mais caro.
+
+\begin{provareal}
+\emph{``Algoritmos de criptografia assimétrica normalmente apresentam melhor desempenho que algoritmos simétricos para grandes volumes de dados.''} -- \textbf{Falso} (simulado 2026.1). É o oposto: assimétrica é ordens de magnitude mais lenta -- exponenciação modular contra operações de bits.
+\end{provareal}
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small, align=center}, node distance=1.4cm]
+\node[draw, rounded corners, fill=accentgold!10, draw=accentgold, minimum width=3.4cm, minimum height=1.1cm] (assim) {Handshake assimétrico\\(caro, uma única vez)};
+\node[draw, rounded corners, fill=inkblue!8, draw=inkblue, right=2.2cm of assim, minimum width=3.4cm, minimum height=1.1cm] (chave) {Chave de sessão\\simétrica derivada};
+\node[draw, rounded corners, fill=accentgreen!10, draw=accentgreen, right=2.2cm of chave, minimum width=3.6cm, minimum height=1.1cm] (dados) {\faLock\ Dados de aplicação cifrados\\(rápido, repetido milhares de vezes)};
+\draw[-{Latex}, thick] (assim) -- (chave);
+\draw[-{Latex}, thick] (chave) -- (dados);
+\end{tikzpicture}
+\end{center}
+\legenda{O criptossistema híbrido: uma fase assimétrica paga o custo alto uma única vez, no início da conexão; a partir daí, todo o volume real de dados é cifrado com a chave simétrica derivada.}
+
+\begin{pegadinha}
+Este é, disparado, o mal-entendido mais recorrente de toda a disciplina -- testado em \textbf{pelo menos três provas de anos diferentes}, quase sempre com a mesma armadilha: descrever HTTPS como ``um sistema assimétrico''.
+\begin{itemize}[leftmargin=1.2em]
+  \item 2025.1: \emph{``O HTTPS é um sistema criptográfico assimétrico, uma vez que as requisições HTTP enviadas são cifradas através de um algoritmo assimétrico como RSA.''} -- \textbf{Falso}.
+  \item 2025.2: pergunta de múltipla escolha pedia a alternativa correta descrevendo HTTPS como provendo autenticação do servidor (certificado) \emph{e} confidencialidade via canal cifrado -- as alternativas erradas reduziam HTTPS a só um dos dois mecanismos.
+  \item 2026.1: \emph{``Durante o handshake do TLS moderno, é comum utilizar criptografia assimétrica apenas para autenticação e/ou troca de chaves, não para cifrar todo o tráfego da sessão.''} -- \textbf{Verdadeiro}.
+\end{itemize}
+Se você lembrar só uma frase desta nota inteira, que seja esta: \textbf{HTTPS é híbrido} -- assimétrica só no handshake/troca de chave, o tráfego real é cifrado com criptografia simétrica, muito mais rápida.
+\end{pegadinha}
+
+\begin{provareal}
+\emph{``É comum que esquemas criptográficos (como HTTPS) utilizem criptografia assimétrica para o estabelecimento da chave de criptografia simétrica para proteção dos dados trafegados.''} -- \textbf{Verdadeiro} (simulado 2026.1). É a formulação positiva exata do mesmo modelo híbrido.
+\end{provareal}
+
+% ============================================================
+\section{TLS: o handshake mostrando isso na prática}
+% ============================================================
+
+HTTP roda diretamente sobre TCP. HTTPS introduz uma camada intermediária: o TCP transporta bytes de TLS, e é dentro desse canal já cifrado e autenticado que a requisição HTTP de fato trafega.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\footnotesize}, msg/.style={-{Latex}, thick}]
+\node (ct) at (0,0) {\bfseries Cliente};
+\node (st) at (7,0) {\bfseries Servidor};
+\draw[thick] (0,-0.4) -- (0,-7.2);
+\draw[thick] (7,-0.4) -- (7,-7.2);
+
+\draw[msg] (0,-1.0) -- (7,-1.3) node[midway, above, sloped]{ClientHello};
+\draw[msg] (7,-1.9) -- (0,-2.2) node[midway, above, sloped]{ServerHello};
+\draw[msg] (7,-2.8) -- (0,-3.1) node[midway, above, sloped]{Certificate};
+\draw[msg] (7,-3.7) -- (0,-4.0) node[midway, above, sloped]{ServerKeyExchange};
+\draw[msg] (0,-4.6) -- (7,-4.9) node[midway, above, sloped]{ClientKeyExchange};
+\draw[msg] (0,-5.5) -- (7,-5.7) node[midway, above, sloped]{ChangeCipherSpec};
+\draw[msg] (7,-5.5) -- (0,-5.9) node[midway, below, sloped]{ChangeCipherSpec};
+\draw[msg, accentgreen] (0,-6.5) -- (7,-6.7) node[midway, above, sloped]{Finished};
+\draw[msg, accentgreen] (7,-6.5) -- (0,-6.9) node[midway, below, sloped]{Finished};
+\node[align=center, font=\tiny] at (3.5,-7.5) {a partir daqui, tráfego HTTP cifrado com a chave simétrica derivada};
+\end{tikzpicture}
+\end{center}
+\legenda{Fluxo clássico (TLS 1.2). O \texttt{Finished} carrega um hash de tudo que foi trocado até ali -- se algo foi alterado no meio do caminho (ex.: downgrade de cifra), os hashes calculados pelos dois lados divergem e o handshake falha.}
+
+O TLS 1.3 (2018) reduz isso a uma única ida e volta (1-RTT) e elimina a troca de chave estática via RSA, deixando só Diffie-Hellman efêmero -- por causa de \textbf{forward secrecy}: se a chave privada de longo prazo do servidor vazar no futuro, sessões passadas (com DH efêmero) continuam protegidas, porque cada sessão gerou um par de chaves descartado logo depois.
+
+\begin{provareal}
+\emph{``HTTPS combina HTTP com TLS para prover confidencialidade, integridade e autenticação do servidor.''} -- \textbf{Verdadeiro} (simulado 2026.1). Guarde as três garantias juntas -- é a definição padrão de HTTPS que a prova espera.
+\end{provareal}
+
+\subsection{Certificados e a cadeia de confiança}
+
+\begin{socratica}
+A mensagem \texttt{Certificate} sozinha resolve o problema de identidade -- saber que a chave pública recebida pertence mesmo a quem eu acho que estou falando?
+\end{socratica}
+
+Não. Um certificado é público por definição -- nada impede um atacante de simplesmente copiá-lo.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small, align=center}, node distance=1.8cm]
+\node[draw, rounded corners, fill=inkblue!8, draw=inkblue, minimum width=2.9cm, minimum height=1cm] (leaf) {Certificado do\\site (leaf)};
+\node[draw, rounded corners, fill=inkblue!8, draw=inkblue, right=2.4cm of leaf, minimum width=2.9cm, minimum height=1cm] (inter) {CA\\intermediária};
+\node[draw, rounded corners, fill=accentgreen!10, draw=accentgreen, right=2.4cm of inter, minimum width=2.9cm, minimum height=1cm] (root) {CA raiz (confiada\\pelo navegador)};
+\draw[-{Latex}, thick] (leaf) -- node[above]{assinado por} (inter);
+\draw[-{Latex}, thick] (inter) -- node[above]{assinado por} (root);
+\end{tikzpicture}
+\end{center}
+
+\begin{pegadinha}
+\emph{``O certificado, por si só, já autentica o servidor.''} Não. Copiar um certificado é trivial; forjar a assinatura que prova posse da chave privada correspondente (a mensagem seguinte no handshake) é o problema difícil que sustenta toda a garantia. É por isso que o handshake não termina na mensagem \texttt{Certificate}.
+\end{pegadinha}
+
+\begin{provareal}
+\emph{``Certificados digitais permitem associar uma chave pública à identidade de uma entidade.''} -- \textbf{Verdadeiro} (simulado 2026.1). Função central de um certificado X.509.
+\end{provareal}
+
+\begin{provareal}
+\emph{``Um certificado autoassinado fornece o mesmo nível de confiança prática que um certificado emitido por uma CA confiável pelo sistema operacional/navegador.''} -- \textbf{Falso} (simulado 2026.1). Autoassinado não passa pela cadeia de confiança do navegador/SO -- daí os avisos de ``conexão não segura''.
+\end{provareal}
+
+\begin{dica}
+É essa cadeia de confiança que explica por que ferramentas como o Burp Suite conseguem interceptar HTTPS em ambiente de laboratório: elas apresentam ao navegador um certificado forjado, assinado por uma CA própria -- e isso só passa despercebido porque essa CA foi manualmente instalada na lista de confiáveis da máquina de estudo. Um atacante de verdade, sem esse passo, apresentaria um certificado não assinado por nenhuma CA confiável, e o navegador bloquearia a conexão.
+\end{dica}
+
+% ============================================================
+\section{HSTS: fechando a última janela}
+% ============================================================
+
+Handshake correto, certificado válido, cifra forte negociada -- e mesmo assim existe uma janela em que um atacante posicionado no meio do caminho consegue manter a vítima presa em HTTP para sempre, sem que nenhuma das garantias acima chegue a entrar em jogo.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small, align=center}]
+\node[draw, circle, fill=accentgreen!10, draw=accentgreen, minimum size=1.5cm] (vitima) {Vítima};
+\node[draw, circle, fill=accentred!10, draw=accentred, right=3cm of vitima, minimum size=1.5cm] (atacante) {\faUserSecret\\Atacante};
+\node[draw, circle, fill=inkblue!8, draw=inkblue, right=3cm of atacante, minimum size=1.5cm] (servidor) {Servidor\\real};
+\draw[-{Latex}, thick, accentred] (vitima) -- node[above, font=\tiny]{HTTP puro} (atacante);
+\draw[-{Latex}, thick, accentgreen] (atacante) -- node[above, font=\tiny]{HTTPS legítimo} (servidor);
+\node[below=0.35cm of atacante, font=\tiny, accentred] {posição via ARP spoofing};
+\end{tikzpicture}
+\end{center}
+
+O primeiro request de alguém que digita um endereço sem esquema trafega, por definição, em texto plano antes do redirecionamento para HTTPS acontecer. É essa janela que o \textbf{SSL stripping} (Marlinspike, 2009) explora: o atacante intercepta esse primeiro request e nunca deixa o redirecionamento de verdade ocorrer.
+
+HSTS (RFC 6797, 2012) resolve isso: o servidor diz ao navegador, uma vez, ``nunca mais fale comigo por HTTP puro''. O navegador reescreve internamente qualquer tentativa de \texttt{http://} para \texttt{https://} \emph{antes} de qualquer pacote sair para a rede.
+
+\begin{provareal}
+\emph{``O HSTS é um cabeçalho HTTP de resposta que informa ao browser que aquele site deve ser acessado exclusivamente através do protocolo HTTPS.''} -- \textbf{Verdadeiro} (simulado 2025.1). Definição direta, sem pegadinha.
+\end{provareal}
+
+\begin{provareal}
+\emph{``O uso de HTTPS impede completamente qualquer forma de ataque Man-in-the-Middle, independentemente da validação de certificados.''} -- \textbf{Falso} (simulado 2026.1). Se o cliente ignorar erros de certificado (ou a CA raiz estiver comprometida), MITM ainda é possível -- a proteção depende de a validação correta de fato acontecer, não é uma garantia automática só por existir HTTPS.
+\end{provareal}
+
+\begin{pegadinha}
+Uma regra que a RFC é explícita: um navegador deve \textbf{ignorar completamente} um cabeçalho HSTS recebido fora de um canal já seguro. Se aceitasse instruções de HSTS por HTTP puro, o mesmo atacante que o mecanismo tenta neutralizar poderia forjar esse cabeçalho para desativar a proteção de um site legítimo.
+\end{pegadinha}
+
+HSTS protege a partir da \emph{segunda} visita -- é \emph{trust-on-first-use}. A \textbf{preload list} (Chromium, embutida no binário dos navegadores) fecha essa última brecha para domínios cadastrados nela.
+
+% ============================================================
+\section{Fechamento: o mapa de pegadinhas desta aula}
+% ============================================================
+
+Reunindo tudo o que já apareceu em prova real sobre este tópico, três eixos concentram quase toda a superfície de confusão:
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Direção da chave em RSA} -- cifra-se com a pública do destinatário, nunca com a privada do remetente; decifra-se com a privada do destinatário, e nem quem cifrou consegue reverter depois.
+  \item \textbf{DH combina segredo, não cifra dados} -- vocabulário ``chave pública/privada'' pertence ao RSA, não ao DH puro.
+  \item \textbf{HTTPS é híbrido, não puramente assimétrico} -- este é o campeão de recorrência, testado em três provas de anos diferentes sob formulações levemente distintas.
+\end{enumerate}
+
+\end{document}

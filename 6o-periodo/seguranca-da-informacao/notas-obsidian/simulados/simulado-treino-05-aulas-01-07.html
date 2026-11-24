@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado de Treino 05 — Segurança da Informação (Aulas 01-07)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'] }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  pre { white-space: pre-wrap; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-48 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3">Simulados de treino (01-07)</p>
+  <a href="simulado-treino-01-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 01</a>
+  <a href="simulado-treino-02-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 02</a>
+  <a href="simulado-treino-03-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 03</a>
+  <a href="simulado-treino-04-aulas-01-07.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 04</a>
+  <a href="simulado-treino-05-aulas-01-07.html" class="block px-2 py-1.5 rounded mb-1 bg-red-800 text-white">Treino 05</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mt-4 mb-2">Simulados por tema (15q)</p>
+  <a href="simulado-tema-01-motivacao.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800 text-xs">01 Motivação</a>
+  <a href="simulado-tema-02-protocolo-http.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800 text-xs">02 Protocolo HTTP</a>
+  <a href="simulado-tema-03-criptografia-https.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800 text-xs">03 Criptografia/HTTPS</a>
+  <a href="simulado-tema-04-gerenciamento-sessao.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800 text-xs">04 Sessão</a>
+  <a href="simulado-tema-05-autenticacao.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800 text-xs">05 Autenticação</a>
+  <a href="simulado-tema-06-controle-acesso.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800 text-xs">06 Controle de acesso</a>
+  <a href="simulado-tema-07-xss.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800 text-xs">07 XSS</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mt-4 mb-2">Gabaritos reais</p>
+  <a href="simulado-2025-1.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2025.1</a>
+  <a href="simulado-2025-2.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2025.2</a>
+  <a href="simulado-2026-1.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2026.1</a>
+</nav>
+
+<div class="ml-48">
+<div class="max-w-3xl mx-auto px-6 py-10">
+
+  <table class="w-full border border-neutral-400 text-sm mb-6">
+    <tr class="bg-neutral-200">
+      <td class="border border-neutral-400 px-2 py-1 font-bold" colspan="2">AVALIAÇÃO — SIMULADO DE TREINO 05</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>DISCIPLINA:</b> Segurança da Informação</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>UNIDADE:</b> AV1 (simulado de treino, aulas 01 a 07)</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>PROFESSOR(A):</b> Henrique Ferraz Arcoverde</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>INSTITUIÇÃO:</b> CESAR School — 2026.2</td>
+    </tr>
+  </table>
+
+  <div class="text-sm mb-6 space-y-1">
+    <p class="font-bold">Atenção (tamanho e regras calibrados pelas provas reais 2025.1/2025.2/2026.1):</p>
+    <ul class="list-disc pl-6">
+      <li>Nota máxima: <b>10,0 pontos</b> (10 questões, 1,0 ponto cada).</li>
+      <li>Duração: <b>1h</b> — o cronômetro abaixo começa quando você clicar em "Começar".</li>
+      <li>Questões <b>V/F</b> (5 afirmações cada): marcar <b>qualquer</b> afirmação errada <b>zera a questão inteira</b>. Deixar em branco não zera nada, só custa o ponto daquela afirmação específica.</li>
+      <li>Questões <b>objetivas</b> (múltipla escolha, 5 alternativas): só uma alternativa é correta — tudo ou nada, sem crédito parcial.</li>
+      <li>Quinto simulado de treino — ângulos novos: Host header/reset de senha, HSTS trust-on-first-use, previsibilidade de token de sessão (conexão com o caso Samy Kamkar), o caso Google 2018 em detalhe, falha de logout.</li>
+      <li>Sem consulta a material. Sem IA.</li>
+    </ul>
+  </div>
+
+  <div id="pre-exam" class="mb-8 text-center">
+    <button id="start-btn" class="bg-red-800 text-white px-6 py-2 rounded font-bold hover:bg-red-900">Começar simulado (1h)</button>
+  </div>
+
+  <div id="timer-bar" class="hidden sticky top-0 bg-neutral-50 border-b border-neutral-300 py-2 mb-6 flex justify-between items-center z-10">
+    <span class="font-mono text-lg" id="timer">60:00</span>
+    <span class="text-sm text-neutral-500">Nota atual não é exibida até você entregar</span>
+  </div>
+
+  <form id="exam-form" class="hidden space-y-10">
+
+    <!-- Q01 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q1" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 01 — 02 Protocolo HTTP (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) O header Host é obrigatório em requisições HTTP/1.1 e permite virtual hosting — vários sites atendidos por um único endereço IP.</p>
+        <label><input type="radio" name="q1-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Definição correta de Host e virtual hosting.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Se uma aplicação usa o valor do header Host, sem validação, para montar um link de redefinição de senha enviado por e-mail, isso pode abrir a porta para um ataque de Host header injection / password reset poisoning.</p>
+        <label><input type="radio" name="q1-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Vetor real de ataque quando o Host não é validado.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) A ausência do header Host numa requisição HTTP/1.1 é tratada normalmente pelo servidor, sem gerar nenhum erro.</p>
+        <label><input type="radio" name="q1-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Ausência do Host obrigatório deveria gerar 400 Bad Request.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Assim como o header Referer, o header Host é um dado fornecido pelo cliente e não deveria ser tratado como fonte de verdade absoluta pela aplicação.</p>
+        <label><input type="radio" name="q1-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Ambos são dados do cliente, potencialmente forjáveis.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) O header Host é opcional em HTTP/1.1, sendo usado apenas em cenários legados de servidores com um único domínio.</p>
+        <label><input type="radio" name="q1-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É obrigatório em HTTP/1.1, não opcional/legado.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q02 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q2" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 02 — 03 Criptografia e HTTPS (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q2" value="A"> A) HSTS protege a partir da segunda visita ao domínio (trust-on-first-use); a preload list resolve essa brecha da primeira visita para domínios cadastrados nela, embutida diretamente no binário dos navegadores.</label>
+        <label class="block"><input type="radio" name="q2" value="B"> B) HSTS protege já na primeira visita ao domínio, sem exceção, independentemente de o domínio estar ou não numa lista de preload.</label>
+        <label class="block"><input type="radio" name="q2" value="C"> C) A preload list é uma lista mantida individualmente por cada usuário, configurável manualmente nas preferências do navegador.</label>
+        <label class="block"><input type="radio" name="q2" value="D"> D) HSTS é um atributo de cookie, análogo ao Secure, e não um cabeçalho de resposta HTTP.</label>
+        <label class="block"><input type="radio" name="q2" value="E"> E) Uma vez configurado o HSTS, o navegador para de validar o certificado do site, pois já confia inteiramente no domínio.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Sem preload, a primeira visita ainda é vulnerável (trust-on-first-use) — B é falso. Preload list é embutida no navegador, não configurável por usuário (C falso). HSTS é cabeçalho de resposta, não atributo de cookie (D falso). HSTS não elimina validação de certificado (E falso).</div>
+    </div>
+
+    <!-- Q03 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q3" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 03 — 04 Gerenciamento de sessão (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q3" value="A"> A) Um gerador de números pseudoaleatórios não criptograficamente seguro para tokens de sessão pode permitir a um atacante prever sessões válidas — um bug desse tipo foi apontado no gerador de sessão do PHP em 2001, e demonstrado na prática por Samy Kamkar quase uma década depois.</label>
+        <label class="block"><input type="radio" name="q3" value="B"> B) Tokens de sessão gerados de forma previsível não representam risco real, desde que o valor tenha comprimento suficiente.</label>
+        <label class="block"><input type="radio" name="q3" value="C"> C) Samy Kamkar é conhecido por ter descoberto uma falha de SQL Injection no MySpace, não relacionada a geração de tokens de sessão.</label>
+        <label class="block"><input type="radio" name="q3" value="D"> D) A previsibilidade na geração de um token de sessão só é explorável se o atacante tiver acesso físico ao servidor.</label>
+        <label class="block"><input type="radio" name="q3" value="E"> E) O bug de geração de sessão do PHP citado na disciplina foi corrigido imediatamente após ser reportado em 2001, antes de qualquer exploração prática ser demonstrada.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Comprimento não compensa previsibilidade do gerador (B falso). Samy Kamkar é famoso pelo worm de XSS persistido no MySpace, não SQLi (C falso). Exploração é remota, via rede, não exige acesso físico (D falso). O bug ficou "esquecido" como hipotético de 2001 até 2010, quando Samy demonstrou na prática — não foi corrigido de imediato (E falso).</div>
+    </div>
+
+    <!-- Q04 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q4" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 04 — 05 Autenticação (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q4" value="A"> A) Um mecanismo de logout que apenas remove o cookie do lado do cliente, sem invalidar a sessão correspondente no servidor, deixa o token antigo ainda válido caso seja reutilizado ou tenha sido previamente roubado.</label>
+        <label class="block"><input type="radio" name="q4" value="B"> B) Logout, em qualquer implementação, sempre invalida a sessão tanto no cliente quanto no servidor simultaneamente, sem exceção.</label>
+        <label class="block"><input type="radio" name="q4" value="C"> C) Uma vez feito o logout, é estruturalmente impossível que um token de sessão antigo seja usado novamente, mesmo que a invalidação tenha sido só do lado do cliente.</label>
+        <label class="block"><input type="radio" name="q4" value="D"> D) O cenário de logout mais seguro é aquele que invalida a sessão apenas no cliente, pois isso já é suficiente para proteger contra qualquer reutilização do token.</label>
+        <label class="block"><input type="radio" name="q4" value="E"> E) Falhas de logout não representam risco de segurança real, pois o token de sessão expira automaticamente em poucos segundos após o clique em "sair".</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Existem implementações de logout só-cliente, que são justamente o cenário pior (B e D invertem isso). Um token roubado antes do logout-só-cliente continua válido no servidor (C falso). Não há expiração automática em segundos por padrão — depende de implementação (E falso).</div>
+    </div>
+
+    <!-- Q05 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q5" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 05 — 06 Controle de acesso (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="F">
+        <p>A) Migrar de sessão tradicional baseada em cookie para uma arquitetura baseada em token (JWT/OAuth) traz ganho significativo para qualquer aplicação, independentemente da escala de usuários.</p>
+        <label><input type="radio" name="q5-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Só faz sentido em escala de milhões de acessos simultâneos.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) CDNs são adequadas para entregar conteúdo estático replicado geograficamente, mas não executam a aplicação (não conseguem rodar um endpoint dinâmico de checagem de permissão).</p>
+        <label><input type="radio" name="q5-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Ponto crítico da aula — CDN só entrega estático.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) Um bucket S3 com uma URL de link único e temporário, gerado pela aplicação após checar a sessão do usuário, ainda assim não permite que o servidor saiba quem efetivamente baixou o arquivo depois do link ser entregue ao cliente.</p>
+        <label><input type="radio" name="q5-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">O download parte direto do browser do cliente pra S3, sem passar pelo backend.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) Mover um arquivo estático protegido para fora do diretório público e servi-lo via um endpoint dinâmico que checa a sessão do usuário elimina o problema de controle de acesso, sem nenhum custo adicional de desempenho.</p>
+        <label><input type="radio" name="q5-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Resolve o controle de acesso, mas tem custo real de desempenho — trade-off explícito citado em aula.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) Aplicações de mídia em grande escala, como serviços de streaming de vídeo, justificam arquiteturas de CDN/S3 mais elaboradas do que aplicações comuns de baixo volume.</p>
+        <label><input type="radio" name="q5-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Critério de escala citado explicitamente (YouTube/Netflix/Spotify vs. aplicação comum).</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q06 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q6" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 06 — 07 XSS (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q6" value="A"> A) No caso real do Google (2018), a lógica de sugestão de busca (autocomplete) rodava no lado cliente — uma otimização introduzida por um engenheiro específico gerou um bug de XSS DOM-based que ficou ativo por cerca de 4 meses na página inicial do Google.</label>
+        <label class="block"><input type="radio" name="q6" value="B"> B) O bug de 2018 no Google foi uma vulnerabilidade de XSS persistido, decorrente de comentários de usuários não sanitizados.</label>
+        <label class="block"><input type="radio" name="q6" value="C"> C) O caso do Google de 2018 nunca foi corrigido, permanecendo uma vulnerabilidade conhecida e não tratada até hoje.</label>
+        <label class="block"><input type="radio" name="q6" value="D"> D) Em uma arquitetura SPA (Single Page Application), é sempre o backend que monta o HTML completo a cada interação do usuário, assim como no modelo tradicional.</label>
+        <label class="block"><input type="radio" name="q6" value="E"> E) XSS DOM-based exige que o servidor participe ativamente incluindo o payload na resposta HTTP, assim como ocorre no XSS refletido.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">O Google 2018 foi DOM-based (autocomplete client-side), não persistido (B falso). Foi corrigido em ~2h depois de reportado (C falso). Em SPA é o CLIENTE que monta o conteúdo a partir de dados/JSON, não o backend a cada interação (D inverte). DOM-based é definido justamente por o servidor NUNCA ver o payload (E inverte).</div>
+    </div>
+
+    <!-- Q07 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q7" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 07 — 07 XSS (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) O worm de Samy Kamkar no MySpace (2005) se espalhou de poucos perfis para mais de um milhão de "amigos" em cerca de 24 horas, forçando o site a sair do ar.</p>
+        <label><input type="radio" name="q7-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q7-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Narrativa do caso, exibida em vídeo na aula.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Samy Kamkar, sendo menor de idade à época do ataque, recebeu como consequência legal prestação de serviço comunitário, em vez de uma pena maior.</p>
+        <label><input type="radio" name="q7-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q7-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Detalhe pessoal do caso, narrado por ele mesmo em vídeo.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) A invenção do mecanismo de HTML Entities não tem relação com a origem histórica da própria linguagem HTML no CERN — é uma técnica moderna, criada especificamente para conter ataques de XSS.</p>
+        <label><input type="radio" name="q7-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q7-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">HTML Entities nasceu junto com a própria web no CERN, décadas antes do conceito de XSS existir.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Assim como no problema resolvido pelas HTML Entities no CERN, a causa estrutural do XSS é o navegador não conseguir diferenciar o que é dado (para exibir) do que é código (para interpretar).</p>
+        <label><input type="radio" name="q7-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q7-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Mesmo problema estrutural, décadas de distância.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) O caso do worm de Samy Kamkar está historicamente conectado a uma falha de geração de token de sessão do PHP identificada anos antes (2001), que só foi demonstrada na prática por ele em 2010.</p>
+        <label><input type="radio" name="q7-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q7-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Conexão feita explicitamente em aula entre os dois tópicos.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q08 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q8" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 08 — 05 Autenticação (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Prova de trabalho (proof-of-work) é uma mitigação de força bruta que aumenta o custo computacional do lado do cliente a cada tentativa, sem necessariamente bloquear o usuário legítimo.</p>
+        <label><input type="radio" name="q8-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q8-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Definição correta de prova de trabalho como mitigação.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) Rate limiting por IP é uma mitigação infalível contra força bruta, pois um atacante nunca consegue burlar essa restrição.</p>
+        <label><input type="radio" name="q8-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q8-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Pode ser contornado (ex.: rotação de IPs) — é camada, não solução infalível.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) CAPTCHA pode ser contornado por serviços de resolução automatizada ou humana, sendo uma camada de mitigação e não uma barreira absoluta.</p>
+        <label><input type="radio" name="q8-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q8-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">CAPTCHA farms e afins existem na prática.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) A melhor prática de mitigação de força bruta é usar exatamente uma única técnica isolada, evitando combinar múltiplas camadas de defesa.</p>
+        <label><input type="radio" name="q8-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q8-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É o oposto: defesa em camadas combinando várias mitigações é a prática recomendada.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) MFA reduz o impacto de uma força bruta bem-sucedida no login, mas não reduz a probabilidade de essa etapa específica ter sucesso.</p>
+        <label><input type="radio" name="q8-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q8-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Ponto pedagógico chave: risco = probabilidade × impacto, MFA atua no impacto.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q09 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q9" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 09 — 06 Controle de acesso (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q9" value="A"> A) ACL, RBAC (grupos/papéis), DAC e MAC são todos exemplos possíveis de modelos usados para implementar controle de acesso — a disciplina não exige uma sigla específica, apenas o conceito de perfil de usuário.</label>
+        <label class="block"><input type="radio" name="q9" value="B"> B) RBAC e DAC são o mesmo modelo de controle de acesso, apenas com nomenclaturas diferentes usadas por autores distintos.</label>
+        <label class="block"><input type="radio" name="q9" value="C"> C) MAC (controle de acesso mandatório) permite que o próprio usuário decida livremente quem mais pode acessar um recurso que ele criou.</label>
+        <label class="block"><input type="radio" name="q9" value="D"> D) Um sistema só pode implementar um único modelo de controle de acesso por vez, nunca combinando mais de um.</label>
+        <label class="block"><input type="radio" name="q9" value="E"> E) ACL é um modelo aplicável exclusivamente a sistemas operacionais, nunca a aplicações web.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">RBAC e DAC são modelos distintos (B falso). MAC é justamente o oposto de DAC — a decisão não é do usuário dono do recurso (C inverte). Sistemas reais frequentemente combinam modelos (D falso). ACL se aplica também a aplicações web (E falso).</div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q10" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 10 — 01 Motivação e panorama (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Nem toda vulnerabilidade catalogada possui um exploit disponível — os dois conceitos são distintos e independentes.</p>
+        <label><input type="radio" name="q10-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q10-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Vulnerabilidade e exploit são conceitos separados.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Defesa em profundidade pressupõe que nenhuma camada de proteção isolada deveria ser considerada suficiente por si só.</p>
+        <label><input type="radio" name="q10-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q10-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Princípio central de defense in depth.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) Um 0-day deixa de ser considerado como tal assim que é divulgado publicamente, independentemente de existir ou não uma correção oficial disponível.</p>
+        <label><input type="radio" name="q10-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q10-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">0-day se define pela ausência de correção disponível, não pela divulgação pública em si.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) CVSS mede a severidade técnica potencial de uma vulnerabilidade; KEV confirma que ela já foi explorada ativamente em ataques reais — são sinais complementares, não substitutos um do outro.</p>
+        <label><input type="radio" name="q10-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q10-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">CVSS ≠ exploração ativa — esse é o papel do KEV.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) Um sistema que aplica múltiplas camadas de segurança independentes (defesa em profundidade) está protegido contra qualquer tipo de ataque, incluindo negação de serviço.</p>
+        <label><input type="radio" name="q10-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q10-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Nenhuma combinação de camadas garante proteção total — criptografia/defesa em camadas não impede, por exemplo, um DoS.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <div class="text-center pt-4">
+      <button type="button" id="submit-btn" class="bg-red-800 text-white px-8 py-3 rounded font-bold hover:bg-red-900">Entregar simulado</button>
+    </div>
+  </form>
+
+  <div id="result" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="text-2xl font-bold" id="score-line"></p>
+    <p class="text-sm text-neutral-600 mt-1">As explicações de cada questão foram reveladas acima. Releia as que você errou antes de seguir pro próximo tópico.</p>
+  </div>
+
+  <div id="log-section" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="font-bold mb-1">Registro de respostas</p>
+    <p class="text-sm text-neutral-600 mb-2">Copie esse texto e cole numa conversa comigo depois pra eu revisar onde você errou, ou salve a página (Cmd+S) pra manter isso gravado no próprio arquivo.</p>
+    <textarea id="log-text" readonly class="w-full border border-neutral-300 rounded p-2 h-72 font-mono text-xs bg-neutral-100"></textarea>
+    <div class="flex gap-3 mt-2">
+      <button type="button" id="copy-log-btn" class="bg-neutral-700 text-white px-4 py-2 rounded text-sm hover:bg-neutral-800">Copiar registro</button>
+      <button type="button" id="clear-log-btn" class="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700">Limpar respostas e recomeçar</button>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'seginfo-simulado-treino-05-log';
+  var startBtn = document.getElementById('start-btn');
+  var preExam = document.getElementById('pre-exam');
+  var timerBar = document.getElementById('timer-bar');
+  var examForm = document.getElementById('exam-form');
+  var timerEl = document.getElementById('timer');
+  var submitBtn = document.getElementById('submit-btn');
+  var resultEl = document.getElementById('result');
+  var scoreLine = document.getElementById('score-line');
+  var logSection = document.getElementById('log-section');
+  var logText = document.getElementById('log-text');
+  var timerInterval = null;
+  var secondsLeft = 60 * 60;
+
+  // Permite clicar de novo na alternativa já marcada (V/F ou objetiva) pra voltar a deixar em branco.
+  document.addEventListener('mousedown', function(e) {
+    if (e.target && e.target.matches && e.target.matches('input[type=radio]')) {
+      e.target._wasChecked = e.target.checked;
+    }
+  });
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.matches && e.target.matches('input[type=radio]')) {
+      if (e.target._wasChecked) {
+        e.target.checked = false;
+      }
+    }
+  });
+
+  function formatTime(s) {
+    var m = Math.floor(s / 60);
+    var sec = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function tick() {
+    secondsLeft -= 1;
+    timerEl.textContent = formatTime(Math.max(secondsLeft, 0));
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      grade();
+    }
+  }
+
+  startBtn.addEventListener('click', function() {
+    preExam.classList.add('hidden');
+    timerBar.classList.remove('hidden');
+    examForm.classList.remove('hidden');
+    timerInterval = setInterval(tick, 1000);
+  });
+
+  submitBtn.addEventListener('click', function() {
+    if (timerInterval) clearInterval(timerInterval);
+    grade();
+  });
+
+  function grade() {
+    var total = 0;
+    var earned = 0;
+    var logLines = [];
+    logLines.push('=== Simulado de Treino 05 — Segurança da Informação (Aulas 01-07) ===');
+    logLines.push('Preenchido em: ' + new Date().toLocaleString('pt-BR'));
+    logLines.push('');
+
+    document.querySelectorAll('.question').forEach(function(q) {
+      var type = q.dataset.type;
+      var weight = parseFloat(q.dataset.weight);
+      var titulo = q.querySelector('p.font-bold').textContent.trim();
+      logLines.push('--- ' + titulo + ' ---');
+      total += weight;
+      var exp = q.querySelector('.explanation');
+
+      if (type === 'mc') {
+        var correct = q.dataset.correct;
+        var name = q.querySelector('input[type=radio]').name;
+        var selected = q.querySelector('input[name="' + name + '"]:checked');
+        var chosen = selected ? selected.value : '(em branco)';
+        var got = (selected && selected.value === correct) ? weight : 0;
+        earned += got;
+        var expText = q.querySelector('.exp-text').textContent.trim();
+        logLines.push('Sua resposta: ' + chosen + ' | Gabarito: ' + correct + ' | ' + (got === weight ? 'CORRETO' : 'ERRADO') + ' (' + got.toFixed(2) + '/' + weight.toFixed(2) + ')');
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = (got === weight ? '<b class="text-green-700">Correto.</b> ' : '<b class="text-red-700">Incorreto.</b> ') +
+            'Alternativa certa: <b>' + correct + '</b>. Pontos obtidos: ' + got.toFixed(2) + ' / ' + weight.toFixed(2) + '. ' + expText;
+        }
+      }
+
+      if (type === 'vf') {
+        var items = q.querySelectorAll('.item');
+        var perItem = weight / items.length;
+        var anyWrong = false;
+        var gotItemsCount = 0;
+        var lines = [];
+        items.forEach(function(item, idx) {
+          var correctVal = item.dataset.correct;
+          var itemName = item.querySelector('input[type=radio]').name;
+          var selected = item.querySelector('input[name="' + itemName + '"]:checked');
+          var chosen = selected ? selected.value : '(em branco)';
+          var itemExp = item.querySelector('.item-exp').textContent.trim();
+          var status;
+          if (!selected) {
+            status = 'branco';
+          } else if (selected.value === correctVal) {
+            status = 'certo';
+            gotItemsCount++;
+          } else {
+            status = 'errado';
+            anyWrong = true;
+          }
+          lines.push(String.fromCharCode(65 + idx) + ') gabarito <b>' + correctVal + '</b> — sua resposta: ' + chosen +
+            ' — <span class="' + (status === 'certo' ? 'text-green-700' : (status === 'errado' ? 'text-red-700' : 'text-neutral-500')) + '">' + status + '</span><br><span class="text-neutral-500">' + itemExp + '</span>');
+          logLines.push('Item ' + String.fromCharCode(65 + idx) + ': sua resposta = ' + chosen + ' | gabarito = ' + correctVal + ' | ' + status.toUpperCase());
+        });
+        var gotQ = anyWrong ? 0 : (gotItemsCount / items.length) * weight;
+        earned += gotQ;
+        logLines.push('Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2) + (anyWrong ? ' (ZERADA — havia afirmação errada)' : ''));
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = lines.join('<br><br>') + '<br><br><b>Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2) + '</b>' +
+            (anyWrong ? ' — <span class="text-red-700">zerada, havia pelo menos uma afirmação marcada errada</span>.' : ' (nenhuma afirmação errada; itens em branco só custaram o próprio ponto).');
+        }
+      }
+
+      logLines.push('');
+    });
+
+    resultEl.classList.remove('hidden');
+    var grade10 = (earned / total) * 10;
+    scoreLine.textContent = 'Nota final: ' + grade10.toFixed(2) + ' / 10  (' + earned.toFixed(2) + ' de ' + total.toFixed(2) + ' pontos)';
+    resultEl.scrollIntoView({ behavior: 'smooth' });
+
+    logLines.push('=== Nota final: ' + grade10.toFixed(2) + ' / 10 (' + earned.toFixed(2) + ' de ' + total.toFixed(2) + ' pontos) ===');
+    var fullLog = logLines.join('\n');
+    logText.value = fullLog;
+    logSection.classList.remove('hidden');
+    try { localStorage.setItem(STORAGE_KEY, fullLog); } catch (e) {}
+  }
+
+  document.getElementById('copy-log-btn').addEventListener('click', function() {
+    function fallbackCopy() {
+      logText.focus();
+      logText.select();
+      try {
+        document.execCommand('copy');
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      } catch (e) {
+        alert('Não consegui copiar automaticamente — o texto já está selecionado, use Cmd+C.');
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(logText.value).then(function() {
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      }).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  document.getElementById('clear-log-btn').addEventListener('click', function() {
+    if (!confirm('Isso vai limpar todas as respostas marcadas e o registro salvo. Continuar?')) return;
+    document.querySelectorAll('#exam-form input[type=radio]').forEach(function(r) { r.checked = false; });
+    document.querySelectorAll('.explanation').forEach(function(e) { e.classList.add('hidden'); e.innerHTML = ''; });
+    logText.value = '';
+    logSection.classList.add('hidden');
+    resultEl.classList.add('hidden');
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    clearInterval(timerInterval);
+    secondsLeft = 60 * 60;
+    timerEl.textContent = formatTime(secondsLeft);
+    examForm.classList.add('hidden');
+    timerBar.classList.add('hidden');
+    preExam.classList.remove('hidden');
+  });
+
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      logText.value = saved;
+      logSection.classList.remove('hidden');
+    }
+  } catch (e) {}
+})();
+</script>
+
+</body>
+</html>

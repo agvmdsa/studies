@@ -1,0 +1,470 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  GEOMETRIA, FONTES E IDIOMA
+% ============================================================
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{csquotes}
+
+% ============================================================
+%  CORES
+% ============================================================
+\usepackage[table]{xcolor}
+\definecolor{inkblue}{HTML}{1B2A4A}
+\definecolor{accentgreen}{HTML}{2E7D32}
+\definecolor{accentred}{HTML}{C62828}
+\definecolor{accentgold}{HTML}{B8860B}
+\definecolor{softgray}{HTML}{F5F5F5}
+
+% ============================================================
+%  CAIXAS DE DESTAQUE
+% ============================================================
+\usepackage[most]{tcolorbox}
+
+\newtcolorbox{socratica}{%
+  colback=inkblue!5, colframe=inkblue, arc=2pt, boxrule=0.6pt,
+  title={\faQuestionCircle\ Pare e pense antes de continuar},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=inkblue,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{dica}{%
+  colback=accentgreen!5, colframe=accentgreen, arc=2pt, boxrule=0.6pt,
+  title={\faLightbulb\ Já vi isso no meu pentest},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgreen,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{pegadinha}{%
+  colback=accentred!5, colframe=accentred, arc=2pt, boxrule=0.6pt,
+  title={\faBug\ Pegadinha de prova},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentred,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{moral}{%
+  colback=accentgold!8, colframe=accentgold, arc=2pt, boxrule=0.6pt,
+  title={\faFlagCheckered\ Moral da história},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{citacao}{%
+  colback=softgray, colframe=inkblue!40, arc=2pt, boxrule=0.4pt,
+  fontupper=\itshape, left=8pt, right=8pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{metodologia}{%
+  colback=accentgold!6, colframe=accentgold!70!black, arc=2pt, boxrule=0.5pt,
+  title={\faInfoCircle\ Nota de metodologia},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold!70!black,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{provareal}{%
+  colback=inkblue!4, colframe=accentgold!85!black, arc=2pt, boxrule=0.7pt,
+  title={\faGraduationCap\ Isso já caiu numa prova real},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold!85!black,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+\newcommand{\legenda}[1]{\begin{center}\footnotesize\itshape\color{gray!60!black} #1\end{center}}
+
+% ============================================================
+%  DIAGRAMAS
+% ============================================================
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit, backgrounds}
+
+% ============================================================
+%  TABELAS E LISTAS
+% ============================================================
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{multicol}
+
+% ============================================================
+%  TÍTULOS, CABEÇALHO/RODAPÉ
+% ============================================================
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+\titleformat{\section}{\Large\bfseries\color{inkblue}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries\color{inkblue!80!black}}{\thesubsection.}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Segurança da Informação --- AV1}
+\fancyhead[R]{\small\itshape Autenticação}
+\fancyfoot[C]{\small \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ============================================================
+%  ÍCONES
+% ============================================================
+\usepackage{fontawesome5}
+
+% ============================================================
+%  LINKS
+% ============================================================
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=inkblue, urlcolor=accentgold!70!black, citecolor=accentgreen}
+\usepackage{bookmark}
+
+\begin{document}
+
+% ============================================================
+%  CAPA
+% ============================================================
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Huge\bfseries\color{inkblue} Autenticação}\\[0.6em]
+{\Large\color{gray!40!black} Enumeração, força bruta, senha e MFA --- um post-mortem de pentest}\\[2cm]
+{\large Segurança da Informação --- AV1, Aula 9}\\[0.3em]
+{\large Notas de estudo baseadas nas aulas do prof. Henrique Ferraz Arcoverde}\\[0.3em]
+{\large CESAR School --- Bacharelado em Ciência da Computação --- 2026.2}
+\vfill
+{\small Compilado em \today}
+\end{titlepage}
+
+\begin{metodologia}
+Esta é a aula com \textbf{mais} material de transcrição real de toda a disciplina até aqui -- duas transcrições completas (uma sobre tríade de fatores/anedota do pentester/força bruta/Burp/MFA/SMS, outra sobre enumeração/risco/armazenamento de senha/logout/recuperação). A segunda transcrição já vem com uma observação explícita sobre o padrão pedagógico do próprio professor nesta aula: pergunta socrática antes da definição, analogia cotidiana (às vezes deliberadamente estranha) antes de formalizar, anedota real de mercado/pentest ilustrando a consequência, comparação lado a lado de cenários variando uma única característica por vez, e uma frase-resumo fechando cada bloco. Segui esse mesmo roteiro aqui.
+\end{metodologia}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{A tríade de fatores, e por que biometria em rede é perigosa}
+% ============================================================
+
+Autenticação do \textbf{servidor} você já viu -- é o certificado digital via HTTPS. Falta a autenticação do \textbf{cliente}, que na prática quase sempre significa login e senha.
+
+A literatura formaliza três fatores possíveis, em qualquer ordem: \textbf{o que você sabe} (senha), \textbf{o que você possui} (dispositivo físico, token, SIM, caixa de e-mail) e \textbf{o que você é} (biometria).
+
+\begin{provareal}
+\emph{``O cenário ideal para autenticação, na perspectiva de segurança, se dá através de 3 fatores de autenticação: o que você sabe, o que você é e o que você possui.''} -- \textbf{Verdadeiro} (simulado 2025.1). A tríade exata, na ordem que a prova espera reconhecer independente de como for embaralhada na pergunta.
+\end{provareal}
+
+\begin{pegadinha}
+A pegadinha comum aqui não é sobre a tríade em si -- é julgar um mecanismo pela \textbf{quantidade de telas} que ele exige, não pelos fatores que de fato combina. Um app que pede senha e depois um código por SMS combina saber + possuir. Um app que pede a senha duas vezes, com nomes de campo diferentes, não combinou fator nenhum novo -- só repetiu o mesmo fator.
+\end{pegadinha}
+
+\begin{moral}
+Biometria destravando o próprio dispositivo (Face ID, digital) é segura porque, para abusar disso, um adversário precisa de acesso físico ao aparelho -- superfície de ataque mínima. Usar biometria como fator \textbf{numa rede distribuída} é péssima ideia por dois motivos: dado biométrico não é trocável (se vazar, não existe ``gerar uma digital nova''), e está sujeito a replay se trafegar pela rede. A forma segura é confinar a decisão ao dispositivo local, nunca mandar o dado bruto pela rede.
+\end{moral}
+
+% ============================================================
+\section{Autenticação contextual}
+% ============================================================
+
+Não é um quarto fator -- é o sistema decidindo dinamicamente \emph{quanto} exigir dos três fatores clássicos, a partir de sinais colaterais: IP, geolocalização, rede Wi-Fi, dispositivo, histórico de uso.
+
+\begin{citacao}
+O Gmail é citado como referência de agressividade contextual -- bloqueia login mesmo com senha correta se o contexto destoar do histórico. O motivo, segundo o professor: vazamento de credenciais via \textbf{infostealers} (malwares que coletam tokens/cookies salvos no navegador) ocorre numa escala muito maior do que se imagina -- esses dados acabam vendidos e às vezes indexados até pelo próprio Google. Um estudo acadêmico testando login em massa contra bases vazadas encontrou todo provedor de e-mail testado permitindo login sem fricção, \textbf{exceto} o Gmail, que bloqueou e alertou o dono. Nubank é citado como outra referência de mercado, com filosofia de ``nunca deslogar o usuário'' apoiada em avaliação constante de contexto.
+\end{citacao}
+
+% ============================================================
+\section{Enumeração de usuários: qualquer canal que se comporta diferente é um oráculo}
+% ============================================================
+
+\begin{socratica}
+Uma aplicação é vulnerável a enumeração quando o quê, exatamente? Tente formular a definição antes de ler.
+\end{socratica}
+
+\enquote{A gente diz que uma aplicação é vulnerável à enumeração de usuários quando o adversário é capaz de inferir se um usuário está ou não cadastrado numa determinada aplicação.} Não precisa ser uma mensagem totalmente diferente -- \textbf{basta um bit de diferença} entre o comportamento para login existente vs. inexistente.
+
+\begin{table}[h]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Canal} & \textbf{Mecanismo} \\
+\midrule
+Mensagem de erro & ``login inválido'' vs. ``senha inválida'' -- mesmo 1 bit de diferença já vaza \\
+Exposição de CAPTCHA & se só aparece depois de N tentativas contra um login \emph{existente} (a lógica de contar tentativas só ativa nesse ramo), a ausência dele já denuncia que o login não existe \\
+Exposição do segundo fator (2FA) & um fluxo multietapa que só pede 2FA se a primeira etapa (login) foi válida vaza a mesma informação, pelo mesmo padrão do CAPTCHA/bloqueio \\
+Bloqueio de conta & mesmo padrão: um login inexistente nunca bloqueia (não existe conta pra bloquear) \\
+Erro 500 por input gigante & caso raro: função de processamento de senha trava com senha gigante, mas só é chamada quando o login existe \\
+Tempo de resposta & ver mecanismo completo abaixo \\
+Cadastro & ``esse login já existe'' ao reusar um username vazado enumera no sentido inverso \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{provareal}
+\emph{``Enumeração de usuários ocorre quando o sistema permite inferir quais contas existem com base em respostas diferentes.''} e \emph{``Mensagens de erro distintas para `usuário inexistente' e `senha incorreta' podem facilitar enumeração de usuários.''} -- ambas \textbf{Verdadeiras} (simulado 2026.1).
+\end{provareal}
+
+\begin{pegadinha}
+Uma questão de múltipla escolha (simulado 2025.2) usou como distrator justamente a posição intuitiva-mas-errada: \emph{``Mensagens de erro distintas para `usuário inexistente' e `senha incorreta' são uma boa prática, pois ajudam o usuário a identificar rapidamente o problema.''} Isso é exatamente o oposto do que a disciplina ensina -- parece ajuda ao usuário, mas é o vetor clássico de enumeração. A alternativa correta da mesma questão apontava para o mecanismo real: o atacante explora diferenças de mensagem/tempo de resposta para inferir quais logins são válidos.
+\end{pegadinha}
+
+\subsection{Side channel por tempo de resposta}
+
+Se o backend só computa o hash da senha \textbf{quando} o usuário existe (\texttt{if login\_existe: hash = HASH(senha); compara}), login inexistente retorna quase instantaneamente -- nunca entra no \texttt{if} -- e login existente demora o tempo de computar o hash (deliberadamente caro/lento). Essa diferença (o exemplo dado em aula foi algo como 300ms contra 100ms) é o side channel.
+
+\begin{citacao}
+Definição do próprio professor: side channel é \enquote{uma forma indireta de avaliar um determinado comportamento} -- a informação vazada nunca é o dado em si, é um \textbf{efeito colateral observável}. Ele generaliza com exemplos fora de autenticação: consumo elétrico de um dispositivo revelando o que processa; emissão eletromagnética de teclado (a área de defesa disso se chama \textbf{TEMPEST} -- coincidentemente o nome da empresa brasileira onde ele trabalhou); calor residual num teclado metálico de caixa eletrônico revelando a sequência de PIN via câmera térmica. E, para fixar a intuição de ``inferência indireta a partir de efeito observável'' antes de formalizar, ele usa deliberadamente uma analogia do cotidiano (avisando de antemão que ia contar, mesmo achando um pouco deselegante): dá pra saber se alguém terminou de usar o banheiro sem perguntar direto, só observando um efeito colateral indireto -- é exatamente essa a estrutura de qualquer side channel, só trocando o domínio.
+\end{citacao}
+
+\begin{moral}
+A correção para timing é computar o hash \textbf{sempre}, mesmo contra um valor dummy quando o usuário não existe -- igualando o custo computacional dos dois ramos. Um aluno propôs usar checksum/CRC em vez de hash de verdade só para igualar o tempo; o professor confirmou que a lógica central é sempre essa (igualar custo), independente do mecanismo exato escolhido.
+\end{moral}
+
+\subsection{A correção no cadastro depende do login ser o e-mail}
+
+A correção discutida em detalhe: usar e-mail como login \textbf{e} nunca confirmar existência no próprio formulário -- a aplicação sempre responde ``enviamos um e-mail para você concluir o cadastro'', e só \emph{dentro} do e-mail (que só o dono legítimo acessa) a mensagem se diferencia. O professor foi explícito: isso só funciona porque o login \textbf{é} o e-mail -- sistemas com username independente não têm equivalente limpo.
+
+\begin{pegadinha}
+Um cliente pode legitimamente aceitar o risco de enumeração no \textbf{login} (ex.: se o username já é público). Isso \textbf{não} se estende automaticamente para o fluxo de \textbf{recuperação de senha} -- são superfícies diferentes, porque recuperação lida com um segredo em trânsito, não só verificação de identidade.
+\end{pegadinha}
+
+% ============================================================
+\section{A anedota do pentester do banco}
+% ============================================================
+
+\begin{citacao}
+Contada pelo professor como algo que ele mesmo ouviu numa palestra, por volta de 2007--2008: um pentester foi contratado por um banco, e na reunião de abertura o diretor de tecnologia disse, na frente de toda a equipe, que só contratou o teste por exigência de compliance -- a segurança já era ``excelente''. Ofendido, o pentester recomeçou do zero, em campo: abriu uma conta normal, viu outro cliente abrir conta sem controle de acesso aos documentos, voltou e abriu uma \textbf{segunda} conta para ele mesmo. Comparando os dois números de conta recebidos, percebeu que o identificador era \textbf{sequencial} -- um contador previsível para todas as contas do banco.
+
+Força bruta vertical numa única conta bloqueava após três tentativas -- efeito colateral proibido num pentest. A virada foi trocar para \textbf{password spraying}: fixou uma senha candidata única (numérica, óbvia) e testou contra toda a lista de contas enumeradas -- cada conta sofrendo só uma tentativa, nunca atingindo o limiar de bloqueio. Teve sucesso numa fração significativa das contas. Para provar o impacto, transferiu uma quantia pequena para a própria conta, sacou, e anexou o comprovante ao relatório entregue ao mesmo diretor que o desmereceu.
+\end{citacao}
+
+\begin{moral}
+Não havia nenhuma vulnerabilidade ``grande'' isolada. IDs sequenciais, ausência de segundo fator, política de senha numérica fraca e ausência de defesa contra spraying -- quatro problemas pequenos que, encadeados, resultaram em transferência bancária não autorizada e comprovada.
+\end{moral}
+
+% ============================================================
+\section{Força bruta: taxonomia e mitigações}
+% ============================================================
+
+Força bruta é um ataque \textbf{conceitual}: qualquer problema de busca é, em última instância, suscetível a ele. A pergunta nunca é ``existe risco'', é ``quão cara/inviável ela é na prática''.
+
+\begin{table}[h]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Eixo} & \textbf{Definição} \\
+\midrule
+Vertical & muitas senhas contra um único login -- mitigável com bloqueio por conta \\
+Horizontal / password spraying & uma senha comum contra muitos logins -- a resposta natural do atacante quando o bloqueio vertical funciona \\
+Online & interage direto e repetidamente com o formulário real; a mais lenta e fácil de defender \\
+Offline & parte de um hash já vazado, testa candidatos localmente; nenhuma defesa de aplicação ajuda aqui \\
+Dicionário & lista de candidatos relevante ao contexto, em vez do espaço de busca inteiro \\
+Fuzzing & mesma lógica aplicada a descoberta de URLs/parâmetros/headers, não credenciais \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{provareal}
+Testado com a direção invertida (simulado 2026.1): \emph{``Password spraying normalmente tenta muitas senhas contra uma única conta específica em alta velocidade.''} -- \textbf{Falso}: isso descreve força bruta tradicional. Password spraying é o \textbf{inverso} -- uma senha (ou poucas) contra muitas contas. As afirmações corretas na mesma questão: \emph{``Força bruta consiste em testar sistematicamente múltiplas combinações de credenciais até encontrar uma válida''} e \emph{``Password spraying geralmente explora o uso de senhas fracas e reutilizadas em larga escala''} -- ambas \textbf{Verdadeiras}.
+\end{provareal}
+
+\subsection{Burp Intruder: automatizando a mecânica}
+
+Captura uma requisição de login, marca a posição do payload, repete uma vez por combinação. Quatro tipos de ataque, cada um variando \emph{como} múltiplas posições mudam ao mesmo tempo:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Sniper} -- uma posição por vez, uma lista.
+  \item \textbf{Cluster bomb} -- duas ou mais listas, produto cartesiano completo (login × senha).
+  \item \textbf{Battering ram} -- o mesmo valor em todas as posições simultaneamente.
+  \item \textbf{Pitchfork} -- duas listas em paralelo, pareadas por índice -- mais rápido quando os pares já são conhecidos (ex.: de um vazamento).
+\end{itemize}
+
+\textbf{Grep Extract} permite extrair automaticamente um trecho de cada resposta para comparação em massa; ordenar por código de status ou tamanho de resposta é o primeiro filtro prático para achar a tentativa que deu certo.
+
+\begin{pegadinha}
+Testar todas as combinações entre duas listas cresce \textbf{multiplicativamente}, não aditivamente -- o exemplo dado em aula foi 8 logins × ~60 senhas $\approx$ 477 requisições; adicionar mais um login sobe para 530. Isso importa tanto para estimar o tempo do ataque quanto para dimensionar rate limiting do lado do servidor.
+\end{pegadinha}
+
+\subsection{Mitigações -- cada uma troca um problema por outro}
+
+\begin{provareal}
+\emph{``Ataques de força bruta podem ser eliminados através da adoção de CAPTCHA após 3 tentativas erradas de login.''} -- \textbf{Falso} (simulado 2025.1). Força bruta é um ataque conceitual -- nunca é \textbf{eliminado}, só mitigado. CAPTCHA pode ser contornado (serviços de quebra em massa, falhas de implementação).
+\end{provareal}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Bloqueio de IP} -- IP é reciclável a baixo custo; em NAT compartilhado pune todo mundo atrás do mesmo IP. Caso real: o portal acadêmico da própria instituição do professor já bloqueou a rede inteira de uma sala de aula por causa do comportamento de um único aluno atrás do mesmo IP público.
+  \item \textbf{Bloqueio de conta} -- mitiga vertical, mas abre \textbf{negação de serviço direcionada} (bloquear a conta de outra pessoa de propósito).
+  \item \textbf{Rate limiting} -- precisa ser chaveado por IP e/ou login tentado, nunca só pela sessão (uma sessão sem login válido é trivialmente descartável e recriada).
+  \item \textbf{Prova de trabalho (Hashcash)} -- encarece cada tentativa em custo computacional ajustável, sem bloquear o usuário legítimo. A mesma ideia por trás da mineração de Bitcoin (achar um nonce cujo hash tenha bits zero suficientes).
+  \item \textbf{CAPTCHA/reCAPTCHA} -- reCAPTCHA depende cada vez menos do desafio visual explícito e mais de sinais comportamentais; o Google oferece de graça porque o desafio de imagens duplica como treinamento de visão computacional -- quem usa de graça está pagando com o trabalho dos próprios usuários rotulando dados. CAPTCHA também é quebrável: existiram serviços comerciais de resolução humana em massa, incluindo um esquema antigo e antiético que repassava, sem avisar o visitante, o CAPTCHA de outra pessoa disfarçado de ``preço de entrada'' de um site adulto.
+  \item \textbf{MFA} -- não elimina força bruta na senha, mas garante que, mesmo com sucesso ali, ainda resta uma segunda barreira (ver próxima seção sobre risco).
+\end{itemize}
+
+% ============================================================
+\section{Risco: probabilidade × impacto, e onde o MFA realmente age}
+% ============================================================
+
+Risco é função de duas variáveis: probabilidade de sucesso do ataque, e impacto uma vez que ele teve sucesso. \enquote{Mapear risco é uma arte} -- não tem fórmula fechada.
+
+\begin{table}[h]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{l X c c}
+\toprule
+\textbf{Cenário} & \textbf{Configuração} & \textbf{Probabilidade} & \textbf{Impacto} \\
+\midrule
+\cellcolor{accentred!12}\textbf{C1 -- extremo fraco} & sem CAPTCHA, sem PoW, senha de 6 dígitos, sem MFA & alta & alto \\
+\cellcolor{accentgold!14}\textbf{C3 -- realista} & sem CAPTCHA/PoW, senha forte, MFA mandatório & intermediária & baixo \\
+\cellcolor{accentgreen!12}\textbf{C2 -- extremo forte} & CAPTCHA sempre, PoW, senha 12+ caracteres, MFA & muito baixa & muito baixo \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\legenda{C3 é o que se entrega a clientes reais na prática: a política de senha por si só já eleva bastante o custo do ataque, mesmo sem as camadas mais caras (CAPTCHA, prova de trabalho).}
+
+\begin{moral}
+O ponto mais sutil de todo esse bloco: \textbf{MFA não reduz a probabilidade} de a força bruta funcionar -- reduz o \textbf{impacto} de ela ter funcionado. CAPTCHA, prova de trabalho e política de senha atacam a probabilidade; MFA não participa dessa etapa nenhuma -- o que ele faz é interceptar numa camada posterior, depois que a senha eventualmente caiu.
+\end{moral}
+
+\begin{provareal}
+\emph{``Um sistema que implementa autenticação multifator automaticamente elimina a necessidade de outros controles de segurança em profundidade.''} -- \textbf{Falso} (simulado 2026.1). MFA é uma camada, não substitui as demais -- o mesmo tema recorrente de defesa em profundidade que atravessa toda a disciplina.
+\end{provareal}
+
+% ============================================================
+\section{Política de senha}
+% ============================================================
+
+\begin{citacao}
+Anedota ``Daniel'': um colega desenvolvedor cuja senha corporativa era literalmente o próprio nome/login (\texttt{Daniel}) -- colegas hackeavam a conta dele como brincadeira recorrente de escritório. Depois de ser hackeado, ele trocou a senha -- e a nova senha continuou previsível com base no padrão anterior (\texttt{Daniel1}, etc.), ganhando o apelido ``Daniel um''. Moral: derivar a senha do próprio login é o antipadrão mais básico, e mesmo assim recorrente.
+\end{citacao}
+
+Checagem \textbf{sintática} (formato: tamanho, classes de caracteres) é diferente de checagem \textbf{semântica} (conteúdo relacionado ao próprio usuário: data de nascimento, iniciais). Uma senha sintaticamente forte pode ser semanticamente óbvia.
+
+Um problema mais grave que qualquer regra de complexidade na tela de cadastro: senha gerada automaticamente \textbf{pelo sistema} (em vez do usuário escolher) é arriscada se o algoritmo de geração for previsível. É o problema mais grave da lista porque é responsabilidade exclusiva do backend -- nenhuma política de complexidade exibida na tela de cadastro corrige uma senha padrão previsível gerada no servidor.
+
+\begin{dica}
+Parâmetros sugeridos em aula para $\sim$60 bits de entropia (``bem aceitável''): mínimo de 10 caracteres, ao menos 1 maiúscula, 1 minúscula, 1 número \emph{ou} 1 especial, geração não previsível, checagem contra listas de senha vazadas.
+\end{dica}
+
+\begin{citacao}
+Passphrases (Diceware/XKCD): em vez de \texttt{Tr0ub4dor\&3} (parece forte, tem só $\sim$28 bits, cai em horas de força bruta offline), usar 4+ palavras aleatórias (\texttt{correct horse battery staple}, $\sim$44 bits, $\sim$550 anos a 1000 tentativas/segundo) -- mais forte \textbf{e} mais fácil de lembrar via mnemônico visual.
+\end{citacao}
+
+\begin{provareal}
+\emph{``A reutilização de senhas fortes entre diversos sistemas pode implicar em um problema de segurança para o usuário.''} -- \textbf{Verdadeiro} (simulado 2025.1). Mesmo uma senha forte, se reusada, propaga o dano de qualquer vazamento pontual para todos os outros sistemas onde ela também é usada.
+\end{provareal}
+
+A percepção de risco/impacto também muda dependendo de \textbf{quem} avalia -- não é uma propriedade fixa da mecânica do ataque. O risco de alguém forçar a senha de uma conta de um jogo (ex.: Minecraft) depende do que essa conta expõe de fato (dados de pagamento? identidade real?), não só da facilidade técnica do ataque em si.
+
+% ============================================================
+\section{Armazenamento de senha: da pior prática à correta}
+% ============================================================
+
+\begin{socratica}
+Um teste black-box rápido, sem acesso ao banco: dispare ``esqueci minha senha''. Se o e-mail devolve a \textbf{senha original} em vez de um link para definir uma nova, o que isso já revela sobre como a senha está armazenada?
+\end{socratica}
+
+Necessariamente texto plano ou cifra reversível -- \textbf{nunca} hash, porque hash não permite recuperar o valor original por definição.
+
+\begin{table}[h]
+\centering
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Forma} & \textbf{Falha} \\
+\midrule
+Texto plano & qualquer vazamento do banco expõe a senha real de todo mundo \\
+Cifra reversível (simétrica) & se a chave também vazar (comum, mesmo servidor), o atacante decifra tudo -- ponto único de falha \\
+Hash sem sal & vulnerável a \emph{rainbow tables} -- pares hash$\rightarrow$entrada pré-computados \\
+Hash \textbf{com sal} único por usuário & mesma senha gera hashes diferentes entre contas -- neutraliza rainbow table reaproveitável \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{provareal}
+\emph{``Um algoritmo de hash é tal que 2 propriedades precisam ser satisfeitas: a função deve ser `one-way' e `collision free'.''} -- \textbf{Verdadeiro} (simulado 2025.1). E, no mesmo par conceitual testado no ano seguinte pela negativa: \emph{``Funções de hash são reversíveis: a partir do hash é possível recuperar a mensagem original.''} -- \textbf{Falso} (simulado 2025.2). A mesma propriedade, testada nos dois sentidos em anos diferentes.
+\end{provareal}
+
+\begin{provareal}
+\emph{``Aplicações não precisam armazenar as senhas dos usuários para realizar um mecanismo de autenticação de forma adequada.''} -- \textbf{Verdadeiro} (simulado 2025.1). Boa prática: armazena-se um \textbf{hash} da senha, não a senha em si -- nesse sentido, a aplicação de fato ``não precisa armazenar a senha''.
+\end{provareal}
+
+\begin{citacao}
+Demonstração ao vivo: o professor gerou hashes MD5 reais para strings como \texttt{12345}, \texttt{casar}, \texttt{87 é nosso}, \texttt{flamengo}, \texttt{Jesus}, \texttt{Daniel}, e consultou um serviço público de rainbow table. Candidatos genéricos quebraram instantaneamente; só os contextualizados ao domínio específico não estavam pré-computados publicamente -- mas seriam a primeira hipótese a testar num ataque de dicionário \textbf{direcionado} contra aquela base. O exemplo dado: numa base vazada de um sistema de cadastro de sócio do \textbf{Esporte Clube do Recife}, o dicionário contextual óbvio não é uma wordlist genérica -- é um punhado de candidatos ligados ao próprio clube (título comemorado, apelidos da torcida).
+\end{citacao}
+
+\begin{pegadinha}
+Mesmo sem nenhuma rainbow table pública envolvida: se, numa base vazada, \textbf{vários usuários têm o mesmo hash} (só detectável porque não há sal), isso já é uma pista de que a senha provavelmente tem relação com um tema comum do domínio da aplicação -- reduzindo drasticamente o espaço de busca de um dicionário direcionado. Sal quebra esse ataque inteiro: nem mais é possível detectar hashes duplicados na base vazada.
+\end{pegadinha}
+
+\begin{moral}
+Sal e política de senha resolvem problemas diferentes e precisam coexistir: mesmo com sal correto, uma senha \texttt{123456} ainda cai rápido para força bruta \textbf{direcionada} àquela conta específica -- o sal neutraliza reuso de tabela pré-computada entre usuários, não neutraliza uma senha fraca sendo atacada individualmente.
+\end{moral}
+
+% ============================================================
+\section{MFA: formas, e como cada peça pode ser subvertida}
+% ============================================================
+
+Toda aplicação deveria, no mínimo, permitir que o usuário habilite algum fator adicional -- oferecer a opção é requisito mínimo hoje, mesmo sem obrigar seu uso. As formas mais comuns de segundo fator: \textbf{aplicativos autenticadores} (TOTP, código de validade curta gerado a partir de um segredo compartilhado no cadastro), \textbf{token físico de hardware} -- a opção recomendada pelo professor, que menciona manter mais de um token por conveniência de recuperação em caso de perda -- e os mecanismos mais antigos: SMS, e-mail e tabela de senhas impressa (essa última fraca, vulnerável a phishing simples: basta convencer a vítima a digitar a tabela inteira).
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Segundo fator nunca checado de fato} -- a aplicação redireciona para a tela de 2FA, mas a área autenticada não confirma se essa etapa foi concluída; basta navegar direto para a URL pós-login.
+  \item \textbf{Tokens previsíveis} -- quebram o mecanismo inteiro; um teste exaustivo catalogando números de um token físico ao longo de um dia não encontrou padrão (comportamento esperado de implementação correta).
+  \item \textbf{Validação do lado errado} -- caso real: segundo fator validado no \textbf{cliente}, não no backend; projeto precisou ser refeito do zero.
+  \item \textbf{Reuso de token entre contas} -- se o backend não vincula cada token a um usuário específico, um atacante gera um token válido para a própria conta e reutiliza para validar o segundo fator de outra conta.
+  \item \textbf{Força bruta contra o próprio segundo fator} -- possível, mas pouco viável contra OTPs de validade curta: a janela de $\sim$30 segundos limita naturalmente quantas tentativas cabem antes do código expirar.
+\end{itemize}
+
+\begin{citacao}
+SMS como segundo fator tem dois problemas estruturais, fora do controle de quem constrói a aplicação: \textbf{SIM swap} (adversário porta o número da vítima para um chip próprio, usando dados pessoais vazados) e \textbf{comprometimento do gateway de SMS} (o texto passa em claro pelo backend do provedor terceirizado antes de chegar à operadora -- um incidente real de $\sim$2013 motivou parte da comunidade a recomendar desabilitar 2FA por SMS no Gmail).
+\end{citacao}
+
+% ============================================================
+\section{Falha no mecanismo de logout}
+% ============================================================
+
+Já detalhado por completo na nota \emph{Gerenciamento de sessão} (os três cenários -- por que o cenário 2, que troca o cookie sem invalidar o servidor, é estritamente \textbf{pior} que não fazer nada). Aqui só o gancho: logout precisa invalidar a sessão no servidor, nunca só no cliente.
+
+\begin{provareal}
+\emph{``A forma correta de realizar um logout é através da remoção da sessão do lado do servidor.''} -- \textbf{Verdadeiro} (simulado 2025.1).
+\end{provareal}
+
+Complementar: aplicações deveriam notificar o usuário (e-mail, SMS, push) sobre ações críticas -- login, troca de senha, transação -- dando a ele a chance de reagir em tempo real caso a ação tenha sido de um adversário.
+
+% ============================================================
+\section{Recuperação de senha}
+% ============================================================
+
+Existem quatro famílias de mecanismo de recuperação de credenciais: \textbf{autenticação positiva} (responder corretamente informações que só o usuário deveria saber), \textbf{análise de documentos} (envio de documento oficial para verificação de identidade), \textbf{recuperação via e-mail} (a mais usada, detalhada no restante desta seção) e \textbf{recuperação via telefone}.
+
+\textbf{Perguntas secretas} (``nome do primeiro cachorro'') não são adequadas em sistemas distribuídos -- essa informação é amplamente descobrível via redes sociais e vazamentos. A premissa que as tornava seguras (só quem tem acesso físico ao dispositivo vê a pergunta) simplesmente não existe mais num sistema conectado.
+
+\begin{citacao}
+Origem histórica do antipadrão: o Windows 95 introduziu ``dica de senha'' fazendo sentido no contexto local. O erro recorrente foi transportar essa mesma solução para sistemas distribuídos sem reavaliar a premissa -- o exemplo citado é o \textbf{Hotmail}, que replicou o padrão de dica visível remotamente.
+\end{citacao}
+
+\begin{citacao}
+Anedota pessoal: um projeto real precisou \textbf{desabilitar completamente} o fluxo digital de recuperação e migrar para verificação física com documentação em cartório, durante uma crise de fraude em massa -- fraudadores cadastravam o e-mail de \emph{outras} pessoas como sendo o próprio (sem confirmação de posse no cadastro), poluindo a base com dezenas de milhões de contas com e-mail de terceiros associado.
+\end{citacao}
+
+O fluxo correto: token único gerado com \textbf{CSPRNG}, anexado a um link por e-mail (excepcionalmente na URL, já que e-mail não renderiza formulário), uso único, expiração curta (uma a duas horas, nunca indefinida).
+
+\begin{pegadinha}
+Vincular o token ao usuário é sutil: se o backend recebe \textbf{dois} parâmetros separados (usuário + token) em vez de um token opaco autossuficiente, e a validação só checa ``esse token existe?'' sem confirmar que pertence exatamente àquele usuário -- um atacante gera seu próprio token válido e troca só o parâmetro de usuário, redefinindo a senha de outra pessoa qualquer.
+\end{pegadinha}
+
+Outro vetor citado, mais raro hoje: injeção via concatenação de e-mail em comando SMTP sem sanitização -- analogia direta com SQL injection, só na camada de protocolo de e-mail.
+
+Outro vetor, mais atual: \textbf{password reset poisoning} via header \texttt{Host} forjado -- quando o link de recuperação enviado por e-mail é montado pelo backend a partir do header \texttt{Host} da própria requisição, e a aplicação não valida esse valor contra uma lista de domínios legítimos, o link reflete um domínio que o atacante controla.
+
+% ============================================================
+\section{Fechamento: o mapa de pegadinhas desta aula}
+% ============================================================
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Nenhuma mitigação isolada elimina um ataque conceitual} -- força bruta nunca é ``eliminada'' (só mitigada), e MFA não substitui defesa em profundidade.
+  \item \textbf{Força bruta $\neq$ password spraying} -- direções opostas: muitas senhas/uma conta vs. uma senha/muitas contas.
+  \item \textbf{MFA reduz impacto, não probabilidade} -- não interfere na etapa de adivinhar a senha, intercepta depois.
+  \item \textbf{Hash é one-way e collision-free} -- nunca reversível, testado nos dois sentidos (verdadeiro/falso) em anos diferentes.
+  \item \textbf{Mensagem de erro diferenciada parece boa UX, mas é enumeração} -- a alternativa que "ajuda o usuário" é sempre a errada.
+\end{enumerate}
+
+\end{document}

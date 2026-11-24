@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Memory Corruption, Pilha e Stack Overflow (x86)</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6559; --paper:#fdfbf7; --rule:#d8d2c4;
+    --amarelo:#fff3a3; --vermelho:#ffb3b3; --verde:#b3f0b3; --azul:#b3d9ff; --cinza:#e3e3e3;
+    --red:#8a1f11; --red-dark:#5c1309;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:1180px; margin:0 auto; padding:28px 20px 80px;}
+  h1{font-size:1.5rem; margin:0 0 4px;}
+  .sub{color:var(--muted); font-size:.92rem; margin:0 0 20px;}
+  .grid{display:grid; grid-template-columns:230px 1fr; gap:20px; align-items:start;}
+  @media (max-width:900px){ .grid{grid-template-columns:1fr;} }
+  .panel{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:14px 16px;}
+  .ref-title{font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 8px;}
+  .ref-item{font-size:.78rem; margin-bottom:8px; line-height:1.35;}
+  .ref-item b{display:block; font-family:ui-monospace,Menlo,monospace; font-size:.82rem;}
+  .main-panel{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:20px 22px;}
+  .step-tag{font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 2px;}
+  .step-title{font-size:1.15rem; font-weight:700; margin:0 0 14px;}
+  .cols{display:grid; grid-template-columns:1.15fr 1fr; gap:22px;}
+  .cols.single{grid-template-columns:1fr;}
+  @media (max-width:760px){ .cols{grid-template-columns:1fr;} }
+  .asm-block{background:#1b1b1b; border-radius:8px; padding:12px 14px; font-family:ui-monospace,Menlo,monospace; font-size:.78rem; color:#d8d8d8; line-height:1.65; overflow-x:auto;}
+  .asm-label{color:#8a8a8a; font-size:.68rem; text-transform:uppercase; letter-spacing:.04em; margin:10px 0 4px;}
+  .asm-label:first-child{margin-top:0;}
+  .asm-line{display:block; padding:1px 6px; border-radius:4px; white-space:pre;}
+  .asm-line.cur{background:#ffd84d; color:#1b1b1b; font-weight:700;}
+  .asm-line.dim{opacity:.42;}
+  .stack-wrap{display:flex; flex-direction:column; align-items:center;}
+  .stack-col{display:flex; flex-direction:column; border:1px solid var(--rule); border-radius:8px; overflow:hidden; width:100%; max-width:300px;}
+  .cell{display:grid; grid-template-columns:78px 1fr 40px; align-items:center; border-top:1px solid var(--rule); font-family:ui-monospace,Menlo,monospace; font-size:.74rem; min-height:34px; background:#fafaf7;}
+  .cell:first-child{border-top:none;}
+  .cell .addr{color:var(--muted); padding:0 6px; font-size:.7rem;}
+  .cell .val{padding:4px 6px; font-weight:600; transition:background .25s;}
+  .cell .flags{display:flex; gap:2px; justify-content:flex-end; padding-right:4px;}
+  .flag{font-size:.6rem; font-weight:800; padding:1px 4px; border-radius:4px; color:#fff;}
+  .flag.esp{background:#1b2a4a;}
+  .flag.ebp{background:#8a6d00;}
+  .cell.empty .val{color:#bbb; font-style:italic;}
+  .cell.vermelho .val{background:var(--vermelho);}
+  .cell.verde .val{background:var(--verde);}
+  .cell.amarelo .val{background:var(--amarelo);}
+  .frame-mark{width:100%; max-width:300px; border:2px dashed #8a6d00; border-radius:6px; margin-top:6px; padding:4px 8px; font-size:.68rem; color:#8a6d00; font-weight:700; text-align:center; background:#fffbea;}
+  .explain{margin-top:16px; font-size:.9rem; line-height:1.5;}
+  .explain p{margin:0 0 8px;}
+  .explain ul{margin:0 0 8px; padding-left:20px;}
+  .explain li{margin-bottom:4px;}
+  .card{border-left:4px solid; border-radius:6px; padding:8px 12px; margin:10px 0; font-size:.85rem;}
+  .card.def{border-color:#2e7d32; background:var(--verde);}
+  .card.pegadinha{border-color:var(--red); background:var(--vermelho);}
+  .card.quote{border-color:#1565c0; background:var(--azul); font-style:italic;}
+  .card.crash{border-color:#5c1309; background:#2a0b06; color:#fff; font-weight:700;}
+  .stepper{display:flex; align-items:center; justify-content:space-between; margin-top:22px;}
+  .dots{display:flex; gap:4px; flex-wrap:wrap; max-width:420px;}
+  .dot{width:9px; height:9px; border-radius:50%; background:#ddd;}
+  .dot.on{background:var(--red);}
+  button.nav{background:#e8e4d8; border:none; padding:9px 16px; border-radius:6px; font-weight:700; font-size:.85rem; cursor:pointer; color:#333;}
+  button.nav.primary{background:var(--red); color:#fff;}
+  button.nav:disabled{opacity:.35; cursor:not-allowed;}
+  button.nav:not(:disabled):hover{filter:brightness(.95);}
+  /* ---- visuais da parte conceitual ---- */
+  .concept-box{font-size:.9rem; line-height:1.55;}
+  .layout-wrap{display:flex; align-items:stretch; gap:10px; justify-content:center;}
+  .layout-addrs{display:flex; flex-direction:column; justify-content:space-between; font-family:ui-monospace,Menlo,monospace; font-size:.68rem; color:var(--muted); text-align:right; padding:2px 0;}
+  .layout-bar{display:flex; flex-direction:column; width:180px; height:300px; border-radius:8px; overflow:hidden; border:1px solid var(--rule);}
+  .layout-seg{display:flex; align-items:center; justify-content:center; font-size:.72rem; font-weight:700; text-align:center; color:#fff; padding:2px;}
+  .cup-row{display:flex; gap:28px; justify-content:center; padding:10px 0;}
+  .cup-item{text-align:center; font-size:.75rem; max-width:130px; color:var(--muted);}
+  .cup{width:60px; height:90px; border:3px solid #333; border-top:none; border-radius:0 0 10px 10px; margin:0 auto 8px; position:relative; display:flex; align-items:flex-end; overflow:visible;}
+  .cup-fill{width:100%; border-radius:0 0 7px 7px;}
+  .cup-drip{position:absolute; top:-10px; left:50%; width:9px; height:9px; background:#8a1f11; border-radius:50%; transform:translateX(-50%);}
+  .mmu-row{display:flex; gap:12px; justify-content:center; margin-bottom:8px;}
+  .mmu-box{border:2px solid #1565c0; border-radius:8px; padding:10px 14px; font-size:.76rem; text-align:center; background:#eef4ff; min-width:100px;}
+  .mmu-arrow{text-align:center; font-size:.72rem; color:var(--muted); margin:4px 0;}
+  .mmu-ram{text-align:center; border:1px solid var(--rule); border-radius:8px; padding:10px; font-size:.78rem; background:#fafaf7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Memory Corruption, a Pilha e Stack Overflow — passo a passo em x86</h1>
+  <p class="sub">Baseado nos slides <code>0x09 - Stack Overflow (parte 1/2)</code> e na aula real. Primeiro os conceitos (slides 2-9), depois a mesma sequência de assembly mostrada em sala, instrução por instrução — clique em "Próximo" pra avançar.</p>
+
+  <div class="grid">
+    <div class="panel">
+      <p class="ref-title">x86 — referência fixa</p>
+      <div class="ref-item"><b>EIP</b>Extended Instruction Pointer — aponta a próxima instrução a executar.</div>
+      <div class="ref-item"><b>ESP</b>Extended Stack Pointer — aponta o topo da pilha.</div>
+      <div class="ref-item"><b>EBP</b>Extended Base Pointer — aponta a base do stack frame atual.</div>
+      <p class="ref-title" style="margin-top:14px;">Instruções usadas aqui</p>
+      <div class="ref-item"><b>PUSH</b>escreve o valor no topo e <code>ESP -= 4</code>.</div>
+      <div class="ref-item"><b>POP</b>lê o valor do topo, <code>ESP += 4</code>.</div>
+      <div class="ref-item"><b>CALL</b>empilha o endereço de retorno e muda o EIP.</div>
+      <div class="ref-item"><b>RET</b>lê o topo da pilha e manda o EIP pra lá.</div>
+      <div class="ref-item"><b>LEAVE</b><code>ESP=EBP</code> seguido de <code>POP EBP</code> — desfaz o prólogo.</div>
+    </div>
+
+    <div class="main-panel">
+      <p class="step-tag" id="stepTag"></p>
+      <h2 class="step-title" id="stepTitle"></h2>
+
+      <div class="cols" id="colsEl">
+        <div id="asmBlockWrap"><div class="asm-block" id="asmBlock"></div></div>
+        <div id="stackWrapOuter">
+          <div class="stack-wrap">
+            <div class="stack-col" id="stackCol"></div>
+            <div class="frame-mark" id="frameMark" style="display:none;"></div>
+          </div>
+        </div>
+        <div id="conceptLeft" class="concept-box" style="display:none;"></div>
+        <div id="conceptRight" style="display:none;"></div>
+      </div>
+
+      <div class="explain" id="explainBox"></div>
+
+      <div class="stepper">
+        <button class="nav" id="prevBtn">← Anterior</button>
+        <div class="dots" id="dots"></div>
+        <button class="nav primary" id="nextBtn">Próximo →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- dado fixo: as 5 posições de memória mostradas no slide ----
+// ordem de exibição: endereço mais ALTO no topo, mais BAIXO embaixo (a pilha "cresce pra baixo" na tela)
+var ADDRS = ["0xbffff684","0xbffff680","0xbffff67c","0xbffff678","0xbffff674"];
+
+function cell(addr, val, cls, flags){
+  return {addr: addr, val: val, cls: cls || "empty", flags: flags || []};
+}
+
+function emptyStack(){
+  return ADDRS.map(function(a){ return cell(a, "—", "empty", []); });
+}
+
+function cloneStack(s){ return s.map(function(c){ return {addr:c.addr, val:c.val, cls:c.cls, flags:c.flags.slice()}; }); }
+
+// ---- helpers de asm ----
+var MAIN_ASM = [
+  {t:"...(prólogo de main, omitido)..."},
+  {id:"m1", t:"0x000011ca <+30>: call  0x1199 <minhaFuncao>"},
+  {id:"m2", t:"0x000011cf <+35>: add   esp,0x8"}
+];
+var FUNC_ASM = [
+  {id:"f1", t:"0x00001199 <+0>:  push   ebp"},
+  {id:"f2", t:"0x0000119a <+1>:  mov    ebp,esp"},
+  {id:"f3", t:"0x0000119c <+3>:  sub    esp,0x20"},
+  {id:"f4", t:"0x0000119f <+6>:  call   0x11f3 <...>   ; ajuste de PIC, fora do escopo"},
+  {id:"f5", t:"0x000011a4 <+11>: add    eax,0x2e5c      ; idem"},
+  {id:"f6", t:"0x000011a9 <+16>: nop                     ; corpo da função"},
+  {id:"f7", t:"0x000011aa <+17>: mov    esp,ebp         ; (metade 1 do LEAVE)"},
+  {id:"f8", t:"0x000011aa <+17>: pop    ebp              ; (metade 2 do LEAVE)"},
+  {id:"f9", t:"0x000011ab <+18>: ret"}
+];
+
+function renderAsm(curId){
+  var html = "<div class=\"asm-label\">main (trecho)</div>";
+  MAIN_ASM.forEach(function(l){
+    if(!l.id){ html += "<span class=\"asm-line dim\">"+l.t+"</span>"; return; }
+    html += "<span class=\"asm-line"+(l.id===curId?" cur":"")+"\">"+l.t+"</span>";
+  });
+  html += "<div class=\"asm-label\">minhaFuncao</div>";
+  FUNC_ASM.forEach(function(l){
+    html += "<span class=\"asm-line"+(l.id===curId?" cur":"")+"\">"+l.t+"</span>";
+  });
+  return html;
+}
+
+// ---- os passos ----
+var S = []; // steps
+
+function mk(stepTag, title, curAsm, stack, frame, explainHtml){
+  S.push({kind:"asm", stepTag:stepTag, title:title, curAsm:curAsm, stack:stack, frame:frame, explain:explainHtml});
+}
+
+function mkConcept(stepTag, title, leftHtml, rightHtml, explainHtml){
+  S.push({kind:"concept", stepTag:stepTag, title:title, leftHtml:leftHtml, rightHtml:rightHtml, explain:explainHtml});
+}
+
+// ===================== FASE 1 — CONCEITOS (slides 2-9) =====================
+
+// Conceito 1 — Memory Corruption
+mkConcept("Conceito 1 de 5",
+  "O que é corrupção de memória (Memory Corruption)",
+  "<div class=\"card def\"><b>Definição (slide):</b> \"vulnerabilidades de corrupção de memória são falhas de segurança em software que permitem a um adversário modificar ou corromper a memória de um programa de computador de maneira não intencional.\"</div>" +
+  "<p>É uma <b>classe</b> de vulnerabilidade, não uma única falha específica. Dentro dela:</p>" +
+  "<ul><li><b>Stack-based buffer overflow</b> — a mais comum, e o foco desta aula.</li><li><b>Use-after-free</b> — usar uma referência pra memória já liberada.</li><li><b>Integer overflow</b> — um cálculo que ultrapassa o limite do tipo numérico.</li><li><b>Format string</b> — passar entrada do usuário direto como string de formatação.</li></ul>" +
+  "<div class=\"card pegadinha\"><b>Pegadinha:</b> essas falhas só existem em linguagens como C/C++ porque são linguagens de alto desempenho que não fazem checagem automática de memória — a linguagem não é \"ruim\", ela delega essa responsabilidade pro programador. Go e Rust são <i>memory-safe</i> por padrão, mas ambas permitem desabilitar essa garantia explicitamente (blocos <code>unsafe</code>) quando o desempenho exige.</div>",
+  null,
+  "<p>Todas essas vulnerabilidades, sem exceção, envolvem a exploração de um <b>erro de programação</b> — um programa que recebe dados sem fazer as verificações adequadas, ou manipula a memória de forma incorreta.</p>");
+
+// Conceito 2 — Buffer Overflow
+mkConcept("Conceito 2 de 5",
+  "O que é Buffer Overflow",
+  "<div class=\"card def\"><b>Definição (slide):</b> \"um buffer overflow ocorre quando um dado copiado para uma região de memória excede o espaço originalmente reservado para tal.\"</div>" +
+  "<p>A analogia usada em aula: imagine um copo — se você reserva espaço pra uma certa quantidade de água e tenta colocar mais do que cabe, ela transborda. É exatamente isso que acontece quando um programa escreve mais bytes num buffer do que o espaço que foi reservado pra ele.</p>" +
+  "<p>Buffer overflow é a forma mais comum de bug de corrupção de memória, e sua variante mais comum é o <b>Stack-Based Buffer Overflow</b> — ou simplesmente <i>Stack Overflow</i>, o que vamos ver na Fase 2.</p>",
+  "<div class=\"cup-row\">" +
+    "<div class=\"cup-item\"><div class=\"cup\"><div class=\"cup-fill\" style=\"height:68%; background:#1565c0;\"></div></div>Cabe — dentro da capacidade reservada</div>" +
+    "<div class=\"cup-item\"><div class=\"cup\"><div class=\"cup-fill\" style=\"height:100%; background:#8a1f11;\"></div><div class=\"cup-drip\"></div></div><b style=\"color:#8a1f11;\">Transborda</b> — além do que foi reservado</div>" +
+  "</div>",
+  "<p>Guarde essa imagem — é literalmente o que vamos ver acontecer dentro da pilha, byte a byte, na Fase 2.</p>");
+
+// Conceito 3 — páginas de memória / isolamento
+mkConcept("Conceito 3 de 5",
+  "Páginas de memória: a abstração que isola programas",
+  "<p>Sistemas operacionais modernos, junto com os processadores, fornecem pros programas em execução uma abstração chamada <b>página de memória</b>.</p>" +
+  "<div class=\"card def\"><b>Definição:</b> páginas de memória viabilizam uma abstração em que o programa \"acha\" que é capaz de endereçar toda a memória física do computador — mesmo compartilhando essa memória física com outros programas.</div>" +
+  "<p>Esse mecanismo cria um <b>isolamento lógico</b> entre programas: o programa A não consegue ler diretamente os dados que estão na memória do programa B. É por isso que seu navegador não consegue ler diretamente a memória da calculadora.</p>" +
+  "<p>Quem implementa isso é o hardware (um componente da CPU chamado <b>MMU</b> — Memory Management Unit), interpretado e gerenciado pelo sistema operacional.</p>",
+  "<div class=\"mmu-row\"><div class=\"mmu-box\">Programa A<br><small>página virtual</small></div><div class=\"mmu-box\">Programa B<br><small>página virtual</small></div></div>" +
+  "<div class=\"mmu-arrow\">↓ ↓ mapeado pela MMU ↓ ↓</div>" +
+  "<div class=\"mmu-ram\">Memória RAM física<br><small>compartilhada, mas logicamente isolada</small></div>",
+  null);
+
+// Conceito 4 — layout de memória x86
+mkConcept("Conceito 4 de 5",
+  "Layout de memória (x86, 32 bits)",
+  "<p>Pra um Linux rodando em x86 de 32 bits, o espaço de endereçamento de cada programa — do mais baixo (<code>0x00000000</code>) ao mais alto (<code>0xFFFFFFFF</code>) — segue uma convenção fixa:</p>" +
+  "<ul>" +
+  "<li><b>Kernel (1 GB)</b> — espaço destinado ao kernel do sistema operacional.</li>" +
+  "<li><b>Stack</b> — guarda variáveis locais (no escopo da função), endereço de retorno, etc. É onde vamos passar o resto desta aula.</li>" +
+  "<li><b>Heap</b> — região disponível pra alocação dinâmica de memória (<code>malloc</code>/<code>new</code>, liberada por <code>free</code>/<code>delete</code>).</li>" +
+  "<li><b>BSS</b> — variáveis estáticas ainda não inicializadas.</li>" +
+  "<li><b>Data</b> — variáveis estáticas explicitamente inicializadas.</li>" +
+  "<li><b>Text</b> — o código do programa em execução.</li>" +
+  "</ul>",
+  "<div class=\"layout-wrap\"><div class=\"layout-addrs\"><span>0xFFFFFFFF</span><span>0x00000000</span></div>" +
+  "<div class=\"layout-bar\">" +
+    "<div class=\"layout-seg\" style=\"flex:3; background:#2a2a2a;\">Kernel<br><small>1 GB</small></div>" +
+    "<div class=\"layout-seg\" style=\"flex:1.5; background:#8a1f11;\">Stack</div>" +
+    "<div class=\"layout-seg\" style=\"flex:1.5; background:#1565c0;\">Heap</div>" +
+    "<div class=\"layout-seg\" style=\"flex:.9; background:#8a6d00;\">BSS</div>" +
+    "<div class=\"layout-seg\" style=\"flex:.9; background:#2e7d32;\">Data</div>" +
+    "<div class=\"layout-seg\" style=\"flex:1.5; background:#444;\">Text</div>" +
+  "</div></div>",
+  "<p>O resto desta aula vive inteiramente dentro da região <b>Stack</b> — é lá que o prólogo, o epílogo e o overflow da Fase 2 acontecem.</p>");
+
+// Conceito 5 — a pilha como estrutura LIFO
+mkConcept("Conceito 5 de 5",
+  "A pilha (Stack): estrutura LIFO",
+  "<div class=\"card def\"><b>Definição (slide):</b> a Stack é uma estrutura de dados <b>LIFO</b> (Last In, First Out — o último que entra é o primeiro que sai).</div>" +
+  "<ul>" +
+  "<li><b>Cresce \"decrescendo\"</b> — ao empilhar, o endereço do topo diminui, não aumenta.</li>" +
+  "<li><b>Armazena variáveis locais</b> — tudo que existe só dentro do escopo de uma função.</li>" +
+  "<li><b>Armazena parâmetros de função.</b></li>" +
+  "<li><b>Armazena o endereço de retorno</b> — pra onde o programa volta quando a função termina.</li>" +
+  "</ul>" +
+  "<p>Esses quatro pontos são exatamente o roteiro da Fase 2: vamos ver, instrução por instrução, uma função empilhando seu próprio espaço, usando esse espaço, e devolvendo tudo no final — e depois o que acontece quando alguém escreve mais do que esse espaço reservado permite.</p>",
+  null,
+  "<p>Chega de teoria solta — a partir daqui, cada conceito ganha um endereço de memória real e uma instrução assembly real por trás dele.</p>");
+
+// ===================== FASE 2 — ASSEMBLY (prólogo, epílogo, overflow) =====================
+
+// Passo 0
+var st0 = emptyStack();
+mk("Passo 0 — antes de qualquer coisa",
+   "O código em C e o assembly gerado",
+   "m1",
+   st0, null,
+   "<p><code>minhaFuncao(1,2)</code> é chamada dentro de <code>main</code>. O código em C declara <code>int array[5]</code> dentro da função — é esse array que vai nos interessar daqui a pouco.</p>" +
+   "<div class=\"card def\"><b>Definição:</b> o compilador converteu a chamada de função em C numa instrução <code>call</code> em assembly, apontando pro endereço <code>0x1199</code>, onde o código de <code>minhaFuncao</code> começa.</div>" +
+   "<p>A pilha ainda não tem nada relativo a essa chamada — vamos ligar o <code>call</code> no próximo passo.</p>");
+
+// Passo 1 — CALL executa
+var st1 = cloneStack(st0);
+st1[0] = cell("0xbffff684", "0x000011cf (retorno)", "amarelo", ["esp"]);
+mk("Passo 1 — a instrução CALL executa",
+   "CALL faz duas coisas na mesma instrução",
+   "f1",
+   st1, null,
+   "<div class=\"card def\"><b>Definição:</b> <code>call</code> (1) empilha o endereço da instrução imediatamente seguinte — <code>0x000011cf</code>, o <code>add esp,0x8</code> — e (2) muda o EIP pro endereço de destino, <code>0x1199</code>.</div>" +
+   "<p>ESP agora aponta pra <code>0xbffff684</code>, que guarda o endereço de retorno. É esse valor que vai decidir, no final da função, para onde o fluxo volta.</p>" +
+   "<div class=\"card pegadinha\"><b>Pegadinha:</b> esse endereço de retorno é o ponto mais sensível de toda essa história — é exatamente ele que o stack overflow vai sobrescrever lá na frente.</div>");
+
+// Passo 2 — prólogo 1/3: push ebp
+var st2 = cloneStack(st1);
+st2[0].flags = [];
+st2[1] = cell("0xbffff680", "Valor do EBP (salvo)", "amarelo", ["esp"]);
+mk("Passo 2 — Prólogo (1/3): push ebp",
+   "Salva o EBP do chamador antes de reutilizá-lo",
+   "f2",
+   st2, null,
+   "<p><code>push ebp</code> escreve o valor atual de EBP (que pertence ao <i>frame</i> de <code>main</code>) no topo da pilha, e ESP decrementa 4 bytes: de <code>0x684</code> para <code>0x680</code>.</p>" +
+   "<div class=\"card def\"><b>Por quê:</b> EBP vai ser reaproveitado como base do novo frame (o de <code>minhaFuncao</code>) — mas o valor antigo não pode ser perdido, porque <code>main</code> vai precisar dele de volta no fim.</div>");
+
+// Passo 3 — prólogo 2/3: mov ebp, esp
+var st3 = cloneStack(st2);
+st3[1].flags = ["esp","ebp"];
+mk("Passo 3 — Prólogo (2/3): mov ebp, esp",
+   "EBP passa a marcar a base do novo frame",
+   "f3",
+   st3, null,
+   "<div class=\"card def\"><b>Definição:</b> agora EBP e ESP apontam pro mesmo lugar, <code>0xbffff680</code> — essa é a <b>base do stack frame</b> de <code>minhaFuncao</code>. A partir daqui, qualquer variável local é referenciada em relação a este EBP, não importa quanto ESP se mova depois.</div>");
+
+// Passo 4 — prólogo 3/3: sub esp, 0x20
+var st4 = cloneStack(st3);
+st4[1].flags = ["ebp"];
+mk("Passo 4 — Prólogo (3/3): sub esp, 0x20",
+   "Reserva 32 bytes pras variáveis locais — o Stack Frame",
+   "f4",
+   cloneStack(st4),
+   {addr:"0xbffff660", label:"ESP agora aqui — 32 bytes reservados pro array[5] e outras variáveis locais"},
+   "<div class=\"card def\"><b>Definição:</b> <code>sub esp,0x20</code> (32 em decimal) empurra ESP de <code>0x680</code> pra <code>0x660</code> — esse intervalo inteiro, <code>0x660</code>–<code>0x67c</code>, é o <b>Stack Frame</b> desta chamada específica de <code>minhaFuncao</code>: o espaço estático que o compilador calculou pra caber <code>array[5]</code> e qualquer outra variável local.</div>" +
+   "<p>O prólogo acabou. A partir de agora, o corpo da função pode escrever livremente nesse intervalo reservado — <b>livremente até o limite que o compilador previu, nunca além disso</b>.</p>");
+
+// Passo 5 — corpo
+mk("Passo 5 — o corpo da função executa",
+   "Nada muda na estrutura da pilha (ainda)",
+   "f6",
+   cloneStack(st4),
+   {addr:"0xbffff660", label:"Stack Frame — 32 bytes, intocado por enquanto"},
+   "<p>As duas instruções <code>call</code>/<code>add eax</code> seguintes são só ajuste de posição independente de código (PIC) — não fazem parte da lógica do nosso programa, pulamos direto pro que importa.</p>" +
+   "<div class=\"card quote\">Mesma lógica de uma analogia feita noutra aula (Controle de Acesso, sobre LFI): \"ter uma feature não é o bug — o bug é não validar o que entra nela.\" Array de 5 posições não é o problema; o problema é não checar quantos bytes entram.</div>");
+
+// Passo 6 — epílogo 1/2: mov esp, ebp
+var st6 = cloneStack(st3); // volta pro estado com esp=ebp=680 (igual passo 3)
+mk("Passo 6 — Epílogo (1/2): mov esp, ebp",
+   "Desfaz a reserva de 32 bytes — ESP volta pra 0x680",
+   "f7",
+   st6, null,
+   "<div class=\"card def\"><b>Definição:</b> a instrução <code>leave</code> é, na prática, duas instruções em uma. A primeira metade — <code>mov esp,ebp</code> — descarta de uma vez só todo o espaço reservado pro frame, movendo ESP de volta pra <code>0x680</code>.</div>");
+
+// Passo 7 — epílogo 2/2: pop ebp
+var st7 = cloneStack(st6);
+st7[1] = cell("0xbffff680", "(consumido pelo pop)", "empty", []);
+st7[0].flags = ["esp"];
+mk("Passo 7 — Epílogo (2/2): pop ebp",
+   "Restaura o EBP original de main",
+   "f8",
+   st7, null,
+   "<div class=\"card def\"><b>Definição:</b> <code>pop ebp</code> lê o valor salvo em <code>0x680</code> (o EBP antigo de <code>main</code>, do Passo 2) e o devolve pro registrador EBP — e ESP sobe pra <code>0x684</code>. O frame de <code>minhaFuncao</code> deixou de existir.</div>");
+
+// Passo 8 — ret
+var st8 = cloneStack(st7);
+st8[0] = cell("0xbffff684", "(consumido pelo ret)", "empty", []);
+mk("Passo 8 — RET: retorno normal",
+   "EIP volta pro endereço salvo no Passo 1",
+   "m2",
+   st8,
+   null,
+   "<div class=\"card def\"><b>Definição:</b> <code>ret</code> lê o topo da pilha (<code>0x684</code> → <code>0x000011cf</code>) e manda o EIP pra lá — exatamente a instrução <code>add esp,0x8</code>, a que vem depois do <code>call</code> original. ESP agora está em <code>0xbffff688</code>, fora da janela que estamos acompanhando.</div>" +
+   "<p>Fluxo correto, do início ao fim. Agora vamos repetir tudo de novo — só que com um bug.</p>");
+
+// ===== cenário de overflow =====
+
+// Passo 9 — reescreva o estado pós sub esp,0x20 e comece a escrever no buffer
+var ov0 = cloneStack(st4);
+mk("Passo 9 — e se o usuário digitar mais do que cabe?",
+   "Escrevendo dentro do espaço reservado — ainda sem problema",
+   "f6",
+   ov0,
+   {addr:"0xbffff660", label:"array[5] vive aqui dentro — até aqui, nada de errado"},
+   "<p>Suponha que o programa leia uma entrada do usuário direto pro <code>array</code>, sem checar o tamanho. Primeiros bytes digitados: ainda cabem dentro do Stack Frame reservado (<code>0x660</code>–<code>0x67c</code>).</p>");
+
+// Passo 10 — +4 bytes sobrescrevem o EBP salvo
+var ov1 = cloneStack(ov0);
+ov1[1] = cell("0xbffff680", "AAAA (0x41414141)", "vermelho", ["ebp"]);
+mk("Passo 10 — +4 bytes além da conta: sobrescreve o EBP salvo",
+   "O usuário digitou 4 bytes demais — \"AAAA\"",
+   "f6",
+   ov1,
+   {addr:"0xbffff660", label:"Stack Frame — já ultrapassado"},
+   "<div class=\"card pegadinha\"><b>Pegadinha:</b> o espaço que deveria guardar o EBP salvo de <code>main</code> agora contém <code>0x41414141</code> — \"AAAA\" em ASCII (<code>0x41</code> = 'A'). EBP ainda aponta pra esse endereço (só o <i>valor</i> ali foi corrompido, o registrador não se moveu) — isso ainda não trava o programa, o crash só vem depois, quando esse valor for de fato usado.</div>");
+
+// Passo 11 — +4 bytes de novo: sobrescreve o endereço de retorno
+var ov2 = cloneStack(ov1);
+ov2[0] = cell("0xbffff684", "AAAA (0x41414141)", "vermelho", []);
+mk("Passo 11 — +4 bytes de novo: sobrescreve o endereço de retorno",
+   "Agora é o ponto sem volta",
+   "f6",
+   ov2,
+   {addr:"0xbffff660", label:"Stack Frame — totalmente ultrapassado"},
+   "<div class=\"card pegadinha\"><b>Pegadinha central da aula:</b> o endereço de retorno — aquele que deveria valer <code>0x000011cf</code> — agora também é <code>0x41414141</code>. ESP ainda está em <code>0x660</code> nesse momento (ainda dentro do corpo da função); o programa ainda não sabe disso. Só vai descobrir no epílogo.</div>");
+
+// Passo 12 — epílogo roda igual
+var ov3 = cloneStack(ov2);
+ov3[1] = cell("0xbffff680", "(consumido pelo pop)", "empty", []);
+ov3[0].flags = ["esp"];
+mk("Passo 12 — o epílogo roda exatamente igual",
+   "mov esp,ebp e pop ebp não sabem que algo está errado",
+   "f8",
+   ov3, null,
+   "<p>EBP é restaurado com o valor corrompido (<code>0x41414141</code>) — inofensivo por enquanto, porque EBP ainda não foi usado pra nada depois disso. ESP sobe pra <code>0x684</code>, onde agora mora o endereço de retorno falso.</p>");
+
+// Passo 13 — RET tenta pular pro endereço controlado
+mk("Passo 13 — RET tenta saltar para 0x41414141",
+   "SIGSEGV — Segmentation fault",
+   "m2",
+   cloneStack(ov3),
+   null,
+   "<div class=\"card crash\">O programa recebe <b>SIGSEGV</b>: o endereço <code>0x41414141</code> não está mapeado em nenhuma página de memória válida. O processo morre.</div>" +
+   "<div class=\"card quote\">\"Eu sou capaz de escolher pra onde o programa retorna — e por consequência, sou capaz de controlar o EIP.\"</div>");
+
+// Passo 14 — fechamento
+mk("Passo 14 — o que isso realmente significa",
+   "Controlar o endereço de retorno é controlar o fluxo do programa",
+   "m2",
+   cloneStack(ov3),
+   null,
+   "<div class=\"card def\"><b>A ideia central da aula inteira:</b> um buffer overflow na pilha não é \"só um crash\" — é a capacidade de escrever, de propósito, qualquer valor no lugar onde o processador vai procurar a próxima instrução a executar. \"AAAA\" foi só pra provar o ponto; no lugar de 4 'A's, poderia estar o endereço de um código que o próprio atacante controla.</div>" +
+   "<p style=\"color:#6b6559; font-size:.85rem;\">O professor deliberadamente parou aqui — \"vamos ver três teclas\" sobre o que fazer com esse controle do EIP fica pra próxima aula.</p>");
+
+// ---- render ----
+var step = 0;
+var stepTagEl = document.getElementById("stepTag");
+var stepTitleEl = document.getElementById("stepTitle");
+var colsEl = document.getElementById("colsEl");
+var asmBlockWrapEl = document.getElementById("asmBlockWrap");
+var stackWrapOuterEl = document.getElementById("stackWrapOuter");
+var conceptLeftEl = document.getElementById("conceptLeft");
+var conceptRightEl = document.getElementById("conceptRight");
+var asmEl = document.getElementById("asmBlock");
+var stackColEl = document.getElementById("stackCol");
+var frameMarkEl = document.getElementById("frameMark");
+var explainEl = document.getElementById("explainBox");
+var dotsEl = document.getElementById("dots");
+var prevBtn = document.getElementById("prevBtn");
+var nextBtn = document.getElementById("nextBtn");
+
+function renderStackCells(stack){
+  stackColEl.innerHTML = "";
+  stack.forEach(function(c){
+    var div = document.createElement("div");
+    div.className = "cell " + c.cls;
+    var flagsHtml = c.flags.map(function(f){ return "<span class=\"flag "+f+"\">"+f.toUpperCase()+"</span>"; }).join("");
+    div.innerHTML = "<span class=\"addr\">"+c.addr+"</span><span class=\"val\">"+c.val+"</span><span class=\"flags\">"+flagsHtml+"</span>";
+    stackColEl.appendChild(div);
+  });
+}
+
+function render(){
+  var s = S[step];
+  stepTagEl.textContent = s.stepTag + " — (" + (step+1) + "/" + S.length + ")";
+  stepTitleEl.textContent = s.title;
+
+  var isConcept = s.kind === "concept";
+  asmBlockWrapEl.style.display = isConcept ? "none" : "";
+  stackWrapOuterEl.style.display = isConcept ? "none" : "";
+  conceptLeftEl.style.display = isConcept ? "" : "none";
+  conceptRightEl.style.display = (isConcept && s.rightHtml) ? "" : "none";
+  colsEl.classList.toggle("single", isConcept && !s.rightHtml);
+
+  if(isConcept){
+    conceptLeftEl.innerHTML = s.leftHtml;
+    conceptRightEl.innerHTML = s.rightHtml || "";
+  } else {
+    asmEl.innerHTML = renderAsm(s.curAsm);
+    renderStackCells(s.stack);
+    if(s.frame){
+      frameMarkEl.style.display = "block";
+      frameMarkEl.textContent = s.frame.addr + " — " + s.frame.label;
+    } else {
+      frameMarkEl.style.display = "none";
+    }
+  }
+
+  explainEl.innerHTML = s.explain || "";
+
+  dotsEl.innerHTML = "";
+  S.forEach(function(_, i){
+    var d = document.createElement("span");
+    d.className = "dot" + (i===step ? " on" : "");
+    dotsEl.appendChild(d);
+  });
+
+  prevBtn.disabled = step === 0;
+  nextBtn.disabled = step === S.length - 1;
+  nextBtn.textContent = step === S.length - 1 ? "Fim" : "Próximo →";
+}
+
+prevBtn.addEventListener("click", function(){ if(step>0){ step--; render(); } });
+nextBtn.addEventListener("click", function(){ if(step<S.length-1){ step++; render(); } });
+
+render();
+</script>
+</body>
+</html>

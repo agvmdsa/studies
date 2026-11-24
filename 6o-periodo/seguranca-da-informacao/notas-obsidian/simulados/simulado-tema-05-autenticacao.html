@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado por Tema 05 — Autenticação — Segurança da Informação</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'] }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  pre { white-space: pre-wrap; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3">Simulados por tema (15 questões)</p>
+  <a href="simulado-tema-01-motivacao.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 01 — Motivação e panorama</a>
+  <a href="simulado-tema-02-protocolo-http.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 02 — Protocolo HTTP</a>
+  <a href="simulado-tema-03-criptografia-https.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 03 — Criptografia e HTTPS</a>
+  <a href="simulado-tema-04-gerenciamento-sessao.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 04 — Gerenciamento de sessão</a>
+  <a href="simulado-tema-05-autenticacao.html" class="bg-red-800 text-white block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 05 — Autenticação</a>
+  <a href="simulado-tema-06-controle-acesso.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 06 — Controle de acesso</a>
+  <a href="simulado-tema-07-xss.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 07 — XSS</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mt-4 mb-2">Simulados mistos (01-07)</p>
+  <a href="simulado-treino-01-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 01</a>
+  <a href="simulado-treino-02-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 02</a>
+  <a href="simulado-treino-03-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 03</a>
+  <a href="simulado-treino-04-aulas-01-07.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 04</a>
+  <a href="simulado-treino-05-aulas-01-07.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 05</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mt-4 mb-2">Gabaritos reais</p>
+  <a href="simulado-2025-1.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2025.1</a>
+  <a href="simulado-2025-2.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2025.2</a>
+  <a href="simulado-2026-1.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2026.1</a>
+</nav>
+
+<div class="ml-52">
+<div class="max-w-3xl mx-auto px-6 py-10">
+
+  <table class="w-full border border-neutral-400 text-sm mb-6">
+    <tr class="bg-neutral-200">
+      <td class="border border-neutral-400 px-2 py-1 font-bold" colspan="2">AVALIAÇÃO — SIMULADO POR TEMA 05 — Autenticação</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>DISCIPLINA:</b> Segurança da Informação</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>UNIDADE:</b> AV1 (simulado de treino, foco único no tema 05)</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>PROFESSOR(A):</b> Henrique Ferraz Arcoverde</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>INSTITUIÇÃO:</b> CESAR School — 2026.2</td>
+    </tr>
+  </table>
+
+  <div class="text-sm mb-6 space-y-1">
+    <p class="font-bold">Atenção (mergulho fundo num tema só, tamanho maior que a prova real):</p>
+    <ul class="list-disc pl-6">
+      <li>Nota máxima: <b>10,0 pontos</b> (15 questões, peso normalizado — cada questão vale o mesmo, a nota final é sempre sobre 10).</li>
+      <li>Duração: <b>1h</b> — o cronômetro abaixo começa quando você clicar em "Começar".</li>
+      <li>Questões <b>V/F</b> (5 afirmações cada): marcar <b>qualquer</b> afirmação errada <b>zera a questão inteira</b>. Deixar em branco não zera nada, só custa o ponto daquela afirmação específica.</li>
+      <li>Questões <b>objetivas</b> (múltipla escolha, 5 alternativas): só uma alternativa é correta — tudo ou nada, sem crédito parcial.</li>
+      <li>Todas as 15 perguntas cobrem apenas a nota 05 Autenticação — MFA, biometria em rede, enumeração de usuário, força bruta/spraying, armazenamento de senha, falhas de logout.</li>
+      <li>Sem consulta a material. Sem IA.</li>
+    </ul>
+  </div>
+
+  <div id="pre-exam" class="mb-8 text-center">
+    <button id="start-btn" class="bg-red-800 text-white px-6 py-2 rounded font-bold hover:bg-red-900">Começar simulado (1h)</button>
+  </div>
+
+  <div id="timer-bar" class="hidden sticky top-0 bg-neutral-50 border-b border-neutral-300 py-2 mb-6 flex justify-between items-center z-10">
+    <span class="font-mono text-lg" id="timer">60:00</span>
+    <span class="text-sm text-neutral-500">Nota atual não é exibida até você entregar</span>
+  </div>
+
+  <form id="exam-form" class="hidden space-y-10">
+
+<!-- Q07 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q1" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 01 — 05 Autenticação (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q1" value="A"> A) MFA não reduz a probabilidade de a força bruta ter sucesso na etapa de login em si; ele reduz o impacto de esse sucesso ocorrer, adicionando uma barreira posterior.</label>
+        <label class="block"><input type="radio" name="q1" value="B"> B) MFA elimina completamente a possibilidade de força bruta ter sucesso contra o mecanismo de login.</label>
+        <label class="block"><input type="radio" name="q1" value="C"> C) MFA reduz a probabilidade de sucesso da força bruta no login, mas não afeta o impacto de um comprometimento.</label>
+        <label class="block"><input type="radio" name="q1" value="D"> D) Risco é definido exclusivamente pelo impacto de um evento, independentemente de sua probabilidade de ocorrer.</label>
+        <label class="block"><input type="radio" name="q1" value="E"> E) MFA é um substituto completo para uma política de senha forte, tornando-a inteiramente dispensável.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Risco é uma função de duas variáveis independentes: probabilidade (a chance de a força bruta acertar a senha) e impacto (o dano se ela acertar). MFA não muda em nada a dificuldade de adivinhar a senha — a força bruta contra o login tem exatamente a mesma chance de sucesso com ou sem MFA (por isso B e C são falsas). O que o MFA faz é impedir que esse sucesso vire acesso real, atuando só depois da senha já ter caído — por isso ele reduz o impacto, não a probabilidade. Quem ataca a probabilidade são CAPTCHA, prova de trabalho e política de senha (D inverte a definição de risco; E erra ao tratar MFA como substituto de senha forte, quando são camadas complementares que atacam variáveis diferentes).</div>
+    </div>
+
+<!-- Q08 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q2" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 02 — 05 Autenticação (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q2" value="A"> A) A evolução recomendada no armazenamento de senhas é sair de texto plano, passando por cifra reversível, até chegar a hash com sal — nunca reversível.</label>
+        <label class="block"><input type="radio" name="q2" value="B"> B) Armazenar senhas cifradas com uma chave reversível é a prática recomendada atual, pois permite recuperar a senha original em caso de perda.</label>
+        <label class="block"><input type="radio" name="q2" value="C"> C) Hash sem sal já é suficiente para proteger senhas contra ataques de tabela pré-computada (rainbow tables) entre múltiplos usuários.</label>
+        <label class="block"><input type="radio" name="q2" value="D"> D) Texto plano é uma prática aceitável de armazenamento desde que o banco de dados esteja protegido por um firewall.</label>
+        <label class="block"><input type="radio" name="q2" value="E"> E) O sal (salt) tem como função principal aumentar a velocidade do algoritmo de hash, não sua segurança.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">A evolução correta é: texto plano → cifra reversível → hash sem sal → hash com sal, e a etapa final nunca é reversível. Cifra reversível (B) ainda depende de proteger uma única chave — se ela vazar junto com o banco (cenário comum quando os dois vivem no mesmo servidor), o atacante decifra tudo de volta. Hash sem sal (C) é vulnerável a rainbow tables, tabelas pré-computadas de hash→senha que quebram a conta instantaneamente sem nenhum cálculo online — o sal existe exatamente para inviabilizar esse ataque. Firewall (D) não resolve exposição de dados dentro do próprio banco, só limita quem chega até ele. E o sal (E) não acelera nada — sua função é tornar cada hash único por usuário, impedindo reuso de tabela pré-computada entre contas.</div>
+    </div>
+
+<!-- Q08 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q3" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 03 — 05 Autenticação (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Um mecanismo de recuperação de senha que envia a senha original (já cadastrada) por e-mail, em vez de gerar um link de redefinição de uso único, é uma prática insegura.</p>
+        <label><input type="radio" name="q3-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Implica que a aplicação guarda a senha de forma reversível, além de expor a senha em um canal adicional (e-mail).</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Um token de recuperação de senha deveria ter um tempo de expiração e ser de uso único, para reduzir a janela de exploração em caso de vazamento.</p>
+        <label><input type="radio" name="q3-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Boas práticas padrão pra token de recuperação de senha.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) MFA implementado via SMS é imune a ataques como SIM swap, pois o código chega diretamente ao número de telefone da vítima.</p>
+        <label><input type="radio" name="q3-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">SIM swap é justamente o ataque que transfere o número de telefone (e, portanto, os SMS) pro controle do atacante.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) Validar um código de MFA inteiramente no lado do cliente (front-end), sem confirmação no servidor, é uma implementação seguindo as boas práticas recomendadas.</p>
+        <label><input type="radio" name="q3-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Validação client-side de MFA é subvertível — a checagem tem que ser sempre confirmada no servidor.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) Autenticação multifator combina fatores de categorias diferentes (algo que se sabe, algo que se possui, algo que se é) para aumentar a robustez do processo de login.</p>
+        <label><input type="radio" name="q3-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q3-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Definição correta da tríade: algo que você sabe (senha), algo que você possui (token, celular, smartcard) e algo que você é (biometria) — MFA de verdade combina categorias diferentes, não duas telas pedindo a mesma coisa.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+<!-- Q06 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q4" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 04 — 05 Autenticação (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="F">
+        <p>A) Password spraying testa um grande número de senhas diferentes contra uma única conta específica, em alta velocidade.</p>
+        <label><input type="radio" name="q4-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q4-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Isso descreve força bruta tradicional. Spraying é o inverso: poucas senhas contra muitas contas.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Força bruta tradicional testa sistematicamente muitas combinações de credenciais contra uma única conta até encontrar uma válida.</p>
+        <label><input type="radio" name="q4-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q4-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Definição clássica de força bruta vertical: muitas senhas candidatas testadas contra um único login até uma funcionar — é o caso que o bloqueio de conta após N tentativas consegue mitigar.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) Diferenças no tempo de resposta do servidor, e não só na mensagem de erro, também podem ser exploradas para enumerar usuários.</p>
+        <label><input type="radio" name="q4-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q4-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Timing attack é outro vetor de enumeração, além da mensagem de erro.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) CAPTCHA, quando implementado, elimina completamente a possibilidade de um ataque de força bruta bem-sucedido.</p>
+        <label><input type="radio" name="q4-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q4-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">CAPTCHA é uma camada, não uma barreira absoluta — pode ser contornado.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) Bloqueio de conta após N tentativas é uma mitigação com efeito colateral: pode ser abusado por um atacante para negar acesso (DoS) a uma conta legítima, propositalmente errando a senha dela N vezes.</p>
+        <label><input type="radio" name="q4-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q4-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Trade-off real do bloqueio de conta.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+<!-- Q04 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q5" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 05 — 05 Autenticação (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q5" value="A"> A) Um mecanismo de logout que apenas remove o cookie do lado do cliente, sem invalidar a sessão correspondente no servidor, deixa o token antigo ainda válido caso seja reutilizado ou tenha sido previamente roubado.</label>
+        <label class="block"><input type="radio" name="q5" value="B"> B) Logout, em qualquer implementação, sempre invalida a sessão tanto no cliente quanto no servidor simultaneamente, sem exceção.</label>
+        <label class="block"><input type="radio" name="q5" value="C"> C) Uma vez feito o logout, é estruturalmente impossível que um token de sessão antigo seja usado novamente, mesmo que a invalidação tenha sido só do lado do cliente.</label>
+        <label class="block"><input type="radio" name="q5" value="D"> D) O cenário de logout mais seguro é aquele que invalida a sessão apenas no cliente, pois isso já é suficiente para proteger contra qualquer reutilização do token.</label>
+        <label class="block"><input type="radio" name="q5" value="E"> E) Falhas de logout não representam risco de segurança real, pois o token de sessão expira automaticamente em poucos segundos após o clique em "sair".</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Existem implementações de logout só-cliente, que são justamente o cenário pior (B e D invertem isso). Um token roubado antes do logout-só-cliente continua válido no servidor (C falso). Não há expiração automática em segundos por padrão — depende de implementação (E falso).</div>
+    </div>
+
+<!-- Q08 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q6" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 06 — 05 Autenticação (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Prova de trabalho (proof-of-work) é uma mitigação de força bruta que aumenta o custo computacional do lado do cliente a cada tentativa, sem necessariamente bloquear o usuário legítimo.</p>
+        <label><input type="radio" name="q6-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q6-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">O servidor emite um desafio aleatório e o cliente precisa achar, por tentativa e erro, um valor que produza um hash com um número mínimo de bits fixos — verificar é barato, achar é caro. Isso encarece cada tentativa de login sem nunca bloquear quem digitou a senha certa de primeira.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) Rate limiting por IP é uma mitigação infalível contra força bruta, pois um atacante nunca consegue burlar essa restrição.</p>
+        <label><input type="radio" name="q6-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q6-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Pode ser contornado (ex.: rotação de IPs) — é camada, não solução infalível.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) CAPTCHA pode ser contornado por serviços de resolução automatizada ou humana, sendo uma camada de mitigação e não uma barreira absoluta.</p>
+        <label><input type="radio" name="q6-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q6-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">CAPTCHA farms e afins existem na prática.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) A melhor prática de mitigação de força bruta é usar exatamente uma única técnica isolada, evitando combinar múltiplas camadas de defesa.</p>
+        <label><input type="radio" name="q6-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q6-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É o oposto: defesa em camadas combinando várias mitigações é a prática recomendada.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) MFA reduz o impacto de uma força bruta bem-sucedida no login, mas não reduz a probabilidade de essa etapa específica ter sucesso.</p>
+        <label><input type="radio" name="q6-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q6-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Ponto pedagógico chave: risco = probabilidade × impacto, MFA atua no impacto.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q07 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q7" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 07 — 05 Autenticação (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q7" value="A"> A) Usar biometria como fator de autenticação trafegando por uma rede distribuída é arriscado por duas razões: o dado biométrico não é trocável (se vazar, não existe "trocar de digital") e está sujeito a replay, pois não há nada de único por tentativa nele por padrão.</label>
+        <label class="block"><input type="radio" name="q7" value="B"> B) Biometria é insegura em qualquer cenário, inclusive quando usada apenas para destravar o próprio dispositivo localmente, pois compartilha exatamente os mesmos riscos de uma biometria transmitida pela rede.</label>
+        <label class="block"><input type="radio" name="q7" value="C"> C) A forma correta de usar biometria em um sistema distribuído é enviar o dado biométrico bruto pela rede a cada tentativa de autenticação, garantindo que o servidor sempre valide o dado mais atualizado.</label>
+        <label class="block"><input type="radio" name="q7" value="D"> D) Dados biométricos, assim como senhas, podem ser trocados livremente pelo usuário caso sejam comprometidos em um vazamento.</label>
+        <label class="block"><input type="radio" name="q7" value="E"> E) Combinar autenticação biométrica com qualquer outro fator sempre resulta em múltiplos fatores válidos, independentemente de onde a verificação biométrica ocorre.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Face ID/leitor de digital local são seguros porque a superfície de ataque exige acesso físico; o problema surge especificamente quando o dado biométrico trafega pela rede, sem nada de único-por-tentativa nele.</div>
+    </div>
+
+    <!-- Q08 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q8" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 08 — 05 Autenticação (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q8" value="A"> A) Diferenças no tempo de resposta entre um login existente e um inexistente podem ser exploradas para enumeração de usuários, mesmo quando o corpo da resposta é idêntico nos dois casos — por exemplo, quando o hash de senha só é computado se o usuário existir.</label>
+        <label class="block"><input type="radio" name="q8" value="B"> B) Enumeração de usuários só é possível através de diferenças na mensagem de erro exibida na tela, nunca por outros canais da resposta HTTP.</label>
+        <label class="block"><input type="radio" name="q8" value="C"> C) A correção para enumeração por tempo de resposta é simplesmente não computar o hash de senha em nenhum cenário, mesmo quando o usuário existe.</label>
+        <label class="block"><input type="radio" name="q8" value="D"> D) A exposição condicional de CAPTCHA (só aparecendo após N tentativas contra um login específico) não representa risco de enumeração, pois CAPTCHA é uma medida de segurança, não um vazamento de informação.</label>
+        <label class="block"><input type="radio" name="q8" value="E"> E) Um formulário de cadastro que responde "esse e-mail já está cadastrado" não enumera nada, pois essa informação não é considerada sensível.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">A correção geral é igualar resposta (corpo, tempo, status) independente de existência — inclusive computando o hash contra um valor dummy quando o usuário não existe, pra igualar o custo computacional dos dois ramos.</div>
+    </div>
+
+    <!-- Q09 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q9" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 09 — 05 Autenticação (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q9" value="A"> A) Rate limiting atrelado apenas à sessão do usuário é uma defesa inútil contra ataques de autenticação, porque o comportamento padrão da aplicação é emitir uma sessão nova a cada requisição sem sessão válida — o atacante simplesmente descarta o cookie a cada tentativa.</label>
+        <label class="block"><input type="radio" name="q9" value="B"> B) Rate limiting é sempre eficaz independentemente de estar chaveado por sessão, IP ou login tentado, pois o objetivo final é o mesmo em qualquer implementação.</label>
+        <label class="block"><input type="radio" name="q9" value="C"> C) Bloqueio de IP é uma mitigação definitiva contra força bruta, pois um endereço IP nunca pode ser reciclado ou trocado por um atacante.</label>
+        <label class="block"><input type="radio" name="q9" value="D"> D) Bloquear o IP de origem de um ataque nunca afeta usuários legítimos, mesmo em redes com NAT compartilhado.</label>
+        <label class="block"><input type="radio" name="q9" value="E"> E) Password spraying é mitigado com a mesma eficácia por um bloqueio de conta configurado para força bruta vertical.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Rate limiting eficaz precisa ser chaveado por IP e/ou pelo próprio login tentado; IP é reciclável e pode punir uma rede inteira compartilhada (ex.: sala de aula atrás do mesmo IP); bloqueio de conta não mitiga spraying, porque nenhum login individual recebe tentativas suficientes pra disparar o bloqueio.</div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q10" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 10 — 05 Autenticação (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q10" value="A"> A) Um token de recuperação de senha precisa estar vinculado explicitamente ao usuário para quem foi emitido — validar só se o token existe, sem confirmar a quem ele pertence, permite que um atacante use um token da própria conta para redefinir a senha de outra pessoa.</label>
+        <label class="block"><input type="radio" name="q10" value="B"> B) A aleatoriedade de um token gerado com CSPRNG já garante, por si só, que ele não precisa estar vinculado a um usuário específico no backend.</label>
+        <label class="block"><input type="radio" name="q10" value="C"> C) Invalidar um token de recuperação numa etapa separada da troca de senha, em vez de na mesma operação, é uma prática recomendada, pois simplifica a implementação.</label>
+        <label class="block"><input type="radio" name="q10" value="D"> D) Um gerador pseudoaleatório comum oferece o mesmo nível de imprevisibilidade que um CSPRNG para gerar tokens sensíveis.</label>
+        <label class="block"><input type="radio" name="q10" value="E"> E) Um token de recuperação de senha pode permanecer válido indefinidamente, desde que seja de uso único.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">O erro central é validar "o token existe?" em vez de "o token pertence a ESTE usuário?" — sem esse vínculo, um token legítimo emitido pra uma conta serve pra atacar outra. B, C, D e E descrevem práticas erradas correlatas: token sem dono definido, invalidação fora da mesma operação (reabre janela entre validar e consumir), PRNG fraco em vez de CSPRNG, e validade sem prazo.</div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q11" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 11 — 05 Autenticação (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Uma falha estrutural comum de MFA é a área autenticada não confirmar, no servidor, se a etapa de segundo fator foi de fato concluída — permitindo pular o desafio navegando direto para a URL pós-login.</p>
+        <label><input type="radio" name="q11-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q11-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Correção é toda rota autenticada checar explicitamente, no servidor, uma flag de sessão de segundo fator concluído.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) Tokens de hardware físicos são inerentemente inseguros porque geram números em um padrão previsível, facilmente reconstruível por um atacante.</p>
+        <label><input type="radio" name="q11-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q11-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Um token de hardware bem projetado usa um gerador calibrado pra não exibir padrão detectável, mesmo com muitas amostras — a afirmação inverte a premissa.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) Validar o segundo fator no lado do cliente, em vez do backend, é uma prática aceitável desde que o código JavaScript seja ofuscado.</p>
+        <label><input type="radio" name="q11-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q11-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Um caso real teve o segundo fator validado no cliente e precisou ser refeito do zero; nunca confiar no cliente pra decisão de MFA.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Um sistema de MFA pode ser subvertido se gerar um pool de tokens válidos sem vincular cada um explicitamente a um usuário específico, permitindo que um atacante gere um token para a própria conta e o reutilize para validar o segundo fator de outra conta.</p>
+        <label><input type="radio" name="q11-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q11-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Causa raiz: ausência de vínculo explícito token↔usuário no backend.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) Força bruta contra o próprio segundo fator (o código OTP) é possível, mas pouco viável quando o código tem validade curta, já que a janela de tempo limita naturalmente quantas tentativas cabem antes de expirar.</p>
+        <label><input type="radio" name="q11-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q11-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">30 segundos costuma limitar naturalmente o espaço de tentativas.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q12 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q12" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 12 — 05 Autenticação (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) SIM swap explora dados pessoais vazados da vítima para enganar ou subornar um agente de operadora a portar o número dela para um chip sob controle do atacante.</p>
+        <label><input type="radio" name="q12-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Mecanismo exato do ataque.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Aplicações normalmente não enviam SMS diretamente — usam um gateway/API terceirizado, e se esse gateway for comprometido, o atacante pode ler o conteúdo das mensagens de qualquer aplicação-cliente daquele serviço.</p>
+        <label><input type="radio" name="q12-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">O texto passa em claro pelo gateway antes de chegar à operadora.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) SMS como segundo fator é sempre a pior opção disponível e nunca deveria ser oferecido, mesmo quando é a única opção viável para o usuário.</p>
+        <label><input type="radio" name="q12-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É aceitável na ausência de algo melhor; só deveria ser evitado quando a aplicação já oferece app autenticador ou token físico.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) SMS como segundo fator depende de infraestrutura de terceiros fora do controle da aplicação (operadora, gateway de envio) — comprometer esse elo intermediário expõe o código independentemente de qualquer bug na aplicação em si.</p>
+        <label><input type="radio" name="q12-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É um risco estrutural da própria cadeia de entrega, não algo que a aplicação-cliente consiga mitigar sozinha.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) O principal risco de SMS como segundo fator é a possibilidade de o próprio aparelho da vítima ser roubado fisicamente, sem relação com a infraestrutura da rede de telefonia.</p>
+        <label><input type="radio" name="q12-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Os riscos estruturais são SIM swap e comprometimento do gateway/API — falhas da rede de telefonia, não do aparelho físico.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q13 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q13" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 13 — 05 Autenticação (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="F">
+        <p>A) Um logout que apenas redireciona para a tela de login, sem invalidar nada no backend, é o pior cenário possível entre as implementações de logout incorretas.</p>
+        <label><input type="radio" name="q13-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É o cenário 1; o cenário 2 (troca o cookie mas não invalida o backend) é estritamente pior, por gerar falsa sensação de segurança.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Um logout que troca o cookie do navegador mas não invalida a sessão antiga no backend é, paradoxalmente, pior que um logout que não faz nada, porque o usuário legítimo perde acesso enquanto um eventual sequestrador de sessão mantém o dele.</p>
+        <label><input type="radio" name="q13-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">O pior dos dois mundos, disfarçado de solução implementada.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) O único cenário de logout correto é aquele em que o servidor destrói a sessão no backend antes de redirecionar, revogando o acesso de qualquer um que ainda possua o cookie antigo.</p>
+        <label><input type="radio" name="q13-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Único cenário em que um sequestro em curso é de fato encerrado.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) Notificar o usuário sobre login e outras ações críticas na própria conta (e-mail, SMS, push) é desnecessário se o mecanismo de logout já estiver implementado corretamente.</p>
+        <label><input type="radio" name="q13-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">São camadas complementares e independentes, não substitutas uma da outra.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) Notificações de ações críticas (login, transação financeira, alteração de senha) servem para que o usuário legítimo tenha chance de reagir em tempo real, mesmo que um adversário já tenha conseguido acesso à conta.</p>
+        <label><input type="radio" name="q13-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Defesa que não depende de detectar o ataque antes, só de reagir rápido depois.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q14 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q14" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 14 — 05 Autenticação (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Um formulário de cadastro que confirma explicitamente "esse e-mail já está cadastrado" enumera no sentido inverso do login — aqui o vazamento é "usuário existe", não "não existe".</p>
+        <label><input type="radio" name="q14-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Enumeração no cadastro é o espelho da enumeração no login.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Quando o login é o próprio e-mail, uma correção possível para enumeração no cadastro é nunca confirmar existência no formulário, respondendo sempre "enviamos um e-mail para você concluir o cadastro", deslocando a diferenciação para dentro do e-mail.</p>
+        <label><input type="radio" name="q14-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Só o dono legítimo da caixa consegue ler a diferenciação real.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) Sistemas com username independente do e-mail (como fóruns ou redes sociais) têm uma correção limpa e equivalente para enumeração no cadastro, sem nenhum risco residual aceito.</p>
+        <label><input type="radio" name="q14-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">O formulário precisa negar duplicidade de username pro usuário saber que precisa escolher outro nome — risco residual é aceito conscientemente.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Password spraying (testar uma única senha comum contra muitas contas) é uma estratégia eficaz para evitar um mecanismo de bloqueio configurado contra força bruta vertical, já que nenhuma conta individual recebe tentativas suficientes para disparar o bloqueio.</p>
+        <label><input type="radio" name="q14-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É exatamente a lógica de horizontal vs. vertical: trocar "muitas senhas, uma conta" por "uma senha, muitas contas" contorna limiares de bloqueio por conta.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) Identificadores de conta sequenciais e previsíveis permitem, a partir de poucas contas já conhecidas pelo atacante, enumerar virtualmente todo o espaço de contas de um sistema.</p>
+        <label><input type="radio" name="q14-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Um contador previsível (incrementável/decrementável) expõe o espaço inteiro de IDs a partir de qualquer ponto de referência conhecido.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q15 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q15" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 15 — 05 Autenticação (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Disparar o fluxo de "esqueci minha senha" e observar se o e-mail de recuperação devolve a senha original, em vez de um link para definir uma nova, é um teste black-box que já revela se a aplicação armazena a senha em texto plano ou cifra reversível.</p>
+        <label><input type="radio" name="q15-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Hash não permite recuperar o valor original por definição, então isso já descarta hash.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) Criptografia reversível (como AES) para armazenar senhas é uma prática tão segura quanto hash com sal, desde que o algoritmo de cifragem seja moderno.</p>
+        <label><input type="radio" name="q15-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Ainda depende de proteger uma única chave central; se ela vaza junto com o banco, tudo é decifrado de volta.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) Hash sem sal permite detectar, numa base vazada, quais usuários compartilham a mesma senha (pois produzem hashes idênticos) — uma pista para montar um dicionário de ataque contextual ao domínio da aplicação, em vez de uma wordlist genérica.</p>
+        <label><input type="radio" name="q15-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Exemplo real citado: base de sócio de clube de futebol, dicionário contextual ligado ao próprio clube.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) Uma vez que uma senha é protegida por hash com sal único por usuário, ela se torna imune a qualquer forma de força bruta, incluindo um ataque direcionado a uma única conta específica.</p>
+        <label><input type="radio" name="q15-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">O sal neutraliza reuso de tabela entre usuários, não neutraliza uma senha fraca sendo atacada individualmente (o atacante já sabe qual sal usar).</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) Bcrypt e Argon2 são funções de hash recomendadas para senhas justamente por serem deliberadamente lentas e terem custo computacional ajustável, dificultando força bruta offline.</p>
+        <label><input type="radio" name="q15-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Mesma propriedade que defende contra força bruta offline torna a enumeração por tempo mensurável — a defesa contra um ataque cria a superfície do outro.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <div class="text-center pt-4">
+      <button type="button" id="submit-btn" class="bg-red-800 text-white px-8 py-3 rounded font-bold hover:bg-red-900">Entregar simulado</button>
+    </div>
+  </form>
+
+  <div id="result" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="text-2xl font-bold" id="score-line"></p>
+    <p class="text-sm text-neutral-600 mt-1">As explicações de cada questão foram reveladas acima. Releia as que você errou antes de seguir pro próximo tópico.</p>
+  </div>
+
+  <div id="log-section" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="font-bold mb-1">Registro de respostas</p>
+    <p class="text-sm text-neutral-600 mb-2">Copie esse texto e cole numa conversa comigo depois pra eu revisar onde você errou, ou salve a página (Cmd+S) pra manter isso gravado no próprio arquivo.</p>
+    <textarea id="log-text" readonly class="w-full border border-neutral-300 rounded p-2 h-72 font-mono text-xs bg-neutral-100"></textarea>
+    <div class="flex gap-3 mt-2">
+      <button type="button" id="copy-log-btn" class="bg-neutral-700 text-white px-4 py-2 rounded text-sm hover:bg-neutral-800">Copiar registro</button>
+      <button type="button" id="clear-log-btn" class="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700">Limpar respostas e recomeçar</button>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'seginfo-simulado-tema-05-log';
+  var startBtn = document.getElementById('start-btn');
+  var preExam = document.getElementById('pre-exam');
+  var timerBar = document.getElementById('timer-bar');
+  var examForm = document.getElementById('exam-form');
+  var timerEl = document.getElementById('timer');
+  var submitBtn = document.getElementById('submit-btn');
+  var resultEl = document.getElementById('result');
+  var scoreLine = document.getElementById('score-line');
+  var logSection = document.getElementById('log-section');
+  var logText = document.getElementById('log-text');
+  var timerInterval = null;
+  var secondsLeft = 60 * 60;
+
+  document.addEventListener('mousedown', function(e) {
+    if (e.target && e.target.matches && e.target.matches('input[type=radio]')) {
+      e.target._wasChecked = e.target.checked;
+    }
+  });
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.matches && e.target.matches('input[type=radio]')) {
+      if (e.target._wasChecked) {
+        e.target.checked = false;
+      }
+    }
+  });
+
+  function formatTime(s) {
+    var m = Math.floor(s / 60);
+    var sec = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function tick() {
+    secondsLeft -= 1;
+    timerEl.textContent = formatTime(Math.max(secondsLeft, 0));
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      grade();
+    }
+  }
+
+  startBtn.addEventListener('click', function() {
+    preExam.classList.add('hidden');
+    timerBar.classList.remove('hidden');
+    examForm.classList.remove('hidden');
+    timerInterval = setInterval(tick, 1000);
+  });
+
+  submitBtn.addEventListener('click', function() {
+    if (timerInterval) clearInterval(timerInterval);
+    grade();
+  });
+
+  function grade() {
+    var total = 0;
+    var earned = 0;
+    var logLines = [];
+    logLines.push('=== Simulado por Tema 05 — Autenticação — Segurança da Informação ===');
+    logLines.push('Preenchido em: ' + new Date().toLocaleString('pt-BR'));
+    logLines.push('');
+
+    document.querySelectorAll('.question').forEach(function(q) {
+      var type = q.dataset.type;
+      var weight = parseFloat(q.dataset.weight);
+      var titulo = q.querySelector('p.font-bold').textContent.trim();
+      logLines.push('--- ' + titulo + ' ---');
+      total += weight;
+      var exp = q.querySelector('.explanation');
+
+      if (type === 'mc') {
+        var correct = q.dataset.correct;
+        var name = q.querySelector('input[type=radio]').name;
+        var selected = q.querySelector('input[name="' + name + '"]:checked');
+        var chosen = selected ? selected.value : '(em branco)';
+        var got = (selected && selected.value === correct) ? weight : 0;
+        earned += got;
+        var expText = q.querySelector('.exp-text').textContent.trim();
+        logLines.push('Sua resposta: ' + chosen + ' | Gabarito: ' + correct + ' | ' + (got === weight ? 'CORRETO' : 'ERRADO') + ' (' + got.toFixed(2) + '/' + weight.toFixed(2) + ')');
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = (got === weight ? '<b class="text-green-700">Correto.</b> ' : '<b class="text-red-700">Incorreto.</b> ') +
+            'Alternativa certa: <b>' + correct + '</b>. Pontos obtidos: ' + got.toFixed(2) + ' / ' + weight.toFixed(2) + '. ' + expText;
+        }
+      }
+
+      if (type === 'vf') {
+        var items = q.querySelectorAll('.item');
+        var perItem = weight / items.length;
+        var anyWrong = false;
+        var gotItemsCount = 0;
+        var lines = [];
+        items.forEach(function(item, idx) {
+          var correctVal = item.dataset.correct;
+          var itemName = item.querySelector('input[type=radio]').name;
+          var selected = item.querySelector('input[name="' + itemName + '"]:checked');
+          var chosen = selected ? selected.value : '(em branco)';
+          var itemExp = item.querySelector('.item-exp').textContent.trim();
+          var status;
+          if (!selected) {
+            status = 'branco';
+          } else if (selected.value === correctVal) {
+            status = 'certo';
+            gotItemsCount++;
+          } else {
+            status = 'errado';
+            anyWrong = true;
+          }
+          lines.push(String.fromCharCode(65 + idx) + ') gabarito <b>' + correctVal + '</b> — sua resposta: ' + chosen +
+            ' — <span class="' + (status === 'certo' ? 'text-green-700' : (status === 'errado' ? 'text-red-700' : 'text-neutral-500')) + '">' + status + '</span><br><span class="text-neutral-500">' + itemExp + '</span>');
+          logLines.push('Item ' + String.fromCharCode(65 + idx) + ': sua resposta = ' + chosen + ' | gabarito = ' + correctVal + ' | ' + status.toUpperCase());
+        });
+        var gotQ = anyWrong ? 0 : (gotItemsCount / items.length) * weight;
+        earned += gotQ;
+        logLines.push('Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2) + (anyWrong ? ' (ZERADA — havia afirmação errada)' : ''));
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = lines.join('<br><br>') + '<br><br><b>Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2) + '</b>' +
+            (anyWrong ? ' — <span class="text-red-700">zerada, havia pelo menos uma afirmação marcada errada</span>.' : ' (nenhuma afirmação errada; itens em branco só custaram o próprio ponto).');
+        }
+      }
+
+      logLines.push('');
+    });
+
+    resultEl.classList.remove('hidden');
+    var grade10 = (earned / total) * 10;
+    scoreLine.textContent = 'Nota final: ' + grade10.toFixed(2) + ' / 10  (' + earned.toFixed(2) + ' de ' + total.toFixed(2) + ' pontos)';
+    resultEl.scrollIntoView({ behavior: 'smooth' });
+
+    logLines.push('=== Nota final: ' + grade10.toFixed(2) + ' / 10 (' + earned.toFixed(2) + ' de ' + total.toFixed(2) + ' pontos) ===');
+    var fullLog = logLines.join('\n');
+    logText.value = fullLog;
+    logSection.classList.remove('hidden');
+    try { localStorage.setItem(STORAGE_KEY, fullLog); } catch (e) {}
+  }
+
+  document.getElementById('copy-log-btn').addEventListener('click', function() {
+    function fallbackCopy() {
+      logText.focus();
+      logText.select();
+      try {
+        document.execCommand('copy');
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      } catch (e) {
+        alert('Não consegui copiar automaticamente — o texto já está selecionado, use Cmd+C.');
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(logText.value).then(function() {
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      }).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  document.getElementById('clear-log-btn').addEventListener('click', function() {
+    if (!confirm('Isso vai limpar todas as respostas marcadas e o registro salvo. Continuar?')) return;
+    document.querySelectorAll('#exam-form input[type=radio]').forEach(function(r) { r.checked = false; });
+    document.querySelectorAll('.explanation').forEach(function(e) { e.classList.add('hidden'); e.innerHTML = ''; });
+    logText.value = '';
+    logSection.classList.add('hidden');
+    resultEl.classList.add('hidden');
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    clearInterval(timerInterval);
+    secondsLeft = 60 * 60;
+    timerEl.textContent = formatTime(secondsLeft);
+    examForm.classList.add('hidden');
+    timerBar.classList.add('hidden');
+    preExam.classList.remove('hidden');
+  });
+
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      logText.value = saved;
+      logSection.classList.remove('hidden');
+    }
+  } catch (e) {}
+})();
+</script>
+
+</body>
+</html>

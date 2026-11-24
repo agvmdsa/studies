@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Injection — Parte 1: UNION e Error-Based</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+<style>
+/* Segurança da Informação — shared lesson stylesheet, Tufte-inspired */
+:root {
+  --ink: #1a1a1a;
+  --paper: #fdfbf7;
+  --rule: #d8d2c4;
+  --accent: #8a1f11;
+  --code-bg: #f4f1e8;
+  --muted: #6b6559;
+  --ok: #2f6f4e;
+  --bad: #b8341f;
+  --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.55;
+  padding: 3rem 0 6rem;
+}
+h1, h2, h3 { font-family: var(--sans); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2.1rem; border-bottom: 3px solid var(--ink); padding-bottom: .4rem; margin-bottom: .3rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+h2 { font-size: 1.4rem; margin-top: 2.4rem; border-bottom: 1px solid var(--rule); padding-bottom: .2rem; }
+h3 { font-size: 1.1rem; margin-top: 1.6rem; color: var(--accent); }
+p, li { max-width: 68ch; }
+p, ul, ol, blockquote, pre { margin: 0 0 1.15em; }
+ul, ol { padding-left: 1.4em; }
+ul { list-style: disc; }
+ol { list-style: decimal; }
+li { margin-bottom: .3em; }
+li > ul, li > ol { margin-top: .3em; margin-bottom: 0; }
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem; overflow-x: auto; border-left: 3px solid var(--accent); border-radius: 3px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid var(--rule); margin-left: 0; padding-left: 1rem; color: var(--muted); font-style: italic; }
+.sidenote, .marginnote {
+  font-size: .9rem; line-height: 1.5; color: var(--muted); font-family: var(--sans);
+  border-left: 3px solid var(--accent); background: var(--code-bg);
+  padding: .7rem 1rem; border-radius: 4px; margin: 1rem 0;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
+th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-family: var(--sans); }
+.callout {
+  border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  background: var(--code-bg); padding: .9rem 1.1rem; border-radius: 4px; margin: 1.4rem 0;
+}
+.callout.warn { border-left-color: #b8860b; }
+.callout.win { border-left-color: #2f6f4e; }
+.source { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.nav {
+  font-family: var(--sans); font-size: .85rem; display: flex; justify-content: space-between;
+  border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; color: var(--muted);
+}
+.nav a { text-decoration: none; }
+.ask-teacher {
+  font-family: var(--sans); font-size: .85rem; color: var(--muted);
+  border: 1px dashed var(--rule); padding: .7rem 1rem; border-radius: 4px; margin-top: 2rem;
+}
+.quiz { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.quiz summary { font-family: var(--sans); cursor: pointer; font-weight: 600; }
+.quiz .answer { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+
+
+/* --- exam-prep components (adotado do workspace de Machine Learning) --- */
+.toc { background: #f6f4ee; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+.toc h3 { margin-top: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-family: var(--sans); }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin-bottom: .2rem; }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li { counter-increment: step; margin-bottom: .6rem; padding-left: 2.2rem; position: relative; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: .8rem; font-weight: 700; font-family: var(--sans);
+  display: flex; align-items: center; justify-content: center;
+}
+.pegadinha { border-left: 3px solid var(--bad); padding-left: .8rem; margin: .8rem 0; font-size: .92rem; }
+.reconhecer { background: #eef6ee; border-left: 3px solid var(--ok); padding: .6rem .9rem; margin: .8rem 0; font-size: .92rem; border-radius: 4px; }
+.circulo { display: inline-block; border: 2px solid var(--accent); border-radius: 50%; padding: .05em .55em; font-weight: 700; line-height: 1.6; }
+.calc-problem { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.calc-problem .prompt { font-family: var(--sans); font-weight: 700; font-size: .88rem; color: var(--muted); margin-bottom: .6rem; }
+.calc-problem .origem { font-size: .85rem; color: var(--muted); font-style: italic; margin-bottom: .6rem; }
+.calc-problem .model-answer { font-size: .95rem; }
+</style>
+</head>
+<body>
+<nav id="teach-sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-72 overflow-y-auto bg-neutral-900 px-3 py-4 lg:block">
+<div class="mb-4 px-2">
+<div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Segurança da Informação</div>
+<a href="../MISSION.md" class="text-[11px] text-neutral-500 hover:text-neutral-300">Mission / Resources &rarr;</a>
+</div>
+<div class="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-amber-500">AV1 — Aplicações Web</div>
+<a href="0001-motivacao-panorama-seguranca-cibernetica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">01. Motivação e panorama</a>
+
+<a href="0002-protocolo-http.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">02. Protocolo HTTP</a>
+
+<a href="0003-criptografia-simetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">03. Criptografia simétrica</a>
+
+<a href="0004-criptografia-assimetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">04. Criptografia assimétrica</a>
+
+<a href="0005-simetrica-vs-assimetrica-hibrido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">05. Simétrica vs. assimétrica</a>
+
+<a href="0006-tls-handshake-certificados.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">06. TLS: handshake e certificados</a>
+
+<a href="0007-hsts-e-hardening-https.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">07. HSTS e hardening HTTPS</a>
+
+<a href="0008-falhas-gerenciamento-sessao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">08. Falhas de gerenciamento de sessão</a>
+
+<a href="0009-falhas-mecanismo-autenticacao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">09. Falhas de autenticação</a>
+
+<a href="0010-falhas-controle-acesso.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">10. Falhas de controle de acesso</a>
+
+<a href="0011-xss-parte-1-refletido-persistido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">11. XSS — Parte 1</a>
+
+<a href="0012-xss-parte-2-dom-based.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">12. XSS — Parte 2 (DOM)</a>
+
+<a href="0013-csrf-e-cors.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">13. CSRF e CORS</a>
+
+<a href="0014-sql-injection-parte-1-union-error.html" data-current='1' class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">14. SQLi — Parte 1</a>
+
+<a href="0015-sql-injection-parte-2-blind.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">15. SQLi — Parte 2 (Blind)</a>
+
+<a href="0016-injecao-xml-xxe.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">16. Injeção de XML (XXE)</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">AV2 — em breve</div>
+<p class="px-2 text-[12px] text-neutral-600 italic">Corrupção de memória fica para depois.</p>
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-sky-500">Simulados (V/F)</div>
+<a href="../simulados/simulado-2026-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2026.1 (gabarito real)</a>
+
+<a href="../simulados/simulado-2025-2.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.2 (gabarito oficial)</a>
+
+<a href="../simulados/simulado-2025-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.1</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Referência rápida</div>
+<a href="../reference/http-taxonomia-vulnerabilidades-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">HTTP: taxonomia de vulnerabilidades</a>
+
+<a href="../reference/tls-https-hsts-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">TLS / HTTPS / HSTS</a>
+
+<a href="../reference/sessao-autenticacao-controle-acesso-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">Sessão / Auth / Controle de acesso</a>
+
+<a href="../reference/xss-cheat-sheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XSS</a>
+
+<a href="../reference/csrf-cors-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">CSRF / CORS</a>
+
+<a href="../reference/sql-injection-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">SQL Injection</a>
+
+<a href="../reference/xxe-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XXE</a>
+
+</nav>
+<button id="teach-sidebar-toggle" class="fixed left-3 top-3 z-50 rounded bg-neutral-900 px-3 py-2 text-xs text-white lg:hidden">&#9776; Lições</button>
+<script>
+(function(){
+  var sb = document.getElementById('teach-sidebar');
+  var btn = document.getElementById('teach-sidebar-toggle');
+  btn.addEventListener('click', function(){ sb.classList.toggle('hidden'); });
+  var here = location.pathname.split('/').pop();
+  document.querySelectorAll('#teach-sidebar a.sidebar-link').forEach(function(a){
+    var target = a.getAttribute('href').split('/').pop();
+    if (target === here) { a.classList.add('bg-neutral-700','text-white','font-semibold'); }
+  });
+})();
+</script>
+<div class="lg:pl-72"><div class="mx-auto max-w-[1100px] px-4 sm:px-8 lg:px-12">
+
+
+<div class="kicker">AV1 · Aula 07 · SQL Injection · Parte 1 de 2</div>
+<h1>SQL Injection — UNION e Error-Based</h1>
+
+<p>Você já resolveu os cinco primeiros labs de SQLi do PortSwigger Academy: bypass de login, retrieval de dados escondidos, e a cadeia completa de UNION attack (contagem de colunas, coluna de texto, extração de múltiplos valores). Esta lição não repete esse roteiro. O objetivo é outro: entender <em>por que</em> o parser SQL permite essa confusão entre código e dado, cobrir técnicas menos óbvias que não aparecem nos labs básicos, e fechar com a mitigação correta — não a que "parece" resolver.</p>
+
+<div class="toc">
+<h3>Nesta lição</h3>
+<ol>
+<li><a href="#taxonomia">SQLi dentro da taxonomia de injeções do professor</a></li>
+<li><a href="#por-que-funciona">Por que a injeção funciona: o parser não distingue código de dado</a></li>
+<li><a href="#bypass-login">Bypass de login: além da tautologia óbvia</a></li>
+<li><a href="#union-attacks">UNION attacks: a anatomia completa</a></li>
+<li><a href="#error-based">Error-based: quando o erro é o canal de exfiltração</a></li>
+<li><a href="#mitigacao">Mitigação correta: prepared statements, não sanitização</a></li>
+</ol>
+</div>
+
+<h2 id="taxonomia">SQLi dentro da taxonomia de injeções do professor</h2>
+
+<p>O slide oficial (0x07-sqli.pdf) não começa em SQL injection — ele retoma explicitamente uma divisão apresentada em aulas anteriores: falhas de injeção de código, no nível mais alto de abstração, se dividem em <strong>injeções no cliente</strong> e <strong>injeções no servidor</strong>.</p>
+
+<ul>
+<li><strong>Injeção no cliente:</strong> "ocorre quando um atacante é capaz de injetar código executável pelo cliente (browser) de uma vítima dentro do contexto de uma aplicação vulnerável" — é a categoria de XSS (Aulas 11–12 desta série).</li>
+<li><strong>Injeção no servidor:</strong> "a possibilidade de manipular a geração de [código] de modo a realizar ações não previstas originalmente pela aplicação, no sistema de gerenciamento de banco de dados, etc."</li>
+</ul>
+
+<p>Dentro de "injeções no servidor", o slide lista SQL injection como uma entre várias instâncias da mesma família estrutural: injeção de template, injeção de GraphQL, injeção de cabeçalho HTTP, injeção de XPath, <strong>injeção de SQL</strong>, injeção de comandos no SO, injeção de SMTP, injeção de XML, injeção de LDAP, injeção de NoSQL, etc. A Aula 16 (Injeção de XML/XXE) desta série cobre a injeção de XML como outra instância dessa mesma lista do professor — o mecanismo raiz (o parser do lado servidor não distingue dado de sintaxe) se repete em todas; SQLi é só a instância mais estudada.</p>
+
+<blockquote>Definição do professor (slide 17): "Consiste na possibilidade de injetar comandos SQL numa query realizada em um banco de dados relacional a partir de uma aplicação web. Está normalmente associado à concatenação de parâmetros diretamente em consultas SQL."</blockquote>
+
+<p>É essa definição — concatenação de parâmetros diretamente na consulta — que a próxima seção explica mecanicamente, e é o "etc." ao final da lista de injeções no servidor que justifica por que esse mecanismo reaparece em XXE, LDAP injection, injeção de comandos e nas demais.</p>
+
+<h2 id="por-que-funciona">Por que a injeção funciona: o parser não distingue código de dado</h2>
+
+<p>Uma query SQL, do ponto de vista do SGBD, é só uma string de texto que passa por um <strong>lexer</strong> (tokenização) e depois por um <strong>parser</strong> (construção da árvore sintática) antes de virar um plano de execução. Quando a aplicação monta essa string por concatenação — <code>"SELECT * FROM users WHERE username = '" + input + "'"</code> — ela está decidindo, em tempo de desenvolvimento, onde termina "estrutura da consulta" e onde começa "dado do usuário". Mas o SGBD não recebe essa informação. Ele recebe só a string final, byte a byte, e todo o trabalho de decidir o que é literal e o que é sintaxe é refeito do zero pelo lexer, usando exclusivamente os caracteres delimitadores (aspas simples, ponto e vírgula, hífen-hífen).</p>
+
+<p>Isso significa que qualquer caractere de controle sintático (<code>'</code>, <code>;</code>, <code>--</code>, <code>/*</code>) presente no <em>dado</em> é indistinguível, para o lexer, do mesmo caractere presente na <em>consulta original</em>. Se o input do usuário contém uma aspa simples não escapada, o lexer simplesmente fecha o literal de string ali — não porque "sabe" que aquilo é malicioso, mas porque não tem como saber que não é.</p>
+
+<div class="sidenote">O slide da disciplina (0x07-sqli.pdf) ilustra o ciclo completo com um diagrama Vítima → aplicação (<code>https://theffz.net</code>) → Servidor de banco de dados: a vítima envia <code>POST /login</code> com <code>login=teste&amp;senha=123456</code>; a aplicação abre uma conexão TCP na porta 3306 e envia o "Comando SQL" como um blob opaco sobre o "MySQL Protocol"; o SGBD executa e devolve um "Result Set" pelo mesmo protocolo; só então a aplicação responde à vítima com <code>Set-Cookie</code> e HTML ("Bem-vindo, teste!"). O ponto pedagógico: o SGBD do outro lado só vê a string do "Comando SQL" — não vê o código-fonte PHP/Python/Java que a montou. O protocolo mostrado (MySQL, porta 3306) é só o exemplo escolhido pelo professor; o mesmo modelo de "comando opaco entra, result set opaco sai" vale para qualquer SGBD com seu próprio protocolo de rede (PostgreSQL na 5432, MSSQL na 1433, etc. — esses números não vêm do slide, só a estrutura geral do diagrama).</div>
+
+<p>O exemplo mais direto (Tempest, "Há muito tempo..."): o código de login recebe <code>username</code> e <code>password</code> e monta <code>SELECT * FROM users WHERE username='admin' AND password='password123'</code>. Ao submeter <code>admin' --</code> como username, o lexer encontra a aspa de fechamento antes do esperado, e tudo após <code>--</code> vira comentário. A consulta que o SGBD efetivamente parseia é:</p>
+
+<pre><code>SELECT * FROM users WHERE username='admin' <span class="circulo">--</span>' AND password='...'</code></pre>
+
+<p>O parser nunca "viu" uma tentativa de bypass — ele só executou exatamente a sintaxe que recebeu. A vulnerabilidade não está no SGBD; está no ponto onde a aplicação perdeu a fronteira entre código e dado ao concatenar strings.</p>
+
+<div class="callout">
+<strong>Consequência prática:</strong> isso explica por que o ponto de injeção não precisa ser uma string. No caso 2 do artigo da Tempest (<code>id=1 OR 1=1</code>), não há aspas envolvidas — o parâmetro é numérico e cai direto na cláusula <code>WHERE</code> como token SQL. Qualquer entrada que chegue sem escaping ou parametrização até o texto da query é um vetor, independente de tipo.
+</div>
+
+<h2 id="bypass-login">Bypass de login: além da tautologia óbvia</h2>
+
+<p>Você já sabe que <code>admin' --</code> e <code>' OR 1=1 --</code> funcionam. Duas nuances que valem a pena internalizar:</p>
+
+<ul>
+<li><strong>Tautologia vs. comentário não são a mesma técnica.</strong> <code>' OR 1=1 --</code> faz a condição <code>WHERE</code> inteira avaliar para verdadeiro em <em>toda linha</em> da tabela — se a aplicação pegar a primeira linha retornada, você loga como o primeiro usuário da tabela (não necessariamente o admin). Já <code>admin' --</code> remove a checagem de senha mas mantém o filtro por <code>username='admin'</code>, garantindo que você loga <em>como aquele usuário específico</em>. Para atacar uma conta-alvo, comentário dirigido é mais confiável que tautologia cega.</li>
+<li><strong>Cuidado com o efeito colateral do <code>OR 1=1</code>.</strong> O PortSwigger avisa: se o mesmo input alimentar depois um <code>UPDATE</code> ou <code>DELETE</code> (ex.: log de tentativas de login, contador de sessão), uma tautologia pode aplicar a operação a toda a tabela — perda de dados acidental durante um teste.</li>
+</ul>
+
+<div class="calc-problem">
+<div class="prompt">Lab PortSwigger resolvido — "SQL injection vulnerability allowing login bypass"</div>
+<div class="origem">De onde vêm os valores: o formulário de login envia <code>username</code> e <code>password</code> em texto livre; a aplicação concatena os dois diretamente na cláusula <code>WHERE</code> sem parametrização. O nome de usuário alvo (<code>administrator</code>) é dado pelo enunciado do lab — não precisa ser descoberto.</div>
+<div class="model-answer">
+Payload no campo <code>username</code>: <code>administrator'--</code> (qualquer valor no campo <code>password</code>).<br>
+Query resultante: <code>SELECT * FROM users WHERE username='administrator'-- ' AND password='...'</code> — o <code>--</code> comenta a checagem de senha, mas o filtro <code>username='administrator'</code> permanece, então a sessão criada é da conta-alvo específica, não da primeira linha da tabela.
+</div>
+</div>
+
+<h2 id="union-attacks">UNION attacks: a anatomia completa</h2>
+
+<div class="reconhecer">
+<strong>Como reconhecer candidato a UNION-based:</strong> a aplicação expõe, na própria resposta, uma mensagem de erro de SQL (sintaxe, contagem de colunas, tipo incompatível) quando você injeta um caractere de controle isolado (<code>'</code>), ou já existe um espaço na tela onde o resultado da query aparece diretamente (uma listagem, um campo de perfil). Sem pelo menos um desses dois sinais — erro refletido ou dado refletido — não há canal para UNION funcionar; nesse caso o candidato é blind (Parte 2).
+</div>
+
+<p><code>UNION</code> concatena o resultado de um segundo <code>SELECT</code> ao primeiro, linha a linha. Para isso funcionar, o SGBD exige duas coisas do segundo <code>SELECT</code>: <strong>mesmo número de colunas</strong> e <strong>tipos compatíveis</strong> em cada posição. As duas fases do ataque exploram exatamente essas duas regras.</p>
+
+<h3>1. Contando colunas — por que duas técnicas diferentes funcionam</h3>
+
+<p><code>ORDER BY N--</code> incrementando <code>N</code> até dar erro explora o fato de que <code>ORDER BY</code> aceita um índice ordinal de coluna; quando <code>N</code> excede o total, o parser não consegue resolver a referência e lança erro de "unknown column" — isso conta colunas sem nunca tentar um <code>UNION</code>. Já <code>UNION SELECT NULL,NULL,...</code> testa diretamente a regra de contagem do <code>UNION</code>: usar <code>NULL</code> em vez de valores reais funciona porque <code>NULL</code> não tem tipo — ele é compatível com qualquer tipo de coluna (texto, inteiro, data), então elimina a segunda variável (tipo) e isola a primeira (quantidade).</p>
+
+<details class="quiz">
+<summary>Por que <code>UNION SELECT NULL,NULL,NULL</code> costuma funcionar mesmo sem você saber os tipos reais das colunas originais?</summary>
+<div class="answer"><code>NULL</code> em SQL não carrega um tipo próprio — ele é a ausência de valor, e o SGBD aceita <code>NULL</code> como compatível com qualquer domínio de coluna (INT, VARCHAR, DATE, etc.). Isso permite satisfazer a regra de compatibilidade de tipos do <code>UNION</code> sem precisar adivinhá-los, isolando o problema em "quantas colunas" antes de resolver "que tipo em cada uma".</div>
+</details>
+
+<ol class="steps">
+<li>Confirme que o parâmetro é injetável (payload de detecção: aspa simples isolada, observe erro ou anomalia).</li>
+<li>Injete <code>' ORDER BY 1--</code>; se não der erro, incremente <code>N</code> (<code>ORDER BY 2--</code>, <code>ORDER BY 3--</code>...) até o SGBD reportar coluna inexistente. O último <code>N</code> sem erro é o número de colunas.</li>
+<li>Alternativa/confirmação: injete <code>' UNION SELECT NULL--</code>, depois <code>' UNION SELECT NULL,NULL--</code>, incrementando a quantidade de <code>NULL</code>s até a query parar de retornar erro de contagem.</li>
+<li>Com o número de colunas fechado, avance para achar a coluna de texto (próxima etapa).</li>
+</ol>
+
+<div class="pegadinha">
+<strong>Pegadinha:</strong> <code>UNION SELECT NULL,NULL,...</code> continua sendo uma única instrução <code>SELECT</code> combinada ao <code>SELECT</code> original — não é o mesmo mecanismo que "stacked queries" (empilhar múltiplas instruções separadas por <code>;</code>, como <code>'; DROP TABLE users--</code>). UNION nunca executa <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>/DDL; para isso você precisaria de stacked queries, que só funcionam em alguns SGBDs/drivers (MSSQL sim, MySQL via API padrão não — ver cheatsheet).
+</div>
+
+<h3>2. Achando a coluna de texto — o comportamento varia por SGBD</h3>
+
+<p>Trocar cada <code>NULL</code> por uma string curta, uma coluna de cada vez, até não dar erro, funciona — mas o motivo do erro difere entre SGBDs, e isso importa quando você não sabe qual está por trás da aplicação:</p>
+
+<ul>
+<li><strong>MySQL</strong> é permissivo com coerção implícita — frequentemente aceita string em coluna numérica silenciosamente (convertendo para <code>0</code> ou truncando), o que pode mascarar qual coluna é "realmente" texto até você checar o valor retornado, não só a ausência de erro.</li>
+<li><strong>MSSQL e PostgreSQL</strong> são mais rígidos: erro de conversão de tipo explícito quando a string não cabe no tipo da coluna.</li>
+<li><strong>Oracle</strong> exige <code>FROM dual</code> em todo <code>SELECT</code> sem tabela (não existe <code>SELECT 'x'</code> solto) e costuma ser o mais estrito quanto a tipos — mistura implícita entre <code>VARCHAR2</code> e <code>NUMBER</code> falha com frequência maior que nos outros três.</li>
+</ul>
+
+<h3>3. Múltiplos valores em uma única coluna visível</h3>
+
+<p>Quando a aplicação só renderiza uma coluna de texto na tela (o caso do lab 5), a técnica é concatenar os dois valores desejados dentro dessa única posição, com um separador previsível:</p>
+
+<pre><code>-- MySQL
+' UNION SELECT NULL, CONCAT(username,0x3a,password) FROM users--
+
+-- PostgreSQL / Oracle
+' UNION SELECT NULL, username || ':' || password FROM users--
+
+-- MSSQL
+' UNION SELECT NULL, username + ':' + password FROM users--</code></pre>
+
+<p>Isso não é um truque cosmético — é a técnica que você usa sempre que a superfície de exibição da aplicação (uma única célula, um único campo de log, um título de página) é mais estreita que a quantidade de dados que você precisa extrair por linha.</p>
+
+<div class="calc-problem">
+<div class="prompt">Labs PortSwigger resolvidos — cadeia completa de UNION attack (contagem de colunas → coluna de texto → extração de múltiplos valores)</div>
+<div class="origem">De onde vêm os valores: o número de colunas e qual delas aceita texto são propriedades da tabela por trás da query vulnerável — descobertas por tentativa e erro (<code>ORDER BY</code>/<code>UNION SELECT NULL</code>), não informadas pelo enunciado. Os nomes <code>username</code>/<code>password</code> vêm do conhecimento prévio de que a tabela de usuários do laboratório segue esse esquema padrão dos labs do PortSwigger.</div>
+<div class="model-answer">
+1. <code>' ORDER BY 3--</code> funciona, <code>' ORDER BY 4--</code> dá erro → 3 colunas.<br>
+2. <code>' UNION SELECT NULL,'a',NULL--</code> não dá erro na coluna 2 → coluna 2 aceita texto.<br>
+3. <code>' UNION SELECT NULL,CONCAT(username,0x3a,password),NULL FROM users--</code> → extrai todos os pares usuário:senha na única coluna visível.
+</div>
+</div>
+
+<h3>Técnica menos comum: descobrir schema sem saber nomes de tabela</h3>
+
+<p>Os labs assumem que você já sabe que existe uma tabela <code>users</code> com colunas <code>username</code>/<code>password</code>. Num pentest real isso raramente é dado. A técnica é usar o próprio <code>UNION</code> para consultar o catálogo de metadados do SGBD antes de ir atrás dos dados:</p>
+
+<pre><code>-- MySQL / MSSQL / PostgreSQL
+' UNION SELECT table_name, column_name FROM information_schema.columns--
+
+-- Oracle
+' UNION SELECT table_name, column_name FROM all_tab_columns--</code></pre>
+
+<p>Isso transforma a UNION attack em uma ferramenta de reconhecimento, não só de extração — relevante no achado V-04 do seu pentest, onde o parâmetro de busca de disciplinas foi usado para um <code>UNION SELECT id,username,password,email FROM users</code> já assumindo conhecimento prévio do schema da aplicação (obtido por outro meio, provavelmente leitura de código-fonte).</p>
+
+<div class="calc-problem">
+<div class="prompt">Achado real de pentest — V-04: SQL Injection em Busca de Cursos</div>
+<div class="origem">De onde vem o payload: o parâmetro de busca de disciplinas (campo de texto livre da funcionalidade de busca) concatena a entrada direto na cláusula <code>WHERE</code>/<code>LIKE</code> da query de listagem. O schema (tabela <code>users</code>, colunas <code>id/username/password/email</code>) não veio de <code>information_schema</code> nesse achado específico — foi obtido por leitura prévia do código-fonte da aplicação, não por enumeração via UNION.</div>
+<div class="model-answer">
+Payload no campo de busca: <code>' UNION SELECT id,username,password,email FROM users--</code><br>
+Resultado: a listagem de "disciplinas" passa a exibir, na mesma grade de resultados, uma linha por usuário da tabela <code>users</code> — username, password (hash ou texto claro, a depender do achado) e email aparecem nas colunas onde normalmente apareceriam nome/código/ementa da disciplina.
+</div>
+</div>
+
+<h2 id="error-based">Error-based: quando o erro <em>é</em> o canal de exfiltração</h2>
+
+<div class="reconhecer">
+<strong>Como reconhecer candidato a error-based:</strong> a aplicação devolve mensagens de erro do SGBD na resposta (stack trace, texto cru do driver) mas não expõe o resultado da query em lugar nenhum da tela — ou seja, você tem canal de erro, mas não tem canal de dado direto como no UNION. Se a aplicação suprime completamente qualquer mensagem de erro, error-based não se aplica; volta-se para blind.
+</div>
+
+<p>Error-based SQLi usa mensagens de erro do banco para vazar dados, mesmo quando a aplicação não exibe o resultado da query diretamente. A técnica central é forçar uma conversão de tipo impossível e deixar o próprio SGBD escrever o valor no texto do erro:</p>
+
+<pre><code>-- Genérico: força erro de conversão que ecoa o valor
+' AND CAST((SELECT password FROM users WHERE username='administrator') AS int)--</code></pre>
+
+<p>Se o SGBD reporta algo como <code>invalid input syntax for type integer: "S3cret123"</code>, você acabou de extrair a senha sem nenhum <code>UNION</code> e sem a aplicação nunca ter tido a intenção de exibi-la.</p>
+
+<p>Duas variantes específicas de MySQL, menos conhecidas mas relevantes por explorarem uma <em>segunda</em> falha embutida no SGBD (parser XML interno, não o parser SQL):</p>
+
+<pre><code>-- extractvalue(): espera um XPath válido; XPath malformado
+-- (ponto inicial) gera erro contendo o resultado da subquery
+' AND extractvalue(1, concat(0x7e,(SELECT password FROM users LIMIT 1)))--
+
+-- updatexml(): mesma ideia, função diferente
+' AND updatexml(1, concat(0x7e,(SELECT version())), 1)--</code></pre>
+
+<div class="callout warn">
+Essas duas funções (<code>extractvalue</code>/<code>updatexml</code>) existem para manipular XML — não para SQLi. O bug é que elas validam o XPath <em>antes</em> de qualquer outra coisa e reportam erros de validação verbosos por padrão. É o mesmo padrão de "função com propósito legítimo, mal utilizada como canal de erro" que reaparece na Aula 14 (XXE) e nas técnicas OAST da Parte 2 desta lição — vale prestar atenção ao padrão, não só ao payload específico.
+</div>
+
+<h2 id="mitigacao">Mitigação correta: prepared statements, não sanitização</h2>
+
+<p>A correção não é "escapar aspas" nem montar uma blocklist de palavras (<code>OR</code>, <code>UNION</code>, <code>--</code>). É eliminar a etapa de concatenação de string antes de o parser rodar.</p>
+
+<h3>Por que prepared statements resolvem na raiz</h3>
+
+<p>Um prepared statement separa a operação em duas fases distintas no protocolo do SGBD:</p>
+
+<ol>
+<li><strong>Prepare:</strong> a aplicação envia o texto da query com <em>placeholders</em> (<code>?</code> ou <code>$1</code>) no lugar de qualquer dado do usuário. O SGBD faz o parsing, análise semântica e compilação <em>desse template</em> — sem nenhum dado de usuário presente ainda.</li>
+<li><strong>Execute:</strong> a aplicação envia os valores separadamente, por um canal binário à parte, junto com uma referência ao plano já compilado. Esses valores nunca passam pelo lexer/parser SQL — são lidos puramente como dados pelo protocolo binário do driver.</li>
+</ol>
+
+<p>Como o dado do usuário nunca é re-parseado como sintaxe, não existe caractere capaz de "escapar" do contexto de dado — não porque foi filtrado, mas porque a etapa que interpretaria aquele caractere como sintaxe simplesmente não roda de novo sobre aquele valor. Esse é o ganho de segurança. O ganho de performance é um efeito colateral: como o parsing e a compilação não se repetem a cada execução, plans compilados podem ser reutilizados — mas o motivo pelo qual isso é seguro é estrutural, não incidental.</p>
+
+<div class="callout warn">
+<strong>Sanitização ingênua não é equivalente.</strong> Blocklists de palavras-chave são contornáveis por variação de caixa (<code>UnIoN</code>), comentários inline (<code>UN/**/ION</code>), encoding, ou simplesmente evitando a palavra (usar <code>information_schema</code> em vez de <code>UNION</code> junto com stacked queries, onde suportado). Funções de escaping (<code>mysql_real_escape_string</code> e equivalentes) dependem de a aplicação e o driver concordarem sobre o charset da conexão — ataques históricos usando encodings multi-byte (ex.: GBK) conseguiram produzir sequências que a função de escape interpretava como um caractere multi-byte, mas o SGBD interpretava como uma aspa simples solta mais um byte de lixo, reabrindo a injeção. Escaping é uma correção sintática aplicada no lugar errado da pipeline; prepared statements removem a pipeline vulnerável.
+</div>
+
+<h3>O caso que prepared statements não cobrem</h3>
+
+<p>Placeholders só substituem <strong>valores</strong> (o que aparece à direita de um operador). Não é possível parametrizar <strong>identificadores</strong> — nome de tabela, nome de coluna, direção de <code>ORDER BY</code> (<code>ASC</code>/<code>DESC</code>) — porque esses são parte da estrutura sintática da query, resolvidos em tempo de parsing, não em tempo de execução. Para esses casos, a defesa correta é uma <strong>allowlist</strong> fechada: um mapa fixo de valores aceitos pela aplicação para os identificadores reais, nunca a entrada do usuário interpolada diretamente, e nunca só uma blocklist de caracteres perigosos.</p>
+
+<div class="ask-teacher">
+Pergunta pro professor: no material da disciplina, stored procedures aparecem como alternativa a prepared statements? Vale confirmar se a AV1 cobra a ressalva de que uma stored procedure só é segura se ela própria usar bind variables internamente — uma procedure que concatena string internamente é tão vulnerável quanto a query inline.
+</div>
+
+<p class="source">Leitura oficial indicada pelo professor (slide 29, "Referências"): <em>The Web Application Hacker's Handbook</em>, 2ª edição, Stuttard &amp; Pinto — Capítulo 9, até a página 338. Fonte primária complementar: PortSwigger Web Security Academy — <a href="https://portswigger.net/web-security/sql-injection" target="_blank" rel="noopener">"What is SQL injection (SQLi)?"</a> e a trilha de labs de UNION attacks. Mitigação: OWASP <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html" target="_blank" rel="noopener">SQL Injection Prevention Cheat Sheet</a>. Técnicas de error-based com <code>extractvalue</code>/<code>updatexml</code>: Tempest Side Channel, "Há muito tempo, numa web distante, nascia o SQL Injection" (Vinicius Moraes, 2020).</p>
+
+<div class="nav">
+<a href="0013-csrf-e-cors.html">&larr; 0011 · CSRF e CORS</a>
+<a href="0015-sql-injection-parte-2-blind.html">0013 · SQL Injection Parte 2: Blind &rarr;</a>
+</div>
+
+</div>
+</div>
+</body>
+</html>

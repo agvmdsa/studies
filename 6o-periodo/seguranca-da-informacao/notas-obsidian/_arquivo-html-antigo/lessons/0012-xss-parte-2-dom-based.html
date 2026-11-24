@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>XSS — Parte 2: DOM-based e Content Security Policy</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+<style>
+/* Segurança da Informação — shared lesson stylesheet, Tufte-inspired */
+:root {
+  --ink: #1a1a1a;
+  --paper: #fdfbf7;
+  --rule: #d8d2c4;
+  --accent: #8a1f11;
+  --code-bg: #f4f1e8;
+  --muted: #6b6559;
+  --ok: #2f6f4e;
+  --bad: #b8341f;
+  --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.55;
+  padding: 3rem 0 6rem;
+}
+h1, h2, h3 { font-family: var(--sans); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2.1rem; border-bottom: 3px solid var(--ink); padding-bottom: .4rem; margin-bottom: .3rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+h2 { font-size: 1.4rem; margin-top: 2.4rem; border-bottom: 1px solid var(--rule); padding-bottom: .2rem; }
+h3 { font-size: 1.1rem; margin-top: 1.6rem; color: var(--accent); }
+p, li { max-width: 68ch; }
+p, ul, ol, blockquote, pre { margin: 0 0 1.15em; }
+ul, ol { padding-left: 1.4em; }
+ul { list-style: disc; }
+ol { list-style: decimal; }
+li { margin-bottom: .3em; }
+li > ul, li > ol { margin-top: .3em; margin-bottom: 0; }
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem; overflow-x: auto; border-left: 3px solid var(--accent); border-radius: 3px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid var(--rule); margin-left: 0; padding-left: 1rem; color: var(--muted); font-style: italic; }
+.sidenote, .marginnote {
+  font-size: .9rem; line-height: 1.5; color: var(--muted); font-family: var(--sans);
+  border-left: 3px solid var(--accent); background: var(--code-bg);
+  padding: .7rem 1rem; border-radius: 4px; margin: 1rem 0;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
+th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-family: var(--sans); }
+.callout {
+  border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  background: var(--code-bg); padding: .9rem 1.1rem; border-radius: 4px; margin: 1.4rem 0;
+}
+.callout.warn { border-left-color: #b8860b; }
+.callout.win { border-left-color: #2f6f4e; }
+.source { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.nav {
+  font-family: var(--sans); font-size: .85rem; display: flex; justify-content: space-between;
+  border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; color: var(--muted);
+}
+.nav a { text-decoration: none; }
+.ask-teacher {
+  font-family: var(--sans); font-size: .85rem; color: var(--muted);
+  border: 1px dashed var(--rule); padding: .7rem 1rem; border-radius: 4px; margin-top: 2rem;
+}
+.quiz { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.quiz summary { font-family: var(--sans); cursor: pointer; font-weight: 600; }
+.quiz .answer { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+
+
+/* --- exam-prep components (adotado do workspace de Machine Learning) --- */
+.toc { background: #f6f4ee; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+.toc h3 { margin-top: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-family: var(--sans); }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin-bottom: .2rem; }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li { counter-increment: step; margin-bottom: .6rem; padding-left: 2.2rem; position: relative; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: .8rem; font-weight: 700; font-family: var(--sans);
+  display: flex; align-items: center; justify-content: center;
+}
+.pegadinha { border-left: 3px solid var(--bad); padding-left: .8rem; margin: .8rem 0; font-size: .92rem; }
+.reconhecer { background: #eef6ee; border-left: 3px solid var(--ok); padding: .6rem .9rem; margin: .8rem 0; font-size: .92rem; border-radius: 4px; }
+.circulo { display: inline-block; border: 2px solid var(--accent); border-radius: 50%; padding: .05em .55em; font-weight: 700; line-height: 1.6; }
+.calc-problem { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.calc-problem .prompt { font-family: var(--sans); font-weight: 700; font-size: .88rem; color: var(--muted); margin-bottom: .6rem; }
+.calc-problem .origem { font-size: .85rem; color: var(--muted); font-style: italic; margin-bottom: .6rem; }
+.calc-problem .model-answer { font-size: .95rem; }
+</style>
+</head>
+<body>
+<nav id="teach-sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-72 overflow-y-auto bg-neutral-900 px-3 py-4 lg:block">
+<div class="mb-4 px-2">
+<div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Segurança da Informação</div>
+<a href="../MISSION.md" class="text-[11px] text-neutral-500 hover:text-neutral-300">Mission / Resources &rarr;</a>
+</div>
+<div class="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-amber-500">AV1 — Aplicações Web</div>
+<a href="0001-motivacao-panorama-seguranca-cibernetica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">01. Motivação e panorama</a>
+
+<a href="0002-protocolo-http.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">02. Protocolo HTTP</a>
+
+<a href="0003-criptografia-simetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">03. Criptografia simétrica</a>
+
+<a href="0004-criptografia-assimetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">04. Criptografia assimétrica</a>
+
+<a href="0005-simetrica-vs-assimetrica-hibrido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">05. Simétrica vs. assimétrica</a>
+
+<a href="0006-tls-handshake-certificados.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">06. TLS: handshake e certificados</a>
+
+<a href="0007-hsts-e-hardening-https.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">07. HSTS e hardening HTTPS</a>
+
+<a href="0008-falhas-gerenciamento-sessao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">08. Falhas de gerenciamento de sessão</a>
+
+<a href="0009-falhas-mecanismo-autenticacao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">09. Falhas de autenticação</a>
+
+<a href="0010-falhas-controle-acesso.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">10. Falhas de controle de acesso</a>
+
+<a href="0011-xss-parte-1-refletido-persistido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">11. XSS — Parte 1</a>
+
+<a href="0012-xss-parte-2-dom-based.html" data-current='1' class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">12. XSS — Parte 2 (DOM)</a>
+
+<a href="0013-csrf-e-cors.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">13. CSRF e CORS</a>
+
+<a href="0014-sql-injection-parte-1-union-error.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">14. SQLi — Parte 1</a>
+
+<a href="0015-sql-injection-parte-2-blind.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">15. SQLi — Parte 2 (Blind)</a>
+
+<a href="0016-injecao-xml-xxe.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">16. Injeção de XML (XXE)</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">AV2 — em breve</div>
+<p class="px-2 text-[12px] text-neutral-600 italic">Corrupção de memória fica para depois.</p>
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-sky-500">Simulados (V/F)</div>
+<a href="../simulados/simulado-2026-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2026.1 (gabarito real)</a>
+
+<a href="../simulados/simulado-2025-2.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.2 (gabarito oficial)</a>
+
+<a href="../simulados/simulado-2025-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.1</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Referência rápida</div>
+<a href="../reference/http-taxonomia-vulnerabilidades-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">HTTP: taxonomia de vulnerabilidades</a>
+
+<a href="../reference/tls-https-hsts-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">TLS / HTTPS / HSTS</a>
+
+<a href="../reference/sessao-autenticacao-controle-acesso-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">Sessão / Auth / Controle de acesso</a>
+
+<a href="../reference/xss-cheat-sheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XSS</a>
+
+<a href="../reference/csrf-cors-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">CSRF / CORS</a>
+
+<a href="../reference/sql-injection-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">SQL Injection</a>
+
+<a href="../reference/xxe-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XXE</a>
+
+</nav>
+<button id="teach-sidebar-toggle" class="fixed left-3 top-3 z-50 rounded bg-neutral-900 px-3 py-2 text-xs text-white lg:hidden">&#9776; Lições</button>
+<script>
+(function(){
+  var sb = document.getElementById('teach-sidebar');
+  var btn = document.getElementById('teach-sidebar-toggle');
+  btn.addEventListener('click', function(){ sb.classList.toggle('hidden'); });
+  var here = location.pathname.split('/').pop();
+  document.querySelectorAll('#teach-sidebar a.sidebar-link').forEach(function(a){
+    var target = a.getAttribute('href').split('/').pop();
+    if (target === here) { a.classList.add('bg-neutral-700','text-white','font-semibold'); }
+  });
+})();
+</script>
+<div class="lg:pl-72"><div class="mx-auto max-w-[1100px] px-4 sm:px-8 lg:px-12">
+
+
+<p class="kicker">Aula 12 · Segurança da Informação · Cross-Site Scripting</p>
+<h1>Cross-Site Scripting — Parte 2: DOM-based e Content Security Policy</h1>
+
+<p class="callout win">
+Você já resolveu quatro labs de DOM-based XSS no PortSwigger Academy: sink <code>document.write</code> via
+<code>location.search</code>, sink <code>innerHTML</code> via <code>location.search</code>, sink de atributo
+<code>href</code> via jQuery usando o esquema <code>javascript:</code>, e um caso de "reflected DOM" onde o sink é
+<code>eval()</code> e você contornou o escaping do servidor injetando uma barra invertida. Esta lição formaliza o
+modelo <strong>source → sink</strong> por trás desses quatro labs, explica por que DOM-based é uma categoria
+estruturalmente diferente de refletido/persistido, e cobre <strong>Content Security Policy</strong> — a mitigação
+moderna mais relevante quando a causa raiz (encoding de saída) falha.
+</p>
+
+<div class="callout win">
+Vale registrar a extensão exata da cobertura do slide oficial (<code>0x06-injecao-de-HTML-JS-full.pdf</code>) neste
+ponto. Ele define DOM-based como a terceira variante de XSS, em uma frase: <em>"Acontece quando uma manipulação
+incorreta ocorre na manipulação de dados do lado do cliente."</em> Mas, diferente de Refletido e Persistido — que
+recebem cada um uma seção dedicada com walkthrough completo em <a
+href="0011-xss-parte-1-refletido-persistido.html">Aula 11</a> — DOM-based não tem uma seção equivalente no slide:
+aparece só nessa definição breve, no caso real do Google (abaixo) e nos 3 labs de DOM-based que a ementa assinala
+(<code>document.write</code> sink, <code>innerHTML</code> sink, jQuery <code>href</code> attribute sink — todos
+cobertos nesta lição). O resumo final do slide ("Sumário: Introdução à injeção de códigos / XSS Refletido / XSS
+Persistido") nem lista DOM-based como tópico próprio. Esta lição vai além do mínimo do slide de propósito: os 3
+labs oficiais — mais um 4º, "Reflected DOM XSS", que você também resolveu — exigem o modelo formal completo de
+source/sink para fazer sentido, então essa profundidade extra é intencional, não uma divergência de conteúdo.
+</div>
+
+<div class="toc">
+<h3>Nesta aula</h3>
+<ol>
+<li><a href="#source-sink">O modelo formal: source e sink</a></li>
+<li><a href="#por-que-diferente">Por que DOM-based é uma categoria diferente — não só "mais um sink"</a></li>
+<li><a href="#caso-google">Caso real: até os gigantes caem — XSS DOM-based no Google (2018)</a></li>
+<li><a href="#sinks-detalhe">Sinks estudados, em detalhe</a></li>
+<li><a href="#csp">Content Security Policy: a mitigação moderna quando a causa raiz falha</a></li>
+<li><a href="#x-xss-protection">Nota sobre X-XSS-Protection: por que é legado</a></li>
+</ol>
+</div>
+
+<h2 id="source-sink">O modelo formal: source e sink</h2>
+<p>
+Toda vulnerabilidade DOM-based XSS pode ser descrita como um caminho de dado não confiável entre uma
+<strong>source</strong> (ponto de entrada de um valor que o atacante controla, inteiramente no lado cliente) e um
+<strong>sink</strong> (função ou propriedade do DOM/JS que interpreta esse valor como código ou marcação).
+</p>
+<table>
+<tr><th>Categoria</th><th>Exemplos</th></tr>
+<tr><td>Sources comuns</td><td><code>location.href</code>, <code>location.search</code>, <code>location.hash</code>,
+<code>document.URL</code>, <code>document.referrer</code>, <code>document.cookie</code>, <code>window.name</code>,
+mensagens de <code>postMessage</code>, <code>localStorage</code>/<code>sessionStorage</code></td></tr>
+<tr><td>Sinks de execução direta</td><td><code>eval()</code>, <code>Function(...)</code>,
+<code>setTimeout("string")</code>, <code>setInterval("string")</code></td></tr>
+<tr><td>Sinks de escrita no DOM</td><td><code>document.write()</code>/<code>writeln()</code>,
+<code>innerHTML</code>/<code>outerHTML</code>, <code>insertAdjacentHTML()</code></td></tr>
+<tr><td>Sinks de navegação/URL</td><td><code>location.href</code>/<code>.assign()</code>/<code>.replace()</code>,
+atributo <code>href</code>/<code>src</code> manipulado via <code>jQuery.attr()</code></td></tr>
+</table>
+
+<p>Mapeando isso aos seus próprios labs:</p>
+<table>
+<tr><th>Lab resolvido</th><th>Source</th><th>Sink</th></tr>
+<tr><td>DOM XSS in <code>document.write</code> sink</td><td><code>location.search</code></td><td><code>document.write()</code></td></tr>
+<tr><td>DOM XSS in <code>innerHTML</code> sink</td><td><code>location.search</code></td><td><code>innerHTML</code></td></tr>
+<tr><td>DOM XSS in jQuery <code>href</code> attribute sink</td><td><code>location.search</code> (parâmetro <code>returnPath</code>)</td><td>atributo <code>href</code> → esquema <code>javascript:</code></td></tr>
+<tr><td>Reflected DOM XSS</td><td>valor refletido pelo servidor dentro de uma tag <code>&lt;script&gt;</code></td><td><code>eval()</code></td></tr>
+</table>
+
+<div class="reconhecer">
+<strong>Como reconhecer um sink perigoso no código-fonte:</strong> procure qualquer ponto onde uma variável que
+carrega dado do lado cliente (source: <code>location.*</code>, <code>document.referrer</code>,
+<code>document.cookie</code>, <code>window.name</code>, listener de <code>postMessage</code>,
+<code>localStorage</code>/<code>sessionStorage</code>) é passada, sem validação/encoding no meio do caminho, para
+uma função ou propriedade que interpreta string como código ou marcação (<code>eval</code>, <code>Function</code>,
+<code>setTimeout("string")</code>, <code>document.write</code>, <code>innerHTML</code>/<code>outerHTML</code>,
+<code>insertAdjacentHTML</code>, atribuição a <code>location</code>/<code>href</code>/<code>src</code>). Se você
+conseguir traçar uma linha direta entre uma source e um desses sinks sem nenhuma etapa de sanitização no meio, é um
+candidato forte a DOM-based XSS.
+</div>
+
+<ol class="steps">
+<li>Liste as sources controláveis pelo atacante que a página usa (busque por <code>location.</code>,
+<code>document.referrer</code>, <code>document.cookie</code>, <code>window.name</code>, listeners de
+<code>postMessage</code>).</li>
+<li>Para cada source, siga o fluxo do valor no JavaScript (debugger do navegador, busca textual no bundle, ou
+ferramenta tipo DOM Invader do Burp).</li>
+<li>Verifique se o valor chega a um sink perigoso sem sanitização no caminho: <code>eval</code>,
+<code>innerHTML</code>, <code>document.write</code>, atribuição a <code>href</code>/<code>location</code>, etc.</li>
+<li>Teste manipulando a source diretamente (ex.: editando <code>location.hash</code> no console) e observe se o
+sink executa o valor.</li>
+<li>Confirme o contexto exato de execução (HTML, atributo, string JS) para escolher o payload certo — mesma lógica
+de contexto da Parte 1.</li>
+</ol>
+
+<h2 id="por-que-diferente">Por que DOM-based é uma categoria diferente — não só "mais um sink"</h2>
+<div class="callout">
+A diferença que você mesmo anotou nos seus estudos está certa: <em>"XSS refletido vem especificamente de uma
+requisição HTTP, e o DOM-based é um caso mais geral onde, vindo de qualquer fonte insegura, o client-side coloca
+o código para ser exibido."</em> A formalização disso: em refletido/persistido, a <strong>transformação
+perigosa</strong> (inserir dado não confiável em uma posição executável) acontece <strong>no servidor</strong>, ao
+montar o HTML da resposta. Em DOM-based, essa transformação acontece <strong>inteiramente no navegador</strong>,
+depois que a página já carregou — o servidor pode nunca ver o payload.
+</div>
+<p>
+Isso tem uma consequência prática que muita gente subestima: se a source é <code>location.hash</code> (a parte da
+URL depois de <code>#</code>), o navegador <strong>nunca envia esse fragmento ao servidor</strong> em nenhuma
+requisição HTTP. Um XSS DOM-based via <code>location.hash</code> + <code>eval</code>/<code>innerHTML</code> não
+aparece em log de acesso, não passa por WAF, não é visível para nenhuma defesa que só inspeciona tráfego HTTP.
+A única forma de encontrá-lo é analisando o JavaScript que roda no cliente — daí por que ferramentas de análise
+puramente de caixa-preta baseadas em resposta HTTP frequentemente perdem esse tipo de bug.
+</p>
+<p>
+O caso "Reflected DOM XSS" que você resolveu é o híbrido intermediário: o servidor participa (ecoa um valor da
+requisição de volta na página, dentro de um <code>&lt;script&gt;</code>), mas quem interpreta o dado de forma
+insegura é o script do cliente via <code>eval()</code>, não o parser HTML do servidor. A causa raiz nesse lab é
+particularmente instrutiva: o servidor escapava aspas, mas não escapava a própria barra invertida — então o
+payload <code>\"};alert(1)//</code> usa a barra para "consumir" o escape do servidor e devolver à string uma aspa
+funcional. É o mesmo tipo de erro de escaping incompleto que aparece em bypass de filtro de SQL Injection.
+</p>
+
+<h2 id="caso-google">Caso real: até os gigantes caem — XSS DOM-based no Google (2018)</h2>
+<p>
+O slide oficial usa esse caso para responder a uma pergunta retórica que ele mesmo formula: existe XSS em
+aplicações modernas, com equipes de segurança grandes e poder de investimento alto? Sim. Em 2018, o pesquisador
+<strong>Masato Kinugawa</strong> encontrou um XSS DOM-based na própria página inicial de busca do Google.
+</p>
+<p>
+O vídeo "XSS on Google Search - Sanitizing HTML in The Client?", do canal LiveOverflow (referência citada
+diretamente pelo slide), explica o mecanismo: a causa raiz era, essencialmente, tentar sanitizar HTML
+inteiramente no lado do cliente antes de inserir o resultado no DOM — a mesma categoria de erro discutida nesta
+lição, em que dado não confiável chega a um sink perigoso sem que a etapa de "sanitização" no meio do caminho
+fosse de fato robusta em todos os casos. O caso reforça o ponto central desta lição: DOM-based não exige um
+servidor mal escrito — o bug pode estar inteiramente no JavaScript do cliente, mesmo em produtos com investimento
+de segurança enorme.
+</p>
+<p class="source">
+Referência citada pelo próprio slide: vídeo "XSS on Google Search - Sanitizing HTML in The Client?" (canal
+LiveOverflow), <a href="https://www.youtube.com/watch?v=lG7U3fuNw3A">youtube.com/watch?v=lG7U3fuNw3A</a>.
+</p>
+
+<h2 id="sinks-detalhe">Sinks estudados, em detalhe</h2>
+<h3><code>document.write()</code> / <code>writeln()</code></h3>
+<p>
+Escreve markup diretamente no fluxo de parsing do documento. Se o dado não confiável fecha a tag atual, o parser
+HTML trata o restante como nova marcação.
+</p>
+<div class="calc-problem">
+<div class="prompt">Lab resolvido — DOM XSS in document.write sink</div>
+<div class="origem">De onde vem: PortSwigger Academy, lab "DOM XSS in document.write sink using source
+location.search" — source é o parâmetro <code>q</code> da query string.</div>
+<div class="model-answer">
+<p>Payload: <code>?q="&gt; &lt;img src='x' onerror='alert(1)'&gt;</code></p>
+<p>
+<span class="circulo">1</span> <code>"&gt;</code> fecha o atributo e a tag onde <code>q</code> era originalmente
+inserido. <span class="circulo">2</span> <code>&lt;img src='x' onerror='alert(1)'&gt;</code> injeta um elemento
+novo cujo handler de evento dispara ao falhar o carregamento do recurso inexistente <code>x</code>.
+</p>
+</div>
+</div>
+<p>
+Nota histórica do MDN, já registrada nas suas anotações: a partir do Chrome 55, scripts injetados via
+<code>document.write()</code> podem ser bloqueados em conexões 2G sem cache — isso é uma otimização de
+performance/UX do Chrome, <strong>não uma mitigação de segurança</strong> confiável (não existe em outros
+navegadores nem em conexões rápidas).
+</p>
+<h3><code>innerHTML</code></h3>
+<p>
+Diferente do que a intuição sugere, <code>innerHTML</code> <em>não</em> executa uma tag <code>&lt;script&gt;</code>
+atribuída a ele diretamente — o parser HTML do navegador descarta a execução de <code>&lt;script&gt;</code> quando
+inserida dessa forma.
+</p>
+<div class="pegadinha">
+<strong>Pegadinha:</strong> "innerHTML bloqueia &lt;script&gt;, logo está seguro" é uma conclusão errada. Handlers
+de evento em outras tags (<code>onerror</code>, <code>onload</code>, <code>onfocus</code> com
+<code>autofocus</code>, <code>&lt;svg&gt;</code>) continuam sendo interpretados e executados normalmente quando
+atribuídos via <code>innerHTML</code>. Bloquear uma tag específica não neutraliza o sink inteiro. É exatamente
+essa a "outra forma" que você mesmo já havia anotado no seu material.
+</div>
+<div class="calc-problem">
+<div class="prompt">Lab resolvido — DOM XSS in innerHTML sink</div>
+<div class="origem">De onde vem: PortSwigger Academy, lab "DOM XSS in innerHTML sink using source location.search"
+— source é o parâmetro de busca, refletido dentro de um elemento de resultado via <code>innerHTML</code>.</div>
+<div class="model-answer">
+<p>Payload equivalente: <code>&lt;img src=x onerror=alert(1)&gt;</code></p>
+<p>
+<span class="circulo">1</span> A tag <code>&lt;img&gt;</code> passa pelo parser normalmente porque não é
+<code>&lt;script&gt;</code>. <span class="circulo">2</span> O atributo <code>src=x</code> aponta para um recurso
+inexistente, disparando o evento <code>onerror</code>, que executa o JavaScript.
+</p>
+</div>
+</div>
+<h3><code>location.href</code> / navegação e o esquema <code>javascript:</code></h3>
+<p>
+Qualquer lugar que aceite uma URL e a use para navegação — atribuição a <code>location</code>,
+<code>location.href</code>, ou um atributo <code>href</code> manipulado dinamicamente — é potencialmente um sink
+de execução, porque o esquema <code>javascript:</code> é uma URI válida que o navegador executa como código ao
+invés de navegar.
+</p>
+<div class="calc-problem">
+<div class="prompt">Lab resolvido — DOM XSS in jQuery href attribute sink</div>
+<div class="origem">De onde vem: PortSwigger Academy, lab "DOM XSS in jQuery anchor href attribute sink using
+location.search source" — parâmetro <code>returnPath</code>, atribuído a um <code>href</code> de âncora via
+jQuery sem validar o esquema.</div>
+<div class="model-answer">
+<p>Payload: <code>?returnPath=javascript:alert(document.cookie)</code></p>
+<p>
+<span class="circulo">1</span> <code>javascript:</code> não é um "endereço" que o navegador navega — é um esquema
+de URI que ele interpreta como código a ser executado. <span class="circulo">2</span> Sem validação do esquema,
+qualquer <code>href</code> preenchido dinamicamente com esse valor vira um sink de execução ao ser clicado.
+</p>
+</div>
+</div>
+<h3><code>eval()</code>, <code>Function()</code>, <code>setTimeout</code>/<code>setInterval</code> com string</h3>
+<p>
+São os sinks mais diretos: qualquer string que chegue a eles é executada como JavaScript arbitrário, sem qualquer
+interpretação como "apenas marcação". É por isso que o OWASP XSS Prevention Cheat Sheet trata esses sinks como os
+de maior risco entre todos, e a recomendação prática é <strong>nunca</strong> passar dado que tenha qualquer
+influência do usuário para eles — não existe encoding de saída que torne <code>eval()</code> seguro com dado
+não confiável, porque a própria semântica da função é "interprete isto como código".
+</p>
+<div class="calc-problem">
+<div class="prompt">Lab resolvido — Reflected DOM XSS (sink eval)</div>
+<div class="origem">De onde vem: PortSwigger Academy, lab "Reflected DOM XSS" — o servidor ecoa um valor da
+requisição dentro de uma tag &lt;script&gt;, escapando aspas duplas mas não a barra invertida.</div>
+<div class="model-answer">
+<p>Payload: <code>\"};alert(1)//</code></p>
+<p>
+<span class="circulo">1</span> A barra invertida <code>\</code> "consome" o caractere de escape que o servidor
+insere antes da aspa — o servidor acha que está escapando a aspa do payload, mas na verdade escapa a barra que
+você mandou, devolvendo a aspa como funcional. <span class="circulo">2</span> <code>};alert(1)//</code> fecha o
+statement JS atual, injeta a chamada e comenta o restante da linha original para evitar erro de sintaxe.
+</p>
+</div>
+</div>
+
+<h2 id="csp">Content Security Policy: a mitigação moderna quando a causa raiz falha</h2>
+<p>
+Encoding de saída correto por contexto continua sendo a correção estrutural (ver o cheat sheet de referência desta
+workspace). CSP não substitui isso — é uma <strong>camada de defesa em profundidade</strong>: mesmo que um XSS
+consiga injetar marcação/script na página, o CSP pode impedir que esse script <em>execute</em> ou que ele consiga
+<em>exfiltrar dados</em> para um domínio do atacante.
+</p>
+<p>
+CSP é entregue como header HTTP <code>Content-Security-Policy</code> (ou, com limitações, como
+<code>&lt;meta http-equiv="Content-Security-Policy"&gt;</code>) e funciona como um <strong>allowlist declarativo</strong>
+que o próprio navegador passa a impor: o servidor diz de quais origens cada tipo de recurso pode ser carregado, e
+o navegador bloqueia qualquer coisa fora dessa lista — mesmo que essa "coisa" já esteja fisicamente presente no
+HTML da página.
+</p>
+<pre><code>Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'</code></pre>
+<table>
+<tr><th>Diretiva</th><th>Efeito</th></tr>
+<tr><td><code>default-src</code></td><td>Origem padrão para qualquer diretiva não especificada explicitamente.</td></tr>
+<tr><td><code>script-src</code></td><td>De onde scripts podem ser carregados/executados. Sem <code>'unsafe-inline'</code>, bloqueia <code>&lt;script&gt;</code> inline e handlers <code>onerror=</code>/<code>onclick=</code> injetados — isto é o que neutraliza a maioria dos payloads de XSS mesmo com a injeção bem-sucedida.</td></tr>
+<tr><td><code>object-src 'none'</code></td><td>Bloqueia <code>&lt;object&gt;</code>/<code>&lt;embed&gt;</code>, vetores clássicos de bypass de CSP via plugins.</td></tr>
+<tr><td><code>base-uri 'self'</code></td><td>Impede que um <code>&lt;base&gt;</code> injetado redirecione URLs relativas da página para um domínio do atacante.</td></tr>
+<tr><td><code>'unsafe-eval'</code></td><td>Se <strong>ausente</strong> de <code>script-src</code>, bloqueia <code>eval()</code>, <code>Function()</code> e <code>setTimeout</code> com string — neutraliza diretamente o sink do seu lab "Reflected DOM XSS".</td></tr>
+<tr><td><code>script-src 'nonce-&lt;valor-aleatório&gt;'</code></td><td>Permite scripts inline legítimos que carreguem o nonce correto (gerado novo a cada resposta pelo servidor); um script injetado pelo atacante não conhece o nonce do momento e não executa.</td></tr>
+</table>
+<div class="callout warn">
+CSP mal configurado é decorativo. <code>script-src 'unsafe-inline'</code> anula a proteção contra handlers de
+evento e <code>&lt;script&gt;</code> inline injetados — é exatamente o vetor que você explorou nos labs. Uma
+diretiva com wildcard (<code>script-src *</code>) ou que inclua um domínio de CDN aberto a upload de terceiros
+também pode ser contornada. CSP reduz a superfície de execução; não é uma sanitização de entrada nem substitui
+encoding de saída.
+</div>
+
+<h2 id="x-xss-protection">Nota sobre <code>X-XSS-Protection</code>: por que é legado</h2>
+<p>
+O header <code>X-XSS-Protection: 1; mode=block</code> foi uma heurística de detecção de XSS refletido embutida em
+navegadores mais antigos (Chrome/IE/Safari), tentando comparar payload da requisição com o conteúdo da resposta e
+bloqueando a renderização quando batiam. Chrome e Edge removeram esse mecanismo — ele próprio se mostrou fonte de
+vulnerabilidades (ataques de cross-site leak explorando o comportamento do filtro) e cobre apenas o caso refletido,
+nunca persistido ou DOM-based. A recomendação atual, inclusive do próprio material que você já leu sobre o tema
+(SideChannel/Tempest), é usar <code>Content-Security-Policy</code> para navegadores modernos e tratar
+<code>X-XSS-Protection</code> como suporte apenas para navegadores legados que ainda não implementam CSP.
+</p>
+<div class="pegadinha">
+<strong>Pegadinha:</strong> ver <code>X-XSS-Protection: 1; mode=block</code> configurado não significa estar
+protegido contra XSS moderno. O header nunca cobriu stored nem DOM-based, foi removido dos navegadores mais usados
+(Chrome, Edge) e seu próprio mecanismo de detecção virou fonte de vulnerabilidade (cross-site leaks). Tratá-lo como
+controle de segurança ativo em 2026 é um erro — hoje ele é, na melhor das hipóteses, suporte para navegador legado.
+</div>
+
+<details class="quiz">
+<summary>Retrieval: por que um XSS DOM-based via <code>location.hash</code> pode não aparecer em nenhum log de servidor?</summary>
+<div class="answer">
+Porque o fragmento da URL (tudo depois de <code>#</code>) nunca é enviado pelo navegador em nenhuma requisição
+HTTP — ele só existe no contexto do documento carregado no cliente. Toda a cadeia source→sink acontece
+localmente no JavaScript da página, sem round-trip ao servidor.
+</div>
+</details>
+
+<details class="quiz">
+<summary>Retrieval: innerHTML bloqueia execução de &lt;script&gt;. Por que ainda é considerado um sink perigoso?</summary>
+<div class="answer">
+Porque o bloqueio vale só para a tag &lt;script&gt; inserida via innerHTML — handlers de evento como onerror,
+onload, onfocus (com autofocus) em outras tags (img, svg, body) continuam sendo executados normalmente quando
+o navegador faz parsing do HTML atribuído a innerHTML.
+</div>
+</details>
+
+<details class="quiz">
+<summary>Retrieval: o que fundamentalmente diferencia CSP de uma validação/sanitização de entrada?</summary>
+<div class="answer">
+CSP não impede a injeção de marcação/script na página — ela pode continuar acontecendo. CSP é imposta pelo
+navegador no momento de execução/carregamento do recurso: mesmo com o payload já presente no DOM, o navegador
+recusa executá-lo ou carregá-lo se ele não estiver de acordo com a allowlist declarada (origem permitida, nonce
+correto, ausência de 'unsafe-inline'/'unsafe-eval'). É uma camada de contenção pós-injeção, não uma prevenção
+da injeção em si.
+</div>
+</details>
+
+<details class="quiz">
+<summary>Retrieval: por que o caso do Google (2018) é um exemplo de DOM-based e não de refletido/persistido?</summary>
+<div class="answer">
+Porque a causa raiz estava inteiramente no JavaScript do lado cliente (tentativa de sanitizar HTML no próprio
+navegador antes de inserir no DOM) — o servidor do Google pode nunca ter visto o payload problemático. O caso
+também ilustra que investimento alto em segurança não elimina esse tipo de bug, porque DOM-based exige revisão do
+JavaScript client-side, não só do backend.
+</div>
+</details>
+
+<p class="ask-teacher">
+Pergunte ao professor: a disciplina espera que o relatório de pentest (como o seu, com 17 vulnerabilidades) inclua
+uma verificação explícita de ausência/presença de <code>Content-Security-Policy</code> como item de "insecure
+configuration" (você já tem um <code>V-12 — Insecure Configuration</code> no relatório), ou CSP é tratado como
+recomendação de correção anexada a cada achado de XSS individualmente?
+</p>
+
+<p class="source">
+Fonte primária desta lição: slide oficial da disciplina <strong>0x06 — Injeção de HTML/JS (aka XSS)</strong>
+(<code>Downloads/Segurança/AV1/Aulas/0x06-injecao-de-HTML-JS-full.pdf</code> — extraído e lido integralmente nesta
+auditoria via <code>pypdf</code>, já que o arquivo excede o limite de tamanho da ferramenta de leitura padrão;
+DOM-based recebe cobertura breve nesse slide — ver nota logo após a introdução desta lição). Leitura
+complementar: <strong>MDN Web Docs — "Content-Security-Policy" (HTTP Guides)</strong>
+(<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP">developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP</a>).
+Apoio: PortSwigger Web Security Academy — "DOM-based vulnerabilities" e "Content Security Policy"; OWASP XSS
+Prevention Cheat Sheet, seção "Bonus Rule" sobre CSP; Tempest/SideChannel, "Cross-site Scripting (XSS), variants
+and correction" (2022), seção sobre X-XSS-Protection e CSP.
+</p>
+<p class="source">
+<em>Nota de verificação:</em> o acesso à web nesta sessão de produção da lição falhou (proxy indisponível) — a
+descrição de diretivas de CSP acima foi montada a partir de conhecimento técnico já consolidado e das notas
+locais, não de um fetch ao vivo do MDN/OWASP nesta sessão. Recomenda-se conferir a sintaxe exata de
+<code>script-src 'nonce-...'</code> e <code>strict-dynamic</code> na documentação viva antes de usar em prova.
+</p>
+
+<div class="nav">
+<a href="0011-xss-parte-1-refletido-persistido.html">&larr; Aula 11: XSS — Parte 1 (Refletido/Persistido)</a>
+<a href="0013-csrf-e-cors.html">Aula 13: CSRF e CORS &rarr;</a>
+</div>
+
+</div>
+</div>
+</body>
+</html>

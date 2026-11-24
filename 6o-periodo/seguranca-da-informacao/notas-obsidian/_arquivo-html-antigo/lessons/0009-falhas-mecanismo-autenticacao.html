@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Falhas no Mecanismo de Autenticação — Aula 0009</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+<style>
+/* Segurança da Informação — shared lesson stylesheet, Tufte-inspired */
+:root {
+  --ink: #1a1a1a;
+  --paper: #fdfbf7;
+  --rule: #d8d2c4;
+  --accent: #8a1f11;
+  --code-bg: #f4f1e8;
+  --muted: #6b6559;
+  --ok: #2f6f4e;
+  --bad: #b8341f;
+  --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.55;
+  padding: 3rem 0 6rem;
+}
+h1, h2, h3 { font-family: var(--sans); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2.1rem; border-bottom: 3px solid var(--ink); padding-bottom: .4rem; margin-bottom: .3rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+h2 { font-size: 1.4rem; margin-top: 2.4rem; border-bottom: 1px solid var(--rule); padding-bottom: .2rem; }
+h3 { font-size: 1.1rem; margin-top: 1.6rem; color: var(--accent); }
+p, li { max-width: 68ch; }
+p, ul, ol, blockquote, pre { margin: 0 0 1.15em; }
+ul, ol { padding-left: 1.4em; }
+ul { list-style: disc; }
+ol { list-style: decimal; }
+li { margin-bottom: .3em; }
+li > ul, li > ol { margin-top: .3em; margin-bottom: 0; }
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem; overflow-x: auto; border-left: 3px solid var(--accent); border-radius: 3px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid var(--rule); margin-left: 0; padding-left: 1rem; color: var(--muted); font-style: italic; }
+.sidenote, .marginnote {
+  font-size: .9rem; line-height: 1.5; color: var(--muted); font-family: var(--sans);
+  border-left: 3px solid var(--accent); background: var(--code-bg);
+  padding: .7rem 1rem; border-radius: 4px; margin: 1rem 0;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
+th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-family: var(--sans); }
+.callout {
+  border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  background: var(--code-bg); padding: .9rem 1.1rem; border-radius: 4px; margin: 1.4rem 0;
+}
+.callout.warn { border-left-color: #b8860b; }
+.callout.win { border-left-color: #2f6f4e; }
+.source { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.nav {
+  font-family: var(--sans); font-size: .85rem; display: flex; justify-content: space-between;
+  border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; color: var(--muted);
+}
+.nav a { text-decoration: none; }
+.ask-teacher {
+  font-family: var(--sans); font-size: .85rem; color: var(--muted);
+  border: 1px dashed var(--rule); padding: .7rem 1rem; border-radius: 4px; margin-top: 2rem;
+}
+.quiz { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.quiz summary { font-family: var(--sans); cursor: pointer; font-weight: 600; }
+.quiz .answer { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+
+
+/* --- exam-prep components (adotado do workspace de Machine Learning) --- */
+.toc { background: #f6f4ee; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+.toc h3 { margin-top: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-family: var(--sans); }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin-bottom: .2rem; }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li { counter-increment: step; margin-bottom: .6rem; padding-left: 2.2rem; position: relative; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: .8rem; font-weight: 700; font-family: var(--sans);
+  display: flex; align-items: center; justify-content: center;
+}
+.pegadinha { border-left: 3px solid var(--bad); padding-left: .8rem; margin: .8rem 0; font-size: .92rem; }
+.reconhecer { background: #eef6ee; border-left: 3px solid var(--ok); padding: .6rem .9rem; margin: .8rem 0; font-size: .92rem; border-radius: 4px; }
+.circulo { display: inline-block; border: 2px solid var(--accent); border-radius: 50%; padding: .05em .55em; font-weight: 700; line-height: 1.6; }
+.calc-problem { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.calc-problem .prompt { font-family: var(--sans); font-weight: 700; font-size: .88rem; color: var(--muted); margin-bottom: .6rem; }
+.calc-problem .origem { font-size: .85rem; color: var(--muted); font-style: italic; margin-bottom: .6rem; }
+.calc-problem .model-answer { font-size: .95rem; }
+</style>
+</head>
+<body>
+<nav id="teach-sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-72 overflow-y-auto bg-neutral-900 px-3 py-4 lg:block">
+<div class="mb-4 px-2">
+<div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Segurança da Informação</div>
+<a href="../MISSION.md" class="text-[11px] text-neutral-500 hover:text-neutral-300">Mission / Resources &rarr;</a>
+</div>
+<div class="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-amber-500">AV1 — Aplicações Web</div>
+<a href="0001-motivacao-panorama-seguranca-cibernetica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">01. Motivação e panorama</a>
+
+<a href="0002-protocolo-http.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">02. Protocolo HTTP</a>
+
+<a href="0003-criptografia-simetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">03. Criptografia simétrica</a>
+
+<a href="0004-criptografia-assimetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">04. Criptografia assimétrica</a>
+
+<a href="0005-simetrica-vs-assimetrica-hibrido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">05. Simétrica vs. assimétrica</a>
+
+<a href="0006-tls-handshake-certificados.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">06. TLS: handshake e certificados</a>
+
+<a href="0007-hsts-e-hardening-https.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">07. HSTS e hardening HTTPS</a>
+
+<a href="0008-falhas-gerenciamento-sessao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">08. Falhas de gerenciamento de sessão</a>
+
+<a href="0009-falhas-mecanismo-autenticacao.html" data-current='1' class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">09. Falhas de autenticação</a>
+
+<a href="0010-falhas-controle-acesso.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">10. Falhas de controle de acesso</a>
+
+<a href="0011-xss-parte-1-refletido-persistido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">11. XSS — Parte 1</a>
+
+<a href="0012-xss-parte-2-dom-based.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">12. XSS — Parte 2 (DOM)</a>
+
+<a href="0013-csrf-e-cors.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">13. CSRF e CORS</a>
+
+<a href="0014-sql-injection-parte-1-union-error.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">14. SQLi — Parte 1</a>
+
+<a href="0015-sql-injection-parte-2-blind.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">15. SQLi — Parte 2 (Blind)</a>
+
+<a href="0016-injecao-xml-xxe.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">16. Injeção de XML (XXE)</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">AV2 — em breve</div>
+<p class="px-2 text-[12px] text-neutral-600 italic">Corrupção de memória fica para depois.</p>
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-sky-500">Simulados (V/F)</div>
+<a href="../simulados/simulado-2026-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2026.1 (gabarito real)</a>
+
+<a href="../simulados/simulado-2025-2.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.2 (gabarito oficial)</a>
+
+<a href="../simulados/simulado-2025-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.1</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Referência rápida</div>
+<a href="../reference/http-taxonomia-vulnerabilidades-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">HTTP: taxonomia de vulnerabilidades</a>
+
+<a href="../reference/tls-https-hsts-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">TLS / HTTPS / HSTS</a>
+
+<a href="../reference/sessao-autenticacao-controle-acesso-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">Sessão / Auth / Controle de acesso</a>
+
+<a href="../reference/xss-cheat-sheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XSS</a>
+
+<a href="../reference/csrf-cors-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">CSRF / CORS</a>
+
+<a href="../reference/sql-injection-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">SQL Injection</a>
+
+<a href="../reference/xxe-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XXE</a>
+
+</nav>
+<button id="teach-sidebar-toggle" class="fixed left-3 top-3 z-50 rounded bg-neutral-900 px-3 py-2 text-xs text-white lg:hidden">&#9776; Lições</button>
+<script>
+(function(){
+  var sb = document.getElementById('teach-sidebar');
+  var btn = document.getElementById('teach-sidebar-toggle');
+  btn.addEventListener('click', function(){ sb.classList.toggle('hidden'); });
+  var here = location.pathname.split('/').pop();
+  document.querySelectorAll('#teach-sidebar a.sidebar-link').forEach(function(a){
+    var target = a.getAttribute('href').split('/').pop();
+    if (target === here) { a.classList.add('bg-neutral-700','text-white','font-semibold'); }
+  });
+})();
+</script>
+<div class="lg:pl-72"><div class="mx-auto max-w-[1100px] px-4 sm:px-8 lg:px-12">
+
+
+<div class="kicker">Aula 0009 · AV1 · Authentication</div>
+<h1>Falhas no mecanismo de autenticação: fatores, contexto, força bruta, reset, senha fraca e MFA</h1>
+
+<p>Esta aula é praticamente um post-mortem do seu próprio pentest: <strong>V-11</strong>
+(enumeração de usuários por mensagem de erro diferenciada), <strong>V-16</strong> (ausência de
+rate limiting em <code>/login</code>), <strong>V-14</strong> (reset de senha com token
+sequencial, sem expiração, reutilizável) e <strong>V-17</strong> (sem política mínima de
+senha). As quatro vulnerabilidades são instâncias do mesmo padrão de causa raiz — a aplicação
+vaza informação ou aceita entrada fraca em algum canal que não é o "caminho feliz" óbvio — e
+essa aula existe para você conseguir generalizar esse padrão para canais que <em>não</em>
+apareceram no seu relatório.</p>
+
+<p>A gravação da aula ao vivo cobriu bem mais do que esses quatro achados: o quadro conceitual
+completo por trás de "autenticar alguém" (a tríade de fatores e a autenticação contextual), a
+mecânica real de força bruta — incluindo password spraying, uma anedota longa de pentest
+bancário que encadeia falhas pequenas em impacto crítico, e um walkthrough completo do Burp
+Intruder —, as mitigações clássicas com seus efeitos colaterais (bloqueio por IP, lockout,
+rate limiting, prova de trabalho/Hashcash e CAPTCHA/reCAPTCHA), e como o próprio segundo fator
+(MFA) pode ser subvertido, com destaque para os dois problemas estruturais do SMS como segundo
+fator. Todo esse material foi incorporado abaixo, ampliando a lição original.</p>
+
+<p>Uma segunda gravação (aula de retomada, 17/09) ampliou ainda mais o assunto: side channels de
+enumeração além da mensagem de erro (CAPTCHA/bloqueio como oráculo, erro 500 por senha gigante,
+o mecanismo técnico completo do timing e sua analogia com side channels fora da autenticação —
+TEMPEST, consumo de energia, calor residual), a enumeração no fluxo de <em>cadastro</em> e sua
+correção específica, um framework explícito de risco (probabilidade × impacto) que separa o
+efeito do MFA do efeito de CAPTCHA/prova de trabalho/política de senha, o mecanismo completo de
+armazenamento seguro de credenciais (texto plano → cifra reversível → hash → hash com sal, com
+uma demonstração ao vivo de quebra de hash MD5), a falha de mecanismo de logout, e os vetores de
+falha do fluxo de recuperação de senha que vão além do que o V-14 já cobria. Esse material
+também foi incorporado abaixo.</p>
+
+<div class="callout">
+<strong>Causa raiz, em uma frase.</strong> Autenticação não falha só quando a senha é
+adivinhada — ela falha antes disso, todo canal (mensagem de erro, tempo de resposta, código
+de status, presença de captcha, bloqueio de conta) que se comporta diferente para "usuário
+existe" vs. "usuário não existe" é um <em>side channel</em> que reduz o espaço de busca do
+atacante de "todo par login+senha possível" para "toda senha possível de um login conhecido".
+</div>
+
+<div class="toc">
+<h3>Nesta aula</h3>
+<ol>
+<li><a href="#triade">A tríade de fatores de autenticação, e por que biometria é perigosa em rede</a></li>
+<li><a href="#contexto">Autenticação contextual: Gmail, infostealers e Nubank</a></li>
+<li><a href="#enumeracao">Enumeração de usuários: sete side channels, side channel como conceito geral e enumeração no cadastro</a></li>
+<li><a href="#forca-bruta">Força bruta: taxonomia completa, a anedota do pentester do banco, Burp Intruder e mitigações</a></li>
+<li><a href="#risco">Risco: probabilidade × impacto, e por que MFA reduz impacto (não probabilidade)</a></li>
+<li><a href="#reset-senha">Fluxo de reset de senha: seu V-14, perguntas secretas e os vetores do token</a></li>
+<li><a href="#senha-fraca">Validação fraca de senha: seu V-17 e a armadilha da "senha forte que ninguém lembra"</a></li>
+<li><a href="#armazenamento-senha">Armazenamento de senha: texto plano → cifra reversível → hash → hash com sal</a></li>
+<li><a href="#logout">Falha no mecanismo de logout: por que "parece melhor" pode ser pior</a></li>
+<li><a href="#mfa">Segundo fator (MFA): formas, subversão e os dois problemas do SMS</a></li>
+</ol>
+</div>
+
+<h2 id="triade">1. A tríade de fatores de autenticação</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Antes de julgar um
+mecanismo de autenticação como "forte" ou "fraco", identifique quais fatores ele de fato
+combina — não quantas telas ou cliques ele exige. Um app que pede senha e depois pede o código
+enviado por SMS está combinando "o que você sabe" com "o que você possui"; um app que pede a
+senha duas vezes com nomes diferentes de campo não está combinando fator nenhum novo.</div>
+
+<p>Autenticação já apareceu duas vezes antes desta aula: de forma "frouxa" (o login/senha tipo
+Hello World usado para introduzir gerenciamento de sessão, Aula 0008) e de forma rigorosa — a
+autenticação do <strong>servidor</strong> via HTTPS/certificado digital (Aula 0006), em que o
+servidor prova posse da chave privada associada a um certificado assinado por uma CA em quem o
+browser confia. O que falta é a autenticação do <strong>cliente</strong>, tipicamente por
+login/senha (certificado digital do lado do cliente é tecnicamente possível, mas raro na
+prática — não é viável negociar previamente um "login" com o dono de cada servidor da
+internet).</p>
+
+<p>A literatura (ex.: Ross Anderson, <em>Security Engineering</em>) formaliza três fatores
+possíveis, em qualquer ordem:</p>
+
+<ol>
+<li><strong>O que você sabe</strong> — ex.: senha. Existe só na sua memória (mesmo anotada em
+algum lugar seguro, a categoria continua sendo "algo que se sabe").</li>
+<li><strong>O que você possui</strong> — algo externo associado a você: um dispositivo físico,
+um token de hardware, um <strong>smartcard</strong>, um número de telefone (tecnicamente você
+possui o SIM/dispositivo associado ao número, não o número em si), uma caixa de e-mail, um
+certificado digital armazenado num token.</li>
+<li><strong>O que você é</strong> — uma característica biométrica: digital, geometria da mão,
+íris, voz, DNA. Tratada como propriedade imutável (casos de borda como perda de um dedo são
+ignorados para efeito de generalização do conceito).</li>
+</ol>
+
+<p>Do ponto de vista de segurança pura, combinar os três seria ideal. Na prática, "múltiplos
+fatores de autenticação" quase sempre significa <strong>dois</strong>: login/senha (quase
+universal) mais um segundo fator, tipicamente "o que você possui".</p>
+
+<h3>Por que "o que você é" é perigoso especificamente em sistemas distribuídos</h3>
+
+<div class="pegadinha">
+<strong>Pegadinha — "biometria é insegura" está incompleto.</strong> O problema não é a
+biometria em si, é <em>onde</em> ela é verificada. Face ID e leitor de digital destravando o
+seu próprio aparelho são seguros porque, para um adversário abusar disso, ele precisa de acesso
+físico ao dispositivo — a superfície de ataque cai drasticamente. O problema aparece quando o
+dado biométrico é usado como fator de autenticação <strong>trafegando por uma rede
+distribuída</strong> (a internet).</div>
+
+<p>Duas razões concretas para isso ser perigoso:</p>
+
+<ul>
+<li><strong>Dados biométricos não são trocáveis.</strong> Se uma senha vaza, você troca a
+senha. Se o dado da sua digital vaza — capturado por um adversário em algum ponto do caminho —,
+não existe "trocar de digital": o dano é permanente, para o resto da vida.</li>
+<li><strong>Replay.</strong> Biometria trafegando pela rede está sujeita a ataque de replay: se
+alguém captura o dado digitalizado uma única vez, pode reenviá-lo indefinidamente, porque (ao
+contrário de um token de sessão bem projetado) não há nada de "único por tentativa" nele por
+padrão.</li>
+</ul>
+
+<p>A forma razoavelmente segura de usar biometria é <strong>confinada ao dispositivo
+local</strong> — nunca enviando o dado biométrico bruto pela rede, só o resultado de uma decisão
+binária local ("este dispositivo confirma que é o dono"), assinada por uma chave que nunca sai
+do hardware seguro do aparelho.</p>
+
+<h2 id="contexto">2. Autenticação contextual</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Autenticação
+contextual não é um quarto fator — é o sistema decidindo dinamicamente <em>quanto</em> exigir
+dos três fatores clássicos a partir de sinais colaterais (dispositivo, rede, geolocalização,
+horário, histórico). Reconheça o padrão quando um app pede reautenticação "do nada" mesmo com
+sessão válida, ou quando pula MFA em situações que deveriam exigi-lo — os dois são o mesmo
+mecanismo, calibrado para direções opostas.</div>
+
+<p>Ninguém gosta de preencher MFA toda vez — um bom mecanismo de autenticação contextual pode
+ser determinante para o sucesso comercial de um produto (fricção baixa quando o risco é baixo,
+fricção alta quando o risco é alto). Sinais de contexto comumente usados: <strong>endereço IP de
+origem</strong>, frequência/horário de autenticação, geolocalização, rede Wi-Fi/Bluetooth
+conectada, <strong>user-agent</strong>, se é dispositivo móvel, modelo do aparelho, versão de
+browser, bibliotecas/plugins instalados, padrão histórico de uso do usuário.</p>
+
+<div class="callout">
+<strong>Gmail como referência de agressividade contextual.</strong> Uma conta corporativa do
+Gmail praticamente nunca desloga sozinha, mas o sistema infere risco a partir de qualquer
+mudança de máquina, localização ou browser — a ponto de bloquear um login mesmo com login e
+senha corretos, se o contexto destoar do padrão histórico do usuário.
+<p style="margin-top:.6rem">O motivo por trás dessa agressividade: vazamento de credenciais
+(login/senha, cookies, tokens de sessão, JWTs) ocorre numa escala muito maior do que se imagina,
+via <strong>infostealers</strong> — malwares cujo único objetivo é coletar bancos de dados,
+tokens e cookies salvos no navegador da vítima. Esses dados são vendidos e, eventualmente,
+tornados públicos em fóruns — chegando a ser indexados pelo próprio Google. O Gmail cruza
+sinais (plugins instalados, versão do sistema operacional, etc.) para inferir se uma sessão
+restaurada a partir de um cookie roubado é "genuinamente" o mesmo usuário, mesmo que login e
+senha estejam corretos.</p>
+<p style="margin-top:.6rem"><strong>Anedota pessoal do professor:</strong> um estudo acadêmico
+próprio testou o "frescor" de credenciais vazadas — login em massa contra bases de credenciais
+vazadas publicamente. Todo provedor de e-mail testado permitiu o login sem fricção, exceto o
+Gmail, que bloqueou a tentativa e disparou um alerta de segurança ao dono legítimo da conta.</p>
+</div>
+
+<p><strong>Nubank</strong> é citado como outra referência de mercado em autenticação
+contextual, com uma filosofia de "nunca deslogar o usuário" apoiada em avaliação constante de
+contexto (mecanismo interno não detalhado em aula).</p>
+
+<h2 id="enumeracao">3. Enumeração de usuários: sete side channels, um só princípio de correção</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Não procure só por
+mensagens de erro diferentes — procure por <em>qualquer</em> canal de resposta (corpo, tempo,
+status, presença de elemento na tela) que muda de comportamento dependendo de o login existir ou
+não. O teste mental é sempre o mesmo: "se eu mandar a mesma requisição para um login que existe e
+para um que não existe, tem alguma diferença observável na resposta?" Se sim, é enumeração.</div>
+
+<p>O side channel mais óbvio (mensagens de erro diferentes) é exatamente o V-11 do seu
+pentest, e é o caso que qualquer QA pega em revisão. Os outros seis, do artigo "Era uma vez
+uma enumeração de usuários" (Tempest), aparecem com muito mais frequência do que se espera em
+código de produção — vale ter os sete de cabeça, porque cada um é testável isoladamente:</p>
+
+<table>
+<tr><th>Caso</th><th>Onde vaza</th><th>Correção</th></tr>
+<tr><td>1. Mensagem de erro</td><td><code>"invalid email"</code> vs. <code>"invalid password"</code></td>
+<td>Mensagem idêntica, ex.: "usuário ou senha inválidos".</td></tr>
+<tr><td>2. Tempo de resposta</td><td>O hash de senha só é computado <strong>se</strong> o usuário
+existir (<code>if user.exists: check_hash(...)</code>). Bcrypt/Argon2 são computacionalmente
+caros de propósito — a diferença de tempo é sistemática, não ruído. No caso real documentado
+pela Tempest: <span class="circulo">1211ms</span> (usuário válido) vs. <span class="circulo">4ms</span> (usuário inexistente), mesmo corpo de resposta
+(2591 bytes) em ambos.</td>
+<td>Computar o hash <strong>sempre</strong>, mesmo contra um valor dummy, independente de o
+usuário existir.</td></tr>
+<tr><td>3. Bloqueio de conta</td><td>Após N tentativas, <code>"User blocked"</code> só aparece
+se o login existir — vira um oráculo de enumeração <em>e</em> abre DoS direcionado (atacante
+bloqueia a vítima de propósito).</td>
+<td>Mensagem de erro genérica mesmo quando a conta está bloqueada; avisar sobre o
+bloqueio só depois que login+senha corretos forem fornecidos.</td></tr>
+<tr><td>4. Exposição de CAPTCHA</td><td>CAPTCHA só aparece após N tentativas contra um login
+<strong>existente</strong>.</td>
+<td>Mostrar CAPTCHA sempre após N tentativas, independente da existência do usuário, ou usar
+fingerprint de browser/IP em vez de contar por login.</td></tr>
+<tr><td>5. Exposição de 2FA</td><td>App multi-etapa pede o segundo fator só se o login da
+primeira etapa for válido.</td>
+<td>Pedir login, senha e 2FA na mesma tela, ou só revelar a etapa de 2FA depois da senha
+correta.</td></tr>
+<tr><td>6. Senhas gigantes</td><td>Função de hash "in-house" ou framework específico não
+processa senha &gt;10.000 bytes e derruba com HTTP 500 — mas só para login existente (a função
+só roda se o usuário existir).</td>
+<td>Computar hash sempre (mesma correção do caso 2) ou truncar a senha a um tamanho fixo antes
+do hash.</td></tr>
+<tr><td>7. Esqueci senha / cadastro</td><td>"Esqueci senha" erra dizendo que o e-mail não
+existe; "cadastre-se" erra dizendo que o e-mail já existe.</td>
+<td>Mensagem idêntica ("se o e-mail existir, enviamos um link") <strong>antes</strong> de
+disparar o envio de e-mail — e o envio de e-mail em si não pode ter tempo de resposta
+diferente entre os dois casos.</td></tr>
+</table>
+
+<h3>Side channel como conceito geral: o que o tempo de resposta tem em comum com consumo de energia, emissão eletromagnética e calor residual</h3>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Side channel é qualquer
+forma <em>indireta</em> de inferir um comportamento — a informação vazada nunca é o dado em si, é
+um <strong>efeito colateral observável</strong> dele (tempo, energia, radiação eletromagnética,
+calor residual). Generalize o caso 2 da tabela acima: se um sistema qualquer processa dois
+caminhos de execução diferentes dependendo de um segredo, e esses caminhos deixam qualquer rastro
+físico ou temporal diferente, existe um side channel em potencial — autenticação é só um domínio
+de aplicação entre muitos.</div>
+
+<p>Os casos 3, 4 e 6 da tabela acima (bloqueio de conta, exposição de CAPTCHA, erro 500 em senha
+gigante) são, no fundo, a mesma família de side channel do caso 2 (tempo) — só que o efeito
+observável não é tempo, é <em>presença/ausência de um comportamento</em>. O padrão comum aos
+três: o comportamento de proteção — bloquear a conta, mostrar CAPTCHA, ou até a própria função de
+processamento de senha que trava com HTTP 500 numa entrada gigante (caso 6) — só existe dentro do
+ramo de código que roda apenas quando <code>usuário existe</code>. No caso 6 especificamente: a
+função de processamento de senha só é <strong>chamada</strong> — e por isso só quebra — quando o
+login é válido; um login inexistente nunca chega a chamá-la, então nunca produz o 500. Formalizando
+o pseudocódigo comum aos três casos, o mesmo já usado para o caso 2:</p>
+
+<pre><code>if login_existe(usuario):
+    hash = HASH(senha_digitada)       # caro, lento — só roda aqui
+    if hash == hash_salvo:
+        autenticado = True
+# usuário inexistente: nunca entra no if, responde quase instantaneamente</code></pre>
+
+<p>No exemplo dado em aula, a diferença de tempo chegou a <span class="circulo">300ms</span>
+(usuário existente, hash computado) contra <span class="circulo">100ms</span> (usuário
+inexistente, retorno imediato) — mesma ordem de grandeza do caso documentado pela Tempest na
+tabela acima. A correção, proposta em aula por um aluno e validada pelo professor, é a mesma da
+tabela: <strong>computar o hash sempre</strong>, comparando contra um hash "dummy" pré-computado
+quando o usuário não existe, para que os dois ramos custem o mesmo tempo. Outro aluno perguntou se
+um checksum/CRC mais barato serviria no lugar de um hash de verdade só para igualar o tempo —
+resposta do professor: a lógica central da correção é <strong>igualar o custo computacional dos
+dois ramos</strong>, então qualquer operação de custo equivalente funciona; o que importa não é
+qual função se usa, é garantir que ambos os ramos gastem o mesmo tempo.</p>
+
+<div class="callout">
+<strong>Side channel fora da autenticação — as analogias usadas em aula antes de aplicar o
+conceito a login.</strong>
+<ul style="margin-top:.6rem">
+<li><strong>Consumo de energia</strong>: o padrão de consumo elétrico de um dispositivo pode
+revelar o que ele está processando internamente, sem nunca observar o dado em si.</li>
+<li><strong>Emissão eletromagnética de teclado</strong>: cada tecla emite uma assinatura
+eletromagnética diferente ao fechar o circuito — capturável a distância. A área de
+pesquisa/defesa contra esse tipo de vazamento se chama <strong>TEMPEST</strong> — curiosamente o
+mesmo nome da empresa brasileira de segurança onde o professor já trabalhou.</li>
+<li><strong>Vazamento eletromagnético de monitores CRT/LCD</strong>, reconstruível a distância a
+partir da radiação emitida pelo próprio display.</li>
+<li><strong>Assinatura térmica residual em teclados metálicos de caixa eletrônico</strong>: uma
+câmera térmica apontada para o teclado físico segundos depois de alguém digitar o PIN revela a
+sequência de teclas pelo calor residual deixado em cada uma.</li>
+</ul>
+<p style="margin-top:.6rem">E a analogia final usada em aula para fechar o conceito (o professor
+avisa que ia contar mesmo achando "meio deselegante", porque funciona): dá para inferir se alguém
+"já terminou" observando indiretamente um efeito colateral, sem precisar perguntar diretamente —
+não é a pergunta direta, é a <strong>inferência indireta a partir de um efeito observável</strong>.
+É a definição de side channel, sem metáfora nenhuma sobrando.</p>
+</div>
+
+<h3>Enumeração no cadastro: a correção do login não se aplica igual aqui</h3>
+
+<p>Um formulário de cadastro que responde <em>"esse login já existe"</em> ao tentar reusar um nome
+de usuário já conhecido é um enumerador direto — mesmo princípio do caso 1, só que no sentido
+inverso (aqui o vazamento é "usuário existe", não "usuário não existe").</p>
+
+<ol class="steps">
+<li><strong>Usar o e-mail como identificador de login</strong> (não um username independente) —
+pré-requisito para a correção a seguir funcionar.</li>
+<li><strong>Nunca confirmar existência no próprio formulário de cadastro.</strong> A aplicação
+responde sempre a mesma coisa, independente de o e-mail já estar cadastrado ou não: "enviamos um
+e-mail para você concluir o cadastro".</li>
+<li><strong>Diferenciar só dentro do e-mail em si</strong> — que só o dono legítimo daquela caixa
+de entrada consegue ler. Se o e-mail já existia: "clique aqui para recuperar sua senha". Se era
+novo: "clique aqui para confirmar sua conta". A diferenciação continua existindo, só que deslocada
+para um canal que o atacante não observa.</li>
+</ol>
+
+<div class="pegadinha">
+<strong>Pegadinha — essa correção só funciona se o login FOR o e-mail.</strong> O professor foi
+explícito sobre a limitação: se o sistema usa um username independente do e-mail (comum em
+fóruns, redes sociais, jogos), não existe uma correção equivalente limpa — o formulário de
+cadastro precisa negar duplicidade de username de algum jeito para o próprio usuário saber que
+precisa escolher outro nome, e essa negação em si já enumera. Nesses casos, o risco residual de
+enumeração no cadastro tende a ser aceito conscientemente, não eliminado.
+</div>
+
+<div class="pegadinha">
+<strong>Pegadinha — risco aceito no login não é risco aceito na recuperação.</strong> Um cliente
+pode legitimamente decidir que enumeração de usuário no <em>login</em> não é um problema para o
+negócio dele (ex.: um sistema onde o próprio username já é público). Isso <strong>não</strong>
+autoriza manter a mesma falha no fluxo de <strong>recuperação de senha</strong> — são superfícies
+diferentes, com implicações diferentes (recuperação de senha lida com um segredo em trânsito, não
+só com uma verificação de identidade). Recomendação direta do professor: corrija a mensagem onde
+você <em>não</em> tem risco aceito, mesmo que tolere a enumeração em outro lugar do mesmo sistema —
+"aceitar risco" não deveria ser lido como "aceitar risco em todo canal parecido".
+</div>
+
+<div class="pegadinha">
+<strong>Pegadinha — V-11 no seu relatório provavelmente só cobre o caso 1</strong> (mensagens
+diferentes em login/registro/recuperação). Vale reabrir o alvo e testar os casos 2 (timing) e 7
+(side channel do e-mail de recuperação) — são os que pentesters juniores mais deixam passar
+porque exigem medir tempo de resposta, não só ler o corpo da resposta.
+</div>
+
+<div class="calc-problem">
+<div class="prompt">📋 V-11 — Enumeração de usuários por mensagem de erro diferenciada</div>
+<div class="model-answer">
+<p class="origem">De onde vêm os valores: seu pentest documentou respostas distintas de
+<code>/login</code> para "e-mail não encontrado" e "senha incorreta" — o caso 1 da tabela acima.
+O mesmo princípio generaliza para os outros seis casos, que provavelmente não foram testados
+ainda no mesmo alvo.</p>
+<ol class="steps">
+<li>Enviar uma tentativa de login com um e-mail conhecido de não existir na base e capturar a
+mensagem de erro exata retornada.</li>
+<li>Enviar uma tentativa de login com um e-mail que se sabe existir (ex.: a própria conta de
+teste) e senha errada; capturar a mensagem de erro retornada.</li>
+<li>Comparar as duas respostas byte a byte (corpo, status HTTP, tempo de resposta) — qualquer
+diferença é um oráculo de enumeração explorável em massa com uma wordlist de e-mails.</li>
+<li>Generalizar o mesmo teste para os fluxos de "cadastro" e "esqueci minha senha" (caso 7) e,
+separadamente, medir o tempo de resposta (caso 2) — é aqui que o V-11 original provavelmente
+parou.</li>
+</ol>
+<p>Correção única para todos os sete casos: resposta idêntica (corpo, tempo, status) independente
+de o login existir — nunca corrigir caso a caso.</p>
+</div>
+</div>
+
+<h2 id="forca-bruta">4. Força bruta: taxonomia completa, a anedota do pentester do banco, Burp Intruder e mitigações</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Antes de rotular algo
+como "força bruta", identifique o eixo: muitas senhas contra <em>um</em> login (vertical) ou uma
+senha contra <em>muitos</em> logins (horizontal)? A resposta muda qual defesa é eficaz — lockout
+por conta resolve vertical mas é inútil contra horizontal, e vice-versa não existe defesa
+simétrica.</div>
+
+<p>Formalizando a distinção que provavelmente você já usou informalmente no Burp Intruder:</p>
+
+<ul>
+<li><strong>Vertical</strong>: muitas senhas contra um único login. É o caso "clássico", mais
+fácil de mitigar com lockout por conta — mas colide direto com o caso 3 da tabela acima
+(lockout vira enumeração e vira DoS direcionado).</li>
+<li><strong>Horizontal (password spraying)</strong>: uma senha comum (ex.: <code>Primavera2024!</code>)
+contra muitos logins. Contorna lockout por conta porque nenhum login individual recebe
+tentativas suficientes para disparar o bloqueio — é a resposta natural do atacante quando a
+defesa vertical funciona.</li>
+</ul>
+
+<p>O slide original nomeia essa tensão como um problema próprio, com título dedicado:
+<strong>negação de serviço direcionada</strong> (DoS direcionado). Definição literal: uma
+aplicação está susceptível a isso quando um adversário é capaz de impedir o uso da aplicação por
+parte de um indivíduo específico — tipicamente via o próprio mecanismo de bloqueio de conta
+após N tentativas de login sem sucesso, usado contra a vítima, não pelo atacante tentando entrar
+na própria conta dele. A reflexão do professor por trás do slide é exatamente o nó que amarra
+força bruta, DoS direcionado e enumeração num só problema: "como resolver [força bruta] e, mesmo
+assim, inviabilizar [o] DoS direcionado?" — não existe solução que zere os dois simultaneamente
+com uma única mitigação; qualquer lockout binário troca um problema pelo outro (ver caso 3 da
+tabela de enumeração, seção 3, e a tabela de mitigações mais abaixo).</p>
+
+<div class="callout">
+<strong>A anedota do pentester do banco</strong> — contada pelo professor como algo que ele
+mesmo ouviu quando estagiava, por volta de 2007–2008, numa palestra de segurança dada por um
+pentester (profissão então desconhecida do professor) que trabalhava para a Motorola.
+<p style="margin-top:.6rem">Ilustra o padrão central desta aula: raramente existe uma
+vulnerabilidade "grande" isolada — existem vários problemas pequenos que, encadeados, geram
+impacto crítico.</p>
+
+<ol class="steps" style="margin-top:.8rem">
+<li><strong>O desprezo do cliente.</strong> O pentester foi contratado por um banco para um
+teste de intrusão. Na reunião de abertura, o diretor de tecnologia do banco disse, na frente de
+toda a equipe, que só contratou o pentest por exigência de compliance anual — a segurança deles
+já era "excelente" e o teste era formalidade. Ofendido com o desmerecimento público, o
+pentester decidiu recomeçar do zero, presencialmente, em campo.</li>
+<li><strong>Abertura de conta física.</strong> Foi a uma agência do banco (modelo "sem
+catraca", balcão aberto tipo banco americano) e abriu uma conta normal, recebendo um dossiê
+físico de documentos.</li>
+<li><strong>A segunda conta.</strong> Sentado no saguão, observou outro cliente abrir conta na
+mesma mesa e percebeu que os documentos de abertura eram entregues sem nenhum controle de
+acesso. Voltou ao balcão e pediu para abrir uma <strong>segunda</strong> conta — sem nenhuma
+restrição institucional a isso.</li>
+<li><strong>O padrão sequencial.</strong> Comparando os dois números de conta recebidos (algo
+como <span class="circulo">002-032-00-42</span> e depois <span class="circulo">002-032-00-43</span>),
+percebeu que o identificador de conta era sequencial — incrementado em 1 entre as duas
+aberturas, indicando um contador previsível para todas as contas do banco.
+<strong>Insight central:</strong> a partir disso, dava para enumerar (decrementando o índice)
+virtualmente todos os números de conta cadastrados no banco.</li>
+<li><strong>Força bruta vertical falha.</strong> Tentou inicialmente força bruta de senha numa
+única conta — mas o sistema bloqueava a conta após poucas tentativas erradas (3). Num pentest
+isso é inaceitável: bloquear a conta de um cliente legítimo é um efeito colateral proibido, o
+pentester não pode se comportar como um adversário disposto a causar dano colateral.</li>
+<li><strong>Virada de estratégia: password spraying.</strong> Em vez de fixar um login e testar
+várias senhas (o que dispararia o bloqueio), ele fixou <strong>uma única senha candidata</strong>
+— numérica e óbvia, já que o sistema só exigia senha numérica de poucos dígitos — e testou-a
+contra toda a lista de contas enumeradas. Cada conta sofreu apenas 1 tentativa, nunca atingindo
+o limiar de bloqueio. Essa única tentativa, replicada em centenas de contas, teve sucesso numa
+fração significativa delas.</li>
+<li><strong>A prova de impacto.</strong> Ao final do engajamento, para demonstrar o impacto de
+forma inequívoca ao cliente, ele fez uma transferência real de uma quantia pequena de uma das
+contas comprometidas para a própria conta aberta no passo 2, sacou o dinheiro, e anexou o
+comprovante ao relatório final — entregue ao mesmo diretor que havia desmerecido o trabalho na
+reunião de abertura.</li>
+</ol>
+
+<p style="margin-top:.8rem"><strong>Moral técnica, segundo o professor.</strong> Não havia
+nenhuma vulnerabilidade "grande" isolada: IDs de conta sequenciais e previsíveis, ausência de
+segundo fator, política de senha numérica fraca e ausência de qualquer defesa contra password
+spraying — quatro problemas individualmente "pequenos" que, encadeados, resultaram em
+transferência bancária não autorizada e comprovada. É o mesmo padrão da causa raiz desta aula
+(side channels + entrada fraca), só que em escala de sistema inteiro em vez de um único
+endpoint.</p>
+</div>
+
+<h3>Força bruta como ataque conceitual: online, offline, dicionário e fuzzing</h3>
+
+<p>Força bruta não é uma técnica isolada — é um <strong>ataque conceitual</strong>: qualquer
+problema de busca é, em última instância, suscetível a força bruta. A pergunta nunca é "existe
+risco de força bruta" (sempre existe), é "quão cara/inviável ela é na prática" para o
+atacante.</p>
+
+<ul>
+<li><strong>Força bruta online</strong>: interação direta e repetida com um "oráculo" — o
+sistema-alvo responde certo/errado a cada tentativa (ex.: tentar logins contra o formulário de
+login real). É a mais lenta, e a mais fácil de instrumentar defesas contra (rate limiting,
+lockout, CAPTCHA), porque cada tentativa passa pela aplicação.</li>
+<li><strong>Força bruta offline</strong>: quando se possui o valor de saída de uma função (ex.:
+um hash de senha vazado de um dump de banco), testam-se candidatos de entrada localmente,
+computando a função e comparando com a saída — sem nunca interagir com o sistema remoto.
+Nenhuma defesa de aplicação (rate limiting, CAPTCHA, MFA) ajuda aqui; a única defesa é a própria
+função de hash ser cara de computar (bcrypt/Argon2 — ver seção 6).</li>
+<li><strong>Password spraying</strong> (nome atual para o que a literatura mais antiga chamava
+de "força bruta reversa" ou "inversa"): fixar uma senha candidata e testá-la contra uma lista
+grande de logins — exatamente a estratégia da anedota acima, motivada pela necessidade de evitar
+o bloqueio de conta por excesso de tentativas contra o mesmo login.</li>
+<li><strong>Ataque de dicionário</strong>: usar uma lista de candidatos relevante ao contexto em
+vez de testar todo o espaço de busca — muito mais eficiente que força bruta pura. Exemplos
+citados em aula de senhas comuns no Brasil: <code>Flamengo</code>, <code>Jesus</code>, e
+variações de sequências numéricas (<code>123456</code>, <code>12345</code>). Uma wordlist de
+dicionário bem calibrada ao público-alvo (idioma, cultura, time de futebol, religião) tem taxa
+de sucesso desproporcional ao seu tamanho.</li>
+<li><strong>Fuzzing</strong>: a mesma lógica de força bruta aplicada a <strong>descoberta de
+URLs, parâmetros e cabeçalhos</strong>, não a credenciais — ex.: procurar um painel
+administrativo testando caminhos (<code>/admin</code>, <code>/portal</code>, <code>/teste</code>),
+descobrir se um parâmetro existe numa requisição chutando nomes, ou descobrir se um valor de ID
+na URL aponta para outro objeto. Tecnicamente é uma variação frouxa de força bruta, mas ganhou
+nome próprio na prática por ser usada num contexto diferente (descoberta de superfície, não
+quebra de credencial).</li>
+</ul>
+
+<h3>Demonstração prática: Burp Suite Intruder</h3>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> O Intruder automatiza
+exatamente a mecânica descrita acima: pega uma requisição HTTP capturada, marca qual(is)
+trecho(s) variar, e repete a requisição uma vez por combinação de payload. Reconhecer qual tipo
+de ataque usar é uma questão de contar quantas posições variam e se elas devem variar juntas,
+independentemente, ou em produto cartesiano.</div>
+
+<p>Fluxo básico: capturar uma requisição de login (ex.: via proxy do Burp), enviá-la ao
+Intruder, e <strong>marcar a posição do payload</strong> — selecionar o trecho a variar (ex.: o
+valor do campo de senha) e envolvê-lo com os delimitadores especiais do Intruder; tudo entre
+eles é substituído a cada tentativa.</p>
+
+<p>Os quatro tipos de ataque do Intruder, e a diferença exata entre eles:</p>
+
+<table>
+<tr><th>Tipo de ataque</th><th>Nº de listas de payload</th><th>Comportamento</th></tr>
+<tr><td><strong>Sniper</strong></td><td>1</td><td>Insere cada payload, um de cada vez, em cada
+posição marcada, usando um único conjunto — útil quando só uma posição deve variar por vez
+(ex.: só a senha, com o login fixo).</td></tr>
+<tr><td><strong>Cluster bomb</strong></td><td>2 ou mais (uma por posição)</td><td>Testa
+<strong>todas as combinações possíveis</strong> entre os conjuntos — produto cartesiano. É o
+que se usa para testar uma lista de logins × uma lista de senhas simultaneamente.</td></tr>
+<tr><td><strong>Battering ram</strong></td><td>1</td><td>Insere o <strong>mesmo valor
+simultaneamente em todas as posições marcadas</strong> na mesma requisição (ex.: quando o mesmo
+valor precisa ser repetido em dois campos diferentes de uma vez).</td></tr>
+<tr><td><strong>Pitchfork</strong></td><td>2 ou mais (uma por posição)</td><td>Itera <strong>em
+paralelo</strong> — posição N da lista 1 com posição N da lista 2 — sem gerar o produto
+cartesiano completo. Mais rápido que Cluster bomb quando os pares já são
+conhecidos/correspondentes (ex.: uma lista de logins e uma lista de senhas já pareadas de um
+vazamento), mas não garante testar todas as combinações.</td></tr>
+</table>
+
+<ol class="steps">
+<li><strong>Fontes de payload (wordlists)</strong>: inseridas manualmente ou carregadas de
+arquivo. Repositórios populares incluem listas associadas a ferramentas como
+<strong>wfuzz</strong>, além de alternativas conhecidas como <strong>OWASP ZAP</strong>,
+<strong>DirBuster</strong> e <strong>Gobuster</strong> — a escolha específica da lista raramente
+é crítica; o importante é ter boa cobertura para o contexto do alvo.</li>
+<li><strong>Processamento de payload</strong>: o Intruder permite pré/pós-processar cada valor
+antes de enviá-lo — adicionar prefixo/sufixo, substituir substring, converter para maiúsculas,
+codificar/decodificar em Base64, etc.</li>
+<li><strong>Configurações de execução</strong>: pool de conexões paralelas (threads
+simultâneas, controla a velocidade do ataque — a versão gratuita do Burp é mais lenta que a
+paga) e throttling/delay entre requisições.</li>
+<li><strong>Grep Extract</strong>: a partir de uma resposta de exemplo, define-se um trecho de
+texto (via regex automática) a ser extraído de <em>cada</em> resposta do ataque e exibido numa
+coluna própria nos resultados — por exemplo, extrair automaticamente a mensagem de erro de
+"login inválido" para comparar entre tentativas sem abrir cada resposta manualmente.</li>
+<li><strong>Análise de resultado</strong>: ordenar por código de status HTTP é o primeiro filtro
+prático — uma resposta com status diferente das demais (ex.: <code>302</code> em vez do
+<code>200</code>/erro padrão) costuma indicar sucesso. Tamanho da resposta e o conteúdo do Grep
+Extract são sinais complementares.</li>
+</ol>
+
+<div class="calc-problem">
+<div class="prompt">📋 Explosão combinatória em Cluster bomb</div>
+<div class="model-answer">
+<p class="origem">De onde vêm os valores: exemplo dado em aula para dimensionar quanto uma lista
+de payloads infla o total de requisições de um ataque de Cluster bomb antes de rodá-lo.</p>
+<p>Em Cluster bomb, o número total de requisições é o <strong>produto</strong> das quantidades
+de cada lista de payload — cresce multiplicativamente a cada lista/valor adicionado:</p>
+$$8 \text{ logins} \times \sim\!60 \text{ senhas} \approx 477 \text{ requisições}$$
+<p>Adicionar mais um único login a essa mesma lista (9 × ~60) sobe o total para aproximadamente
+530 requisições — o crescimento é multiplicativo, não aditivo, o que importa tanto para estimar
+o tempo do ataque quanto para dimensionar o rate limiting defensivo do lado do servidor.</p>
+</div>
+</div>
+
+<p>Casos extremos de performance/customização (scripts próprios sobre o motor de ataque) usam a
+extensão <strong>Turbo Intruder</strong> — mas, na prática cotidiana, o Intruder padrão resolve
+quase tudo.</p>
+
+<div class="pegadinha">
+<strong>Pegadinha — "rate limiting já está implementado" pode ser falso.</strong> A correção
+"óbvia" para V-16 — rate limiting — tem uma armadilha documentada no artigo da Tempest sobre
+força bruta que vale citar literalmente: <strong>rate limiting atrelado à sessão do usuário é
+uma defesa inútil contra ataques de autenticação</strong>, porque o comportamento padrão de uma
+aplicação web para requisição sem token de sessão válido é simplesmente emitir uma sessão nova —
+o atacante descarta o cookie a cada tentativa e o contador nunca acumula. Rate limiting eficaz
+contra brute force em <code>/login</code> precisa ser chaveado por <strong>IP e/ou pelo próprio
+login tentado</strong>, nunca só pela sessão. Em code review, sempre pergunte "esse contador é
+chaveado por quê?" antes de aceitar "já tem rate limiting" como resposta suficiente.
+</div>
+
+<p><strong>V-16</strong> do seu pentest ("ausência de controle de tentativas em <code>/login</code>")
+é o caso mais simples: nenhuma das duas defesas está presente.</p>
+
+<table>
+<tr><th>Defesa</th><th>Fecha brute force?</th><th>Efeito colateral</th></tr>
+<tr><td>Bloqueio de IP</td><td>Atrasa</td><td>DoS contra redes compartilhadas (NAT, proxy corporativo); spoofing de IP em ataques distribuídos.</td></tr>
+<tr><td>Bloqueio de usuário</td><td>Atrasa vertical, não horizontal</td><td>DoS direcionado + enumeração (caso 3).</td></tr>
+<tr><td>CAPTCHA</td><td>Depende da implementação</td><td>Muitos CAPTCHAs são quebráveis por OCR (Tesseract/GOCR) se a imagem não tiver ofuscação suficiente, ou têm taxa de acerto por sorte alta (ex.: 4 opções = 25% de acerto aleatório).</td></tr>
+<tr><td>Prova de trabalho (HashCash)</td><td>Atrasa automação</td><td>Contornável com automação de comportamento (Selenium) em vez de requisição direta; custo de implementação alto.</td></tr>
+<tr><td>MFA</td><td>Neutraliza mesmo com senha comprometida</td><td>Se por SMS, pode ser abusado para gerar custo/DoS de envio (precisa de rate limiting <em>próprio</em> no envio de código).</td></tr>
+<tr><td>Rate limiting por IP/login</td><td>Sim, se corretamente chaveado</td><td>Precisa de camada correta — nunca sessão isolada (ver acima).</td></tr>
+</table>
+
+<h3>Bloqueio por IP: reciclável, e o caso do portal da própria escola</h3>
+
+<div class="pegadinha">
+<strong>Pegadinha clássica — "bloquear por IP resolve força bruta".</strong> Não resolve, só
+atrasa, e troca um problema por outro. Dois motivos: (1) endereço IP é reciclável/trocável pelo
+atacante a baixo custo (nova conexão, nova rede Wi-Fi, VPN, proxy); (2) em redes com NAT/IP
+compartilhado, bloquear por IP pune todo mundo atrás daquele IP, não só o atacante.</div>
+
+<p>O professor cita um caso real e recente: o próprio portal acadêmico de sua instituição de
+ensino já bloqueou a <strong>rede inteira de uma sala de aula</strong> ao detectar tentativas de
+força bruta partindo de um único aluno atrás do mesmo IP público/NAT da sala — todos os colegas
+ficaram temporariamente impedidos de acessar o portal por causa do comportamento de uma única
+pessoa. É o efeito colateral do bloqueio por IP acontecendo na prática, não só em teoria.</p>
+
+<h3>Prova de trabalho (Hashcash): a mesma ideia por trás do Bitcoin</h3>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Prova de trabalho não
+impede força bruta — encarece cada tentativa em custo computacional, de forma ajustável, sem
+nunca bloquear o usuário legítimo (ao contrário de lockout/bloqueio de IP). Reconheça o padrão
+quando um mecanismo de defesa não rejeita a tentativa, mas exige que o cliente "gaste CPU" antes
+de submetê-la.</div>
+
+<p>Mecanismo: antes de aceitar uma tentativa de login, o servidor emite um
+<strong>desafio</strong> computacional — geralmente uma string aleatória. O cliente precisa
+encontrar um valor (um "nonce") tal que o hash da concatenação do desafio com esse valor
+produza uma saída que satisfaça uma condição imposta pelo servidor — por exemplo, os primeiros
+$n$ bits (ou bytes) da saída do hash serem iguais a um valor-alvo (tipicamente zero):</p>
+
+$$\text{hash}(\text{desafio} \,\Vert\, \text{nonce}) = \underbrace{00\ldots0}_{n\text{ bits}}\ldots$$
+
+<ol class="steps">
+<li>O servidor gera uma string aleatória (o desafio) e envia ao cliente junto com o nível de
+dificuldade exigido ($n$ bits/bytes de prefixo).</li>
+<li>O cliente testa valores de nonce por força bruta local até encontrar um que satisfaça a
+condição — não existe atalho conhecido além de tentativa e erro, por propriedade da função de
+hash (resistência a pré-imagem).</li>
+<li>O cliente envia o nonce encontrado junto com a tentativa de login; o servidor
+<strong>verifica</strong> a solução com uma única operação de hash — verificação é barata,
+resolução é cara. Essa assimetria é a propriedade central do mecanismo.</li>
+<li>O servidor pode escalar a dificuldade dinamicamente (aumentar $n$) conforme detecta
+comportamento suspeito na origem daquela tentativa, tornando a força bruta cada vez mais cara
+sem nunca bloquear o usuário legítimo — que, numa tentativa isolada e normal, paga um custo de
+processamento imperceptível.</li>
+</ol>
+
+<div class="callout">
+<strong>A mesma técnica fundamenta a mineração de Bitcoin</strong> — citada em aula como
+analogia direta. Minerar um bloco é, essencialmente, encontrar um nonce tal que o hash do bloco
+tenha um número mínimo de bits zero à esquerda; a "dificuldade" da rede Bitcoin é exatamente o
+$n$ desse esquema, ajustada periodicamente para manter o tempo médio de mineração constante
+apesar do poder computacional total da rede crescer. O nome "Hashcash" vem de uma proposta
+anterior ao Bitcoin (anos 1990), criada como defesa antispam de e-mail — encarecer o envio em
+massa —, e o Bitcoin reaproveitou a mesma ideia como mecanismo de consenso distribuído.</div>
+
+<h3>CAPTCHA e reCAPTCHA: Turing test público, sinais comportamentais e por que é de graça</h3>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Separe o conceito da
+implementação: CAPTCHA é a ideia (diferenciar humano de robô); reCAPTCHA é a implementação do
+Google que domina o mercado. Ao avaliar um formulário protegido por "CAPTCHA", pergunte qual
+implementação é essa, porque a robustez varia enormemente entre elas.</div>
+
+<p><strong>CAPTCHA</strong> é o acrônimo de <em>Completely Automated Public Turing test to tell
+Computers and Humans Apart</em> — um teste de Turing público e automatizado, cujo objetivo é
+diferenciar humano de robô sem intervenção humana do lado do verificador. É um
+<strong>conceito</strong>; <strong>reCAPTCHA</strong> (Google) é a implementação mais popular
+dele.</p>
+
+<p>O reCAPTCHA moderno não depende só do desafio visual (a grade 3×3 pedindo para marcar
+ônibus, faixas de pedestre, semáforos). Ele usa <strong>sinais comportamentais e
+contextuais</strong> — movimento do mouse, histórico do navegador/IP, ausência de tráfego
+anômalo saindo do mesmo dispositivo — para calcular uma pontuação de risco em segundo plano, e
+só exibe o desafio visual explícito quando essa pontuação de confiança está baixa. Na maioria
+das interações legítimas, o usuário nem percebe que foi "avaliado".</p>
+
+<div class="callout win">
+<strong>Por que o Google oferece reCAPTCHA de graça.</strong> O desafio de imagens duplica como
+mecanismo de <strong>treinamento de modelos de visão computacional</strong>. Parte das imagens
+mostradas na grade já tem rótulo conhecido e confiável (usada só para validar se quem está
+resolvendo é humano); parte das imagens está deliberadamente "na fronteira" do que o modelo de
+IA do Google ainda não classifica com confiança suficiente. A resposta agregada de muitos
+usuários humanos resolvendo a mesma imagem ambígua gera, estatisticamente, um rótulo de
+treinamento confiável para ela. Em outras palavras: quem usa reCAPTCHA de graça está "pagando"
+fornecendo a força de trabalho dos próprios usuários para rotular dados de treinamento de visão
+computacional do Google.</div>
+
+<div class="pegadinha">
+<strong>CAPTCHA também é quebrável.</strong> Existiram (e existem) serviços comerciais de
+"quebra de CAPTCHA humana": redes que pagavam humanos, tipicamente em países de mão de obra
+mais barata, para resolver CAPTCHAs em massa e devolver a resposta via API para quem contratou o
+serviço. Uma implementação antiga e antiética citada em aula chegava a apresentar, para
+visitantes de um site de conteúdo adulto, o CAPTCHA de um terceiro (sem o conhecimento do
+visitante) como "preço de entrada" disfarçado — a resposta do visitante desavisado resolvia o
+CAPTCHA de outra pessoa em outro lugar da internet. Além disso, CAPTCHAs mal implementados têm
+taxa de acerto por sorte relevante (ex.: um desafio de múltipla escolha com 4 opções já dá 25%
+de acerto puramente aleatório) ou são quebráveis por OCR (Tesseract/GOCR) quando a imagem não
+tem ofuscação suficiente.</div>
+
+<p>MFA não elimina força bruta, mas garante que, mesmo que a força bruta na senha seja
+bem-sucedida, ainda resta uma segunda barreira — combinar adequadamente dois mecanismos de
+defesa (ex.: rate limiting/prova de trabalho no primeiro fator + MFA obrigatório) chega a um
+nível de proteção considerado razoável na prática.</p>
+
+<details class="quiz">
+<summary>Quiz — Por que um mecanismo de lockout "bem-intencionado" pode virar duas vulnerabilidades ao mesmo tempo?</summary>
+<div class="answer">Porque a mensagem "conta bloqueada" (ou a ausência de resposta normal)
+depende da existência do login, criando um oráculo de enumeração de usuários (caso 3); e
+porque o próprio mecanismo de bloqueio pode ser disparado propositalmente por um atacante
+contra a conta de terceiros, virando negação de serviço direcionada contra o usuário legítimo
+— que fica impedido de logar até o desbloqueio. A correção do OWASP para isso é preferir rate
+limiting progressivo (delay crescente) a lockout binário, e nunca vazar o estado de bloqueio
+antes da senha correta ser fornecida.</div>
+</details>
+
+<h2 id="risco">5. Risco: probabilidade × impacto, e por que MFA não reduz a chance de a força bruta funcionar</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> O professor avisa que
+normalmente evita um slide formal de risco ("é muito chato"), mas insere o conceito exatamente
+aqui porque a política de senha e as proteções "certas" dependem diretamente de como se avalia
+risco — não existe uma resposta universal, existe uma função de duas variáveis que precisa ser
+estimada caso a caso: <strong>risco = f(probabilidade, impacto)</strong>. Probabilidade é a
+chance de o ataque (aqui, força bruta contra o login) ter sucesso; impacto é o dano causado uma
+vez que ele teve sucesso. "Mapear risco é uma arte" — depende de entender profundamente o sistema
+e o negócio, não de aplicar uma fórmula fechada.</div>
+
+<p>O professor constrói três cenários variando as mitigações presentes, e pede para o aluno
+estimar probabilidade e impacto em cada um antes de revelar a resposta — o mesmo método de
+comparação lado a lado usado na anedota do banco (seção 4):</p>
+
+<table>
+<tr><th>Cenário</th><th>Proteções presentes</th><th>Probabilidade</th><th>Impacto</th></tr>
+<tr><td><strong>C1</strong> — extremo fraco</td>
+<td>Sem CAPTCHA, sem prova de trabalho, senha = 6 dígitos numéricos, sem MFA.</td>
+<td>Muito alta</td><td>Muito alto <span class="source">(assumindo sistema de alta
+criticidade)</span></td></tr>
+<tr><td><strong>C2</strong> — extremo forte</td>
+<td>CAPTCHA em toda requisição, prova de trabalho, senha de 12+ caracteres com
+maiúscula/minúscula/especiais, MFA mandatório.</td>
+<td>Muito baixa</td><td>Muito baixo</td></tr>
+<tr><td><strong>C3</strong> — realista <span class="source">("o que a gente faz pra
+clientes")</span></td>
+<td>Sem CAPTCHA, sem prova de trabalho, senha de 12+ caracteres complexa, MFA mandatório.</td>
+<td>Intermediária</td><td>Baixo <span class="source">(dependente do MFA)</span></td></tr>
+</table>
+
+<p>Por que C3 já fica com probabilidade intermediária mesmo sem CAPTCHA nem prova de trabalho: a
+política de senha por si só já eleva bastante o custo do ataque, mesmo sem as duas camadas mais
+caras de implementar — é o cenário que o professor descreve como o que de fato costuma ser
+entregue a clientes reais, um meio-termo deliberado entre custo de implementação e proteção.</p>
+
+<div class="pegadinha">
+<strong>O ponto mais sutil deste bloco — MFA não reduz a PROBABILIDADE, reduz o IMPACTO.</strong>
+Compare C1 com C2: as duas variáveis mudam de "muito alta/muito alto" para "muito baixa/muito
+baixo" ao mesmo tempo, mas por <strong>mecanismos diferentes</strong>. CAPTCHA, prova de trabalho
+e política de senha atacam a <em>probabilidade</em> — encarecem ou dificultam diretamente a etapa
+de força bruta contra o login. O MFA não participa dessa etapa: ele não torna a senha mais difícil
+de adivinhar, não desacelera o Burp Intruder, não muda o espaço de busca do atacante — a força
+bruta contra login/senha tem exatamente a mesma chance de sucesso com ou sem MFA configurado. O
+que o MFA faz é atuar numa camada <strong>posterior</strong>: mesmo que a força bruta tenha
+sucesso e o atacante obtenha a senha correta, o MFA ainda intercepta o acesso real. Ou seja, MFA
+reduz o <em>impacto</em> de a etapa anterior ter sucesso, não a <em>probabilidade</em> de ela ter
+sucesso. Confundir as duas variáveis é o erro central a evitar neste bloco — cada mitigação ataca
+uma variável específica, e uma defesa em profundidade combina mitigações que atacam variáveis
+diferentes, não a mesma variável duas vezes.
+</div>
+
+<div class="callout">
+<strong>Quem avalia também muda a resposta.</strong> O mesmo cenário técnico pode ter avaliação de
+impacto completamente diferente dependendo de quem está calculando o risco e do que está em jogo
+para aquele negócio específico. Exemplo usado em aula: "você é o desenvolvedor do Minecraft — qual
+é o risco, pra você, de alguém forçar a senha de uma conta?" — a resposta depende do modelo de
+negócio (o que uma conta comprometida realmente expõe: dados de pagamento? progresso de jogo?
+identidade real?), não só da mecânica técnica do ataque em si.</div>
+
+<h2 id="reset-senha">6. Fluxo de reset de senha: seu V-14, perguntas secretas e os vetores do token</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> O fluxo de reset é um
+mini-sistema de autenticação paralelo ao login normal — todo cuidado que você já sabe aplicar a
+tokens de sessão (Aula 0006: CSPRNG, expiração, vínculo a um dono) vale aqui também. Reconheça o
+bug testando três coisas no link recebido por e-mail: o token muda de forma previsível entre
+contas? continua funcionando depois de já ter sido usado uma vez? continua funcionando depois de
+muito tempo?</div>
+
+<p>O slide original lista quatro famílias de mecanismo de recuperação de credenciais, das quais
+o link por e-mail é só uma: <strong>autenticação positiva</strong> (o usuário responde
+corretamente a informações que só ele deveria saber, verificadas em tempo real por um atendente
+ou sistema — ex.: confirmar os últimos dados de uma transação recente), <strong>análise de
+documentos</strong> (envio de documento oficial com foto para verificação humana ou automatizada
+de identidade, o mesmo mecanismo usado na anedota do cartório citada abaixo), recuperação via
+e-mail cadastrado, e recuperação via telefone (chamada ou SMS). A recuperação por e-mail é, de
+longe, a mais usada na prática — e é nela que o slide (e esta seção) se aprofunda.</p>
+
+<div class="calc-problem">
+<div class="prompt">📋 O walkthrough HTTP do slide original — o fluxo completo requisição a requisição</div>
+<div class="model-answer">
+<p class="origem">De onde vêm os valores: exemplo fixo usado no slide original para demonstrar o
+fluxo de "esqueci minha senha" via e-mail passo a passo, com requisições e respostas HTTP reais
+(domínio fictício <code>theffz.net</code>, usuário <code>fofo</code>).</p>
+<pre><code>GET /esqueci-senha HTTP/1.1
+Host: theffz.net
+&rarr; HTTP/1.1 200 OK ... formulário pedindo o login para recuperar a senha
+
+POST /recuperar HTTP/1.1
+Host: theffz.net
+login=fofo
+&rarr; "O usuário existe!" (lado do servidor)
+&rarr; Gera o link: https://theffz.net/recover?user=AF643C2F...
+&rarr; HTTP/1.1 200 OK ... "Um link para recuperação da senha foi enviado para seu email
+    cadastrado." (mensagem idêntica é enviada ao cliente independente do login existir — mas o
+    slide já mostra aqui o ponto onde um token previsível ou reutilizável quebraria tudo)
+
+[usuário recebe o e-mail e clica no link]
+
+GET /recover?user=AF643C2F... HTTP/1.1
+Host: theffz.net
+&rarr; "O link é válido!" (lado do servidor)
+&rarr; HTTP/1.1 200 OK ... &lt;FORM action="/update-pass" method=POST&gt;
+
+POST /update-pass HTTP/1.1
+Host: theffz.net
+user=AF643C2F...&amp;pass=123456&amp;confpass=123456
+&rarr; HTTP/1.1 200 OK ... "Senha alterada com sucesso!"</code></pre>
+<p>Cada seta com comentário "(lado do servidor)" acima é exatamente onde os oito vetores de
+falha listados nesta seção se encaixam: o parâmetro <code>user=AF643C2F...</code> devolvido pela
+própria aplicação no <code>GET /recover</code> é o token que precisa ser CSPRNG, de uso único e
+com expiração curta — e é também o mesmo parâmetro que, se a validação do <code>POST
+/update-pass</code> não checar seu vínculo com um <code>user_id</code> real no backend (e não só
+"esse token existe na tabela"), permite o ataque de reuso de token entre contas descrito
+abaixo.</p>
+</div>
+</div>
+
+<div class="calc-problem">
+<div class="prompt">📋 V-14 — Reset de senha com token sequencial, sem expiração, reutilizável</div>
+<div class="model-answer">
+<p class="origem">De onde vêm os valores: o pentest capturou tokens de reset de contas distintas
+lado a lado e notou incremento sequencial entre eles; o mesmo token, usado uma segunda vez após
+já ter trocado a senha, continuou sendo aceito pela aplicação — CWE-640 (Weak Password Recovery
+Mechanism) e CWE-330 (Use of Insufficiently Random Values).</p>
+<p>O fluxo "esqueci minha senha" padrão (formulário → token → e-mail → link → nova senha) tem
+oito formas documentadas de falhar, e o V-14 combinou o pior trio de uma vez só:</p>
+<ol class="steps">
+<li><strong>Token sequencial</strong> (previsível, mesmo bug de fundo da geração de token de
+sessão da Aula 0006): capturando dois ou mais tokens de contas diferentes, dá para prever o
+próximo sem nunca ter recebido o e-mail correspondente.</li>
+<li><strong>Sem expiração</strong>: um token capturado meses atrás (ex.: em um log, em um
+histórico de e-mail comprometido) ainda reseta a senha hoje.</li>
+<li><strong>Reutilizável após o primeiro uso</strong>: o mesmo token que já trocou a senha uma
+vez continua sendo aceito — não há checagem de "consumido" no banco.</li>
+</ol>
+<p>As outras cinco formas de falhar no mesmo fluxo, que valem retestar no mesmo alvo: lembrete/dica
+de senha exposta; uso do token de uma conta em outra (token não vinculado ao <code>user_id</code>);
+concatenação de e-mails com <code>;</code> permitindo injetar destinatário; injeção de comando SMTP
+via CRLF; e password reset poisoning via header <code>Host</code> forjado (o link enviado por
+e-mail reflete um domínio controlado pelo atacante).</p>
+</div>
+</div>
+
+<div class="callout win">
+<strong>Correção estrutural para V-14</strong> (e para qualquer token sensível — reset,
+convite, verificação de e-mail): gerar com CSPRNG de pelo menos 128 bits, marcar como
+consumido no banco no mesmo commit que troca a senha (não em um passo separado — condição de
+corrida entre "validar token" e "invalidar token" é uma reintrodução sutil do mesmo bug),
+expirar em minutos/poucas horas, e vincular ao <code>user_id</code> explicitamente em vez de
+usar o token como único identificador de "qual conta estou resetando".
+</div>
+
+<h3>Perguntas secretas: por que funcionavam local e não funcionam num sistema distribuído</h3>
+
+<div class="pegadinha">
+<strong>Pegadinha — "pergunta secreta" não é fraca por ser previsível, é fraca por ser
+pública.</strong> "Qual o nome do seu primeiro cachorro?", "qual sua cor favorita?", "últimos 3
+dígitos do CPF" (recuperação por telefone em banco) são informações que fazem sentido como fator
+de recuperação apenas num sistema <strong>local, não conectado</strong> — onde só quem tivesse
+acesso físico ao dispositivo veria a pergunta. Num sistema distribuído/conectado à internet, a
+mesma informação é amplamente descobrível: redes sociais, vazamentos anteriores, engenharia
+social. A premissa que tornava a pergunta segura ("só quem está fisicamente aqui pode responder")
+deixa de existir no momento em que o sistema passa a ser acessível remotamente.
+</div>
+
+<p><strong>Origem histórica do antipadrão.</strong> O Windows 95 introduziu a "dica/lembrete de
+senha" como recurso de UX — fazia sentido no contexto de um computador pessoal local, porque só
+quem tivesse acesso físico àquela máquina veria a dica. O erro recorrente ao longo da história foi
+<strong>transportar</strong> essa mesma solução para sistemas distribuídos sem reavaliar a
+premissa: o exemplo citado em aula é o próprio <strong>Hotmail</strong>, que replicou o padrão de
+dica de senha visível/vazável remotamente — a dica que só um invasor com acesso físico ao PC veria
+em 1995 passou a estar disponível para qualquer pessoa com uma conexão à internet.</p>
+
+<div class="callout warn">
+<strong>Anedota pessoal do professor — quando a solução foi desligar o "esqueci minha senha" por
+completo.</strong> Em um projeto real, durante uma crise de segurança, a equipe precisou
+<strong>desabilitar completamente</strong> o fluxo digital de "esqueci minha senha" e migrar
+temporariamente para verificação física com documentação em cartório. Motivo: fraude em massa —
+fraudadores cadastravam o e-mail de <em>outras pessoas</em> como sendo o próprio, porque o
+cadastro não verificava posse real daquele e-mail (nenhum clique de confirmação obrigatório antes
+de liberar o uso da conta). O resultado foi uma base poluída com <strong>dezenas de
+milhões</strong> de contas com e-mail de terceiros associado — o que tornava a recuperação de
+senha por e-mail inútil e perigosa (o "dono" cadastrado do e-mail não era o titular real da conta)
+até que o cadastro fosse corrigido para exigir prova de posse antes de qualquer coisa.</div>
+
+<h3>O fluxo tradicional correto, e os vetores técnicos que quebram cada etapa dele</h3>
+
+<ol class="steps">
+<li>Usuário informa o login no formulário de "esqueci minha senha".</li>
+<li>Backend gera um token único com um <strong>CSPRNG</strong> (nunca um PRNG comum — mesmo
+cuidado da geração de token de sessão, Aula 0008).</li>
+<li>O token é anexado a um link enviado por e-mail. Aqui, <strong>excepcionalmente</strong>,
+coloca-se o token na própria URL — porque e-mail e SMS não renderizam formulário HTML, então não
+existe alternativa de "botão" real que envie o token como corpo de uma requisição.</li>
+<li>O token precisa ser de <strong>uso único</strong> (desabilitado no primeiro clique, mesmo
+cuidado já registrado na correção do V-14 acima) e ter <strong>expiração curta</strong> — o
+professor fala em uma ou duas horas no máximo, nunca indefinida.</li>
+</ol>
+
+<p>Cada etapa acima tem um vetor de falha específico, já resumido nas "outras cinco formas" da
+caixa do V-14 — aqui está o mecanismo exato de cada um dos mais técnicos:</p>
+
+<ul>
+<li><strong>Token previsível</strong>: se o algoritmo de geração puder ser inferido a partir de
+poucos exemplos (o mesmo princípio da anedota do banco, seção 4), o atacante prevê o token que
+<em>seria</em> gerado para o login da vítima e acessa o link de redefinição sem nunca ter tido
+acesso real ao e-mail dela.</li>
+<li><strong>Token sem expiração</strong>: dá tempo ilimitado para o atacante forçar ou adivinhar o
+token — sem pressa, sem janela de oportunidade fechando.</li>
+<li><strong>Reuso de token entre contas</strong>: o mecanismo exato é o backend receber
+<strong>dois parâmetros separados</strong> — <code>usuario</code> e <code>token</code> — em vez de
+um único token <strong>opaco e autossuficiente</strong> (que já carregaria a identidade do usuário
+embutida em si, verificável só no servidor). Se a validação apenas checa "esse token existe na
+tabela de tokens válidos?" sem confirmar que aquele token específico pertence exatamente àquele
+<code>usuario</code> informado, um atacante pode gerar seu próprio token válido (via o mesmo
+formulário, para a própria conta dele) e depois trocar apenas o parâmetro <code>usuario</code> na
+requisição, mantendo o token que ele mesmo recebeu — redefinindo a senha de outra pessoa
+qualquer.</li>
+<li><strong>Injeção SMTP/CC via concatenação insegura</strong> — analogia direta com SQL
+injection, só que na camada de protocolo de e-mail: se o backend concatena o endereço de e-mail de
+destino recebido do usuário diretamente numa string de comando SMTP sem sanitização, é possível
+injetar um segundo destinatário (dependendo da biblioteca, via separadores como <code>,</code> ou
+sequências CRLF) fazendo com que uma cópia do e-mail de recuperação seja enviada também para um
+endereço controlado pelo atacante. O professor observa que esse vetor é hoje "exótico" — a maioria
+dos sistemas modernos usa provedores de e-mail transacional via API em vez de concatenar comandos
+SMTP diretamente — mas afirma já ter encontrado esse padrão específico "algumas vezes" ao longo da
+carreira.</li>
+</ul>
+
+<h2 id="senha-fraca">7. Validação fraca de senha: seu V-17 e a armadilha da "senha forte que ninguém lembra"</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Política de senha tem
+dois eixos independentes que costumam ser confundidos: o que a aplicação <em>aceita</em> na
+entrada (complexidade, checagem contra lista vazada) e como ela <em>guarda</em> o que aceitou
+(hash e work factor). Um sistema pode ter os dois certos, os dois errados, ou só um — teste os
+dois separadamente: cadastre uma senha trivial (revela a entrada) e, se tiver acesso ao banco,
+olhe o formato do hash armazenado (revela o armazenamento).</div>
+
+<p>O slide original lista os problemas clássicos que levam a essa possibilidade de inferência,
+vale ter os cinco de cabeça porque cada um pede um teste diferente: <strong>senhas geradas de
+forma previsível pelo próprio sistema</strong> (ex.: senha temporária/padrão de cadastro montada
+por uma fórmula fixa, como sobrenome + ano de nascimento), complexidade baixa, presença em
+dicionários de ataque, uso de dados do próprio usuário (nome, data de nascimento, CPF), e
+<strong>permutações construídas a partir do login</strong> (ex.: login <code>joao.silva</code> e
+senha <code>joaosilva123</code> ou <code>Joao@2024</code> — a senha deriva mecanicamente do
+próprio identificador de login, então basta testar variações dele). Os primeiros quatro caem
+sobre o usuário final; o primeiro é responsabilidade exclusiva da aplicação, e por isso é o mais
+grave de detectar em code review — nenhuma política de complexidade imposta na tela de cadastro
+corrige uma senha padrão previsível gerada pelo próprio backend.</p>
+
+<p>Os slides propõem uma política concreta com meta de ~60 bits de entropia: mínimo 10
+caracteres, pelo menos uma minúscula, uma maiúscula, um número e um caractere especial —
+<strong>mais</strong> checagem semântica (rejeitar senhas com dados do próprio usuário e
+senhas presentes em listas de vazamento conhecidas, ex.: <code>rockyou.txt</code>,
+Have I Been Pwned Passwords API). <strong>V-17</strong> falhou nas duas frentes: aceitou
+<code>"123"</code> tanto no registro quanto no reset, sem nenhuma das duas checagens.</p>
+
+<p>Mas política de senha não é só complexidade imposta na entrada — é também
+<strong>como a senha é guardada</strong>, e os slides listam a progressão de gravidade:</p>
+
+<table>
+<tr><th>Armazenamento</th><th>Problema</th></tr>
+<tr><td>Texto plano</td><td>Vazamento do banco = vazamento direto de todas as senhas.</td></tr>
+<tr><td>Criptografia reversível (ex.: AES)</td><td>Requer proteção da chave; se a chave vaza
+junto (caso comum quando ambas estão no mesmo servidor), equivale a texto plano.</td></tr>
+<tr><td>Hash sem salt</td><td>Vulnerável a rainbow tables (tabelas pré-computadas) — o mesmo
+hash para senhas iguais entre usuários diferentes é visível.</td></tr>
+<tr><td>Hash com salt, mas rápido (MD5, SHA-1/256 puro)</td><td>Salt impede rainbow table, mas
+não impede brute force offline — GPUs calculam bilhões de hashes MD5/segundo.</td></tr>
+<tr><td><strong>Bcrypt / Argon2 (recomendado)</strong></td><td>Deliberadamente lento e com
+custo ajustável (work factor), o que é exatamente a propriedade que torna a enumeração por
+timing (seção 1, caso 2) mensurável — a mesma característica que defende contra brute force
+offline cria o side channel de timing online. Vale internalizar essa tensão.</td></tr>
+</table>
+
+<p>Uma nuance que os slides trazem via XKCD e que vale citar em prova: entropia alta não é
+sinônimo de senha memorizável, e políticas excessivamente rígidas empurram usuários para
+reuso entre sistemas ou para post-its — <strong>diceware</strong> (frases de várias palavras
+aleatórias do dicionário, ex. "correto cavalo bateria grampo") atinge entropia equivalente
+com memorabilidade muito maior. Não existe política universal; a decisão depende do apetite a
+risco do sistema.</p>
+
+<div class="ask-teacher">
+Perguntar ao professor: a meta de "~60 bits de entropia" do slide é uma heurística didática ou
+um valor que a disciplina cobra literalmente em prova (ex.: calcular entropia de uma política
+de senha dada)? Vale confirmar a fórmula esperada (entropia = <code>log2(tamanho_alfabeto) × comprimento</code>)
+antes da AV1.
+</div>
+
+<h2 id="armazenamento-senha">8. Armazenamento de senha: da tabela rápida ao mecanismo completo (texto plano → cifra reversível → hash → hash com sal)</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> A tabela da seção
+anterior já resumiu a progressão de gravidade; esta seção detalha o <em>porquê</em> de cada
+degrau, com uma técnica de ataque adicional (dicionário contextual sobre hashes duplicados) e a
+demonstração ao vivo feita em aula. Teste black-box rápido para saber em que degrau um sistema
+está, sem precisar de acesso ao banco: dispare o fluxo de "esqueci minha senha" e observe a
+resposta.</div>
+
+<div class="callout warn">
+<strong>Sinal black-box mais confiável: o que volta no e-mail de "esqueci minha senha".</strong>
+Se o e-mail de recuperação te devolve a sua <strong>senha original</strong> (em vez de um link
+para definir uma nova), a aplicação necessariamente guarda a senha em <strong>texto plano</strong>
+ou em <strong>cifra reversível</strong> — nunca em hash, porque hash não permite recuperar o valor
+original por definição. É um teste de um clique que já classifica o sistema nos dois piores
+degraus da tabela sem qualquer acesso ao banco de dados.</div>
+
+<ol class="steps">
+<li><strong>Texto plano.</strong> Login e senha salvos exatamente como digitados. Falha óbvia:
+qualquer vazamento do banco expõe a senha real de todo mundo, imediatamente, sem nenhum trabalho
+adicional do atacante.</li>
+<li><strong>Criptografia reversível (simétrica).</strong> A senha é cifrada com uma chave antes de
+salvar. Ainda falho: se o banco vazar <em>e</em> a chave também vazar (ou for descoberta) —
+cenário comum quando ambos vivem no mesmo servidor —, o atacante decifra tudo de volta. Toda a
+segurança do esquema passa a depender de proteger um único ponto central (a chave), um ponto único
+de falha.</li>
+<li><strong>Hash sem sal.</strong> Guarda-se <code>HASH(senha)</code>; login compara
+<code>HASH(senha_digitada) == hash_salvo</code>. Vulnerável a <strong>rainbow tables</strong> —
+tabelas pré-computadas de pares hash→entrada conhecida. Se o hash de alguém bate com uma entrada
+da tabela pré-computada, a senha quebra instantaneamente, sem nenhum cálculo online.</li>
+<li><strong>Hash com sal criptográfico único por usuário (a solução correta).</strong> Gera-se um
+<code>sal</code> aleatório e criptograficamente seguro (ex.: 16 bytes) <strong>por usuário</strong>,
+no momento do cadastro; guarda-se <code>hash_com_sal = HASH(sal || senha)</code> e o próprio
+<code>sal</code> em texto plano junto ao login (isso é aceitável — o sal não precisa ser segredo,
+só precisa ser único e imprevisível). Na verificação, recupera-se o sal daquele usuário
+específico, recalcula-se <code>HASH(sal_recuperado || senha_digitada)</code> e compara-se com o
+hash salvo.</li>
+</ol>
+
+$$\text{hash\_com\_sal} = \text{HASH}(\text{sal} \,\Vert\, \text{senha}), \quad \text{sal gerado
+1x por usuário, armazenado em claro}$$
+
+<h3>Por que hash sem sal permite um ataque de dicionário contextual, mesmo fora de rainbow tables públicas</h3>
+
+<p>Mesmo quando o hash específico de alguém não está em nenhuma rainbow table pública, existe uma
+técnica adicional aplicável a uma base vazada com hash sem sal: se <strong>vários usuários
+independentes têm o mesmo hash</strong> (o que só é detectável porque não há sal — sem sal, senhas
+iguais produzem hashes idênticos), isso já é uma pista valiosa. A lógica: se várias pessoas
+diferentes, sem se conhecerem, escolheram a mesma senha, ela provavelmente tem relação com um tema
+comum do próprio domínio da aplicação — o que reduz drasticamente o espaço de busca de um ataque
+de dicionário direcionado.</p>
+
+<div class="callout">
+<strong>Exemplo real citado em aula: sistema de cadastro de sócio do Esporte Clube do
+Recife.</strong> Detectando hashes duplicados numa base vazada desse tipo de sistema, o dicionário
+contextual óbvio não é <code>rockyou.txt</code> genérico — é um dicionário montado a partir do
+próprio contexto do clube: <code>casar</code>, <code>87 é nosso</code> (ano de um título
+comemorado pela torcida), <code>1987 meu amor</code>, <code>torcida jovem</code>. Um dicionário de
+poucas dezenas de candidatos contextualizados quebra uma fração desproporcional das senhas
+duplicadas nessa base específica, comparado a um dicionário genérico de milhões de entradas sem
+relação com o domínio.</div>
+
+<div class="calc-problem">
+<div class="prompt">📋 Demonstração ao vivo — gerando e quebrando hashes MD5 num "crack station" público</div>
+<div class="model-answer">
+<p class="origem">De onde vêm os valores: demonstração feita ao vivo em aula, gerando hashes MD5
+reais num site público (MD5 Online) para uma lista de strings, e consultando em seguida um serviço
+público de rainbow table ("crack station") para ver quais quebravam instantaneamente.</p>
+<ol class="steps">
+<li>Gerar o hash MD5 de cada candidato: <code>12345</code>, <code>casar</code>, <code>87 é
+nosso</code>, <code>let me</code>, <code>flamengo</code>, <code>Jesus</code>, <code>Daniel</code>,
+<code>Daniel2</code>, <code>da Silva</code>.</li>
+<li>Consultar cada hash gerado num crack station público (base de rainbow table pré-computada
+acessível via web).</li>
+<li>Resultado: a maioria quebrou instantaneamente — <code>12345</code>, <code>flamengo</code>,
+<code>Jesus</code>, <code>Daniel</code>, <code>Daniel2</code>, <code>da Silva</code> já estavam na
+rainbow table pública, por serem valores comuns o suficiente para já terem sido pré-computados por
+qualquer pessoa antes.</li>
+<li>As entradas mais contextualizadas (ex.: <code>87 é nosso</code>) <strong>não</strong>
+apareceram na rainbow table pública genérica — mas, se aparecessem repetidas numa base vazada de
+um sistema associado a um clube de futebol específico, seriam exatamente a primeira hipótese a
+testar via dicionário contextual (a técnica descrita acima), não via rainbow table genérica.</li>
+</ol>
+<p><strong>Por que o sal quebra esse ataque inteiro:</strong> com sal único por usuário, o mesmo
+valor de senha gera hashes <em>diferentes</em> para usuários diferentes — não existe mais "uma"
+rainbow table universal reaproveitável entre contas; o atacante precisaria pré-computar uma tabela
+inteira nova <strong>para cada sal individual</strong>, o que é computacionalmente inviável em
+escala. Como consequência direta, nem é mais possível detectar hashes duplicados na base vazada —
+mesmo que dois usuários tenham escolhido exatamente a mesma senha, seus hashes salvos serão
+diferentes, porque os sais são diferentes.</p>
+</div>
+</div>
+
+<div class="pegadinha">
+<strong>Sal e política de senha se complementam — um não substitui o outro.</strong> Mesmo com sal
+corretamente implementado, uma senha <code>123456</code> ainda cai rápido para força bruta
+<em>direcionada</em> àquela conta específica (o atacante já sabe qual sal usar, porque está
+guardado junto ao hash). O sal neutraliza o reuso de uma tabela pré-computada <em>entre
+usuários</em>; ele não neutraliza uma senha fraca sendo atacada individualmente. Política de senha
+(seção anterior) e hash com sal (esta seção) resolvem problemas diferentes e precisam coexistir.
+</div>
+
+<h2 id="logout">9. Falha no mecanismo de logout: por que "parece melhor" pode ser pior</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Logout precisa invalidar a
+sessão do lado do <strong>servidor</strong> — qualquer implementação que só lide com o lado do
+cliente (redirecionamento, troca de cookie no navegador) deixa a sessão original ainda válida no
+backend, permitindo que quem já tenha capturado aquele valor de sessão (ex.: via sequestro de
+sessão, Aula 0008) continue com acesso mesmo depois do usuário legítimo "deslogar". Teste sempre
+assim: depois de clicar em "sair", tente acessar diretamente uma URL autenticada usando o cookie
+de sessão antigo capturado antes do logout — se ainda funcionar, o logout é cosmético.</div>
+
+<p>O professor apresentou três implementações de logout, pedindo para o aluno identificar o
+problema em cada uma antes de revelar — o mesmo método de comparação lado a lado usado no bloco de
+risco:</p>
+
+<table>
+<tr><th>Cenário</th><th>O que acontece</th><th>Resultado</th></tr>
+<tr><td><strong>1 — mais ingênuo</strong></td>
+<td>Logout só redireciona o usuário para a página de login (ex.: <code>301</code> para
+<code>/login</code>), sem tocar no cookie nem invalidar nada no servidor.</td>
+<td>Quem acessar diretamente uma URL autenticada (ex.: <code>/saldo</code>) continua logado — o
+"logout" não fez nada de fato, foi só uma navegação.</td></tr>
+<tr><td><strong>2 — parece melhor, é PIOR</strong></td>
+<td>O servidor manda um <code>Set-Cookie</code> com um valor de sessão diferente/vazio para o
+navegador de quem clicou logout, e redireciona para login — mas não invalida a sessão antiga no
+backend.</td>
+<td>Se um adversário já tinha sequestrado a sessão <strong>antes</strong> do logout, ele mantém
+acesso total (a sessão antiga nunca foi invalidada no servidor, só o cookie do dono legítimo foi
+trocado) — o usuário legítimo perde acesso enquanto o atacante mantém o dele, com o agravante de
+uma falsa sensação de segurança: o usuário pensa que "saiu" e está protegido.</td></tr>
+<tr><td><strong>3 — correto</strong></td>
+<td>O servidor invalida/destrói a sessão no backend (ex.: <code>session_destroy()</code>) e só
+depois redireciona para login.</td>
+<td>Único cenário em que, se o usuário sofreu sequestro de sessão e usa o botão de logout como
+resposta, o adversário efetivamente perde o acesso — a sessão deixa de existir no servidor, não
+importa quem ainda tenha o valor do cookie antigo.</td></tr>
+</table>
+
+<div class="pegadinha">
+<strong>Pegadinha central deste bloco — o cenário 2 é estritamente PIOR que o cenário 1, não "quase
+tão bom".</strong> No cenário 1, ninguém tem uma falsa sensação de proteção — o sistema
+simplesmente não fez nada, e isso é visível/testável. No cenário 2, o usuário legítimo perde
+acesso (efeito colateral ruim que nem o cenário 1 tem) e, ainda assim, se um sequestro já estava em
+curso, o atacante mantém o acesso dele — o pior dos dois mundos, com uma aparência de solução
+implementada. "Parece que fizemos algo" é, às vezes, pior do que não ter feito nada, porque cria
+confiança falsa exatamente no momento (reação a um possível comprometimento) em que a confiança
+importa mais.
+</div>
+
+<div class="callout win">
+<strong>Recomendação complementar: monitoramento e alertas para ações críticas.</strong> O slide
+original dedica um título próprio a isso — <em>mecanismo de monitoração</em> — separado tanto do
+logout quanto do 2FA: além de evitar problemas de segurança, a aplicação precisa viabilizar meios
+para o usuário ter ciência de movimentações significativas na própria conta. Os canais citados no
+slide são e-mail, SMS e push notification; as ações consideradas "críticas" o bastante para
+disparar esse alerta são explicitamente: <strong>autenticação</strong> (avisar sobre o próprio
+login, não só sobre o que acontece depois dele), <strong>transações financeiras</strong>, compras,
+alteração de senha e alteração de dados pessoais. O objetivo é dar ao usuário legítimo a chance de
+reagir em tempo real ("não foi você? clique aqui para reverter/bloquear") caso a ação tenha sido
+executada por um adversário que já tenha acesso à conta — uma camada de defesa que não depende de
+detectar o ataque antes, só de reagir rápido depois.</div>
+
+<h2 id="mfa">10. Segundo fator (MFA): formas, subversão e os dois problemas do SMS</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> MFA não é uma caixa
+preta binária ("tem ou não tem") — é uma implementação com sua própria superfície de falha.
+Antes de aceitar "essa aplicação tem MFA" como suficiente numa revisão, pergunte onde o segundo
+fator é validado, se ele está vinculado a uma conta específica, e qual canal ele usa para
+chegar até o usuário.</div>
+
+<h3>Ausência de MFA como falha em si</h3>
+
+<p>Posição defendida explicitamente pelo professor: toda aplicação deveria, no mínimo,
+<strong>permitir</strong> que o usuário habilite algum fator de autenticação adicional — não
+necessariamente obrigar, mas oferecer a opção é um requisito mínimo razoável de segurança hoje
+em dia. Uma aplicação que não oferece cadastro de nenhum segundo fator já está, por definição,
+abaixo do padrão aceitável — independentemente de qualquer outra vulnerabilidade específica.</p>
+
+<h3>Formas de segundo fator</h3>
+
+<ul>
+<li><strong>Aplicativos autenticadores</strong> (Google Authenticator e similares) — geram um
+código TOTP a partir de um segredo compartilhado no cadastro.</li>
+<li><strong>Token físico de hardware</strong> — a opção recomendada pelo professor, que diz
+manter múltiplos por conveniência de recuperação em caso de perda (um em casa, um pessoal, um
+"de backup"), citando um dispositivo específico com suporte a múltiplos protocolos e interface
+USB/NFC.</li>
+<li><strong>SMS, e-mail, tabela de senhas impressa</strong> — mecanismos mais antigos; a tabela
+impressa hoje é vista como fraca por ser vulnerável a phishing simples (convencer a vítima a
+digitar a tabela inteira, não só um código).</li>
+</ul>
+
+<h3>Será que dá para subverter o segundo fator?</h3>
+
+<p>Cinco formas documentadas em aula, do mais estrutural ao mais operacional:</p>
+
+<table>
+<tr><th>Falha</th><th>Mecanismo</th><th>Mitigação</th></tr>
+<tr><td>2FA nunca é de fato checado (bypass simples)</td><td>O slide original faz esta pergunta
+literalmente: "a aplicação realmente valida se o segundo fator de autenticação foi realizado?"
+Caso clássico (é o próprio laboratório oficial da PortSwigger Academy referenciado pelo slide,
+"2FA simple bypass"): depois da senha correta, a aplicação redireciona para a tela de 2FA, mas a
+área autenticada em si não checa se aquela etapa foi de fato concluída — basta o atacante navegar
+diretamente para a URL pós-login (ex.: <code>/painel</code>) para pular o desafio de 2FA por
+completo, sem precisar quebrá-lo.</td>
+<td>Toda rota autenticada precisa checar explicitamente, no servidor, uma flag de sessão do tipo
+"segundo fator concluído" — nunca inferir que o 2FA foi cumprido só porque o fluxo de tela "passou
+por ali".</td></tr>
+<tr><td>Tokens previsíveis</td><td>Se o gerador de números do segundo fator tiver um padrão
+detectável, o mecanismo inteiro cai. O professor conta ter testado exaustivamente, catalogando
+os números gerados ao longo de um dia inteiro por um token físico RSA, à procura de algum
+padrão — não encontrou nenhum, comportamento esperado de uma implementação correta.</td>
+<td>Gerador criptograficamente aleatório, seed único por dispositivo/usuário, sem estado
+observável reutilizável.</td></tr>
+<tr><td>Validação do lado errado</td><td>Caso real citado pelo professor: um projeto seu
+(~2015–2016, numa empresa de segurança) em que o segundo fator era validado no
+<strong>lado do cliente</strong>, não no backend — uma falha de arquitetura fundamental. O
+projeto foi interrompido e o cliente refez o design do zero.</td>
+<td>"Nunca confiar no cliente" aplicado à decisão de MFA: toda validação de segundo fator tem
+que acontecer no servidor, nunca em JavaScript/app no dispositivo do usuário.</td></tr>
+<tr><td>Reuso de token entre contas</td><td>Se a implementação de MFA por e-mail gera um pool
+de tokens válidos <strong>sem vincular cada um a um usuário específico</strong>, um atacante
+pode gerar um token válido para a própria conta dele (que ele controla) e reutilizá-lo para
+validar o segundo fator de <strong>outra conta</strong>, cujo login/senha já tenha (ex.:
+vazados). A causa raiz é a ausência de vínculo explícito token↔usuário no backend.</td>
+<td>Vincular o segredo/seed do gerador ao usuário desde o cadastro (como o TOTP corretamente
+implementado já faz), nunca tratar o token como um valor "genérico" válido para qualquer
+sessão.</td></tr>
+<tr><td>Força bruta contra o próprio segundo fator</td><td>Possível, mas pouco viável contra
+OTPs de validade curta (tipicamente 30 segundos) — a janela de tempo já limita naturalmente
+quantas tentativas cabem.</td>
+<td>Limitar o número de tentativas por janela de validade (ex.: no máximo 3), dividindo ainda
+mais o risco já pequeno.</td></tr>
+</table>
+
+<h3>Os dois problemas específicos do SMS como segundo fator</h3>
+
+<div class="pegadinha">
+<strong>SMS "funciona", mas os dois pontos fracos abaixo não são bugs de aplicação — são falhas
+fora do seu controle.</strong> Nenhuma das duas é corrigível pela equipe que constrói o
+sistema-alvo; são propriedades estruturais de depender de uma rede de telefonia celular como
+canal de segundo fator.</div>
+
+<ol class="steps">
+<li><strong>SIM swap.</strong> De posse de dados pessoais vazados da vítima (mesmo de uma base
+vazada trivial, de um fórum qualquer), um adversário pode subornar ou enganar por engenharia
+social um agente de uma operadora de telecom para realizar uma portabilidade/reassociação
+indevida do número de telefone da vítima para um chip sob controle do atacante. A vítima perde
+sinal temporariamente (o sinal volta depois que o atacante reverte a mudança), e é exatamente
+nesse intervalo que o atacante recebe o SMS de segundo fator destinado à vítima. Esse ataque não
+depende de nenhuma falha técnica na aplicação-alvo — a vulnerabilidade está no processo
+humano/organizacional da operadora.</li>
+<li><strong>Comprometimento do gateway/API de SMS.</strong> Aplicações normalmente não enviam
+SMS diretamente — usam serviços terceirizados de gateway/API de SMS, acessados por um painel
+administrativo. Se esse painel ou API for comprometido, o atacante pode ler o conteúdo de
+mensagens de <em>qualquer</em> aplicação-cliente que utilize aquele gateway, porque o texto
+passa em claro pelo backend do gateway antes de ser entregue à operadora. Caso real citado em
+aula: um incidente de segurança por volta de 2013 num provedor de gateway de SMS amplamente
+utilizado motivou parte da comunidade de segurança a recomendar publicamente desabilitar o 2FA
+via SMS no Gmail e migrar para outra opção — o incidente não teve grande cobertura pública na
+época, mas gerou alerta boca a boca entre profissionais da área.</li>
+</ol>
+
+<div class="callout win">
+<strong>Recomendação prática dada em aula.</strong> SMS como único segundo fator disponível é
+aceitável na ausência de alternativa melhor. Se a aplicação já oferece outras opções (app
+autenticador, token físico), evite SMS. Na visão do professor, a opção ideal continua sendo o
+<strong>token físico de hardware</strong>.</div>
+
+<p><strong>Fechamento da aula, ponte para dentro desta mesma lição:</strong> a aula terminou
+mencionando enumeração de usuários como o assunto seguinte da ementa original — na organização
+atual do curso, essa reorganização colocou esse conteúdo na seção 3 ("Enumeração de usuários")
+desta própria lição 0009, não numa lição separada. Vale reler a seção 3 com a lente desta seção:
+um segundo fator mal implementado (ex.: exposição de 2FA só quando o login existe, caso 5 da
+tabela da seção 3) é, ele mesmo, mais um side channel de enumeração — os dois assuntos se
+encontram exatamente ali.</p>
+
+<div class="callout win">
+<strong>Exercícios recomendados pelo slide original ("Sua vez!").</strong> Crie uma conta na
+<a href="https://portswigger.net/web-security">PortSwigger Web Security Academy</a> e resolva,
+na ordem sugerida pelo professor, os quatro laboratórios que amarram toda esta aula na prática:
+<ol class="steps">
+<li><a href="https://portswigger.net/web-security/authentication/password-based/lab-username-enumeration-via-different-responses">Username enumeration via different responses</a> — o caso 1 da tabela da seção 3.</li>
+<li><a href="https://portswigger.net/web-security/authentication/multi-factor/lab-2fa-simple-bypass">2FA simple bypass</a> — o bypass estrutural adicionado à tabela da seção 10.</li>
+<li><a href="https://portswigger.net/web-security/authentication/other-mechanisms/lab-password-reset-broken-logic">Password reset broken logic</a> — falha de lógica no fluxo da seção 6.</li>
+<li><a href="https://portswigger.net/web-security/host-header/exploiting/password-reset-poisoning/lab-host-header-basic-password-reset-poisoning">Password reset poisoning via middleware</a> — o vetor de <code>Host</code> forjado da seção 6.</li>
+</ol>
+</div>
+
+<h2>Fonte primária recomendada</h2>
+<p class="source">
+<a href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html">OWASP Authentication Cheat Sheet</a>
+— cobre lockout vs. rate limiting progressivo, política de senha, e reset seguro em um só
+documento, com as recomendações atuais (2024+) que substituem boa parte do "NIST antigo"
+(ex.: não forçar troca periódica de senha sem motivo, preferir checagem contra listas de
+senha vazada a regras de complexidade arbitrárias). Complementar, para o lado ofensivo:
+<a href="https://sidechannel.blog/era-uma-vez-uma-enumeracao-de-usuarios/">"Era uma vez uma
+enumeração de usuários", por Cust0m (Tempest/SideChannel)</a> e
+<a href="https://sidechannel.blog/ataques-de-forca-bruta-medidas-de-protecao-e-mitigacao/">"Ataques de Força Bruta: medidas de proteção e mitigação", por Antônio Paulino (Tempest/SideChannel)</a>,
+já usados nesta aula — ambos citados como leitura obrigatória no slide original. Para a tríade de fatores e fundamentos de autenticação:
+<a href="https://www.cl.cam.ac.uk/~rja14/book.html">Ross Anderson, <em>Security
+Engineering</em></a>, e o próprio livro-base da disciplina para esta aula: <em>The Web
+Application Hacker's Handbook</em>, 2ª edição, por Dafydd Stuttard e Marcus Pinto — capítulo 6
+("Attacking Authentication"), referência de leitura básica indicada no slide original. Para o
+segundo fator especificamente:
+<a href="https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html">OWASP
+Multifactor Authentication Cheat Sheet</a>. Para a ferramenta usada na demonstração de força
+bruta: <a href="https://portswigger.net/burp/documentation/desktop/tools/intruder">documentação
+oficial do Burp Intruder (PortSwigger)</a>. Para o armazenamento seguro de senha (hash, sal, work
+factor, bcrypt/Argon2):
+<a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP
+Password Storage Cheat Sheet</a>. Para o mecanismo de logout e invalidação de sessão do lado do
+servidor:
+<a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">OWASP
+Session Management Cheat Sheet</a> (mesma referência já usada na Aula 0008). Para o fluxo de
+recuperação de senha e o antipadrão de perguntas secretas:
+<a href="https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html">OWASP
+Forgot Password Cheat Sheet</a>.
+</p>
+
+<div class="nav">
+<a href="0008-falhas-gerenciamento-sessao.html">&larr; Falhas no gerenciamento de sessão</a>
+<a href="0010-falhas-controle-acesso.html">Falhas no controle de acesso &rarr;</a>
+</div>
+
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protocolo HTTP</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+<style>
+/* Segurança da Informação — shared lesson stylesheet, Tufte-inspired */
+:root {
+  --ink: #1a1a1a;
+  --paper: #fdfbf7;
+  --rule: #d8d2c4;
+  --accent: #8a1f11;
+  --code-bg: #f4f1e8;
+  --muted: #6b6559;
+  --ok: #2f6f4e;
+  --bad: #b8341f;
+  --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.55;
+  padding: 3rem 0 6rem;
+}
+h1, h2, h3 { font-family: var(--sans); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2.1rem; border-bottom: 3px solid var(--ink); padding-bottom: .4rem; margin-bottom: .3rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+h2 { font-size: 1.4rem; margin-top: 2.4rem; border-bottom: 1px solid var(--rule); padding-bottom: .2rem; }
+h3 { font-size: 1.1rem; margin-top: 1.6rem; color: var(--accent); }
+p, li { max-width: 68ch; }
+p, ul, ol, blockquote, pre { margin: 0 0 1.15em; }
+ul, ol { padding-left: 1.4em; }
+ul { list-style: disc; }
+ol { list-style: decimal; }
+li { margin-bottom: .3em; }
+li > ul, li > ol { margin-top: .3em; margin-bottom: 0; }
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem; overflow-x: auto; border-left: 3px solid var(--accent); border-radius: 3px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid var(--rule); margin-left: 0; padding-left: 1rem; color: var(--muted); font-style: italic; }
+.sidenote, .marginnote {
+  font-size: .9rem; line-height: 1.5; color: var(--muted); font-family: var(--sans);
+  border-left: 3px solid var(--accent); background: var(--code-bg);
+  padding: .7rem 1rem; border-radius: 4px; margin: 1rem 0;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
+th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-family: var(--sans); }
+.callout {
+  border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  background: var(--code-bg); padding: .9rem 1.1rem; border-radius: 4px; margin: 1.4rem 0;
+}
+.callout.warn { border-left-color: #b8860b; }
+.callout.win { border-left-color: #2f6f4e; }
+.source { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.nav {
+  font-family: var(--sans); font-size: .85rem; display: flex; justify-content: space-between;
+  border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; color: var(--muted);
+}
+.nav a { text-decoration: none; }
+.ask-teacher {
+  font-family: var(--sans); font-size: .85rem; color: var(--muted);
+  border: 1px dashed var(--rule); padding: .7rem 1rem; border-radius: 4px; margin-top: 2rem;
+}
+.quiz { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.quiz summary { font-family: var(--sans); cursor: pointer; font-weight: 600; }
+.quiz .answer { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+
+
+/* --- exam-prep components (adotado do workspace de Machine Learning) --- */
+.toc { background: #f6f4ee; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+.toc h3 { margin-top: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-family: var(--sans); }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin-bottom: .2rem; }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li { counter-increment: step; margin-bottom: .6rem; padding-left: 2.2rem; position: relative; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: .8rem; font-weight: 700; font-family: var(--sans);
+  display: flex; align-items: center; justify-content: center;
+}
+.pegadinha { border-left: 3px solid var(--bad); padding-left: .8rem; margin: .8rem 0; font-size: .92rem; }
+.reconhecer { background: #eef6ee; border-left: 3px solid var(--ok); padding: .6rem .9rem; margin: .8rem 0; font-size: .92rem; border-radius: 4px; }
+.circulo { display: inline-block; border: 2px solid var(--accent); border-radius: 50%; padding: .05em .55em; font-weight: 700; line-height: 1.6; }
+.calc-problem { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.calc-problem .prompt { font-family: var(--sans); font-weight: 700; font-size: .88rem; color: var(--muted); margin-bottom: .6rem; }
+.calc-problem .origem { font-size: .85rem; color: var(--muted); font-style: italic; margin-bottom: .6rem; }
+.calc-problem .model-answer { font-size: .95rem; }
+</style>
+</head>
+<body>
+<nav id="teach-sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-72 overflow-y-auto bg-neutral-900 px-3 py-4 lg:block">
+<div class="mb-4 px-2">
+<div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Segurança da Informação</div>
+<a href="../MISSION.md" class="text-[11px] text-neutral-500 hover:text-neutral-300">Mission / Resources &rarr;</a>
+</div>
+<div class="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-amber-500">AV1 — Aplicações Web</div>
+<a href="0001-motivacao-panorama-seguranca-cibernetica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">01. Motivação e panorama</a>
+
+<a href="0002-protocolo-http.html" data-current='1' class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">02. Protocolo HTTP</a>
+
+<a href="0003-criptografia-simetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">03. Criptografia simétrica</a>
+
+<a href="0004-criptografia-assimetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">04. Criptografia assimétrica</a>
+
+<a href="0005-simetrica-vs-assimetrica-hibrido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">05. Simétrica vs. assimétrica</a>
+
+<a href="0006-tls-handshake-certificados.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">06. TLS: handshake e certificados</a>
+
+<a href="0007-hsts-e-hardening-https.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">07. HSTS e hardening HTTPS</a>
+
+<a href="0008-falhas-gerenciamento-sessao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">08. Falhas de gerenciamento de sessão</a>
+
+<a href="0009-falhas-mecanismo-autenticacao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">09. Falhas de autenticação</a>
+
+<a href="0010-falhas-controle-acesso.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">10. Falhas de controle de acesso</a>
+
+<a href="0011-xss-parte-1-refletido-persistido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">11. XSS — Parte 1</a>
+
+<a href="0012-xss-parte-2-dom-based.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">12. XSS — Parte 2 (DOM)</a>
+
+<a href="0013-csrf-e-cors.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">13. CSRF e CORS</a>
+
+<a href="0014-sql-injection-parte-1-union-error.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">14. SQLi — Parte 1</a>
+
+<a href="0015-sql-injection-parte-2-blind.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">15. SQLi — Parte 2 (Blind)</a>
+
+<a href="0016-injecao-xml-xxe.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">16. Injeção de XML (XXE)</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">AV2 — em breve</div>
+<p class="px-2 text-[12px] text-neutral-600 italic">Corrupção de memória fica para depois.</p>
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-sky-500">Simulados (V/F)</div>
+<a href="../simulados/simulado-2026-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2026.1 (gabarito real)</a>
+
+<a href="../simulados/simulado-2025-2.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.2 (gabarito oficial)</a>
+
+<a href="../simulados/simulado-2025-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.1</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Referência rápida</div>
+<a href="../reference/http-taxonomia-vulnerabilidades-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">HTTP: taxonomia de vulnerabilidades</a>
+
+<a href="../reference/tls-https-hsts-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">TLS / HTTPS / HSTS</a>
+
+<a href="../reference/sessao-autenticacao-controle-acesso-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">Sessão / Auth / Controle de acesso</a>
+
+<a href="../reference/xss-cheat-sheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XSS</a>
+
+<a href="../reference/csrf-cors-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">CSRF / CORS</a>
+
+<a href="../reference/sql-injection-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">SQL Injection</a>
+
+<a href="../reference/xxe-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XXE</a>
+
+</nav>
+<button id="teach-sidebar-toggle" class="fixed left-3 top-3 z-50 rounded bg-neutral-900 px-3 py-2 text-xs text-white lg:hidden">&#9776; Lições</button>
+<script>
+(function(){
+  var sb = document.getElementById('teach-sidebar');
+  var btn = document.getElementById('teach-sidebar-toggle');
+  btn.addEventListener('click', function(){ sb.classList.toggle('hidden'); });
+  var here = location.pathname.split('/').pop();
+  document.querySelectorAll('#teach-sidebar a.sidebar-link').forEach(function(a){
+    var target = a.getAttribute('href').split('/').pop();
+    if (target === here) { a.classList.add('bg-neutral-700','text-white','font-semibold'); }
+  });
+})();
+</script>
+<div class="lg:pl-72"><div class="mx-auto max-w-[1100px] px-4 sm:px-8 lg:px-12">
+
+
+<p class="kicker">Aula 3 · Segurança da Informação · CESAR School · Prof. Henrique Arcoverde</p>
+<h1>Protocolo HTTP</h1>
+
+<p>Você já interceptou centenas de requisições no Burp durante os labs do PortSwigger. Esta lição não explica "o que é uma requisição HTTP" — ela formaliza, com a <a href="https://www.rfc-editor.org/rfc/rfc2616" target="_blank" rel="noopener">RFC 2616</a> na mão, as três propriedades do protocolo que sustentam quase toda vulnerabilidade web que você vai estudar depois: a semântica exata dos métodos, a ausência de estado, e como headers viram superfície de ataque.</p>
+
+<div class="toc">
+<h3>Índice</h3>
+<ol>
+<li><a href="#modelo-requisicao-resposta-tcp">Modelo requisição/resposta sobre TCP</a></li>
+<li><a href="#anatomia-da-mensagem">Anatomia da mensagem</a></li>
+<li><a href="#metodos-semantica">Métodos: a semântica que muita gente ignora</a></li>
+<li><a href="#codigos-de-status">Códigos de status: classes e as nuances que importam</a></li>
+<li><a href="#headers-seguranca">Headers que interessam à segurança</a></li>
+<li><a href="#demonstracao-internet-banking-sem-estado">A demonstração oficial: um "internet banking" sem estado</a></li>
+<li><a href="#http-e-stateless">HTTP é stateless — o que isso realmente significa</a></li>
+</ol>
+</div>
+
+<h2 id="modelo-requisicao-resposta-tcp">Modelo requisição/resposta sobre TCP</h2>
+<div class="reconhecer">🔍 <strong>Para que serve:</strong> entender os papéis formais de proxy/gateway/tunnel explica por que ferramentas como Burp/ZAP conseguem interceptar e reescrever seu tráfego. <strong>Como reconhecer no problema:</strong> se a questão pede pra você explicar por que um proxy de interceptação "funciona" tecnicamente, a resposta certa cita esses papéis definidos na RFC — não é mágica, é o protocolo permitindo intermediários por design.</div>
+<p>HTTP/1.1 é um protocolo de camada de aplicação, orientado a requisição/resposta, que opera sobre TCP na porta 80 por padrão (443 para HTTPS/TLS). A RFC 2616 descreve a operação geral assim:</p>
+<blockquote>
+"The HTTP protocol is a request/response protocol. A client sends a request to the server [...] The server responds with a status line [...] followed by a MIME-like message." — RFC 2616, §1.4
+</blockquote>
+<p>O que a maioria ignora é que a mesma seção define formalmente os papéis de <strong>proxy</strong> (reescreve e repassa a requisição para o servidor identificado na URI), <strong>gateway</strong> (traduz para um protocolo subjacente diferente) e <strong>tunnel</strong> (repassa bytes sem entender o conteúdo, usado para atravessar firewalls). Isso não é trivialidade acadêmica: é exatamente o que o Burp Suite faz quando você o usa como proxy interceptador — e é o motivo de o método <code>CONNECT</code> existir (ele estabelece o túnel que permite ao Burp enxergar tráfego HTTPS entre seu navegador e o servidor real).</p>
+<p>O slide oficial 2026.2 justifica esse papel de forma bem direta: <em>"Seria muito inconveniente trabalhar com segurança de aplicações web sem a possibilidade de alterar as requisições e respostas de forma simples."</em> O diagrama que segue essa frase mostra exatamente o desenho que você já monta na prática: navegador → proxy de interceptação, escutando na porta <code>8080</code> → gateway da rede → internet, com o tráfego "cru" (sem proxy) saindo por <code>80</code>. É a topologia padrão do Burp/OWASP ZAP entre seu navegador e o servidor real.</p>
+<p class="sidenote">Nuance que cai em prova: conexões <strong>persistentes</strong> (keep-alive), padrão desde o HTTP/1.1, permitem reaproveitar a mesma conexão TCP para várias requisições. Isso é uma otimização de <em>transporte</em>. Não confunda com estado de <em>aplicação</em> — a conexão TCP continuar aberta não significa que o servidor "lembra" quem você é entre requisições. São camadas independentes.</p>
+
+<h2 id="anatomia-da-mensagem">Anatomia da mensagem</h2>
+<div class="reconhecer">🔍 <strong>Para que serve:</strong> essa gramática simples (linha de requisição/status + headers + corpo) é a base de qualquer parsing HTTP — e toda ambiguidade nela vira vulnerabilidade (ex.: request smuggling, visto adiante). <strong>Como reconhecer no problema:</strong> se a questão pede pra você montar ou decompor uma requisição/resposta crua, ela está testando se você sabe onde terminam os headers e começa o corpo (a linha em branco).</div>
+<p>A gramática formal (RFC 2616 §5.1 e §6.1) é simples e vale memorizar porque toda técnica de request smuggling explora ambiguidades nela:</p>
+<pre><code>Request-Line  = Method SP Request-URI SP HTTP-Version CRLF
+Status-Line   = HTTP-Version SP Status-Code SP Reason-Phrase CRLF
+
+METHOD /recurso HTTP/1.1          HTTP/1.1 200 OK
+Header1: valor1                   Header1: valor1
+Header2: valor2                   Header2: valor2
+
+corpo da requisição (opcional)    corpo da resposta (opcional)</code></pre>
+
+<h2 id="metodos-semantica">Métodos: a semântica que muita gente ignora</h2>
+<div class="reconhecer">🔍 <strong>Para que serve:</strong> "safe" e "idempotente" não são só jargão de RFC — determinam se um método é alvo natural de CSRF, replay ou upload arbitrário. <strong>Como reconhecer no problema:</strong> se a questão pergunta "por que GET não deveria ter efeito colateral" ou "por que repetir esta POST é perigoso", ela está testando exatamente essas duas propriedades formais.</div>
+<p>A RFC define duas propriedades formais por método — <strong>seguro (safe)</strong>: não deve produzir efeito colateral no servidor além de recuperação; e <strong>idempotente</strong>: N requisições idênticas (N&gt;0) produzem o mesmo efeito líquido de uma única requisição.</p>
+<table>
+<tr><th>Método</th><th>Safe</th><th>Idempotente</th><th>Relevância de segurança</th></tr>
+<tr><td><code>GET</code></td><td>Sim</td><td>Sim</td><td>Nunca deveria alterar estado no servidor. Ações sensíveis atrás de GET (ex.: <code>/logout?confirm=1</code>) viram vetor de CSRF trivial e ficam registradas em logs, histórico e no header <code>Referer</code> de terceiros.</td></tr>
+<tr><td><code>HEAD</code></td><td>Sim</td><td>Sim</td><td>Idêntico ao GET sem corpo — útil (e usado por scanners) para sondar existência/tamanho de recurso sem baixar conteúdo.</td></tr>
+<tr><td><code>POST</code></td><td>Não</td><td>Não</td><td>Repetir uma POST pode duplicar o efeito (ex.: duas compras). É o alvo clássico de CSRF, já que muda estado por definição.</td></tr>
+<tr><td><code>PUT</code></td><td>Não</td><td>Sim</td><td>Idempotente por definição da RFC: sobrescrever o mesmo recurso N vezes com o mesmo conteúdo é equivalente a uma vez. Se a aplicação aceita PUT com path controlado pelo cliente, é caminho direto para upload arbitrário/path traversal.</td></tr>
+<tr><td><code>DELETE</code></td><td>Não</td><td>Sim</td><td>Mesma lógica de idempotência do PUT — deletar o que já foi deletado não muda o resultado.</td></tr>
+<tr><td><code>OPTIONS</code></td><td>Sim</td><td>Sim</td><td>Descoberta de capacidades do servidor/recurso; é o método usado nos <em>preflight requests</em> de CORS.</td></tr>
+<tr><td><code>TRACE</code></td><td>Sim</td><td>Sim</td><td>Ecoa a requisição recebida de volta ao cliente (§9.8). Historicamente explorado em <strong>Cross-Site Tracing (XST)</strong> para ler headers marcados <code>HttpOnly</code> via JavaScript — por isso deve vir desabilitado em produção.</td></tr>
+<tr><td><code>CONNECT</code></td><td>Não</td><td>Não</td><td>Estabelece um túnel bruto entre cliente e destino — é o mecanismo que proxies HTTP(S), incluindo o Burp, usam para intermediar TLS.</td></tr>
+</table>
+<div class="pegadinha">📌 <strong>O que analisar:</strong> "safe" não significa "sem efeito nenhum" — a própria RFC reconhece que recursos dinâmicos podem gerar efeitos colaterais numa GET (contadores de visita, por exemplo). A distinção formal é que o <em>usuário</em> não solicitou o efeito colateral e não deve ser responsabilizado por ele. Isso não abre exceção pra colocar ações sensíveis atrás de GET — pelo contrário, reforça por que fazer isso (ex.: <code>/logout?confirm=1</code>) é uma falha grave de design.</div>
+
+<h2 id="codigos-de-status">Códigos de status: classes e as nuances que importam</h2>
+<div class="reconhecer">🔍 <strong>Para que serve:</strong> a família de status codes é o primeiro sinal (antes de qualquer corpo de resposta) de autenticação vs autorização vs erro de servidor. <strong>Como reconhecer no problema:</strong> "não fez login" → 401; "fez login mas não pode" → 403; "servidor quebrou e vazou stack trace" → 500 já é, por si, um finding.</div>
+<table>
+<tr><th>Classe</th><th>Significado</th><th>Códigos que merecem atenção</th></tr>
+<tr><td>1xx</td><td>Informacional</td><td>Raramente relevante para segurança de aplicação.</td></tr>
+<tr><td>2xx</td><td>Sucesso</td><td><code>200 OK</code>, <code>201 Created</code> (indica recurso novo, deveria vir com header <code>Location</code>).</td></tr>
+<tr><td>3xx</td><td>Redirecionamento</td><td><code>301</code>/<code>308</code> permanentes vs <code>302</code>/<code>307</code> temporários; a dupla 307/308 <em>preserva o método e o corpo</em> do redirecionamento (301/302 historicamente não garantem isso) — relevante para <em>open redirect</em> e para lógica de retry em clientes automatizados.</td></tr>
+<tr><td>4xx</td><td>Erro do cliente</td><td><code>401 Unauthorized</code> = falha de <strong>autenticação</strong> (quem você é não foi validado); <code>403 Forbidden</code> = falha de <strong>autorização</strong> (você foi autenticado, mas não tem permissão). Confundir os dois no controle de acesso da aplicação é uma falha comum que você vai reencontrar na lição de controle de acesso. <code>429 Too Many Requests</code> sinaliza (ou deveria sinalizar) rate limiting ausente/insuficiente.</td></tr>
+<tr><td>5xx</td><td>Erro do servidor</td><td><code>500</code> com stack trace vazando em produção é, por si só, um finding de exposição de informação.</td></tr>
+</table>
+<div class="pegadinha">📌 <strong>O que analisar:</strong> 401 e 403 são frequentemente confundidos ou implementados errado. <span class="circulo">401</span> = falha de <strong>autenticação</strong> (quem você é não foi validado). <span class="circulo">403</span> = falha de <strong>autorização</strong> (você foi validado, mas não tem permissão pra este recurso). Um sistema que devolve 404 pra recurso existente-mas-não-permitido, em vez de 403, está fazendo isso de propósito (evitar enumeração) — outra decisão de design, não um erro.</div>
+
+<h2 id="headers-seguranca">Headers que interessam à segurança</h2>
+<div class="reconhecer">🔍 <strong>Para que serve:</strong> boa parte da superfície de ataque de uma aplicação web mora nos headers que ela decide confiar cegamente. <strong>Como reconhecer no problema:</strong> sempre que a questão menciona um header sendo usado pra tomar decisão de segurança (montar link, decidir IP de origem, validar CORS), pergunte "esse header pode ser forjado pelo cliente?" — quase sempre a resposta é sim.</div>
+<table>
+<tr><th>Header</th><th>Direção</th><th>Por que importa</th></tr>
+<tr><td><code>Host</code></td><td>Requisição</td><td>Obrigatório em HTTP/1.1 (RFC 2616 §14.23) — sua ausência deveria gerar <code>400 Bad Request</code>. Permite virtual hosting (vários sites, um IP). Se a aplicação confia cegamente nesse valor (ex.: para montar links de reset de senha), abre a técnica de <em>Host header injection / password reset poisoning</em>.</td></tr>
+<tr><td><code>Referer</code></td><td>Requisição</td><td>URL de origem da navegação. Não deve ser usado como controle de segurança: pode ser omitido por política de privacidade do navegador ou por <code>Referrer-Policy</code>, e vaza a URL completa (inclusive tokens em query string) para terceiros.</td></tr>
+<tr><td><code>Origin</code></td><td>Requisição</td><td>Enviado em requisições cross-origin; contém só esquema+domínio+porta, sem path. Mais confiável que Referer para decisões de CORS/CSRF porque não pode ser suprimido por política de privacidade do mesmo jeito.</td></tr>
+<tr><td><code>User-Agent</code></td><td>Requisição</td><td>Identifica cliente/navegador — usado (mal) para fingerprinting e (às vezes) para decisões de bloqueio triviais de contornar.</td></tr>
+<tr><td><code>Authorization</code></td><td>Requisição</td><td>Carrega credenciais (Basic, Bearer token) — é o mecanismo padrão para uma requisição stateless "provar quem é" a cada chamada.</td></tr>
+<tr><td><code>X-Forwarded-For</code></td><td>Requisição</td><td>Não é padronizado pela RFC 2616 (é convenção de proxies/load balancers) para carregar o IP original do cliente. Se o backend confia nele sem validar que a requisição realmente veio de um proxy confiável, é trivialmente forjável — vetor clássico de bypass de allowlist por IP.</td></tr>
+<tr><td><code>Cookie</code> / <code>Set-Cookie</code></td><td>Ambas</td><td>O mecanismo prático de contornar a ausência de estado (RFC 6265). Aprofundado na lição de gerenciamento de sessão.</td></tr>
+<tr><td><code>Strict-Transport-Security</code></td><td>Resposta</td><td>Não resolve estado — resolve o problema ortogonal de forçar HTTPS. Aprofundado mais adiante, na lição de HSTS.</td></tr>
+</table>
+<div class="pegadinha">📌 <strong>O que analisar:</strong> não use <code>Referer</code> como controle de segurança — ele pode ser omitido por política de privacidade do navegador ou por <code>Referrer-Policy</code>, e carrega a URL completa (inclusive tokens em query string). <code>Origin</code> é a escolha mais confiável para decisões de CORS/CSRF porque contém só esquema+domínio+porta e não é suprimido do mesmo jeito. E <code>X-Forwarded-For</code> não é padronizado pela RFC 2616 — é trivialmente forjável por qualquer cliente se o backend não valida que a requisição veio de um proxy confiável.</div>
+
+<h2 id="demonstracao-internet-banking-sem-estado">A demonstração oficial do slide 2026.2: um "internet banking" sem estado</h2>
+<div class="reconhecer">🔍 <strong>Para que serve:</strong> ver o servidor recusar a segunda requisição mesmo após um "login" bem-sucedido é a prova mais concreta de que HTTP não guarda estado nenhum sozinho. <strong>Como reconhecer no problema:</strong> se a questão descreve tentativas sucessivas de autenticação sem mecanismo de persistência, ela está montando o mesmo raciocínio: sem cookie/token, cada requisição começa do zero.</div>
+<p>O slide atualizado (2026.2) chegou à conclusão de que HTTP não tem estado por um caminho diferente do slide antigo: em vez de ir direto da anatomia da mensagem para "Cookies!", ele monta um roteiro de tentativa e erro com um internet banking fictício (<code>vulnbank.com.br</code>). Vale reproduzir porque é literalmente o que o professor demonstra em aula, e porque expõe na prática um antipadrão que esta lição já sinalizava só na teoria (linha do header <code>Referer</code> acima).</p>
+
+<ul class="steps">
+<li><strong>Tentativa #1 — nenhuma identificação.</strong> Resultado: <span class="circulo">401</span>.
+<pre><code>GET /saldo.php HTTP/1.1
+Host: vulnbank.com.br
+User-agent: ffz browser</code></pre>
+<pre><code>HTTP/1.1 401 Unauthorized
+Server: ffz server
+Content-length: 92
+
+Eu não sei quem é você, não posso fornecer o saldo.</code></pre>
+<p>Falha esperada: nada na requisição diz ao servidor quem está perguntando.</p>
+</li>
+<li><strong>Tentativa #2 — credenciais na query string.</strong> Resultado: <span class="circulo">200</span>.
+<pre><code>GET /saldo.php?login=hfa&amp;senha=112233 HTTP/1.1
+Host: vulnbank.com.br
+User-agent: ffz browser</code></pre>
+<pre><code>HTTP/1.1 200 OK
+Server: ffz server
+Content-length: 73
+
+Olá hfa, seu saldo é R$1337,00.</code></pre>
+<p class="sidenote">O próprio slide chama isso de "Sucesso!" entre aspas. Funciona, mas é exatamente o antipadrão que a linha do header <code>Referer</code> desta lição já sinaliza: credenciais em query string ficam gravadas em logs de servidor e no histórico do navegador, e vazam para terceiros via <code>Referer</code> a partir de qualquer link clicado nessa página.</p>
+</li>
+<li><strong>Tentativa #3 — a "sessão" não sobrevive à próxima requisição.</strong> Resultado: de volta a <span class="circulo">401</span>, mesmo já tendo "logado" na tentativa anterior.
+<pre><code>POST /transferir.php HTTP/1.1
+Host: vulnbank.com.br
+User-agent: ffz browser
+Content-length: 24
+
+destino=bff&amp;valor=100,00</code></pre>
+<pre><code>HTTP/1.1 401 Unauthorized
+Server: ffz server
+Content-length: 98
+
+Eu não sei quem é você, não posso fazer a transferência.</code></pre>
+<p>Este é o ponto pedagógico central da demonstração: mesmo tendo "logado" com sucesso na Tentativa #2, a próxima requisição (a transferência) volta a falhar, porque não carregava login/senha de novo — não existe sessão nenhuma guardada em lugar algum entre uma requisição e outra. É isso que "stateless" significa na prática, e não só na teoria.</p>
+</li>
+</ul>
+
+<h2 id="http-e-stateless">HTTP é stateless — o que isso realmente significa</h2>
+<div class="reconhecer">🔍 <strong>Para que serve:</strong> entender por que o servidor "esquece" você a cada requisição é o pré-requisito direto pra entender por que cookies/tokens existem — e por que sequestrá-los quebra tudo. <strong>Como reconhecer no problema:</strong> se a questão descreve um cenário onde "o usuário logou mas a próxima ação falhou", ela está testando se você sabe que HTTP não carrega identidade entre requisições por conta própria.</div>
+<p>Stateless significa que o protocolo não guarda nenhuma memória entre requisições: cada requisição precisa carregar, sozinha, toda informação necessária para ser processada (credenciais, identificadores, contexto). O servidor não tem, por definição do protocolo, nenhuma forma nativa de saber que duas requisições vieram do "mesmo usuário" que fez a anterior. A Tentativa #3 acima é a prova prática disso: a mesma "sessão" da Tentativa #2 simplesmente não existe mais na requisição seguinte.</p>
+
+<ul class="steps">
+<li><strong>Tentativa #4 — inventando um mecanismo de estado à mão.</strong> Antes de revelar cookies como a solução formal, o slide mostra o professor "inventando" um mecanismo caseiro de estado, só para depois mostrar que é isso, formalizado, que os cookies fazem.
+<pre><code>POST /login.php HTTP/1.1
+Host: vulnbank.com.br
+User-agent: ffz browser
+Content-length: 24
+
+login=hfa&valor=112233</code></pre>
+<pre><code>HTTP/1.1 200 OK
+Server: ffz server
+Salve-Segredo: Nome-Segredo=d78b6f30225cdc811adfe8d4e7c9fd34
+Content-length: 48
+
+Bem-vindo, HFA!</code></pre>
+<pre><code>GET /saldo.php HTTP/1.1
+Host: vulnbank.com.br
+User-agent: ffz browser
+Segredo: Nome-Segredo=d78b6f30225cdc811adfe8d4e7c9fd34</code></pre>
+<pre><code>HTTP/1.1 200 OK
+Server: ffz server
+Content-length: 73
+
+Olá hfa, seu saldo é R$1337,00.</code></pre>
+<p><code>Salve-Segredo</code> e <code>Segredo</code> não são headers padronizados — são nomes inventados só para esta demonstração. Funciona apenas porque o cliente do exemplo foi programado manualmente para guardar o valor recebido e reenviá-lo. Um navegador de verdade não faz isso sozinho para um header arbitrário qualquer.</p>
+</li>
+<li><strong>Tentativa final — a mesma ideia, via cookie padronizado.</strong>
+<div class="callout win">
+<strong>É exatamente aqui que entram os cookies:</strong> o mecanismo de <strong>cookies</strong> (RFC 6265) é a versão padronizada desse mesmo truque — <code>Set-Cookie</code> no lugar de "Salve-Segredo", <code>Cookie</code> no lugar de "Segredo" — com uma diferença crucial: todo navegador implementa nativamente o comportamento "guardar o que veio em <code>Set-Cookie</code> e reenviar em <code>Cookie</code> a cada requisição seguinte para o mesmo domínio", sem que a aplicação precise reinventar esse comportamento do zero. Trata-se de dois headers: um de resposta (<code>Set-Cookie</code>) e um de requisição (<code>Cookie</code>).
+</div>
+<pre><code>POST /login.php HTTP/1.1
+Host: vulnbank.com.br
+User-agent: ffz browser
+Content-length: 24
+
+login=hfa&valor=112233</code></pre>
+<pre><code>HTTP/1.1 200 OK
+Server: ffz server
+Set-Cookie: PHPSESSID=d78b6f30225cdc811adfe8d4e7c9fd34
+Content-length: 48
+
+Bem-vindo, HFA!</code></pre>
+<pre><code>GET /saldo.php HTTP/1.1
+Host: vulnbank.com.br
+User-agent: ffz browser
+Cookie: PHPSESSID=d78b6f30225cdc811adfe8d4e7c9fd34</code></pre>
+<pre><code>HTTP/1.1 200 OK
+Server: ffz server
+Content-length: 73
+
+Olá hfa, seu saldo é R$1337,00.</code></pre>
+<p>Mesmo valor de segredo da Tentativa #4, mesma lógica — só que agora é o navegador, não a aplicação, quem garante que o valor volta em toda requisição seguinte. A pergunta que o próprio slide faz logo depois — "o que aconteceria se alguém obtivesse acesso aos cookies de um determinado usuário?" — é sequestro de sessão, aprofundado na próxima lição de gerenciamento de sessão.</p>
+</li>
+</ul>
+
+<p>A solução prática — não parte do protocolo HTTP em si — é justamente esse mecanismo de <strong>cookies</strong> (RFC 6265) que você acabou de ver reconstruído do zero acima. Isso — e as implicações de segurança de fazer isso mal (sequestro de sessão, fixação de sessão, atributos ausentes) — é o assunto inteiro da próxima lição de sessão.</p>
+
+<div class="pegadinha">📌 <strong>O que analisar:</strong> "stateless" não significa "não dá para autenticar por requisição". Significa o oposto: já que o servidor não lembra de nada, cada requisição precisa provar quem é sozinha — daí a existência de headers como <code>Authorization</code> e do mecanismo de cookies. É uma restrição de design que gerou uma classe inteira de mecanismos (e de vulnerabilidades) para contorná-la.</div>
+
+<h3>Nuance avançada: HTTP Request Smuggling</h3>
+<p>A ambiguidade entre os headers <code>Content-Length</code> e <code>Transfer-Encoding: chunked</code> para determinar onde termina o corpo de uma requisição é a raiz técnica do <em>HTTP request smuggling</em>: se o servidor de borda (proxy/CDN) e o servidor de aplicação discordam sobre qual header manda, um atacante pode fazer o front-end interpretar uma requisição como uma coisa e o back-end interpretar como duas, "contrabandeando" uma segunda requisição para dentro da conexão de outro usuário. É pesquisa moderna de James Kettle/PortSwigger e não está no escopo de prova desta aula, mas é a prova mais clara de que a "anatomia simples" da mensagem HTTP esconde ambiguidades reais e exploráveis.</p>
+
+<div class="callout win">
+<strong>Você já fez isso na prática:</strong> a atividade de digitar <code>GET / HTTP/1.1</code> + <code>Host: www.google.com</code> direto num socket TCP via <code>telnet</code> mostrou, sem abstração nenhuma, que HTTP é só texto sobre uma conexão TCP — exatamente o que o Burp Suite reconstrói visualmente quando intercepta uma requisição.
+</div>
+
+<p>O slide oficial fecha esta aula com uma pergunta propositalmente sem resposta ainda: <em>"Mas o que aconteceu quando acessamos o domínio com HTTPS? Que erro é aquele? Como podemos resolver esse erro?"</em> — o erro de certificado que aparece ao colocar um proxy de interceptação (Burp/ZAP) no meio de uma conexão HTTPS. A resposta é o assunto inteiro da próxima lição: para entender por que o TLS reclama de um proxy no meio do caminho (e como contornar isso de propósito, com o certificado da ferramenta), é preciso primeiro entender criptografia simétrica e assimétrica — que é exatamente por onde a próxima lição começa.</p>
+
+<details class="quiz">
+<summary>Por que PUT é idempotente mas POST não é?</summary>
+<div class="answer">PUT substitui o estado de um recurso identificado pela URI: repetir a mesma substituição N vezes deixa o recurso no mesmo estado final de uma vez só. POST tipicamente cria um novo subordinado ou dispara processamento a cada chamada, então repetir a chamada N vezes tende a produzir N efeitos (ex.: N registros criados), não um efeito só.</div>
+</details>
+
+<details class="quiz">
+<summary>Qual a diferença prática entre um 401 e um 403?</summary>
+<div class="answer">401 indica que a identidade do requisitante não foi validada (falha de autenticação — faltam ou são inválidas as credenciais). 403 indica que a identidade foi validada, mas essa identidade não tem permissão para o recurso (falha de autorização).</div>
+</details>
+
+<details class="quiz">
+<summary>Por que a ausência de estado do HTTP não impede que um servidor "reconheça" um usuário entre requisições?</summary>
+<div class="answer">Porque a aplicação pode carregar identificação em cada requisição via mecanismos externos ao protocolo em si, como um cookie de sessão devolvido a cada chamada ou um token no header Authorization — o servidor nunca "lembra" nativamente, mas cada requisição se autoidentifica.</div>
+</details>
+
+<div class="ask-teacher">
+Se a distinção safe/idempotente, ou a diferença Referer/Origin, ainda parecer nebulosa, pergunte ao professor ou à IA antes de avançar — isso é pré-requisito direto para entender CSRF e CORS mais à frente.<br><br>
+Ambiguidades específicas da demonstração do slide 2026.2, valem confirmar com o professor: (1) os headers <code>Salve-Segredo</code>/<code>Segredo</code> da Tentativa #4 são inventados só para o exemplo — confirmar se a prova cobra o nome literal desses headers de exemplo ou só o conceito (mecanismo caseiro de estado via header custom, que o navegador não reenvia sozinho); (2) a porta <code>8080</code> no diagrama de proxy do slide é só uma convenção de exemplo (porta padrão do Burp) ou algo que o professor trata como fixo/obrigatório na disciplina.
+</div>
+
+<p class="source">
+<strong>Fonte primária recomendada:</strong> <a href="https://www.rfc-editor.org/rfc/rfc2616" target="_blank" rel="noopener">RFC 2616 — Hypertext Transfer Protocol/1.1</a> (citada explicitamente pelo slide oficial da disciplina como especificação do protocolo; seções usadas aqui: §1.4, §5.1, §6.1, §9.1–9.9, §14.23).<br>
+Leitura complementar (versão atual, que substitui a 2616): <a href="https://www.rfc-editor.org/rfc/rfc9110" target="_blank" rel="noopener">RFC 9110 — HTTP Semantics</a>. Cookies: <a href="https://www.rfc-editor.org/rfc/rfc6265" target="_blank" rel="noopener">RFC 6265</a>. Request smuggling: <a href="https://portswigger.net/web-security/request-smuggling" target="_blank" rel="noopener">PortSwigger Web Security Academy</a>. The Web Application Hacker's Handbook, 2ed, cap. 2–3 (leitura oficial do slide 0x01).<br>
+Slide oficial da disciplina, versão 2026.2: <code>Slides 2026.2/0x01-the-old-wide-web-full.pdf</code> — reconciliado nesta lição em 2026-09-14 contra a versão anterior usada para escrevê-la originalmente (<code>Downloads/Segurança/AV1/Aulas/0x01-the-old-wide-web-full.pdf</code>, hashes MD5 diferentes).
+</p>
+
+<div class="nav">
+<a href="0001-motivacao-panorama-seguranca-cibernetica.html">← anterior</a>
+<a href="0003-criptografia-simetrica.html">Criptografia simétrica →</a>
+</div>
+
+</div>
+</div>
+</body>
+</html>

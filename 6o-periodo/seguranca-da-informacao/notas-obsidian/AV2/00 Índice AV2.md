@@ -1,0 +1,57 @@
+# Índice — AV2
+
+Mapa da segunda prova. Formato igual ao da AV1 deste semestre: <mark style="background: #fff3a3;">10 questões, 5 objetivas de escolha única e 5 V/F; em V/F, qualquer afirmação errada zera a questão, e deixar em branco só custa aquele item</mark>. A prova é conceitual: o que cai é saber explicar o conceito e enxergar a pegadinha, não operar debugger nem decorar endereços.
+
+## Como estas notas são montadas
+
+- Ordem de confiança: <mark style="background: #b3f0b3;">slide, depois transcrição da aula, depois material externo (sempre rotulado à parte)</mark>.
+- Cada nota termina com "Onde isso já caiu": afirmações reais de AV2 anteriores (2023.2 a 2025.2), com prova, questão, letra, veredito e motivo.
+- Trechos em cinza são lacunas honestas: assunto que o slide só nomeia ou demo feita ao vivo que ainda não tenho em texto.
+- Quando uma transcrição chega, ela é estruturada em `transcripts/raw/`, a nota correspondente é enriquecida e o checklist é atualizado.
+
+## Notas
+
+| Nota | Deck | Estado |
+|---|---|---|
+| [[03 Memory Corruption, Pilha e x86]] | 0x09, slides 1–31 | slides + transcrição da parte 1 + gravações de 15/10 e 20/10 |
+| [[04 Stack Overflow, Shellcode e ret2libc]] | 0x09, slides 32–46 | slides + final da parte 1 + gravações de 20/10 e 22/10 (shellcode, NOP sled, NX/DEP, ret2libc, ROP, ASLR, canário) |
+| [[05 Integer Overflow e Wraparound]] | 0x0A | slides + gravações de 27/10 e 29/10 (até promoção/conversões; consequências finais não gravadas) |
+| [[06 Format String]] | 0x0B | slides + primeira metade da gravação de 03/11 (até o leak; `%n` escrita arbitrária não gravado) |
+| [[07 Heap Overflow]] | sem slide | só gravação de 17/11 (2ª aula do tema; 1ª aula e use-after-free ainda não disponíveis) |
+| 01 SQL Injection | 0x07 | <mark style="background: #d9d9d9;">adiado a pedido; os slides são enxutos e as demos dependem de transcrição</mark> |
+| 02 CSRF | 0x08 | <mark style="background: #d9d9d9;">adiado a pedido; já existe o contraste XSS vs CSRF em [[07 XSS]]</mark> |
+
+A numeração 01 e 02 está reservada para SQLi e CSRF, que são as primeiras aulas do bloco, mas serão escritas depois. A nota 07 foi preenchida a partir da gravação de 17/11, mesmo sem slide disponível — é o único tema que chegou primeiro em aula do que em deck.
+
+## O que as AV2 anteriores mais cobram
+
+Cruzando as provas 2023.2 a 2025.2 e seus gabaritos:
+
+- Prólogo, epílogo, `call` e stack frame: aparecem em 2024.2, 2025.1 e 2025.2.
+- Stack-based buffer overflow, shellcode e ret2libc: aparecem em todas as provas.
+- Mitigações (ASLR, canário, pilha não executável) e o limite de cada uma: aparecem em 2024.2, 2025.1 e 2025.2.
+- Integer overflow (wraparound contra undefined behavior): 2023.2 e 2025.2.
+- Format string (`%n`, leitura de memória, correção): 2023.2, 2024.1 e 2025.2.
+- Heap e use-after-free: 2025.2.
+
+A AV2 de 2025.2 é o molde mais próximo do formato desta turma. O padrão dela: definição geral com a pegadinha no absoluto ("sempre", "nunca", "elimina completamente", "é suficiente").
+
+## Apoio visual (opcional)
+
+`aulas-html/animacao-stack-overflow-prologo-epilogo.html` mostra o prólogo, o epílogo e o overflow passo a passo. É apoio para enxergar o frame; a prova não cobra endereços nem assembly além do que cada instrução faz.
+
+## Materiais brutos (fonte, não leitura direta)
+
+Ficam dentro da própria pasta `AV2/`, por tema do bloco inteiro (não por nota):
+
+- `Slides/` — os decks oficiais usados nas notas acima (0x07-sqli, 0x08-csrf, 0x09-stack-overflow em versão full e nas duas partes gravadas em aula, 0x0A-integer-overflow, 0x0B-format-string).
+- `Transcrições/` — as 7 gravações brutas (ASR, não processadas em Contexto/Conceito/Exemplos) usadas para enriquecer 03-07: `Segurança 1510`, `Segurança 2010`, `Seguranca 2210`, `Seguranca 2710`, `Seguranca 2910`, `Seguranca 0311`, `Seguranca 1711` — nome do arquivo é a data de gravação, não o tema (ver o mapa tema↔data nas notas 03-07).
+- `Avaliações Anteriores/` — provas de AV2 de turmas passadas (2023.2 a 2025.2) com gabarito quando existe; é a fonte de toda a seção "Onde isso já caiu" de cada nota.
+
+## Conteúdo relacionado
+
+- A mesma ideia de causa raiz, dado tratado como código, aparece em [[07 XSS]] e na [[06 Format String]].
+- Definições de vulnerabilidade, exploit e mitigação em camadas: [[01 Motivação e panorama]].
+
+---
+**Próxima:** [[Checklist de revisão AV2]]

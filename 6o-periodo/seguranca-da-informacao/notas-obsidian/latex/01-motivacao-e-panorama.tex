@@ -1,0 +1,381 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  GEOMETRIA, FONTES E IDIOMA
+% ============================================================
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{csquotes}
+
+% ============================================================
+%  CORES
+% ============================================================
+\usepackage{xcolor}
+\definecolor{inkblue}{HTML}{1B2A4A}
+\definecolor{accentgreen}{HTML}{2E7D32}
+\definecolor{accentred}{HTML}{C62828}
+\definecolor{accentgold}{HTML}{B8860B}
+\definecolor{softgray}{HTML}{F5F5F5}
+
+% ============================================================
+%  CAIXAS DE DESTAQUE
+% ============================================================
+\usepackage[most]{tcolorbox}
+
+\newtcolorbox{socratica}{%
+  colback=inkblue!5, colframe=inkblue, arc=2pt, boxrule=0.6pt,
+  title={\faQuestionCircle\ Pare e pense antes de continuar},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=inkblue,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{dica}{%
+  colback=accentgreen!5, colframe=accentgreen, arc=2pt, boxrule=0.6pt,
+  title={\faLightbulb\ Já vi isso no meu pentest},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgreen,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{pegadinha}{%
+  colback=accentred!5, colframe=accentred, arc=2pt, boxrule=0.6pt,
+  title={\faBug\ Pegadinha de prova},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentred,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{moral}{%
+  colback=accentgold!8, colframe=accentgold, arc=2pt, boxrule=0.6pt,
+  title={\faFlagCheckered\ Moral da história},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{citacao}{%
+  colback=softgray, colframe=inkblue!40, arc=2pt, boxrule=0.4pt,
+  fontupper=\itshape, left=8pt, right=8pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{metodologia}{%
+  colback=accentgold!6, colframe=accentgold!70!black, arc=2pt, boxrule=0.5pt,
+  title={\faInfoCircle\ Nota de metodologia},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold!70!black,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{provareal}{%
+  colback=inkblue!4, colframe=accentgold!85!black, arc=2pt, boxrule=0.7pt,
+  title={\faGraduationCap\ Isso já caiu numa prova real},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold!85!black,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+\newcommand{\legenda}[1]{\begin{center}\footnotesize\itshape\color{gray!60!black} #1\end{center}}
+
+% ============================================================
+%  DIAGRAMAS
+% ============================================================
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit, backgrounds}
+
+% ============================================================
+%  TABELAS E LISTAS
+% ============================================================
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{multicol}
+
+% ============================================================
+%  TÍTULOS, CABEÇALHO/RODAPÉ
+% ============================================================
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+\titleformat{\section}{\Large\bfseries\color{inkblue}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries\color{inkblue!80!black}}{\thesubsection.}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Segurança da Informação --- AV1}
+\fancyhead[R]{\small\itshape Motivação e Panorama}
+\fancyfoot[C]{\small \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ============================================================
+%  ÍCONES
+% ============================================================
+\usepackage{fontawesome5}
+
+% ============================================================
+%  LINKS
+% ============================================================
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=inkblue, urlcolor=accentgold!70!black, citecolor=accentgreen}
+\usepackage{bookmark}
+
+\begin{document}
+
+% ============================================================
+%  CAPA
+% ============================================================
+\begin{titlepage}
+\centering
+\vspace*{2.5cm}
+{\Huge\bfseries\color{inkblue} Motivação e Panorama}\\[0.6em]
+{\Large\color{gray!40!black} O vocabulário formal por trás do que você já sabe fazer}\\[2.5cm]
+{\large Segurança da Informação --- AV1, Aula 1}\\[0.3em]
+{\large Notas de estudo baseadas nas aulas do prof. Henrique Ferraz Arcoverde}\\[0.3em]
+{\large CESAR School --- Bacharelado em Ciência da Computação --- 2026.2}
+\vfill
+{\small Compilado em \today}
+\end{titlepage}
+
+\begin{metodologia}
+Esta é a única aula da disciplina para a qual eu não tenho uma transcrição de aula ao vivo — o conteúdo vem do slide oficial \texttt{0x00-baby-steps-full.pdf}. Para manter a nota fiel ao jeito que o professor ensina nas aulas que \emph{foram} transcritas (autenticação, sessão, enumeração), escrevi o texto seguindo o padrão didático dele: pergunta provocativa antes da definição, exemplo real antes da formalização, e uma ``moral da história'' explícita fechando cada bloco. Nenhuma anedota nova foi inventada — só a voz é emulada; os fatos vêm do slide.
+\end{metodologia}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Uma pergunta que não tem resposta certa}
+% ============================================================
+
+A disciplina parte do pressuposto de que você já sabe explorar coisa na prática -- já fez XSS e SQLi no PortSwigger Web Security Academy, já zerou níveis de microcorruption, já escreveu relatório de pentest com várias vulnerabilidades. O que falta é o vocabulário formal: CVE, CWE, CVSS, KEV, a tríade CIA. São os termos que aparecem em prova e em relatório profissional de verdade, para nomear com precisão o que você já sabe fazer.
+
+Antes de qualquer definição formal, o slide abre com uma provocação. Vale realmente parar e responder antes de ler a resposta:
+
+\begin{socratica}
+O que é mais seguro: um caixa eletrônico (ATM) parado na parede de uma agência, ou o aplicativo de internet banking no seu celular?
+\end{socratica}
+
+Se a sua cabeça já começou a montar uma resposta -- ``o ATM, porque é físico e trancado'' ou ``o app, porque tem biometria e criptografia'' -- pare de novo. A pergunta, do jeito que foi feita, \textbf{não tem resposta}. Não porque os dois sejam ``igualmente seguros'', mas porque falta a pergunta anterior, sem a qual a palavra ``seguro'' não significa nada: \emph{seguro contra o quê?}
+
+Um ATM é bem mais resistente a um ataque de força bruta remota contra a senha -- ele nem está na internet. Mas é fisicamente vulnerável a um assalto com maçarico, coisa que não existe contra um app. O app de internet banking é vulnerável a phishing e a malware no seu celular, ameaças que simplesmente não existem para uma máquina isolada numa parede. Comparar os dois sem fixar a ameaça é comparar coisas que não estão competindo pelo mesmo prêmio.
+
+\begin{moral}
+Segurança nunca é uma propriedade absoluta de um sistema. É sempre relativa a uma ameaça específica que se está tentando neutralizar. Perguntar ``isso é seguro?'' sem qualificar contra o quê é uma pergunta mal formada -- e é exatamente esse instinto que a prova costuma testar.
+\end{moral}
+
+\begin{pegadinha}
+Se uma questão de prova perguntar ``isso é seguro?'' sem qualificar a ameaça, a resposta certa é sempre alguma variação de ``depende da ameaça que você está considerando'' -- nunca um sim ou não isolado.
+\end{pegadinha}
+
+\subsection{A definição que o curso de fato usa}
+
+A definição de dicionário de ``segurança'' -- algo como \enquote{conjunto de medidas visando à proteção de riscos, perigos ou perdas a pessoas ou coisas} -- é ampla demais para ser útil. Ela não te ajuda a decidir se um sistema específico está ou não protegido contra algo específico.
+
+A definição que o curso efetivamente adota é mais estreita, e por isso mais útil:
+
+\begin{citacao}
+Software seguro é aquele que oferece \textbf{garantias racionais} de que \textbf{certos eventos indesejados específicos} não irão ocorrer.
+\end{citacao}
+
+Repare no que essa frase deliberadamente \emph{não} promete. Ela não promete ausência de risco -- promete uma garantia \emph{racional}, ou seja, fundamentada em análise, não em fé. E não promete proteção contra ``tudo que pode dar errado'' -- promete proteção contra eventos \emph{específicos}, definidos de antemão. Um sistema pode ser perfeitamente seguro contra SQL injection e, ao mesmo tempo, estar completamente exposto a um ataque físico -- e isso não é uma contradição, porque a garantia nunca foi ``seguro contra tudo''.
+
+É por isso que o escopo desta disciplina é explícito e limitado: ela trata de segurança contra \textbf{omissões técnicas} -- falhas do próprio software. Segurança física (cadeado, câmera, biometria de acesso a um prédio), segurança processual (política interna de uma empresa) e engenharia social pura ficam fora do escopo formal, mesmo que, na prática de um pentest real, esses domínios se cruzem constantemente -- a anedota do red team físico que aparece na aula de gerenciamento de sessão é prova viva disso: uma cifra criptográfica fraca num crachá de acesso virou, na prática, a porta de entrada para comprometer a rede interna de uma empresa inteira.
+
+Essas omissões técnicas se materializam como um tipo específico de bug: a vulnerabilidade de segurança.
+
+% ============================================================
+\section{A cadeia conceitual: bug, vulnerabilidade, exploit, 0-day}
+% ============================================================
+
+\begin{socratica}
+Todo bug é uma vulnerabilidade? E toda vulnerabilidade tem um exploit associado? Tente responder antes de ler a definição formal a seguir.
+\end{socratica}
+
+A resposta certa para as duas perguntas é não -- e a distinção entre esses quatro termos é exatamente o tipo de precisão de vocabulário que separa ``eu sei fazer isso na prática'' de ``eu sei nomear formalmente o que estou fazendo'', que é o objetivo desta primeira aula.
+
+A definição de vulnerabilidade que o curso usa vem de Dowd, McDonald e Schuh, no livro \emph{The Art of Software Security Assessment}:
+
+\begin{citacao}
+No contexto de segurança de software, vulnerabilidades são tipos específicos de falhas ou descuidos em uma parte do software que permitem a um atacante realizar algo malicioso -- expor ou alterar informações sensíveis, quebrar ou destruir um sistema, ou tomar controle de um sistema ou programa de computador.
+\end{citacao}
+
+Isso monta uma cadeia de quatro elos, cada um respondendo uma pergunta diferente:
+
+\begin{center}
+\begin{tikzpicture}[
+  every node/.style={font=\small, align=center},
+  box/.style={draw, rounded corners, minimum height=1.1cm, minimum width=2.7cm, fill=inkblue!6, draw=inkblue}
+]
+\node[box] (bug) {Bug};
+\node[box, right=1.7cm of bug, fill=accentred!8, draw=accentred] (vuln) {Vulnerabilidade};
+\node[box, right=1.7cm of vuln, fill=accentgold!12, draw=accentgold] (exploit) {Exploit};
+
+\node[draw, dashed, rounded corners, fill=accentred!12, draw=accentred,
+      above=1.2cm of vuln, font=\scriptsize, align=center, minimum width=3.2cm]
+      (zeroday) {0-day: o fabricante\\ainda não sabe disso};
+
+\draw[-{Latex}, thick] (bug) -- (vuln);
+\draw[-{Latex}, thick] (vuln) -- (exploit);
+\draw[-{Latex}, dashed, accentred] (zeroday) -- (vuln);
+
+\node[below=0.15cm of bug, font=\tiny, align=center, text width=2.6cm] {qualquer defeito,\\com ou sem\\implicação de segurança};
+\node[below=0.15cm of vuln, font=\tiny, align=center, text width=2.7cm] {quebra confidencialidade,\\integridade ou\\disponibilidade};
+\node[below=0.15cm of exploit, font=\tiny, align=center, text width=2.7cm] {passos ou código\\que tiram proveito\\da vulnerabilidade};
+\end{tikzpicture}
+\end{center}
+\legenda{0-day não é um quinto elo depois do exploit -- é um estado temporal da vulnerabilidade (o fabricante não sabe dela ainda), que pode existir com ou sem exploit já circulando.}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Bug} -- qualquer defeito de software, com ou sem implicação de segurança. Um botão que não centraliza no CSS é um bug. Não é uma vulnerabilidade.
+  \item \textbf{Vulnerabilidade} -- um bug \emph{específico} que quebra uma das garantias da tríade CIA (confidencialidade, integridade ou disponibilidade -- a próxima seção detalha isso).
+  \item \textbf{Exploit} -- os passos, manuais ou automatizados, que tiram proveito concreto de uma vulnerabilidade: acesso não autorizado, execução de código, negação de serviço.
+  \item \textbf{Zero-day (0-day)} -- uma vulnerabilidade que o fabricante do software ainda não conhece no momento em que é descoberta, frequentemente já sendo explorada nesse exato intervalo de desconhecimento.
+\end{itemize}
+
+Um exemplo direto do seu próprio repertório de pentest ajuda a fixar a cadeia: um SQL injection que você encontra em um formulário de login é a \textbf{vulnerabilidade}. O payload \texttt{' UNION SELECT ...} que você escreve para de fato extrair dados do banco é o \textbf{exploit}. São duas coisas diferentes, e a prova gosta de testar exatamente essa independência.
+
+\begin{pegadinha}
+``Vulnerabilidade'' e ``exploit'' não são sinônimos, mesmo aparecendo quase sempre juntos no discurso informal. Uma vulnerabilidade pode existir por anos sem nenhum exploit público conhecido -- e o inverso também acontece: um exploit pode circular publicamente antes mesmo de o fabricante reconhecer oficialmente a falha que ele explora.
+\end{pegadinha}
+
+% ============================================================
+\section{A anatomia de uma vulnerabilidade catalogada}
+% ============================================================
+
+O catálogo CVE (\emph{Common Vulnerabilities and Exposures}) já passa de \textbf{353 mil entradas} (contagem do slide 2026.2 -- o número sobe todo dia). Ninguém memoriza uma CVE individual; o que vale aprender é a \emph{estrutura fixa de campos} que toda entrada desse catálogo segue, porque essa estrutura é o roteiro que qualquer relatório profissional de vulnerabilidade também segue.
+
+\begin{socratica}
+Antes de ver os campos: você acha que uma CVE identifica uma vulnerabilidade em geral (``SQL injection existe'') ou uma instância muito específica (``esta versão deste software tem esta falha exata neste parâmetro'')? Segure a resposta até o fim desta seção.
+\end{socratica}
+
+O exemplo real usado no slide é a \texttt{CVE-2023-24684}: uma SQL injection no parâmetro \texttt{EID} do ChurchCRM, em \texttt{GetText.php?EID=VALOR}. Vamos passar pelos campos como se estivéssemos lendo a ficha dela, um a um:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{CVE (identificador)} -- a chave única de rastreio entre bases de dados, scanners e relatórios: \texttt{CVE-2023-24684}.
+  \item \textbf{Nome} -- vulnerabilidades muito impactantes ou ubíquas às vezes ganham nome de marketing (Heartbleed, Log4Shell); a maioria, como esta, não tem.
+  \item \textbf{Descrição} -- resumo textual: \emph{``ChurchCRM v4.5.3 and below was discovered to contain a SQL injection vulnerability via the EID parameter at GetText.php.''}
+  \item \textbf{CVSS (severidade)} -- nota padronizada de gravidade: 7.2, alta (detalhado na próxima subseção).
+  \item \textbf{Datas} -- publicada em 09/02/2023, atualizada em 02/08/2024.
+  \item \textbf{Software vulnerável} -- ChurchCRM 4.5.3 e versões anteriores.
+  \item \textbf{CWE (classe)} -- a taxonomia da causa raiz: CWE-89, SQL Injection.
+  \item \textbf{Ponto vulnerável} -- onde a falha mora: \texttt{GetText.php?EID=VALOR}.
+  \item \textbf{Como corrigir} -- atualizar para uma versão não vulnerável.
+  \item \textbf{Possui exploit público?} -- sim, há uma \href{https://github.com/ChurchCRM/CRM/issues/6440}{issue no GitHub} (\#6440) documentando.
+  \item \textbf{KEV} -- não, neste caso não está no catálogo de exploração ativa confirmada da CISA.
+\end{itemize}
+
+Agora a resposta da pergunta socrática de abertura: uma CVE identifica a instância. \textbf{CVE} responde ``qual é \emph{esta} falha, nesta versão, deste software'' -- é o caso concreto. \textbf{CWE} responde uma pergunta diferente: ``qual é o \emph{padrão de causa raiz}'' que essa falha compartilha com milhares de outras CVEs -- é a categoria. Um bom relatório de pentest cita os dois, porque servem a propósitos diferentes: o CWE é o que permite ao time de desenvolvimento corrigir a \emph{classe} inteira do problema, não só a instância pontual que foi relatada.
+
+\subsection{O vetor CVSS: lendo, não calculando}
+
+O CVSS v3.1 não é um número que cai do céu. É a soma de oito métricas discretas, cada uma codificada como uma letra dentro de um vetor de texto. Cada métrica tem seu próprio range de opções possíveis: Attack Vector pode ser rede, adjacente, local ou físico; Attack Complexity, baixa ou alta; Privileges Required, nenhum, baixo ou alto; User Interaction, nenhuma ou necessária; Scope, inalterado ou alterado; e o impacto em confidencialidade, integridade e disponibilidade varia entre nenhum, baixo e alto. Você não precisa saber fazer a conta que a calculadora oficial do FIRST.org faz internamente -- precisa saber \emph{ler} o vetor e entender o que cada posição significa, inclusive se a prova trouxer outra CVE de exemplo com métricas diferentes das que aparecem aqui.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\scriptsize, align=center}]
+\node[draw, rounded corners, fill=accentred!14, draw=accentred, minimum width=1.55cm, minimum height=1.3cm] at (0*1.75,0)  {\textbf{AV}\\N\\\tiny(rede)};
+\node[draw, rounded corners, fill=accentred!14, draw=accentred, minimum width=1.55cm, minimum height=1.3cm] at (1*1.75,0)  {\textbf{AC}\\L\\\tiny(baixa)};
+\node[draw, rounded corners, fill=accentred!14, draw=accentred, minimum width=1.55cm, minimum height=1.3cm] at (2*1.75,0)  {\textbf{PR}\\N\\\tiny(nenhum)};
+\node[draw, rounded corners, fill=accentred!14, draw=accentred, minimum width=1.55cm, minimum height=1.3cm] at (3*1.75,0)  {\textbf{UI}\\N\\\tiny(nenhuma)};
+\node[draw, rounded corners, fill=gray!12,       draw=gray!60,  minimum width=1.55cm, minimum height=1.3cm] at (4*1.75,0)  {\textbf{S}\\U\\\tiny(inalterado)};
+\node[draw, rounded corners, fill=accentred!22, draw=accentred, minimum width=1.55cm, minimum height=1.3cm] at (5*1.75,0)  {\textbf{C}\\H\\\tiny(alto)};
+\node[draw, rounded corners, fill=accentred!22, draw=accentred, minimum width=1.55cm, minimum height=1.3cm] at (6*1.75,0)  {\textbf{I}\\H\\\tiny(alto)};
+\node[draw, rounded corners, fill=accentgreen!16, draw=accentgreen, minimum width=1.55cm, minimum height=1.3cm] at (7*1.75,0)  {\textbf{A}\\N\\\tiny(nenhum)};
+\end{tikzpicture}
+\end{center}
+\legenda{Vetor completo da CVE-2023-24684: \texttt{AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N} --- explorável pela rede, baixa complexidade, sem privilégio nem interação necessários, escopo inalterado, impacto alto em confidencialidade e integridade, nenhum em disponibilidade. Essa combinação resulta em nota 7.2 (alta).}
+
+Repare que a nota alta vem inteiramente de confidencialidade e integridade -- disponibilidade fica em ``nenhum''. Isso, por si só, já é a assinatura típica de uma SQL injection não autenticada: ela lê e altera dados, mas não costuma, por si mesma, tirar o sistema do ar.
+
+\begin{pegadinha}
+CVSS mede gravidade técnica isolada, não risco real do ambiente. Um CVSS 9.8 num serviço interno sem exposição à internet e sem dados sensíveis pode ser \emph{menos} urgente de corrigir do que um CVSS 6.5 que já está sendo ativamente explorado (presente no \href{https://www.cisa.gov/known-exploited-vulnerabilities-catalog}{catálogo KEV da CISA}) num sistema de borda. Priorização de patch em um cenário real usa CVSS + KEV + contexto de exposição -- nunca CVSS isolado. CVSS é risco potencial; KEV é risco já materializado, e por isso um item no KEV pode pesar mais que um CVE com CVSS 9.8 fora do KEV.
+\end{pegadinha}
+
+% ============================================================
+\section{A tríade CIA}
+% ============================================================
+
+Toda vulnerabilidade se encaixa em uma, ou mais, das três garantias da tríade CIA. É o critério que a prova usa, disfarçado de várias formas, para perguntar essencialmente a mesma coisa: \emph{que garantia essa falha quebra?}
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small, align=center}]
+\node[draw, circle, fill=accentgreen!12, draw=accentgreen, minimum size=2.1cm] (c) at (0,0) {Confidenci-\\alidade};
+\node[draw, circle, fill=inkblue!12,     draw=inkblue,     minimum size=2.1cm] (i) at (3.4,0) {Integridade};
+\node[draw, circle, fill=accentgold!18,  draw=accentgold,  minimum size=2.1cm] (a) at (1.7,-2.6) {Disponibi-\\lidade};
+\draw[thick, gray!50] (c) -- (i);
+\draw[thick, gray!50] (i) -- (a);
+\draw[thick, gray!50] (a) -- (c);
+\node[font=\footnotesize\itshape, gray!50!black] at (1.7,-0.9) {CIA};
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Confidencialidade} -- dados só acessíveis por quem tem autorização. No seu próprio pentest: um IDOR expondo a fatura de outro usuário, ou um XSS roubando cookie de sessão.
+  \item \textbf{Integridade} -- dados não são alterados sem detecção por quem não tem autorização. Exemplo: um CSRF forçando uma transferência ou troca de e-mail sem consentimento da vítima.
+  \item \textbf{Disponibilidade} -- o sistema continua acessível a um usuário legítimo. Exemplo: ausência de rate limiting permitindo esgotar recursos (força bruta também é, secundariamente, um ataque de disponibilidade contra a conta-alvo específica).
+\end{itemize}
+
+\begin{moral}
+Regra rápida para qualquer questão de prova: ``vazou dado'' aponta para confidencialidade; ``alterou dado sem autorização'' aponta para integridade; ``sistema caiu ou parou de responder'' aponta para disponibilidade. Muitas falhas quebram mais de uma garantia ao mesmo tempo -- identificar todas as que se aplicam é mais seguro do que escolher só uma.
+\end{moral}
+
+\begin{provareal}
+Bloco V/F completo do simulado 2025.2 (topic ``Conceitos básicos de segurança''):
+\begin{itemize}[leftmargin=1.2em]
+  \item \emph{``A prática de `segurança por obscuridade' consiste em manter informações técnicas ocultas, sendo considerada suficiente por si só para proteger um sistema.''} -- \textbf{Falso}.
+  \item \emph{``O uso exclusivo de criptografia garante a segurança completa de um sistema, dispensando outras camadas de proteção.''} -- \textbf{Falso}.
+  \item \emph{``A tríade CIA representa os princípios de Confidencialidade, Integridade e Disponibilidade, que são fundamentais para a segurança da informação.''} -- \textbf{Verdadeiro}.
+  \item \emph{``Uma CVE descreve uma vulnerabilidade específica, enquanto a CWE classifica o tipo ou categoria dessa vulnerabilidade.''} -- \textbf{Verdadeiro}.
+  \item \emph{``O princípio de segurança em camadas sugere combinar múltiplos mecanismos de defesa para dificultar a exploração de falhas.''} -- \textbf{Verdadeiro}.
+\end{itemize}
+\end{provareal}
+
+% ============================================================
+\section{Os seis princípios que voltam em toda aula daqui pra frente}
+% ============================================================
+
+Depois da tríade vêm os princípios arquiteturais -- os ``porquês'' por trás de quase toda falha que você vai estudar no resto da disciplina. Sempre que uma questão pedir para \emph{explicar por que} uma falha existe, e não só descrevê-la, a resposta esperada quase sempre cita um destes seis princípios sendo violado.
+
+\begin{socratica}
+Antes de ler a lista: pense em uma vulnerabilidade que você já encontrou no seu próprio pentest. Qual desses seis princípios -- ainda sem saber quais são -- você diria que foi violado para ela existir?
+\end{socratica}
+
+\begin{tcbitemize}[raster columns=2, raster equal height, raster row skip=8pt, raster column skip=8pt,
+  colback=inkblue!4, colframe=inkblue, arc=2pt, boxrule=0.5pt, size=fbox, fonttitle=\bfseries\small]
+
+\tcbitem[title={\faCompressAlt\ Diminua a superfície de ataque}]
+Cada endpoint, parâmetro ou funcionalidade exposta é uma hipótese de vulnerabilidade a menos testar. Upload arbitrário de arquivo é superfície; removê-lo quando não é necessário elimina a classe de vulnerabilidade inteira, não apenas uma instância dela.
+
+\tcbitem[title={\faUserLock\ Privilégio mínimo}]
+A causa raiz por trás de toda escalada de privilégio: um usuário ou processo deve ter exatamente a permissão necessária para sua função, nunca mais do que isso.
+
+\tcbitem[title={\faLayerGroup\ Defesa em camadas}]
+Validação de entrada, WAF, privilégio mínimo e logging não são redundantes entre si -- são independentes. Se uma camada falha, as outras seguram o impacto, em vez de todas caírem juntas.
+
+\tcbitem[title={\faEyeSlash\ Não confie só em obscuridade}]
+Esconder \emph{como} o sistema funciona não é, por si só, um controle de segurança -- é o Princípio de Kerckhoffs, que reaparece com força total na aula de criptografia. Obscuridade pode ser uma camada extra, nunca a única linha de defesa.
+
+\tcbitem[title={\faToggleOn\ Habilite segurança por padrão}]
+A configuração \emph{default} deve já ser a segura. Exemplo que volta na aula de CSRF/CORS: o navegador hoje trata cookie como \texttt{SameSite=Lax} por padrão quando o atributo não é especificado -- o desenvolvedor não precisa lembrar de configurar isso para já ganhar proteção parcial.
+
+\tcbitem[title={\faBalanceScale\ Avalie a confiança / negue por padrão}]
+Assuma que toda entrada é hostil, que um sistema upstream pode estar mentindo (um header como \texttt{X-Forwarded-For} pode ser forjado por qualquer cliente) e que a ausência explícita de uma regra de permissão deve significar negação, não permissão.
+
+\end{tcbitemize}
+
+\begin{dica}
+Path traversal e upload arbitrário são falha de ``superfície de ataque mal controlada''. IDOR e escalada de privilégio são falha de ``privilégio mínimo''. Reset de senha inseguro geralmente quebra porque uma única camada -- o token -- falhou sem nenhuma verificação adicional: exatamente a ausência de defesa em profundidade. Cada achado real do seu pentest provavelmente mapeia para um destes seis, às vezes mais de um ao mesmo tempo.
+\end{dica}
+
+\begin{provareal}
+Bloco V/F completo do simulado 2026.1 (topic ``Princípios fundamentais de segurança''):
+\begin{itemize}[leftmargin=1.2em]
+  \item \emph{``Segurança em camadas busca impedir que a falha de um único mecanismo comprometa completamente a proteção de um ativo.''} -- \textbf{Verdadeiro}.
+  \item \emph{``O princípio de negar por padrão estabelece que todo acesso deve ser permitido inicialmente e posteriormente restringido conforme incidentes ocorram.''} -- \textbf{Falso} (é o oposto: nega por padrão, permite só o explicitamente autorizado).
+  \item \emph{``Um sistema que implementa autenticação multifator automaticamente elimina a necessidade de outros controles de segurança em profundidade.''} -- \textbf{Falso}.
+  \item \emph{``Relações de confiança entre sistemas ou usuários devem ser avaliadas, pois podem ampliar o impacto de um comprometimento além do ativo originalmente atacado.''} -- \textbf{Verdadeiro}.
+  \item \emph{``Reduzir a superfície de ataque consiste em minimizar funcionalidades, serviços, interfaces e componentes expostos que possam ser explorados por um atacante.''} -- \textbf{Verdadeiro}.
+\end{itemize}
+\end{provareal}
+
+% ============================================================
+\section{A ponte para a próxima aula}
+% ============================================================
+
+O capítulo 1 de Dowd, McDonald \& Schuh é a fonte primária desta aula, mas o slide também cita como leitura complementar \emph{Reflections on Trusting Trust}, de Ken Thompson, \emph{The Conscience of a Hacker} (The Mentor, Phrack \#7) e \emph{Security Engineering}, de Ross Anderson (caps. 1--2) -- vale ler se sobrar tempo, principalmente o texto de Ken Thompson.
+
+Com o vocabulário formal fixado -- bug, vulnerabilidade, exploit, 0-day, CVE, CWE, CVSS, a tríade CIA e os seis princípios arquiteturais -- a próxima aula troca de plano: em vez de falar \emph{sobre} vulnerabilidades em abstrato, ela reconstrói o protocolo que sustenta praticamente tudo que vem depois, HTTP, através de uma demonstração ao vivo de um ``internet banking'' que, à primeira vista, parece impossível de fazer funcionar sem guardar nenhum estado entre requisições. É aí que a stateless-ness do HTTP para de ser uma frase de efeito e se torna um problema concreto, resolvido com cookies -- o ponto de partida de \emph{[[02 Protocolo HTTP]]}.
+
+\end{document}

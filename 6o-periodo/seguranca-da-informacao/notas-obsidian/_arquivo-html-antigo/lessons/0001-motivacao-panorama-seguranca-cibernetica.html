@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motivação e panorama de segurança cibernética</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+<style>
+/* Segurança da Informação — shared lesson stylesheet, Tufte-inspired */
+:root {
+  --ink: #1a1a1a;
+  --paper: #fdfbf7;
+  --rule: #d8d2c4;
+  --accent: #8a1f11;
+  --code-bg: #f4f1e8;
+  --muted: #6b6559;
+  --ok: #2f6f4e;
+  --bad: #b8341f;
+  --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.55;
+  padding: 3rem 0 6rem;
+}
+h1, h2, h3 { font-family: var(--sans); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2.1rem; border-bottom: 3px solid var(--ink); padding-bottom: .4rem; margin-bottom: .3rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+h2 { font-size: 1.4rem; margin-top: 2.4rem; border-bottom: 1px solid var(--rule); padding-bottom: .2rem; }
+h3 { font-size: 1.1rem; margin-top: 1.6rem; color: var(--accent); }
+p, li { max-width: 68ch; }
+p, ul, ol, blockquote, pre { margin: 0 0 1.15em; }
+ul, ol { padding-left: 1.4em; }
+ul { list-style: disc; }
+ol { list-style: decimal; }
+li { margin-bottom: .3em; }
+li > ul, li > ol { margin-top: .3em; margin-bottom: 0; }
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem; overflow-x: auto; border-left: 3px solid var(--accent); border-radius: 3px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid var(--rule); margin-left: 0; padding-left: 1rem; color: var(--muted); font-style: italic; }
+.sidenote, .marginnote {
+  font-size: .9rem; line-height: 1.5; color: var(--muted); font-family: var(--sans);
+  border-left: 3px solid var(--accent); background: var(--code-bg);
+  padding: .7rem 1rem; border-radius: 4px; margin: 1rem 0;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
+th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-family: var(--sans); }
+.callout {
+  border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  background: var(--code-bg); padding: .9rem 1.1rem; border-radius: 4px; margin: 1.4rem 0;
+}
+.callout.warn { border-left-color: #b8860b; }
+.callout.win { border-left-color: #2f6f4e; }
+.source { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.nav {
+  font-family: var(--sans); font-size: .85rem; display: flex; justify-content: space-between;
+  border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; color: var(--muted);
+}
+.nav a { text-decoration: none; }
+.ask-teacher {
+  font-family: var(--sans); font-size: .85rem; color: var(--muted);
+  border: 1px dashed var(--rule); padding: .7rem 1rem; border-radius: 4px; margin-top: 2rem;
+}
+.quiz { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.quiz summary { font-family: var(--sans); cursor: pointer; font-weight: 600; }
+.quiz .answer { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+
+
+/* --- exam-prep components (adotado do workspace de Machine Learning) --- */
+.toc { background: #f6f4ee; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+.toc h3 { margin-top: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-family: var(--sans); }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin-bottom: .2rem; }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li { counter-increment: step; margin-bottom: .6rem; padding-left: 2.2rem; position: relative; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: .8rem; font-weight: 700; font-family: var(--sans);
+  display: flex; align-items: center; justify-content: center;
+}
+.pegadinha { border-left: 3px solid var(--bad); padding-left: .8rem; margin: .8rem 0; font-size: .92rem; }
+.reconhecer { background: #eef6ee; border-left: 3px solid var(--ok); padding: .6rem .9rem; margin: .8rem 0; font-size: .92rem; border-radius: 4px; }
+.circulo { display: inline-block; border: 2px solid var(--accent); border-radius: 50%; padding: .05em .55em; font-weight: 700; line-height: 1.6; }
+.calc-problem { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.calc-problem .prompt { font-family: var(--sans); font-weight: 700; font-size: .88rem; color: var(--muted); margin-bottom: .6rem; }
+.calc-problem .origem { font-size: .85rem; color: var(--muted); font-style: italic; margin-bottom: .6rem; }
+.calc-problem .model-answer { font-size: .95rem; }
+</style>
+</head>
+<body>
+<nav id="teach-sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-72 overflow-y-auto bg-neutral-900 px-3 py-4 lg:block">
+<div class="mb-4 px-2">
+<div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Segurança da Informação</div>
+<a href="../MISSION.md" class="text-[11px] text-neutral-500 hover:text-neutral-300">Mission / Resources &rarr;</a>
+</div>
+<div class="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-amber-500">AV1 — Aplicações Web</div>
+<a href="0001-motivacao-panorama-seguranca-cibernetica.html" data-current='1' class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">01. Motivação e panorama</a>
+
+<a href="0002-protocolo-http.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">02. Protocolo HTTP</a>
+
+<a href="0003-criptografia-simetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">03. Criptografia simétrica</a>
+
+<a href="0004-criptografia-assimetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">04. Criptografia assimétrica</a>
+
+<a href="0005-simetrica-vs-assimetrica-hibrido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">05. Simétrica vs. assimétrica</a>
+
+<a href="0006-tls-handshake-certificados.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">06. TLS: handshake e certificados</a>
+
+<a href="0007-hsts-e-hardening-https.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">07. HSTS e hardening HTTPS</a>
+
+<a href="0008-falhas-gerenciamento-sessao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">08. Falhas de gerenciamento de sessão</a>
+
+<a href="0009-falhas-mecanismo-autenticacao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">09. Falhas de autenticação</a>
+
+<a href="0010-falhas-controle-acesso.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">10. Falhas de controle de acesso</a>
+
+<a href="0011-xss-parte-1-refletido-persistido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">11. XSS — Parte 1</a>
+
+<a href="0012-xss-parte-2-dom-based.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">12. XSS — Parte 2 (DOM)</a>
+
+<a href="0013-csrf-e-cors.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">13. CSRF e CORS</a>
+
+<a href="0014-sql-injection-parte-1-union-error.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">14. SQLi — Parte 1</a>
+
+<a href="0015-sql-injection-parte-2-blind.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">15. SQLi — Parte 2 (Blind)</a>
+
+<a href="0016-injecao-xml-xxe.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">16. Injeção de XML (XXE)</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">AV2 — em breve</div>
+<p class="px-2 text-[12px] text-neutral-600 italic">Corrupção de memória fica para depois.</p>
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-sky-500">Simulados (V/F)</div>
+<a href="../simulados/simulado-2026-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2026.1 (gabarito real)</a>
+
+<a href="../simulados/simulado-2025-2.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.2 (gabarito oficial)</a>
+
+<a href="../simulados/simulado-2025-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.1</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Referência rápida</div>
+<a href="../reference/http-taxonomia-vulnerabilidades-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">HTTP: taxonomia de vulnerabilidades</a>
+
+<a href="../reference/tls-https-hsts-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">TLS / HTTPS / HSTS</a>
+
+<a href="../reference/sessao-autenticacao-controle-acesso-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">Sessão / Auth / Controle de acesso</a>
+
+<a href="../reference/xss-cheat-sheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XSS</a>
+
+<a href="../reference/csrf-cors-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">CSRF / CORS</a>
+
+<a href="../reference/sql-injection-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">SQL Injection</a>
+
+<a href="../reference/xxe-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XXE</a>
+
+</nav>
+<button id="teach-sidebar-toggle" class="fixed left-3 top-3 z-50 rounded bg-neutral-900 px-3 py-2 text-xs text-white lg:hidden">&#9776; Lições</button>
+<script>
+(function(){
+  var sb = document.getElementById('teach-sidebar');
+  var btn = document.getElementById('teach-sidebar-toggle');
+  btn.addEventListener('click', function(){ sb.classList.toggle('hidden'); });
+  var here = location.pathname.split('/').pop();
+  document.querySelectorAll('#teach-sidebar a.sidebar-link').forEach(function(a){
+    var target = a.getAttribute('href').split('/').pop();
+    if (target === here) { a.classList.add('bg-neutral-700','text-white','font-semibold'); }
+  });
+})();
+</script>
+<div class="lg:pl-72"><div class="mx-auto max-w-[1100px] px-4 sm:px-8 lg:px-12">
+
+
+<p class="kicker">Aulas 1–2 · Segurança da Informação · CESAR School · Prof. Henrique F. Arcoverde</p>
+<h1>Motivação e panorama de segurança cibernética</h1>
+
+<p>Você já explorou XSS e SQLi no PortSwigger Web Security Academy, zerou seis níveis de microcorruption e escreveu um relatório de pentest com 17 vulnerabilidades. Esta lição não vai reintroduzir "o que é um hacker" — ela existe para dar nome formal e taxonomia precisa ao que você já sabe fazer na prática, porque o vocabulário exato (CVE, CWE, CVSS, KEV, tríade CIA) é o que aparece nas provas e nos relatórios profissionais de verdade.</p>
+
+<div class="toc">
+<h3>Índice</h3>
+<ol>
+<li><a href="#o-que-significa-seguro">O que significa "seguro"?</a></li>
+<li><a href="#o-que-conta-como-vulnerabilidade">O que conta como "vulnerabilidade"?</a></li>
+<li><a href="#anatomia-de-uma-vulnerabilidade-catalogada">Anatomia de uma vulnerabilidade catalogada</a></li>
+<li><a href="#triade-cia">Tríade CIA</a></li>
+<li><a href="#principios-de-seguranca">Princípios de segurança que voltam em toda aula daqui pra frente</a></li>
+</ol>
+</div>
+
+<h2 id="o-que-significa-seguro">O que significa "seguro"?</h2>
+<div class="reconhecer">🔍 <strong>Para que serve:</strong> fixar que "seguro" não é absoluto — toda alegação de segurança é relativa a uma ameaça específica. <strong>Como reconhecer no problema:</strong> se uma questão pede pra você avaliar "isso é seguro?" sem qualificar contra o quê, a resposta certa é sempre "depende da ameaça" — e o curso trata só de omissões técnicas, não segurança física/processual.</div>
+<p>Antes de entrar em CVE, CWE e CVSS, vale fixar a definição com que o slide 0x00 (2026.2) abre a disciplina. "Segurança", de forma genérica (Wikipédia), é "o conjunto de medidas visando à proteção de riscos, perigos ou perdas a pessoas ou coisas" — ampla demais para ser operacional sozinha.</p>
+<p class="sidenote">O slide provoca com a pergunta: o que é mais seguro, um caixa eletrônico (ATM) ou um aplicativo de internet banking? Não há resposta certa sem antes perguntar "seguro contra o quê?" — segurança nunca é absoluta, é sempre relativa a uma ameaça específica que você está tentando neutralizar.</p>
+<p>Daí a definição que o curso efetivamente usa: um <strong>software seguro</strong> é aquele que "oferece garantias racionais de que certos eventos indesejados específicos não irão ocorrer." Repare que a definição não promete ausência total de risco — promete garantias racionais contra eventos <em>específicos</em>, previamente definidos.</p>
+<p>O escopo desta disciplina é explícito: tratamos de <strong>segurança contra omissões técnicas</strong> — falhas no próprio software — e não segurança física (cadeados, câmeras), processual (políticas internas) ou engenharia social isolada, ainda que esses domínios se cruzem na prática de um pentest real. Essas omissões técnicas se materializam tipicamente como um tipo específico de bug: a vulnerabilidade de segurança.</p>
+
+<details class="quiz">
+<summary>Por que o curso se descreve como "segurança contra omissões técnicas"?</summary>
+<div class="answer">Porque "segurança" sozinha é ampla demais — pode envolver segurança física, processual, humana etc. O curso delimita seu escopo às falhas técnicas do próprio software (vulnerabilidades), não a controles físicos ou políticas organizacionais, embora esses domínios se cruzem na prática de um pentest completo.</div>
+</details>
+
+<h2 id="o-que-conta-como-vulnerabilidade">O que conta como "vulnerabilidade"?</h2>
+<div class="reconhecer">🔍 <strong>Para que serve:</strong> a cadeia bug → vulnerabilidade → exploit → 0-day é o vocabulário mínimo pra classificar corretamente qualquer achado de pentest. <strong>Como reconhecer no problema:</strong> se a questão te dá um cenário e pede pra identificar "qual termo se aplica", ela está testando se você distingue o defeito (bug), a quebra de garantia CIA (vulnerabilidade), o código que a explora (exploit) e o desconhecimento do fabricante (0-day).</div>
+<p>A definição usada no curso, extraída de Dowd, McDonald e Schuh (<em>The Art of Software Security Assessment</em>):</p>
+<blockquote>
+"No contexto de segurança de software, vulnerabilidades são tipos específicos de falhas ou descuidos em uma parte do software que permitem a um atacante realizar algo malicioso — expor ou alterar informações sensíveis, quebrar ou destruir um sistema, ou tomar controle de um sistema ou programa de computador."
+</blockquote>
+<p>Repare na cadeia conceitual, porque ela é cobrada com precisão em prova:</p>
+<ul class="steps">
+<li><strong>Bug</strong> — qualquer defeito de software, com ou sem implicação de segurança.</li>
+<li><strong>Vulnerabilidade</strong> — um bug específico que quebra uma garantia de segurança (confidencialidade, integridade ou disponibilidade — veja a tríade CIA abaixo).</li>
+<li><strong>Exploit</strong> — o conjunto de passos ou código, manual ou automatizado, que <em>tira proveito</em> de uma vulnerabilidade para obter uma vantagem concreta (acesso não autorizado, execução de código, negação de serviço).</li>
+<li><strong>Zero-day (0day)</strong> — uma vulnerabilidade desconhecida do fabricante no momento em que é descoberta (e, frequentemente, explorada).</li>
+</ul>
+<div class="pegadinha">📌 <strong>O que analisar:</strong> "vulnerabilidade" e "exploit" não são sinônimos, mesmo aparecendo sempre juntos. Uma vulnerabilidade pode existir por anos sem exploit público (0day "silencioso"); e o inverso — um exploit público sem que o fabricante tenha reconhecido a falha — também acontece. Questões de prova costumam testar exatamente essa independência entre os dois.</div>
+<p class="sidenote">Um SQLi que você encontrou em um lab é uma vulnerabilidade. O payload <code>' UNION SELECT ...</code> que você escreveu para extrair dados é o exploit. A distinção importa porque uma vulnerabilidade pode existir por anos sem exploit público — e o inverso, um exploit público sem que o fornecedor tenha reconhecido a falha, também acontece.</p>
+
+<h2 id="anatomia-de-uma-vulnerabilidade-catalogada">Anatomia de uma vulnerabilidade catalogada</h2>
+<div class="reconhecer">🔍 <strong>Para que serve:</strong> qualquer CVE do catálogo (são +353 mil) segue a mesma estrutura fixa de campos — aprender a estrutura vale mais que decorar exemplos. <strong>Como reconhecer no problema:</strong> se a questão te dá um trecho de um relatório NVD/CVE e pede pra identificar campos (severidade, classe, ponto vulnerável...), ela está testando se você navega essa estrutura, não se você memorizou a CVE-2023-24684 especificamente.</div>
+<p>O catálogo CVE (Common Vulnerabilities and Exposures) sozinho já passa de <strong>353 mil</strong> entradas (contagem do slide 2026.2 — o número sobe todo dia). Nenhum profissional memoriza CVEs individuais; o que se aprende aqui é a estrutura fixa de campos que permite navegar qualquer entrada desse catálogo com precisão.</p>
+
+<div class="calc-problem">
+<div class="prompt">📋 Exemplo real: CVE-2023-24684 — SQL injection no parâmetro EID do ChurchCRM, o mesmo usado pelo slide 0x00 (2026.2) para percorrer os 12 campos da anatomia de uma vulnerabilidade.</div>
+<table>
+<tr><th>Campo</th><th>Papel</th><th>Valor no exemplo</th></tr>
+<tr><td><strong>CVE</strong> (identificador)</td><td>Chave única para rastrear a falha entre bases de dados, scanners e relatórios.</td><td>CVE-2023-24684</td></tr>
+<tr><td>Nome</td><td>Vulnerabilidades muito impactantes ou ubíquas às vezes ganham um nome de marketing (ex.: Heartbleed, Log4Shell); a maioria não tem.</td><td>NA (sem nome atribuído)</td></tr>
+<tr><td>Descrição</td><td>Resumo textual da falha — o que primeiro se lê ao consultar o catálogo.</td><td>"ChurchCRM v4.5.3 and below was discovered to contain a SQL injection vulnerability via the EID parameter at GetText.php."</td></tr>
+<tr><td><strong>CVSS</strong> (severidade)</td><td>Pontuação numérica padronizada de gravidade (ver decomposição abaixo).</td><td>7.2 (alta)</td></tr>
+<tr><td>Data de publicação / atualização</td><td>Quando a falha se tornou pública e a última revisão da entrada.</td><td>Publicada em 09/02/2023; atualizada em 02/08/2024</td></tr>
+<tr><td>Software vulnerável</td><td>Lista de versões afetadas — essencial para saber se você está exposto.</td><td>ChurchCRM 4.5.3 e anteriores</td></tr>
+<tr><td><strong>CWE</strong> (classe)</td><td>Taxonomia da <em>causa raiz</em> — agrupa vulnerabilidades distintas que compartilham o mesmo padrão de erro.</td><td>CWE-89 (Improper Neutralization... SQL Injection)</td></tr>
+<tr><td>Ponto vulnerável</td><td>Onde exatamente a falha reside.</td><td><code>GetText.php?EID=VALOR</code></td></tr>
+<tr><td>Como corrigir</td><td>Remediação recomendada pelo mantenedor.</td><td>Atualizar para versão não vulnerável</td></tr>
+<tr><td>Possui exploit público?</td><td>Indica se já existe prova de conceito ou ferramenta publicada explorando a falha.</td><td>Sim — <a href="https://github.com/ChurchCRM/CRM/issues/6440" target="_blank" rel="noopener">issue #6440 no GitHub</a></td></tr>
+<tr><td><strong>KEV</strong></td><td>Indica exploração ativa confirmada por atores maliciosos — critério de priorização mais urgente que o CVSS sozinho.</td><td>Não, neste caso</td></tr>
+</table>
+<div class="model-answer">
+<p class="origem">De onde vêm os valores: cada linha vem diretamente da página pública da CVE em cve.org/CVERecord?id=CVE-2023-24684 — CVSS e CWE vêm de seções específicas dessa mesma página (o CWE, em particular, é atribuído pela NVD/MITRE, não pelo relator original).</p>
+<p>Repare no papel de cada campo: <strong>CVE</strong> e <strong>CWE</strong> respondem perguntas diferentes — CVE identifica <em>esta</em> falha, CWE identifica <em>o padrão de causa raiz</em> que ela compartilha com milhares de outras. <strong>CVSS</strong> quantifica severidade técnica isolada; <strong>KEV</strong> (aqui ausente) indicaria exploração ativa confirmada, o sinal de priorização mais urgente que existe.</p>
+</div>
+</div>
+<p class="sidenote">CVE é a <strong>instância</strong> (esta falha específica, neste software, nesta versão). CWE é a <strong>categoria</strong> (o padrão de erro que se repete em milhares de CVEs diferentes). Um bom relatório de pentest cita os dois: o CWE explica a causa raiz para o time de dev consertar a classe inteira do problema, não só a instância relatada.</p>
+
+<h3>Decompondo o CVSS</h3>
+<div class="reconhecer">🔍 <strong>Para que serve:</strong> o CVSS não é arbitrário — é a soma de 8 métricas explícitas codificadas num vetor. <strong>Como reconhecer no problema:</strong> se a questão te dá um vetor tipo <code>AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N</code> e pede a nota ou a severidade, ela está testando se você lê cada sigla (AV, AC, PR, UI, S, C, I, A) — não pede pra calcular a fórmula exata de memória.</div>
+<p>O <a href="https://www.first.org/cvss/v3-1/specification-document" target="_blank" rel="noopener">CVSS v3.1 (FIRST.org)</a> não é um número mágico — é a soma de métricas explícitas, codificadas num vetor de string:</p>
+
+<div class="calc-problem">
+<div class="prompt">📋 Como o vetor da CVE-2023-24684 vira a nota 7.2</div>
+<table>
+<tr><th>Métrica</th><th>Sigla</th><th>Valores</th></tr>
+<tr><td>Attack Vector</td><td>AV</td><td>Network / Adjacent / Local / Physical</td></tr>
+<tr><td>Attack Complexity</td><td>AC</td><td>Low / High</td></tr>
+<tr><td>Privileges Required</td><td>PR</td><td>None / Low / High</td></tr>
+<tr><td>User Interaction</td><td>UI</td><td>None / Required</td></tr>
+<tr><td>Scope</td><td>S</td><td>Unchanged / Changed</td></tr>
+<tr><td>Confidentiality / Integrity / Availability</td><td>C / I / A</td><td>None / Low / High</td></tr>
+</table>
+<div class="model-answer">
+<p class="origem">De onde vêm os valores: cada sigla do vetor <code>AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N</code> é lida direto da tabela acima — uma letra por métrica, na ordem AV/AC/PR/UI/S/C/I/A — e a calculadora oficial do FIRST.org agrega essas 8 escolhas discretas na nota final.</p>
+<p>Leitura do vetor: explorável pela <strong>rede</strong> (AV:N), <strong>baixa</strong> complexidade (AC:L), <strong>sem</strong> privilégio (PR:N) nem interação (UI:N) necessários, escopo <strong>inalterado</strong> (S:U), impacto <strong>alto</strong> em confidencialidade e integridade (C:H/I:H), <strong>nenhum</strong> em disponibilidade (A:N) — combinação que resulta na nota <span class="circulo">7.2</span> (alta), mesmo sem afetar disponibilidade nenhuma.</p>
+</div>
+</div>
+
+<div class="pegadinha">📌 <strong>O que analisar:</strong> CVSS mede gravidade técnica <em>isolada</em>, não risco real do seu ambiente. Um CVSS 9.8 num serviço interno, sem exposição à internet e sem dados sensíveis, pode ser menos urgente que um CVSS 6.5 explorado ativamente (presente no catálogo <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">KEV da CISA</a>) num sistema de borda. Priorização de patch usa CVSS + KEV + contexto de exposição, nunca CVSS sozinho.</div>
+
+<h2 id="triade-cia">Tríade CIA</h2>
+<div class="reconhecer">🔍 <strong>Para que serve:</strong> toda vulnerabilidade se mapeia numa (ou mais) das três propriedades — é o critério que a prova usa pra perguntar "que garantia essa falha quebra?". <strong>Como reconhecer no problema:</strong> "vazou dado" → confidencialidade; "alterou dado sem autorização" → integridade; "sistema caiu/parou de responder" → disponibilidade.</div>
+<table>
+<tr><th>Propriedade</th><th>Garantia</th><th>Exemplo do seu próprio pentest</th></tr>
+<tr><td><strong>Confidencialidade</strong></td><td>Dados acessíveis só por entidades autorizadas.</td><td>IDOR expondo fatura de outro usuário; XSS roubando cookie de sessão.</td></tr>
+<tr><td><strong>Integridade</strong></td><td>Dados não são alterados sem detecção por entidades não autorizadas.</td><td>CSRF forçando uma transferência ou troca de e-mail sem consentimento.</td></tr>
+<tr><td><strong>Disponibilidade</strong></td><td>O sistema permanece acessível a usuários legítimos.</td><td>Ausência de rate limiting permitindo esgotamento de recursos (brute force também é, secundariamente, um ataque de disponibilidade contra a conta-alvo).</td></tr>
+</table>
+
+<h2 id="principios-de-seguranca">Princípios de segurança que voltam em toda aula daqui pra frente</h2>
+<div class="reconhecer">🔍 <strong>Para que serve:</strong> esses 6 princípios são os "porquês" arquiteturais por trás de quase toda falha que você vai estudar daqui pra frente — cada aula futura vai apontar de volta pra um destes. <strong>Como reconhecer no problema:</strong> se a questão pede pra "explicar por que" uma falha existe (não só descrevê-la), a resposta esperada quase sempre cita um destes princípios sendo violado.</div>
+<ul>
+<li><strong>Diminua a superfície de ataque</strong> — cada endpoint, parâmetro ou funcionalidade exposta é uma hipótese de vulnerabilidade a menos testar. Upload arbitrário de arquivo é superfície; removê-lo quando desnecessário elimina a classe de vulnerabilidade inteira.</li>
+<li><strong>Privilégio mínimo</strong> — a causa raiz por trás de escalada de privilégio: um usuário ou processo deve ter exatamente a permissão necessária, nunca mais.</li>
+<li><strong>Defesa em camadas</strong> — validação de input + WAF + least privilege + logging não são redundantes, são independentes; se uma camada falhar, as outras seguram.</li>
+<li><strong>Não confie apenas em obscuridade</strong> — ocultar como o sistema funciona não é controle de segurança por si só (ver <a href="https://en.wikipedia.org/wiki/Kerckhoffs%27s_principle" target="_blank" rel="noopener">Princípio de Kerckhoffs</a>, que você vai encontrar de novo na próxima lição sobre criptografia). Obscuridade pode ser uma camada a mais, nunca a única.</li>
+<li><strong>Habilite segurança por padrão</strong> — a configuração default deve ser a segura (ex.: navegadores hoje tratam cookies como <code>SameSite=Lax</code> por padrão quando o atributo não é especificado).</li>
+<li><strong>Avalie relações de confiança / negue por padrão</strong> — assuma que inputs são hostis, que sistemas upstream mentem (um cabeçalho como <code>X-Forwarded-For</code> pode ser forjado por qualquer cliente) e que a ausência explícita de uma regra de permissão deve significar negação.</li>
+</ul>
+
+<div class="callout win">
+<strong>Você já viu isso funcionar:</strong> no seu pentest, path traversal e upload arbitrário são falhas de "superfície de ataque mal controlada"; IDOR e escalada de privilégio são falhas de "privilégio mínimo"; reset de senha inseguro geralmente quebra porque uma única camada (o token) falhou sem nenhuma camada adicional de verificação — exatamente a ausência de defesa em profundidade.
+</div>
+
+<details class="quiz">
+<summary>Qual a diferença entre CVE e CWE?</summary>
+<div class="answer">CVE identifica uma vulnerabilidade específica, numa versão específica de um software específico. CWE classifica o <em>padrão de causa raiz</em> compartilhado por várias CVEs diferentes (ex.: CWE-89 agrupa toda SQL injection, seja no ChurchCRM ou em outro sistema qualquer).</div>
+</details>
+
+<details class="quiz">
+<summary>Por que um item do catálogo KEV pode ser mais urgente que um CVE com CVSS 9.8 que não está no KEV?</summary>
+<div class="answer">CVSS mede gravidade técnica teórica; KEV confirma exploração ativa e real por atacantes no momento presente. Um score alto sem exploração confirmada é risco potencial; presença no KEV é risco materializado, exigindo remediação imediata independente da nota numérica.</div>
+</details>
+
+<details class="quiz">
+<summary>Uma vulnerabilidade de negação de serviço (DoS) compromete qual propriedade da tríade CIA?</summary>
+<div class="answer">Disponibilidade — o sistema deixa de responder a usuários legítimos, mesmo que confidencialidade e integridade dos dados permaneçam intactas.</div>
+</details>
+
+<div class="ask-teacher">
+Ficou alguma definição confusa (CVSS, CWE, KEV, tríade CIA)? Este é o momento de perguntar ao professor ou à IA — esse vocabulário formal reaparece em toda avaliação e no próprio relatório de pentest que você já escreveu.<br><br>
+Vale confirmar também: o slide 2026.2 percorre os 12 campos da anatomia de uma vulnerabilidade um a um (identificador, nome, descrição, severidade, datas, software vulnerável, classe, ponto vulnerável, correção, exploit público, KEV). A prova cobra a lista completa de memória, ou só a capacidade de preencher os campos a partir de um relatório real (CVE/NVD)?
+</div>
+
+<p class="source">
+<strong>Fonte primária recomendada:</strong> Dowd, McDonald &amp; Schuh, <em>The Art of Software Security Assessment</em>, Capítulo 1 (leitura oficial da disciplina, slide 0x00-baby-steps 2026.2, páginas 1, 2, 3, 7, 8, 9, 14, 15, 16, 19, 20 e 21).<br>
+Leitura complementar citada no próprio slide: Ken Thompson, <em>Reflections on Trusting Trust</em>; The Mentor, <em>The Conscience of a Hacker</em> (Phrack Magazine, issue 7); Ross Anderson, <em>Security Engineering</em>, caps. 1–2; artigos da Wikipédia sobre Security through obscurity, Defense in depth e Secure by default; CISA — Least Privilege.<br>
+Outras fontes citadas: <a href="https://www.cve.org/" target="_blank" rel="noopener">CVE.org</a> · <a href="https://cwe.mitre.org/" target="_blank" rel="noopener">CWE — MITRE</a> · <a href="https://www.first.org/cvss/v3-1/specification-document" target="_blank" rel="noopener">CVSS v3.1 — FIRST.org</a> · <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">KEV — CISA</a> · slides oficiais <code>0x00-baby-steps</code> (Prof. Henrique F. Arcoverde, CESAR School).
+</p>
+
+<div class="nav">
+<span>Início do curso</span>
+<a href="0002-protocolo-http.html">próxima →</a>
+</div>
+
+</div>
+</div>
+</body>
+</html>

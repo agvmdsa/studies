@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>CSRF e CORS — Aula 0011</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+<style>
+/* Segurança da Informação — shared lesson stylesheet, Tufte-inspired */
+:root {
+  --ink: #1a1a1a;
+  --paper: #fdfbf7;
+  --rule: #d8d2c4;
+  --accent: #8a1f11;
+  --code-bg: #f4f1e8;
+  --muted: #6b6559;
+  --ok: #2f6f4e;
+  --bad: #b8341f;
+  --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.55;
+  padding: 3rem 0 6rem;
+}
+h1, h2, h3 { font-family: var(--sans); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2.1rem; border-bottom: 3px solid var(--ink); padding-bottom: .4rem; margin-bottom: .3rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+h2 { font-size: 1.4rem; margin-top: 2.4rem; border-bottom: 1px solid var(--rule); padding-bottom: .2rem; }
+h3 { font-size: 1.1rem; margin-top: 1.6rem; color: var(--accent); }
+p, li { max-width: 68ch; }
+p, ul, ol, blockquote, pre { margin: 0 0 1.15em; }
+ul, ol { padding-left: 1.4em; }
+ul { list-style: disc; }
+ol { list-style: decimal; }
+li { margin-bottom: .3em; }
+li > ul, li > ol { margin-top: .3em; margin-bottom: 0; }
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem; overflow-x: auto; border-left: 3px solid var(--accent); border-radius: 3px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid var(--rule); margin-left: 0; padding-left: 1rem; color: var(--muted); font-style: italic; }
+.sidenote, .marginnote {
+  font-size: .9rem; line-height: 1.5; color: var(--muted); font-family: var(--sans);
+  border-left: 3px solid var(--accent); background: var(--code-bg);
+  padding: .7rem 1rem; border-radius: 4px; margin: 1rem 0;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
+th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-family: var(--sans); }
+.callout {
+  border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  background: var(--code-bg); padding: .9rem 1.1rem; border-radius: 4px; margin: 1.4rem 0;
+}
+.callout.warn { border-left-color: #b8860b; }
+.callout.win { border-left-color: #2f6f4e; }
+.source { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.nav {
+  font-family: var(--sans); font-size: .85rem; display: flex; justify-content: space-between;
+  border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; color: var(--muted);
+}
+.nav a { text-decoration: none; }
+.ask-teacher {
+  font-family: var(--sans); font-size: .85rem; color: var(--muted);
+  border: 1px dashed var(--rule); padding: .7rem 1rem; border-radius: 4px; margin-top: 2rem;
+}
+.quiz { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.quiz summary { font-family: var(--sans); cursor: pointer; font-weight: 600; }
+.quiz .answer { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+
+
+/* --- exam-prep components (adotado do workspace de Machine Learning) --- */
+.toc { background: #f6f4ee; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+.toc h3 { margin-top: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-family: var(--sans); }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin-bottom: .2rem; }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li { counter-increment: step; margin-bottom: .6rem; padding-left: 2.2rem; position: relative; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: .8rem; font-weight: 700; font-family: var(--sans);
+  display: flex; align-items: center; justify-content: center;
+}
+.pegadinha { border-left: 3px solid var(--bad); padding-left: .8rem; margin: .8rem 0; font-size: .92rem; }
+.reconhecer { background: #eef6ee; border-left: 3px solid var(--ok); padding: .6rem .9rem; margin: .8rem 0; font-size: .92rem; border-radius: 4px; }
+.circulo { display: inline-block; border: 2px solid var(--accent); border-radius: 50%; padding: .05em .55em; font-weight: 700; line-height: 1.6; }
+.calc-problem { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.calc-problem .prompt { font-family: var(--sans); font-weight: 700; font-size: .88rem; color: var(--muted); margin-bottom: .6rem; }
+.calc-problem .origem { font-size: .85rem; color: var(--muted); font-style: italic; margin-bottom: .6rem; }
+.calc-problem .model-answer { font-size: .95rem; }
+</style>
+</head>
+<body>
+<nav id="teach-sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-72 overflow-y-auto bg-neutral-900 px-3 py-4 lg:block">
+<div class="mb-4 px-2">
+<div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Segurança da Informação</div>
+<a href="../MISSION.md" class="text-[11px] text-neutral-500 hover:text-neutral-300">Mission / Resources &rarr;</a>
+</div>
+<div class="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-amber-500">AV1 — Aplicações Web</div>
+<a href="0001-motivacao-panorama-seguranca-cibernetica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">01. Motivação e panorama</a>
+
+<a href="0002-protocolo-http.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">02. Protocolo HTTP</a>
+
+<a href="0003-criptografia-simetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">03. Criptografia simétrica</a>
+
+<a href="0004-criptografia-assimetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">04. Criptografia assimétrica</a>
+
+<a href="0005-simetrica-vs-assimetrica-hibrido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">05. Simétrica vs. assimétrica</a>
+
+<a href="0006-tls-handshake-certificados.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">06. TLS: handshake e certificados</a>
+
+<a href="0007-hsts-e-hardening-https.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">07. HSTS e hardening HTTPS</a>
+
+<a href="0008-falhas-gerenciamento-sessao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">08. Falhas de gerenciamento de sessão</a>
+
+<a href="0009-falhas-mecanismo-autenticacao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">09. Falhas de autenticação</a>
+
+<a href="0010-falhas-controle-acesso.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">10. Falhas de controle de acesso</a>
+
+<a href="0011-xss-parte-1-refletido-persistido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">11. XSS — Parte 1</a>
+
+<a href="0012-xss-parte-2-dom-based.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">12. XSS — Parte 2 (DOM)</a>
+
+<a href="0013-csrf-e-cors.html" data-current='1' class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">13. CSRF e CORS</a>
+
+<a href="0014-sql-injection-parte-1-union-error.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">14. SQLi — Parte 1</a>
+
+<a href="0015-sql-injection-parte-2-blind.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">15. SQLi — Parte 2 (Blind)</a>
+
+<a href="0016-injecao-xml-xxe.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">16. Injeção de XML (XXE)</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">AV2 — em breve</div>
+<p class="px-2 text-[12px] text-neutral-600 italic">Corrupção de memória fica para depois.</p>
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-sky-500">Simulados (V/F)</div>
+<a href="../simulados/simulado-2026-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2026.1 (gabarito real)</a>
+
+<a href="../simulados/simulado-2025-2.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.2 (gabarito oficial)</a>
+
+<a href="../simulados/simulado-2025-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.1</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Referência rápida</div>
+<a href="../reference/http-taxonomia-vulnerabilidades-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">HTTP: taxonomia de vulnerabilidades</a>
+
+<a href="../reference/tls-https-hsts-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">TLS / HTTPS / HSTS</a>
+
+<a href="../reference/sessao-autenticacao-controle-acesso-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">Sessão / Auth / Controle de acesso</a>
+
+<a href="../reference/xss-cheat-sheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XSS</a>
+
+<a href="../reference/csrf-cors-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">CSRF / CORS</a>
+
+<a href="../reference/sql-injection-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">SQL Injection</a>
+
+<a href="../reference/xxe-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XXE</a>
+
+</nav>
+<button id="teach-sidebar-toggle" class="fixed left-3 top-3 z-50 rounded bg-neutral-900 px-3 py-2 text-xs text-white lg:hidden">&#9776; Lições</button>
+<script>
+(function(){
+  var sb = document.getElementById('teach-sidebar');
+  var btn = document.getElementById('teach-sidebar-toggle');
+  btn.addEventListener('click', function(){ sb.classList.toggle('hidden'); });
+  var here = location.pathname.split('/').pop();
+  document.querySelectorAll('#teach-sidebar a.sidebar-link').forEach(function(a){
+    var target = a.getAttribute('href').split('/').pop();
+    if (target === here) { a.classList.add('bg-neutral-700','text-white','font-semibold'); }
+  });
+})();
+</script>
+<div class="lg:pl-72"><div class="mx-auto max-w-[1100px] px-4 sm:px-8 lg:px-12">
+
+
+<div class="kicker">Aula 0011 · AV1 · Cross-Origin Threats</div>
+<h1>CSRF e CORS: a confiança automática do navegador, e o que pode flexibilizá-la</h1>
+
+<p>Você já achou isso em produção: <strong>V-05</strong> do seu pentest era exatamente
+"ausência de proteção CSRF" em formulários de avisos, notas, perfil e upload — CWE-352,
+severidade alta, PoC de formulário auto-submit contra <code>/notas/lancar</code>. Esta
+aula não reintroduz "o que é CSRF" — ela fecha as lacunas teóricas que separam "eu explorei
+isso uma vez" de "eu sei formalizar a causa raiz, todas as variantes de bypass de token, e
+por que CORS não é a mesma coisa que CSRF, mesmo sendo constantemente confundido com ele."</p>
+
+<div class="callout">
+<strong>Causa raiz, em uma frase.</strong> O navegador anexa cookies de sessão automaticamente
+a qualquer requisição para o domínio dono do cookie — não importa qual página iniciou a
+requisição. A aplicação recebe uma requisição autenticada e não tem como distinguir "o
+usuário quis fazer isso" de "o usuário só visitou uma página que fez isso por ele".
+</div>
+
+<div class="pegadinha">
+<strong>Pegadinha de prova (V/F clássica): "CSRF e XSS têm a mesma causa raiz, já que os
+dois ocorrem no lado do cliente e envolvem cookies de sessão."</strong> Falso — apesar da
+superfície parecida (cliente, cookie de sessão), as causas raízes são opostas:
+<ul>
+<li><strong>XSS:</strong> a causa raiz é a falta de sanitização/encoding de dados do usuário
+renderizados no HTML — o <strong>navegador confia nos dados vindos do servidor</strong>
+(assume que tudo que a própria origem serviu é código legítimo daquela origem).</li>
+<li><strong>CSRF:</strong> a causa raiz é a confiança implícita que o <strong>servidor
+deposita no navegador</strong> — o servidor assume que uma requisição chegando com o cookie
+correto foi intencionalmente disparada pelo usuário, e não apenas anexada automaticamente
+pelo navegador a uma requisição originada em outra página.</li>
+</ul>
+Fixe a assimetria: em XSS, quem confia demais é o <em>navegador</em> (nos dados vindos do
+servidor); em CSRF, quem confia demais é o <em>servidor</em> (no navegador). A direção da
+confiança quebrada é oposta em cada vetor — por isso a afirmação "mesma causa raiz" é falsa,
+mesmo com os dois vetores compartilhando o cookie de sessão como alvo final.
+</div>
+
+<div class="calc-problem">
+<div class="prompt">Achado real de pentest — V-05: ausência de proteção CSRF</div>
+<div class="origem">Relatório de pentest, formulários de avisos, notas, perfil e upload — CWE-352, severidade alta</div>
+<div class="model-answer">
+<p>PoC reportado: formulário HTML auto-submit contra <code>/notas/lancar</code>, sem token
+anti-CSRF, sem verificação de <code>Origin</code>/<code>Referer</code>, cookie de sessão sem
+<code>SameSite</code> restritivo. Cadeia de exploração:</p>
+<ol class="steps">
+<li>Vítima autenticada no sistema abre uma página maliciosa (link em e-mail, anúncio, ou página comprometida).</li>
+<li>A página contém um formulário oculto apontando para <code>/notas/lancar</code>, com os campos da ação já preenchidos com valores escolhidos pelo atacante.</li>
+<li><code>&lt;body onload="document.forms[0].submit()"&gt;</code> dispara o envio assim que a página carrega, sem qualquer interação da vítima.</li>
+<li>O navegador anexa automaticamente o cookie de sessão da vítima à requisição, porque o destino é o domínio dono do cookie — a origem de onde partiu a requisição é irrelevante para essa anexação.</li>
+<li>O servidor recebe uma requisição autenticada e válida sob todos os critérios que checa (sessão ativa, parâmetros corretos) e executa a ação — lançar a nota — sem nenhuma forma de saber que não foi a vítima quem decidiu fazer isso.</li>
+</ol>
+<p>Remediação recomendada no relatório: Synchronizer Token Pattern per-request (não
+per-session) combinado com <code>SameSite=Lax</code> como camada nativa, cobrindo os quatro
+formulários (avisos, notas, perfil, upload) igualmente — o erro mais comum em correções
+parciais é proteger só o endpoint citado no achado e deixar os outros formulários da mesma
+tela expostos.</p>
+</div>
+</div>
+
+<div class="toc">
+<h3>Nesta aula</h3>
+<ol>
+<li><a href="#get-post">GET vs. POST: duas superfícies, duas dificuldades</a></li>
+<li><a href="#defesas">Defesas: por que "per-page token" bate "per-session token"</a></li>
+<li><a href="#xss-anula-csrf">XSS anula CSRF token — e por que isso não é círculo vicioso</a></li>
+<li><a href="#sop">Pré-requisito conceitual: Same-Origin Policy (SOP)</a></li>
+<li><a href="#csrf-vs-cors">CSRF vs. CORS: a confusão que separa entendimento raso de profundo</a></li>
+</ol>
+</div>
+
+<h2 id="get-post">1. GET vs. POST: duas superfícies, duas dificuldades</h2>
+
+<p>O CSRF via <strong>GET</strong> é o caso trivial e o motivo pelo qual RFC 9110 insiste que
+GET deve ser <em>safe</em> (sem efeito colateral) e idempotente: se uma aplicação usa GET
+para uma ação que altera estado, uma única tag basta.</p>
+
+<div class="reconhecer">
+<strong>Como reconhecer no código/tráfego.</strong> Viu uma ação que muda estado
+(transferência, exclusão, alteração de dados) disparada por uma requisição <strong>GET</strong>
+com parâmetros na URL? É candidato a CSRF trivial via <code>&lt;img&gt;</code>/<code>&lt;a&gt;</code>,
+sem precisar de JavaScript. Se a ação só aceita <strong>POST</strong> com corpo, o exploit
+precisa de um formulário HTML com auto-submit (ou <code>fetch()</code>, se houver XSS — seção 3).
+Em ambos os casos o sinal de alerta é o mesmo: a ação depende só do cookie de sessão, sem
+nenhum segredo que a página maliciosa não consiga obter.
+</div>
+
+<pre><code>&lt;img src="https://banco.com/transferir?valor=1000&amp;destino=conta_atacante" style="display:none"&gt;</code></pre>
+
+<p>Zero interação, zero JavaScript. Já o CSRF via <strong>POST</strong> exige um formulário
+oculto com auto-submit — é o caso que a maioria dos frameworks tenta cobrir primeiro, porque
+é o mais comum em ações "reais" (transferências, cadastro de usuário, mudança de e-mail):</p>
+
+<pre><code>&lt;body onload="document.forms[0].submit()"&gt;
+  &lt;form action="https://banco.com/api/v1/transferir" method="POST"&gt;
+    &lt;input type="hidden" name="valor" value="5000"&gt;
+    &lt;input type="hidden" name="conta_destino" value="12345-attacker"&gt;
+  &lt;/form&gt;
+&lt;/body&gt;</code></pre>
+
+<span class="sidenote">Note que em nenhum dos dois casos o atacante <em>lê</em> a resposta.
+Same-Origin Policy (SOP) impede que o JavaScript de <code>evil.com</code> leia o corpo da
+resposta de <code>banco.com</code>. O ataque é <em>blind</em> por construção — isso importa
+muito na seção 3.</span>
+
+<h2 id="defesas">2. Defesas: por que "per-page token" bate "per-session token"</h2>
+
+<p>O slide oficial resume a prioridade em uma frase: <em>"Se possível, utilize o atributo
+<code>SameSite</code> com valor <code>strict</code>. A solução tradicional, porém, consiste
+na utilização de um per-page token (ou mesmo per-session-token)."</em> Ou seja: o professor
+recomenda <code>SameSite=Strict</code> como primeira linha quando viável, e trata o token
+como a solução <em>tradicional</em> — histórica, anterior ao suporte amplo a SameSite nos
+navegadores — não o contrário. Na prática as duas convivem: token cobre os casos em que
+<code>Strict</code> não é viável (login cross-domain, navegadores legados, fluxos que
+dependem de cookie chegar numa navegação externa) e continua sendo a defesa que os labs
+abaixo exigem, porque testam especificamente bypasses de validação de token.</p>
+
+<p>A implementação canônica do token é o <strong>Synchronizer Token Pattern</strong>: um
+segredo gerado pelo servidor, embutido no formulário, que o atacante não consegue ler nem
+adivinhar porque SOP bloqueia a leitura cross-origin da página legítima.</p>
+
+<table>
+<tr><th>Estratégia</th><th>Como funciona</th><th>Fraqueza</th></tr>
+<tr><td>Per-session token</td><td>Um token único por sessão inteira.</td>
+<td>Se vazar uma vez (log, Referer, outra falha), serve para qualquer ação até a sessão expirar.</td></tr>
+<tr><td>Per-page/per-request token</td><td>Token novo a cada carregamento de formulário; invalidado após uso.</td>
+<td>Mais robusto — janela de reuso mínima. É o recomendado pelo OWASP CSRF Prevention Cheat Sheet.</td></tr>
+<tr><td>Custom header (<code>X-CSRF-Token</code>)</td><td>Só JavaScript same-origin pode setar headers arbitrários; SOP bloqueia cross-origin.</td>
+<td>Não protege formulários HTML simples — só chamadas AJAX/fetch feitas pela própria SPA.</td></tr>
+</table>
+
+<div class="pegadinha">
+<strong>Pegadinha: cookie duplicado não é defesa.</strong> O jeito errado, que aparece em
+produção com frequência (relatado inclusive pelo blog da Tempest referenciado abaixo): criar
+um cookie extra chamado "anti-CSRF" e validar que ele bate com outro cookie. Isso não protege
+nada — o navegador da vítima envia <em>todos</em> os cookies do domínio automaticamente,
+inclusive esse. Double-submit cookie só funciona quando o valor também precisa ser replicado
+num campo que o atacante não consegue ler (corpo do form ou header), não em outro cookie
+comparado no servidor sem vínculo com algo que só o JS same-origin veria.
+</div>
+
+<h3>Bypasses de validação de token (o que os labs do PortSwigger realmente testam)</h3>
+<p>A aula oficial manda resolver estes cinco labs específicos — não é acidente que sejam
+exatamente estes: o primeiro é o caso base (nenhuma defesa), e os outros quatro cobrem os
+bypasses mais comuns de implementações "com token" mas mal feitas:</p>
+<ul>
+<li><strong>Sem nenhuma defesa</strong> (<code>lab-no-defenses</code>) — o formulário não usa
+token, <code>SameSite</code> ou validação de <code>Origin</code>/<code>Referer</code> algum;
+é o CSRF clássico da seção 1, servindo de linha de base antes dos quatro bypasses abaixo.</li>
+<li>Validação depende do método HTTP (o servidor só checa o token em POST; troque para GET).</li>
+<li>Validação depende do token estar presente (remova o parâmetro inteiro, não só o valor).</li>
+<li>Token não está vinculado à sessão do usuário — qualquer token válido de qualquer conta serve.</li>
+<li>Token vinculado a um cookie que não é o de sessão — o atacante seta o próprio par cookie+token e a validação "bate".</li>
+</ul>
+
+<div class="callout win">
+<strong>SameSite como camada adicional (não substituta).</strong> Desde 2020, Chrome e
+navegadores modernos tratam cookies sem atributo explícito como <code>SameSite=Lax</code>.
+Isso bloqueia nativamente o envio do cookie em requisições <strong>POST</strong> cross-site,
+matando a variante mais perigosa de CSRF por padrão. Mas <code>Lax</code> ainda permite
+cookies em navegação de nível superior via GET (clicar num link) — por isso GET com efeito
+colateral continua perigoso mesmo com SameSite=Lax. <code>Strict</code> fecha isso, ao custo
+de UX (o cookie nem vai numa navegação vinda de fora, o que quebra certos fluxos de login
+via link externo).
+</div>
+
+<details class="quiz">
+<summary>Quiz — SameSite=Lax protege contra qual das duas variantes da seção 1?</summary>
+<div class="answer">Protege nativamente o CSRF via <strong>POST</strong> (cookie não é
+enviado em requisição cross-site de método state-changing). Não protege totalmente contra
+CSRF via <strong>GET</strong> disparado por navegação de nível superior (ex.: vítima clica
+num link malicioso), porque <code>Lax</code> permite cookies nesse caso específico — daí a
+recomendação de nunca usar GET para ações que mudam estado, independente do SameSite.</div>
+</details>
+
+<h2 id="xss-anula-csrf">3. XSS anula CSRF token — e por que isso não é círculo vicioso</h2>
+
+<div class="callout warn">
+Como já é regra prática nas suas anotações de aula: <strong>"se tem XSS, foi pro além."</strong>
+Um XSS no mesmo domínio roda no mesmo contexto de origem da página legítima — logo lê
+o DOM, encontra o <code>&lt;input type="hidden" name="csrf_token"&gt;</code>, e inclui o valor
+correto numa requisição forjada via <code>fetch()</code>. O CSRF token pressupõe que o
+atacante não consegue ler a página legítima; XSS quebra exatamente essa premissa porque o
+código malicioso passa a rodar <em>dentro</em> da origem confiável, não fora dela.
+</div>
+
+<p>Isso não é um argumento contra usar CSRF token — é um lembrete de que defesas são
+em camadas e dependem de premissas específicas (SOP intacta). Mitigar XSS não é opcional
+"porque já tem CSRF token"; são vetores independentes que se anulam mutuamente quando um
+dos dois falha.</p>
+
+<h2 id="sop">4. Pré-requisito conceitual: Same-Origin Policy (SOP)</h2>
+
+<p>Antes de comparar CSRF com CORS vale fixar a definição exata que o professor usa em
+aula, porque é ela — não uma convenção qualquer de cada aplicação — que explica por que os
+dois vetores existem. <strong>Same-Origin Policy é o conjunto de políticas que o navegador
+precisa implementar para funcionar na web.</strong> O conceito central é o de
+<strong>origem</strong>: a junção de três coisas — protocolo, host e porta. Os três
+precisam bater; se qualquer um dos três mudar, é uma origem diferente, ponto.</p>
+
+<p>É a SOP, e não uma decisão arbitrária de cada banco ou site, que explica dois
+comportamentos que parecem óbvios mas têm um mecanismo formal por trás — os dois exemplos
+exatos usados em aula:</p>
+<ul>
+<li>Um cookie de <code>itau.com.br</code> <strong>nunca</strong> é enviado para
+<code>santander.com.br</code>. Não existe configuração do lado do Itaú que force o
+navegador a mandar esse cookie pro Santander — quem impede isso é o navegador, obedecendo
+a SOP, não a aplicação.</li>
+<li>Um script incorporado de <code>analytics.google.com</code>, embutido numa página
+qualquer, não pode ler o DOM de outra origem por padrão. De novo: quem rege isso é a SOP,
+não um limite arbitrário do próprio script.</li>
+</ul>
+
+<p>SOP é <strong>restritiva por padrão</strong>: bloqueia leitura de resposta cross-origin
+pelo JavaScript, entre outras interações. CORS existe porque, em algum momento, a
+comunidade de desenvolvedores quis fazer algo que a SOP, por padrão, não deixa — pegar a
+resposta de uma requisição feita para outra origem e tratá-la.</p>
+
+<h3>4.1 A origem histórica do CORS: Flash e o "superpoder" do asterisco</h3>
+
+<p>É fácil perder este ponto porque o slide oficial da disciplina menciona CORS apenas de
+passagem, mas o professor conta a origem histórica: a demanda de "deixar um script de uma
+origem tratar a resposta de outra origem" não nasceu com JavaScript. A implementação mais
+antiga foi via <strong>Flash</strong>, através de um arquivo chamado <code>crossdomain.xml</code>
+que você hospedava no seu próprio domínio dizendo, essencialmente, "eu permito esse tipo
+de compartilhamento com todo mundo". O valor típico ali era um asterisco (<code>*</code>)
+irrestrito — o que o professor chama de <strong>"superpoder"</strong>: qualquer origem,
+sem exceção, podia tratar as respostas do seu domínio.</p>
+
+<p>Quando o Flash morreu e tudo migrou para JavaScript (via <code>XMLHttpRequest</code>, o
+que hoje chamamos de AJAX), o modelo ficou <em>mais restritivo</em>, não menos: agora você
+precisa dizer explicitamente, num cabeçalho de resposta, quem pode fazer o quê, sob quais
+circunstâncias — <code>Access-Control-Allow-Origin</code>, <code>Access-Control-Allow-Headers</code>
+etc., um a um. O JavaScript nativo também aceitou o asterisco no início, mas a comunidade
+recuou disso combinado com credenciais (cookies) justamente pelo motivo do exemplo abaixo.</p>
+
+<div class="calc-problem">
+<div class="prompt">Exemplo do professor: Itaú, EvoBank, e por que o asterisco quebrou tudo</div>
+<div class="origem">Slides da disciplina — origem histórica do CORS via Flash</div>
+<div class="model-answer">
+<p>Você está autenticado em <span class="circulo">1</span> <code>itau.com</code>. Visita
+<span class="circulo">2</span> <code>evobank.com</code>, que carrega um script fazendo, via
+<code>fetch()</code>/XHR, uma requisição pro Itaú tentando ler seu saldo. Por padrão a SOP
+bloqueia a <strong>leitura</strong> dessa resposta pelo JavaScript do EvoBank — a requisição
+em si pode até sair e o Itaú pode até processá-la; o que é bloqueado é o navegador entregar
+a resposta de volta ao script que a originou.</p>
+<p>Isso só passa a funcionar se o Itaú responder explicitamente permitindo a origem
+<code>evobank.com</code> via <span class="circulo">3</span> <code>Access-Control-Allow-Origin:
+evobank.com</code> (e, para incluir cookies na leitura, também <span class="circulo">4</span>
+<code>Access-Control-Allow-Credentials: true</code>). Na época do Flash, com o asterisco
+irrestrito, isso seria catastrófico: qualquer "Malicious Bank" registrado por aí poderia ler
+o saldo de qualquer cliente do Itaú autenticado no navegador da vítima. Foi exatamente esse
+tipo de cenário que motivou a comunidade a proibir combinar wildcard (<code>*</code>) com
+credentials.</p>
+</div>
+</div>
+
+<h3>4.2 O preflight: como o navegador decide antes de liberar a leitura</h3>
+
+<p>O navegador não entrega a resposta ao JavaScript de bandeja. Ele primeiro dispara uma
+requisição prévia — o <strong>preflight</strong>, de método <code>OPTIONS</code> —
+perguntando ao servidor de destino se aquele método e aquela origem são permitidos. Só
+depois de uma resposta de preflight favorável é que o navegador libera a requisição real
+e, mais importante, libera a <em>leitura</em> da resposta pelo script que a originou. Se a
+origem que fez o preflight não estiver na allowlist que o servidor declarou, o navegador
+trava ali mesmo — o script nunca chega a ler nada.</p>
+
+<ol class="steps">
+<li>O JavaScript da página em <code>evobank.com</code> chama <code>fetch()</code> contra
+<code>itau.com</code> com uma requisição "não simples" (método diferente de GET/HEAD/POST
+simples, header custom, ou <code>Content-Type: application/json</code>).</li>
+<li>Antes de enviar a requisição real, o navegador dispara sozinho uma requisição
+<code>OPTIONS</code> de preflight para o mesmo endpoint, informando método e headers que
+pretende usar.</li>
+<li>O servidor do Itaú responde ao preflight com os headers
+<code>Access-Control-Allow-Origin</code>, <code>Access-Control-Allow-Methods</code> e
+<code>Access-Control-Allow-Headers</code> declarando o que permite.</li>
+<li>O navegador compara a origem <code>evobank.com</code> com o que veio em
+<code>Access-Control-Allow-Origin</code>. Se não bater, ele trava ali — a requisição real
+pode até nunca ser enviada, e a leitura da resposta certamente é bloqueada.</li>
+<li>Se bater, o navegador libera a requisição real e entrega a resposta ao script do
+EvoBank — inclusive com cookies, se <code>Access-Control-Allow-Credentials: true</code>
+estiver presente.</li>
+</ol>
+
+<span class="sidenote">Isso conecta diretamente com a seção 1: no CSRF clássico o
+navegador nem faz preflight, porque o ataque não precisa ler a resposta — é blind por
+construção. O preflight só entra em cena quando alguém <em>quer</em> tratar a resposta,
+que é exatamente o caso de CORS.</span>
+
+<h2 id="csrf-vs-cors">5. CSRF vs. CORS: a confusão que separa entendimento raso de profundo</h2>
+
+<div class="reconhecer">
+<strong>Como reconhecer se é vulnerabilidade de verdade.</strong> Um erro de "blocked by
+CORS policy" no console do navegador quase sempre significa que a proteção está
+funcionando — o servidor não autorizou aquela origem, e é isso que deveria acontecer. O
+sinal de problema é o oposto: quando a requisição cross-origin funciona sem erro nenhum e
+devolve dados sensíveis, especialmente se a resposta trouxe
+<code>Access-Control-Allow-Origin</code> refletindo exatamente a <code>Origin</code>
+enviada (em vez de uma allowlist fixa) combinado com
+<code>Access-Control-Allow-Credentials: true</code>. Antes de reportar "CORS mal
+configurado" num pentest, confirme os três sinais: origem refletida dinamicamente,
+credentials habilitado, e dado sensível de fato exposto na resposta.
+</div>
+
+<div class="pegadinha">
+<strong>Pegadinha conceitual: CORS não é a vulnerabilidade.</strong>
+CORS <strong>não é uma vulnerabilidade</strong>. CORS é um <em>mecanismo de relaxamento</em>
+deliberado da Same-Origin Policy — o navegador, por padrão, bloqueia JavaScript de ler
+respostas cross-origin; CORS é como um servidor diz "pode, para esta origem específica,
+ler minha resposta". Uma API pública que serve <code>Access-Control-Allow-Origin: *</code>
+para dados não sensíveis está usando CORS corretamente. O que existe é
+<strong>CORS mal configurado</strong> — quando o servidor relaxa a política para origens
+que não deveriam ter acesso a dados sensíveis, especialmente combinado com
+<code>Access-Control-Allow-Credentials: true</code>.
+</div>
+
+<p>Note a mesma frase nos slides oficiais da disciplina: "Por padrão, [ler o token via
+JavaScript cross-origin] não [é possível]. Para que isso seja possível é preciso que a
+aplicação viabilize a utilização de uma flexibilização da política de mesma origem" — e
+essa flexibilização é o CORS. Ou seja: CORS mal configurado não é uma técnica alternativa
+de CSRF, é o que torna um CSRF "de leitura" possível quando ele normalmente não seria.</p>
+
+<table>
+<tr><th></th><th>CSRF</th><th>CORS mal configurado</th></tr>
+<tr><td>O que ataca</td><td>Confiança do servidor no cookie enviado automaticamente</td>
+<td>Confiança do navegador na política que o próprio servidor declarou via headers</td></tr>
+<tr><td>Tipo de dano primário</td><td><strong>Execução</strong> — dispara uma ação de estado (transferir, alterar e-mail, criar usuário)</td>
+<td><strong>Leitura</strong> — exfiltra dados de resposta que deveriam ser privados à origem legítima</td></tr>
+<tr><td>Precisa de JS?</td><td>Não (form + auto-submit basta)</td><td>Sim (fetch/XHR para ler a resposta)</td></tr>
+<tr><td>É "blind"?</td><td>Sim — SOP impede o atacante de ler a resposta</td><td>Não — é exatamente a leitura da resposta que está sendo indevidamente permitida</td></tr>
+<tr><td>Defesa correta</td><td>Token, SameSite, validação de Origin/Referer</td><td>Allowlist estrita de origins (nunca refletir <code>Origin</code> arbitrário), nunca combinar wildcard com credentials</td></tr>
+</table>
+
+<p>O erro comum, descrito pelo professor com o mecanismo exato: em vez de listar
+explicitamente, um a um, quais origens o backend confia (allowlist estrita), o time de
+desenvolvimento pega a requisição recebida e olha de onde ela "diz" que veio — seja lendo
+o cabeçalho <code>Referer</code> (que aponta qual página carregou o script que disparou a
+requisição) seja simplesmente refletindo de volta o header <code>Origin</code> da própria
+requisição — e ecoa esse valor no <code>Access-Control-Allow-Origin</code> da resposta,
+normalmente junto com <code>Access-Control-Allow-Credentials: true</code>, só para "fazer
+o erro de CORS sumir do console". Na prática isso é <strong>funcionalmente equivalente ao
+antigo wildcard do Flash</strong>, só que disfarçado: qualquer origem que fizer a
+requisição "vê" seu próprio valor refletido de volta e passa a allowlist. Isso efetivamente
+desativa a SOP para qualquer origem, com cookies inclusos — qualquer site pode agora ler
+respostas autenticadas da API. Isso é uma vulnerabilidade real (frequentemente classificada
+dentro de CWE-942, Overly Permissive CORS Policy), mas é uma categoria <em>distinta</em> de
+CSRF, ainda que ambas explorem a mesma raiz (o navegador confiando automaticamente no
+cookie de sessão em requisições cross-origin).</p>
+
+<details class="quiz">
+<summary>Quiz — Uma API com <code>Access-Control-Allow-Origin: https://app.legitima.com</code> fixo (sem refletir Origin) e <code>Allow-Credentials: true</code> está vulnerável a quê?</summary>
+<div class="answer">A nada relacionado a CORS nesse ponto específico — a allowlist é estrita
+e correta. Ela ainda pode estar vulnerável a CSRF clássico se não tiver token/SameSite,
+porque CSRF nem depende de CORS: o formulário forjado em <code>evil.com</code> nunca precisa
+que <code>evil.com</code> esteja na allowlist, porque o ataque é blind (não lê a resposta).
+CORS e CSRF são defesas/vetores ortogonais — corrigir um não corrige o outro.</div>
+</details>
+
+<div class="ask-teacher">
+Perguntar ao professor: nos slides da Aula 8, "flexibilização da política de mesma origem"
+é tratado quase como sinônimo de CORS — vale a pena confirmar se a disciplina cobra também
+outras formas de relaxamento de SOP (ex.: <code>document.domain</code>, JSONP, postMessage
+mal validado) como vetores correlatos, já que aparecem no Web Application Hacker's Handbook
+cap. 13 mas não nos slides.
+</div>
+
+<h2>Fonte primária recomendada</h2>
+<p class="source">
+<a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html">OWASP Cross-Site Request Forgery Prevention Cheat Sheet</a>
+— é o documento que a própria disciplina referencia indiretamente (a lista de "problemas do
+modelo de correção" no blog da Tempest linka direto para a seção "Use of Custom Request
+Headers" deste cheat sheet) e é a referência padrão-ouro para saber, hoje, qual combinação
+de token + SameSite + validação de header é considerada suficiente. Complementar: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS">MDN — Cross-Origin Resource Sharing (CORS)</a>
+para entender o mecanismo de preflight e quando <code>Allow-Credentials</code> interage com
+wildcard; e <a href="https://portswigger.net/web-security/csrf">PortSwigger — Cross-site request forgery (CSRF)</a>
+para os labs de bypass de token já indicados nos slides oficiais. The Web Application Hacker's
+Handbook, 2ed, cap. 13 até a página 515 (leitura oficial do slide 0x08).
+</p>
+
+<div class="nav">
+<a href="0012-xss-parte-2-dom-based.html">&larr; Cross-Site Scripting — Parte 2 (DOM-based)</a>
+<a href="0014-sql-injection-parte-1-union-error.html">SQL Injection — Parte 1 (UNION/error-based) &rarr;</a>
+</div>
+
+</div>
+</div>
+</body>
+</html>

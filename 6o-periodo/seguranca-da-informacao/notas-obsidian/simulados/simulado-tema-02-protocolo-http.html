@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado por Tema 02 — Protocolo HTTP — Segurança da Informação</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'] }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  pre { white-space: pre-wrap; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3">Simulados por tema (15 questões)</p>
+  <a href="simulado-tema-01-motivacao.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 01 — Motivação e panorama</a>
+  <a href="simulado-tema-02-protocolo-http.html" class="bg-red-800 text-white block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 02 — Protocolo HTTP</a>
+  <a href="simulado-tema-03-criptografia-https.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 03 — Criptografia e HTTPS</a>
+  <a href="simulado-tema-04-gerenciamento-sessao.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 04 — Gerenciamento de sessão</a>
+  <a href="simulado-tema-05-autenticacao.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 05 — Autenticação</a>
+  <a href="simulado-tema-06-controle-acesso.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 06 — Controle de acesso</a>
+  <a href="simulado-tema-07-xss.html" class=" block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Tema 07 — XSS</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mt-4 mb-2">Simulados mistos (01-07)</p>
+  <a href="simulado-treino-01-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 01</a>
+  <a href="simulado-treino-02-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 02</a>
+  <a href="simulado-treino-03-aulas-01-06.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 03</a>
+  <a href="simulado-treino-04-aulas-01-07.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 04</a>
+  <a href="simulado-treino-05-aulas-01-07.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">Treino 05</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mt-4 mb-2">Gabaritos reais</p>
+  <a href="simulado-2025-1.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2025.1</a>
+  <a href="simulado-2025-2.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2025.2</a>
+  <a href="simulado-2026-1.html" class="block px-2 py-1.5 rounded mb-1 hover:bg-neutral-800">2026.1</a>
+</nav>
+
+<div class="ml-52">
+<div class="max-w-3xl mx-auto px-6 py-10">
+
+  <table class="w-full border border-neutral-400 text-sm mb-6">
+    <tr class="bg-neutral-200">
+      <td class="border border-neutral-400 px-2 py-1 font-bold" colspan="2">AVALIAÇÃO — SIMULADO POR TEMA 02 — Protocolo HTTP</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>DISCIPLINA:</b> Segurança da Informação</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>UNIDADE:</b> AV1 (simulado de treino, foco único no tema 02)</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1"><b>PROFESSOR(A):</b> Henrique Ferraz Arcoverde</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>INSTITUIÇÃO:</b> CESAR School — 2026.2</td>
+    </tr>
+  </table>
+
+  <div class="text-sm mb-6 space-y-1">
+    <p class="font-bold">Atenção (mergulho fundo num tema só, tamanho maior que a prova real):</p>
+    <ul class="list-disc pl-6">
+      <li>Nota máxima: <b>10,0 pontos</b> (15 questões, peso normalizado — cada questão vale o mesmo, a nota final é sempre sobre 10).</li>
+      <li>Duração: <b>1h</b> — o cronômetro abaixo começa quando você clicar em "Começar".</li>
+      <li>Questões <b>V/F</b> (5 afirmações cada): marcar <b>qualquer</b> afirmação errada <b>zera a questão inteira</b>. Deixar em branco não zera nada, só custa o ponto daquela afirmação específica.</li>
+      <li>Questões <b>objetivas</b> (múltipla escolha, 5 alternativas): só uma alternativa é correta — tudo ou nada, sem crédito parcial.</li>
+      <li>Todas as 15 perguntas cobrem apenas a nota 02 Protocolo HTTP — anatomia da mensagem, métodos, headers de segurança, códigos de status, stateless/cookies, papéis de intermediário (proxy/gateway/tunnel).</li>
+      <li>Sem consulta a material. Sem IA.</li>
+    </ul>
+  </div>
+
+  <div id="pre-exam" class="mb-8 text-center">
+    <button id="start-btn" class="bg-red-800 text-white px-6 py-2 rounded font-bold hover:bg-red-900">Começar simulado (1h)</button>
+  </div>
+
+  <div id="timer-bar" class="hidden sticky top-0 bg-neutral-50 border-b border-neutral-300 py-2 mb-6 flex justify-between items-center z-10">
+    <span class="font-mono text-lg" id="timer">60:00</span>
+    <span class="text-sm text-neutral-500">Nota atual não é exibida até você entregar</span>
+  </div>
+
+  <form id="exam-form" class="hidden space-y-10">
+
+<!-- Q03 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q1" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 01 — 02 Protocolo HTTP (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) HTTP é stateless, ou seja, por padrão, o servidor não mantém informações de estado entre requisições consecutivas de um mesmo cliente.</p>
+        <label><input type="radio" name="q1-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">HTTP não guarda nenhuma memória entre requisições — cada uma é processada isoladamente, sem vínculo com a anterior, mesmo vindo do mesmo cliente.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) O código de status 401 indica falha de autorização, enquanto 403 indica falha de autenticação.</p>
+        <label><input type="radio" name="q1-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É o oposto: 401 = falta de autenticação; 403 = autenticado, mas sem autorização.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) O header Referer, por si só, não deveria ser utilizado como mecanismo de controle de acesso, pois é um dado controlado pelo cliente.</p>
+        <label><input type="radio" name="q1-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Pegadinha recorrente — Referer identifica origem, nunca autoriza (ver Q09).</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Retornar 404 em vez de 403 para um recurso que existe mas não é acessível ao usuário atual pode ajudar a evitar enumeração de recursos.</p>
+        <label><input type="radio" name="q1-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Devolver 403 já confirma pro atacante que o recurso existe; devolver 404 nesse caso esconde essa informação — por isso é usado de propósito como mitigação de enumeração de recursos.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) A conexão TCP persistente (keep-alive) implica que o servidor está mantendo estado de aplicação sobre aquele cliente entre requisições.</p>
+        <label><input type="radio" name="q1-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q1-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Conexão persistente é otimização de transporte — não é o mesmo que estado de aplicação (sessão).</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+<!-- Q02 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q2" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 02 — 02 Protocolo HTTP (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q2" value="A"> A) Os códigos 307 e 308 garantem explicitamente que o método HTTP e o corpo da requisição original sejam preservados no redirecionamento, diferente do comportamento historicamente inconsistente de 301/302.</label>
+        <label class="block"><input type="radio" name="q2" value="B"> B) 308 é um redirecionamento temporário e 301 é permanente, sendo os únicos dois códigos de redirecionamento existentes no HTTP.</label>
+        <label class="block"><input type="radio" name="q2" value="C"> C) 301 e 308 sempre alteram o método da requisição de POST para GET.</label>
+        <label class="block"><input type="radio" name="q2" value="D"> D) 302 garante formalmente a preservação do método HTTP original, sendo por isso preferível a 307.</label>
+        <label class="block"><input type="radio" name="q2" value="E"> E) Todos os códigos de redirecionamento (301, 302, 307, 308) são idênticos em comportamento, sendo a escolha entre eles apenas estética.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">307/308 garantem preservação de método e corpo (diferente do comportamento historicamente inconsistente de 301/302, onde browsers antigos podiam trocar POST por GET no redirecionamento).</div>
+    </div>
+
+<!-- Q03 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q3" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 03 — 02 Protocolo HTTP (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q3" value="A"> A) Headers como X-Forwarded-For são fornecidos pelo cliente (ou por um proxy intermediário) e não deveriam ser tratados como fonte confiável de identificação de origem sem validação adicional.</label>
+        <label class="block"><input type="radio" name="q3" value="B"> B) X-Forwarded-For é um header gerado exclusivamente pelo servidor de destino, sendo, portanto, sempre confiável.</label>
+        <label class="block"><input type="radio" name="q3" value="C"> C) TRACE e CONNECT são métodos idênticos em propósito, ambos usados exclusivamente para autenticação.</label>
+        <label class="block"><input type="radio" name="q3" value="D"> D) Um proxy nunca altera ou insere headers em uma requisição HTTP, apenas a retransmite de forma idêntica.</label>
+        <label class="block"><input type="radio" name="q3" value="E"> E) OPTIONS é o método usado para excluir um recurso, sendo equivalente a DELETE.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">X-Forwarded-For é preenchido por proxies/clientes na cadeia — pode ser forjado, nunca é fonte de verdade sem validação (B inverte). TRACE (eco de diagnóstico) e CONNECT (túnel) têm propósitos totalmente diferentes (C falso). Proxies rotineiramente adicionam/alteram headers como X-Forwarded-For (D falso). OPTIONS é preflight/descoberta de métodos, não exclusão (E falso).</div>
+    </div>
+
+<!-- Q04 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q4" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 04 — 02 Protocolo HTTP (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Request smuggling pode ocorrer quando servidores diferentes numa mesma cadeia interpretam de forma inconsistente os headers Content-Length e Transfer-Encoding em uma mesma requisição.</p>
+        <label><input type="radio" name="q4-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q4-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Se o proxy de borda usa um dos headers (ex.: Content-Length) pra decidir onde a requisição termina e o servidor de aplicação usa o outro (Transfer-Encoding), os dois discordam sobre os limites da mensagem — essa discordância é o que permite contrabandear uma segunda requisição escondida dentro da primeira.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) O código de status 301/308 indica um redirecionamento temporário.</p>
+        <label><input type="radio" name="q4-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q4-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">301/308 são PERMANENTES; 302/307 são os temporários.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) Cabeçalhos de resposta e de requisição têm o mesmo formato geral (nome:valor), mas significados diferentes conforme a direção da comunicação.</p>
+        <label><input type="radio" name="q4-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q4-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Ex.: Set-Cookie só existe em resposta; Cookie só em requisição — mesmo formato, papéis distintos.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) O corpo (body) de uma requisição HTTP é obrigatório em toda requisição, independente do método utilizado.</p>
+        <label><input type="radio" name="q4-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q4-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Corpo é opcional e depende do método — GET tipicamente não tem corpo relevante.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) Um proxy/gateway pode retransmitir uma requisição HTTP para outro servidor, atuando como intermediário na comunicação.</p>
+        <label><input type="radio" name="q4-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q4-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Repassar a requisição adiante pro servidor de destino é justamente a função que a RFC define formalmente pra esses papéis de intermediário.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+<!-- Q02 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q5" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 05 — 02 Protocolo HTTP (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) GET e HEAD são métodos "safe" — não deveriam produzir nenhum efeito colateral no servidor além de recuperação de informação.</p>
+        <label><input type="radio" name="q5-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">"Safe" significa que o método não deveria produzir efeito colateral no servidor além de recuperar informação — é por isso que colocar uma ação sensível atrás de um GET é considerado falha grave de design.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) PUT e DELETE não são "safe", mas são idempotentes — repetir a mesma chamada N vezes produz o mesmo efeito líquido de uma vez só.</p>
+        <label><input type="radio" name="q5-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Sobrescrever/deletar o mesmo recurso repetidamente dá o mesmo resultado final.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) POST é idempotente, assim como PUT — repetir a mesma requisição POST nunca duplica o efeito no servidor.</p>
+        <label><input type="radio" name="q5-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">POST não é idempotente — repetir pode duplicar o efeito (ex.: duas compras).</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) OPTIONS é "safe" e idempotente, usado para descoberta de capacidades — é o método das requisições de preflight do CORS.</p>
+        <label><input type="radio" name="q5-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Por ser safe e idempotente, o navegador pode disparar OPTIONS livremente antes de uma chamada cross-origin (preflight), sem precisar de confirmação do usuário nem risco de efeito colateral.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) TRACE é "safe" e idempotente, mas foi historicamente explorado via Cross-Site Tracing (XST) para ler headers marcados HttpOnly através de JavaScript — por isso deveria vir desabilitado em produção.</p>
+        <label><input type="radio" name="q5-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q5-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">TRACE eco a requisição recebida — XST abusa disso para contornar HttpOnly.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+<!-- Q01 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q6" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 06 — 02 Protocolo HTTP (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) O header Host é obrigatório em requisições HTTP/1.1 e permite virtual hosting — vários sites atendidos por um único endereço IP.</p>
+        <label><input type="radio" name="q6-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q6-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Definição correta de Host e virtual hosting.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Se uma aplicação usa o valor do header Host, sem validação, para montar um link de redefinição de senha enviado por e-mail, isso pode abrir a porta para um ataque de Host header injection / password reset poisoning.</p>
+        <label><input type="radio" name="q6-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q6-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Vetor real de ataque quando o Host não é validado.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) A ausência do header Host numa requisição HTTP/1.1 é tratada normalmente pelo servidor, sem gerar nenhum erro.</p>
+        <label><input type="radio" name="q6-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q6-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Ausência do Host obrigatório deveria gerar 400 Bad Request.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Assim como o header Referer, o header Host é um dado fornecido pelo cliente e não deveria ser tratado como fonte de verdade absoluta pela aplicação.</p>
+        <label><input type="radio" name="q6-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q6-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Ambos são dados do cliente, potencialmente forjáveis.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) O header Host é opcional em HTTP/1.1, sendo usado apenas em cenários legados de servidores com um único domínio.</p>
+        <label><input type="radio" name="q6-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q6-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É obrigatório em HTTP/1.1, não opcional/legado.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q07 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q7" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 07 — 02 Protocolo HTTP (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q7" value="A"> A) A especificação do HTTP define formalmente três papéis que um intermediário pode assumir: proxy (reescreve e repassa a requisição), gateway (traduz para um protocolo subjacente diferente) e tunnel (repassa bytes sem entender o conteúdo).</label>
+        <label class="block"><input type="radio" name="q7" value="B"> B) Um proxy, por definição, nunca modifica ou reescreve a requisição antes de repassá-la ao servidor de destino.</label>
+        <label class="block"><input type="radio" name="q7" value="C"> C) Um gateway e um tunnel desempenham exatamente a mesma função na arquitetura HTTP, sendo termos intercambiáveis.</label>
+        <label class="block"><input type="radio" name="q7" value="D"> D) Um gateway atua exatamente da mesma forma que um proxy, sem nenhuma distinção prática entre os dois papéis.</label>
+        <label class="block"><input type="radio" name="q7" value="E"> E) A especificação do HTTP não define nenhum papel formal para intermediários — proxy, gateway e tunnel são apenas termos de mercado sem base normativa.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">O tunnel repassa bytes crus sem interpretar o conteúdo — diferente do proxy, que pode ler e alterar a requisição, e do gateway, que traduz entre protocolos diferentes. Os três papéis são formalmente distintos.</div>
+    </div>
+
+    <!-- Q08 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q8" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 08 — 02 Protocolo HTTP (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q8" value="A"> A) O método CONNECT existe especificamente para estabelecer um túnel, permitindo que um intermediário repasse uma conexão HTTPS entre cliente e servidor sem decifrar o tráfego.</label>
+        <label class="block"><input type="radio" name="q8" value="B"> B) CONNECT é usado para enviar dados de formulário ao servidor, sendo funcionalmente equivalente ao POST.</label>
+        <label class="block"><input type="radio" name="q8" value="C"> C) CONNECT é um método safe e idempotente, assim como GET.</label>
+        <label class="block"><input type="radio" name="q8" value="D"> D) O uso de CONNECT é exclusivo de servidores web, nunca aparecendo em comunicação entre proxies e navegadores.</label>
+        <label class="block"><input type="radio" name="q8" value="E"> E) CONNECT substitui o TLS, eliminando a necessidade de handshake criptográfico entre cliente e servidor.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">CONNECT estabelece o túnel bruto por onde o tráfego HTTPS passa — ele não é safe nem idempotente, e não substitui o TLS, só cria o canal por onde ele acontece.</div>
+    </div>
+
+    <!-- Q09 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q9" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 09 — 02 Protocolo HTTP (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q9" value="A"> A) O header Origin carrega apenas esquema, domínio e porta (sem path), e é considerado mais confiável que o Referer para decisões de CORS/CSRF porque não é suprimido do mesmo jeito por políticas de privacidade do navegador.</label>
+        <label class="block"><input type="radio" name="q9" value="B"> B) Origin e Referer carregam exatamente a mesma informação, sendo o Origin apenas um nome alternativo pro mesmo header.</label>
+        <label class="block"><input type="radio" name="q9" value="C"> C) Origin é enviado em toda requisição HTTP, inclusive as que não são cross-origin, com a URL completa incluindo path e query string.</label>
+        <label class="block"><input type="radio" name="q9" value="D"> D) Diferente do Referer, o Origin pode ser omitido livremente pelo navegador por política de privacidade padrão, tornando-o menos confiável.</label>
+        <label class="block"><input type="radio" name="q9" value="E"> E) O header Origin é gerado pelo servidor de destino, não pelo cliente que faz a requisição.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Origin é mais enxuto (só esquema+domínio+porta) e mais consistente que o Referer, por isso é a base de decisões de CORS/CSRF — mas ainda é um dado enviado pelo cliente.</div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q10" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 10 — 02 Protocolo HTTP (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q10" value="A"> A) O header Authorization carrega credenciais (esquemas como Basic ou Bearer) e é o mecanismo padrão de uma requisição stateless provar "quem é" a cada chamada, já que o protocolo não guarda memória entre requisições.</label>
+        <label class="block"><input type="radio" name="q10" value="B"> B) O header Authorization só pode ser usado em conjunto com cookies de sessão, nunca isoladamente.</label>
+        <label class="block"><input type="radio" name="q10" value="C"> C) O esquema Bearer exige que a credencial seja enviada em texto plano sem qualquer forma de token, apenas usuário e senha.</label>
+        <label class="block"><input type="radio" name="q10" value="D"> D) Authorization é um header de resposta, enviado pelo servidor ao cliente após uma autenticação bem-sucedida.</label>
+        <label class="block"><input type="radio" name="q10" value="E"> E) Por ser um mecanismo de autenticação, o header Authorization elimina a necessidade de HTTPS na comunicação.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Authorization é exatamente o mecanismo que compensa o fato de HTTP ser stateless — cada requisição prova sozinha quem é. É header de requisição, não de resposta, e não substitui HTTPS.</div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q11" data-type="mc" data-weight="1.0" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 11 — 02 Protocolo HTTP (1,0 ponto, objetiva)</p>
+      <div class="space-y-1">
+        <label class="block"><input type="radio" name="q11" value="A"> A) Enviar login e senha como parâmetros na query string de uma requisição GET "funciona" tecnicamente para autenticar, mas é considerado um antipadrão porque essas credenciais ficam gravadas em logs de servidor e no histórico do navegador, além de poderem vazar para terceiros via header Referer a partir de qualquer link clicado depois.</label>
+        <label class="block"><input type="radio" name="q11" value="B"> B) Enviar credenciais via query string é seguro, desde que a conexão seja feita sobre HTTPS.</label>
+        <label class="block"><input type="radio" name="q11" value="C"> C) Uma rota que deveria exigir autenticação, mas responde normalmente mesmo sem nenhuma credencial enviada, é um sinal de que o controle de acesso está funcionando como esperado.</label>
+        <label class="block"><input type="radio" name="q11" value="D"> D) Depois de autenticar com sucesso numa requisição, uma requisição HTTP subsequente para uma ação sensível é automaticamente autorizada, mesmo sem nenhum cookie ou token carregando essa informação, porque o servidor "lembra" da conexão anterior.</label>
+        <label class="block"><input type="radio" name="q11" value="E"> E) Um header HTTP customizado enviado pelo servidor é automaticamente reenviado pelo navegador em requisições futuras, sem que o cliente precise ser programado especificamente para guardar e reenviar esse valor.</label>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+      <div class="exp-text hidden">Credenciais em query string ficam expostas em log de servidor, histórico do navegador e no header Referer de qualquer link clicado depois — HTTPS não resolve isso (B é falso). Uma rota sensível que responde sem exigir credencial nenhuma é evidência de falha de controle de acesso, não de que está funcionando bem (C inverte). HTTP é stateless: nenhum estado de autenticação sobrevive automaticamente entre requisições — é sempre necessário um mecanismo explícito, como cookie ou token, carregando essa informação a cada chamada (D inverte). Um navegador não reenvia sozinho um header HTTP arbitrário e não padronizado; isso só acontece se o cliente for programado explicitamente pra isso, do mesmo jeito que cookies funcionam por especificação, não por padrão automático de qualquer header (E inverte).</div>
+    </div>
+
+    <!-- Q12 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q12" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 12 — 02 Protocolo HTTP (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Uma mensagem HTTP é composta por uma linha de requisição ou de status, seguida de headers, uma linha em branco, e um corpo opcional.</p>
+        <label><input type="radio" name="q12-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Estrutura formal da mensagem HTTP.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) A linha em branco que separa headers do corpo é opcional, podendo ser omitida quando não há corpo na mensagem.</p>
+        <label><input type="radio" name="q12-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">A linha em branco é sempre parte da gramática, independente de haver corpo ou não.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) A linha de status de uma resposta HTTP contém a versão do protocolo, o código de status e uma frase de razão (reason phrase).</p>
+        <label><input type="radio" name="q12-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Estrutura formal da linha de status.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) Toda ambiguidade na anatomia da mensagem HTTP foi eliminada com a padronização do protocolo, não havendo mais brechas exploráveis nesse nível.</p>
+        <label><input type="radio" name="q12-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É o oposto: ambiguidades como Content-Length vs. Transfer-Encoding ainda sustentam técnicas modernas como request smuggling.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) A linha de requisição contém o método, o caminho do recurso (Request-URI) e a versão do protocolo.</p>
+        <label><input type="radio" name="q12-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q12-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Estrutura formal da linha de requisição.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q13 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q13" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 13 — 02 Protocolo HTTP (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Cookie e Set-Cookie são o mecanismo prático usado para contornar a ausência de estado do protocolo HTTP.</p>
+        <label><input type="radio" name="q13-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Definição central do mecanismo de sessão via cookies.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) Set-Cookie é um header de requisição, enviado pelo cliente ao servidor a cada chamada.</p>
+        <label><input type="radio" name="q13-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">É o oposto: Set-Cookie é header de RESPOSTA; Cookie é o header de requisição.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) Strict-Transport-Security resolve um problema ortogonal ao da ausência de estado — ele força o uso de HTTPS, sem relação direta com manutenção de sessão.</p>
+        <label><input type="radio" name="q13-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">HSTS e gerenciamento de estado são problemas independentes.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>D) Sem o mecanismo de cookies, seria estruturalmente impossível qualquer aplicação web manter algum tipo de sessão.</p>
+        <label><input type="radio" name="q13-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Existem alternativas (ex.: tokens via header Authorization) — cookies são a forma consagrada, não a única possível.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>E) O fato de o servidor não lembrar quem fez a requisição anterior é uma característica de design do protocolo, não uma falha a ser corrigida no protocolo em si.</p>
+        <label><input type="radio" name="q13-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q13-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Reforça o caráter intencional do design stateless.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q14 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q14" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 14 — 02 Protocolo HTTP (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) O código 201 Created deveria vir acompanhado de um header Location apontando para o recurso recém-criado.</p>
+        <label><input type="radio" name="q14-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Boa prática/convenção associada ao 201.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>B) 200 OK e 201 Created são exatamente equivalentes, podendo ser usados indistintamente para qualquer resposta de sucesso.</p>
+        <label><input type="radio" name="q14-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">201 é especificamente para criação de recurso; não são intercambiáveis por convenção.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>C) O código 429 Too Many Requests sinaliza, ou deveria sinalizar, que um mecanismo de rate limiting está ativo — sua ausência num cenário de abuso indica rate limiting ausente ou insuficiente.</p>
+        <label><input type="radio" name="q14-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Definição/uso esperado do 429.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) Um erro 500 que vaza stack trace para o cliente em produção já constitui, por si só, um finding de exposição de informação.</p>
+        <label><input type="radio" name="q14-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Exposição de informação sensível via erro não tratado.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) O header User-Agent identifica de forma confiável e não-forjável o navegador/cliente que está fazendo a requisição, podendo ser usado com segurança como mecanismo de controle de acesso.</p>
+        <label><input type="radio" name="q14-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q14-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">User-Agent é dado do cliente, livremente forjável, não deveria ser fonte de verdade para controle de acesso.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <!-- Q15 -->
+    <div class="question border border-neutral-300 rounded p-4" data-qid="q15" data-type="vf" data-weight="1.0">
+      <p class="font-bold mb-2">QUESTÃO 15 — 02 Protocolo HTTP (1,0 ponto, V/F — qualquer erro zera)</p>
+      <div class="item" data-correct="V">
+        <p>A) Um proxy reescreve e repassa a requisição para o servidor identificado na URI, podendo alterar seu conteúdo no processo.</p>
+        <label><input type="radio" name="q15-1" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-1" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Papel formal do proxy.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>B) Um gateway traduz a comunicação para um protocolo subjacente diferente do HTTP, atuando como intermediário entre tecnologias distintas.</p>
+        <label><input type="radio" name="q15-2" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-2" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Papel formal do gateway.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>C) Um tunnel, assim como um proxy, interpreta e pode modificar o conteúdo da comunicação que está intermediando.</p>
+        <label><input type="radio" name="q15-3" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-3" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Tunnel repassa bytes SEM entender o conteúdo — diferença central em relação ao proxy.</div>
+      </div>
+      <div class="item mt-3" data-correct="V">
+        <p>D) É a existência formal do papel de tunnel, definido na própria especificação do HTTP, que torna possível a existência de proxies de interceptação usados para analisar e depurar tráfego HTTPS.</p>
+        <label><input type="radio" name="q15-4" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-4" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Base normativa que sustenta o funcionamento de proxies de interceptação.</div>
+      </div>
+      <div class="item mt-3" data-correct="F">
+        <p>E) Uma topologia de interceptação com múltiplos intermediários em sequência (proxy local, gateway de rede, etc.) sempre faz o tráfego "cru" sair por uma porta padronizada e obrigatória, imposta pela especificação do protocolo.</p>
+        <label><input type="radio" name="q15-5" value="V"> V</label>
+        <label class="ml-4"><input type="radio" name="q15-5" value="F"> F</label>
+        <div class="item-exp hidden text-xs text-neutral-600 mt-1">Não existe porta obrigatória imposta pela especificação — a porta usada por um proxy de interceptação é só uma convenção de configuração, não uma exigência formal do protocolo.</div>
+      </div>
+      <div class="explanation hidden mt-3 text-sm bg-neutral-100 p-3 rounded"></div>
+    </div>
+
+    <div class="text-center pt-4">
+      <button type="button" id="submit-btn" class="bg-red-800 text-white px-8 py-3 rounded font-bold hover:bg-red-900">Entregar simulado</button>
+    </div>
+  </form>
+
+  <div id="result" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="text-2xl font-bold" id="score-line"></p>
+    <p class="text-sm text-neutral-600 mt-1">As explicações de cada questão foram reveladas acima. Releia as que você errou antes de seguir pro próximo tópico.</p>
+  </div>
+
+  <div id="log-section" class="hidden mt-8 border-t border-neutral-300 pt-6">
+    <p class="font-bold mb-1">Registro de respostas</p>
+    <p class="text-sm text-neutral-600 mb-2">Copie esse texto e cole numa conversa comigo depois pra eu revisar onde você errou, ou salve a página (Cmd+S) pra manter isso gravado no próprio arquivo.</p>
+    <textarea id="log-text" readonly class="w-full border border-neutral-300 rounded p-2 h-72 font-mono text-xs bg-neutral-100"></textarea>
+    <div class="flex gap-3 mt-2">
+      <button type="button" id="copy-log-btn" class="bg-neutral-700 text-white px-4 py-2 rounded text-sm hover:bg-neutral-800">Copiar registro</button>
+      <button type="button" id="clear-log-btn" class="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700">Limpar respostas e recomeçar</button>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'seginfo-simulado-tema-02-log';
+  var startBtn = document.getElementById('start-btn');
+  var preExam = document.getElementById('pre-exam');
+  var timerBar = document.getElementById('timer-bar');
+  var examForm = document.getElementById('exam-form');
+  var timerEl = document.getElementById('timer');
+  var submitBtn = document.getElementById('submit-btn');
+  var resultEl = document.getElementById('result');
+  var scoreLine = document.getElementById('score-line');
+  var logSection = document.getElementById('log-section');
+  var logText = document.getElementById('log-text');
+  var timerInterval = null;
+  var secondsLeft = 60 * 60;
+
+  document.addEventListener('mousedown', function(e) {
+    if (e.target && e.target.matches && e.target.matches('input[type=radio]')) {
+      e.target._wasChecked = e.target.checked;
+    }
+  });
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.matches && e.target.matches('input[type=radio]')) {
+      if (e.target._wasChecked) {
+        e.target.checked = false;
+      }
+    }
+  });
+
+  function formatTime(s) {
+    var m = Math.floor(s / 60);
+    var sec = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function tick() {
+    secondsLeft -= 1;
+    timerEl.textContent = formatTime(Math.max(secondsLeft, 0));
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      grade();
+    }
+  }
+
+  startBtn.addEventListener('click', function() {
+    preExam.classList.add('hidden');
+    timerBar.classList.remove('hidden');
+    examForm.classList.remove('hidden');
+    timerInterval = setInterval(tick, 1000);
+  });
+
+  submitBtn.addEventListener('click', function() {
+    if (timerInterval) clearInterval(timerInterval);
+    grade();
+  });
+
+  function grade() {
+    var total = 0;
+    var earned = 0;
+    var logLines = [];
+    logLines.push('=== Simulado por Tema 02 — Protocolo HTTP — Segurança da Informação ===');
+    logLines.push('Preenchido em: ' + new Date().toLocaleString('pt-BR'));
+    logLines.push('');
+
+    document.querySelectorAll('.question').forEach(function(q) {
+      var type = q.dataset.type;
+      var weight = parseFloat(q.dataset.weight);
+      var titulo = q.querySelector('p.font-bold').textContent.trim();
+      logLines.push('--- ' + titulo + ' ---');
+      total += weight;
+      var exp = q.querySelector('.explanation');
+
+      if (type === 'mc') {
+        var correct = q.dataset.correct;
+        var name = q.querySelector('input[type=radio]').name;
+        var selected = q.querySelector('input[name="' + name + '"]:checked');
+        var chosen = selected ? selected.value : '(em branco)';
+        var got = (selected && selected.value === correct) ? weight : 0;
+        earned += got;
+        var expText = q.querySelector('.exp-text').textContent.trim();
+        logLines.push('Sua resposta: ' + chosen + ' | Gabarito: ' + correct + ' | ' + (got === weight ? 'CORRETO' : 'ERRADO') + ' (' + got.toFixed(2) + '/' + weight.toFixed(2) + ')');
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = (got === weight ? '<b class="text-green-700">Correto.</b> ' : '<b class="text-red-700">Incorreto.</b> ') +
+            'Alternativa certa: <b>' + correct + '</b>. Pontos obtidos: ' + got.toFixed(2) + ' / ' + weight.toFixed(2) + '. ' + expText;
+        }
+      }
+
+      if (type === 'vf') {
+        var items = q.querySelectorAll('.item');
+        var perItem = weight / items.length;
+        var anyWrong = false;
+        var gotItemsCount = 0;
+        var lines = [];
+        items.forEach(function(item, idx) {
+          var correctVal = item.dataset.correct;
+          var itemName = item.querySelector('input[type=radio]').name;
+          var selected = item.querySelector('input[name="' + itemName + '"]:checked');
+          var chosen = selected ? selected.value : '(em branco)';
+          var itemExp = item.querySelector('.item-exp').textContent.trim();
+          var status;
+          if (!selected) {
+            status = 'branco';
+          } else if (selected.value === correctVal) {
+            status = 'certo';
+            gotItemsCount++;
+          } else {
+            status = 'errado';
+            anyWrong = true;
+          }
+          lines.push(String.fromCharCode(65 + idx) + ') gabarito <b>' + correctVal + '</b> — sua resposta: ' + chosen +
+            ' — <span class="' + (status === 'certo' ? 'text-green-700' : (status === 'errado' ? 'text-red-700' : 'text-neutral-500')) + '">' + status + '</span><br><span class="text-neutral-500">' + itemExp + '</span>');
+          logLines.push('Item ' + String.fromCharCode(65 + idx) + ': sua resposta = ' + chosen + ' | gabarito = ' + correctVal + ' | ' + status.toUpperCase());
+        });
+        var gotQ = anyWrong ? 0 : (gotItemsCount / items.length) * weight;
+        earned += gotQ;
+        logLines.push('Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2) + (anyWrong ? ' (ZERADA — havia afirmação errada)' : ''));
+        if (exp) {
+          exp.classList.remove('hidden');
+          exp.innerHTML = lines.join('<br><br>') + '<br><br><b>Total da questão: ' + gotQ.toFixed(2) + ' / ' + weight.toFixed(2) + '</b>' +
+            (anyWrong ? ' — <span class="text-red-700">zerada, havia pelo menos uma afirmação marcada errada</span>.' : ' (nenhuma afirmação errada; itens em branco só custaram o próprio ponto).');
+        }
+      }
+
+      logLines.push('');
+    });
+
+    resultEl.classList.remove('hidden');
+    var grade10 = (earned / total) * 10;
+    scoreLine.textContent = 'Nota final: ' + grade10.toFixed(2) + ' / 10  (' + earned.toFixed(2) + ' de ' + total.toFixed(2) + ' pontos)';
+    resultEl.scrollIntoView({ behavior: 'smooth' });
+
+    logLines.push('=== Nota final: ' + grade10.toFixed(2) + ' / 10 (' + earned.toFixed(2) + ' de ' + total.toFixed(2) + ' pontos) ===');
+    var fullLog = logLines.join('\n');
+    logText.value = fullLog;
+    logSection.classList.remove('hidden');
+    try { localStorage.setItem(STORAGE_KEY, fullLog); } catch (e) {}
+  }
+
+  document.getElementById('copy-log-btn').addEventListener('click', function() {
+    function fallbackCopy() {
+      logText.focus();
+      logText.select();
+      try {
+        document.execCommand('copy');
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      } catch (e) {
+        alert('Não consegui copiar automaticamente — o texto já está selecionado, use Cmd+C.');
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(logText.value).then(function() {
+        alert('Registro copiado! Cole numa conversa comigo depois pra eu revisar.');
+      }).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  document.getElementById('clear-log-btn').addEventListener('click', function() {
+    if (!confirm('Isso vai limpar todas as respostas marcadas e o registro salvo. Continuar?')) return;
+    document.querySelectorAll('#exam-form input[type=radio]').forEach(function(r) { r.checked = false; });
+    document.querySelectorAll('.explanation').forEach(function(e) { e.classList.add('hidden'); e.innerHTML = ''; });
+    logText.value = '';
+    logSection.classList.add('hidden');
+    resultEl.classList.add('hidden');
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    clearInterval(timerInterval);
+    secondsLeft = 60 * 60;
+    timerEl.textContent = formatTime(secondsLeft);
+    examForm.classList.add('hidden');
+    timerBar.classList.add('hidden');
+    preExam.classList.remove('hidden');
+  });
+
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      logText.value = saved;
+      logSection.classList.remove('hidden');
+    }
+  } catch (e) {}
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Falhas no Controle de Acesso — Aula 0008</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+<style>
+/* Segurança da Informação — shared lesson stylesheet, Tufte-inspired */
+:root {
+  --ink: #1a1a1a;
+  --paper: #fdfbf7;
+  --rule: #d8d2c4;
+  --accent: #8a1f11;
+  --code-bg: #f4f1e8;
+  --muted: #6b6559;
+  --ok: #2f6f4e;
+  --bad: #b8341f;
+  --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.55;
+  padding: 3rem 0 6rem;
+}
+h1, h2, h3 { font-family: var(--sans); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2.1rem; border-bottom: 3px solid var(--ink); padding-bottom: .4rem; margin-bottom: .3rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+h2 { font-size: 1.4rem; margin-top: 2.4rem; border-bottom: 1px solid var(--rule); padding-bottom: .2rem; }
+h3 { font-size: 1.1rem; margin-top: 1.6rem; color: var(--accent); }
+p, li { max-width: 68ch; }
+p, ul, ol, blockquote, pre { margin: 0 0 1.15em; }
+ul, ol { padding-left: 1.4em; }
+ul { list-style: disc; }
+ol { list-style: decimal; }
+li { margin-bottom: .3em; }
+li > ul, li > ol { margin-top: .3em; margin-bottom: 0; }
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem; overflow-x: auto; border-left: 3px solid var(--accent); border-radius: 3px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid var(--rule); margin-left: 0; padding-left: 1rem; color: var(--muted); font-style: italic; }
+.sidenote, .marginnote {
+  font-size: .9rem; line-height: 1.5; color: var(--muted); font-family: var(--sans);
+  border-left: 3px solid var(--accent); background: var(--code-bg);
+  padding: .7rem 1rem; border-radius: 4px; margin: 1rem 0;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
+th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-family: var(--sans); }
+.callout {
+  border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  background: var(--code-bg); padding: .9rem 1.1rem; border-radius: 4px; margin: 1.4rem 0;
+}
+.callout.warn { border-left-color: #b8860b; }
+.callout.win { border-left-color: #2f6f4e; }
+.source { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.nav {
+  font-family: var(--sans); font-size: .85rem; display: flex; justify-content: space-between;
+  border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; color: var(--muted);
+}
+.nav a { text-decoration: none; }
+.ask-teacher {
+  font-family: var(--sans); font-size: .85rem; color: var(--muted);
+  border: 1px dashed var(--rule); padding: .7rem 1rem; border-radius: 4px; margin-top: 2rem;
+}
+.quiz { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.quiz summary { font-family: var(--sans); cursor: pointer; font-weight: 600; }
+.quiz .answer { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+
+
+/* --- exam-prep components (adotado do workspace de Machine Learning) --- */
+.toc { background: #f6f4ee; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+.toc h3 { margin-top: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-family: var(--sans); }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin-bottom: .2rem; }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li { counter-increment: step; margin-bottom: .6rem; padding-left: 2.2rem; position: relative; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: .8rem; font-weight: 700; font-family: var(--sans);
+  display: flex; align-items: center; justify-content: center;
+}
+.pegadinha { border-left: 3px solid var(--bad); padding-left: .8rem; margin: .8rem 0; font-size: .92rem; }
+.reconhecer { background: #eef6ee; border-left: 3px solid var(--ok); padding: .6rem .9rem; margin: .8rem 0; font-size: .92rem; border-radius: 4px; }
+.circulo { display: inline-block; border: 2px solid var(--accent); border-radius: 50%; padding: .05em .55em; font-weight: 700; line-height: 1.6; }
+.calc-problem { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.calc-problem .prompt { font-family: var(--sans); font-weight: 700; font-size: .88rem; color: var(--muted); margin-bottom: .6rem; }
+.calc-problem .origem { font-size: .85rem; color: var(--muted); font-style: italic; margin-bottom: .6rem; }
+.calc-problem .model-answer { font-size: .95rem; }
+</style>
+</head>
+<body>
+<nav id="teach-sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-72 overflow-y-auto bg-neutral-900 px-3 py-4 lg:block">
+<div class="mb-4 px-2">
+<div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Segurança da Informação</div>
+<a href="../MISSION.md" class="text-[11px] text-neutral-500 hover:text-neutral-300">Mission / Resources &rarr;</a>
+</div>
+<div class="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-amber-500">AV1 — Aplicações Web</div>
+<a href="0001-motivacao-panorama-seguranca-cibernetica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">01. Motivação e panorama</a>
+
+<a href="0002-protocolo-http.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">02. Protocolo HTTP</a>
+
+<a href="0003-criptografia-simetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">03. Criptografia simétrica</a>
+
+<a href="0004-criptografia-assimetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">04. Criptografia assimétrica</a>
+
+<a href="0005-simetrica-vs-assimetrica-hibrido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">05. Simétrica vs. assimétrica</a>
+
+<a href="0006-tls-handshake-certificados.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">06. TLS: handshake e certificados</a>
+
+<a href="0007-hsts-e-hardening-https.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">07. HSTS e hardening HTTPS</a>
+
+<a href="0008-falhas-gerenciamento-sessao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">08. Falhas de gerenciamento de sessão</a>
+
+<a href="0009-falhas-mecanismo-autenticacao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">09. Falhas de autenticação</a>
+
+<a href="0010-falhas-controle-acesso.html" data-current='1' class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">10. Falhas de controle de acesso</a>
+
+<a href="0011-xss-parte-1-refletido-persistido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">11. XSS — Parte 1</a>
+
+<a href="0012-xss-parte-2-dom-based.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">12. XSS — Parte 2 (DOM)</a>
+
+<a href="0013-csrf-e-cors.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">13. CSRF e CORS</a>
+
+<a href="0014-sql-injection-parte-1-union-error.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">14. SQLi — Parte 1</a>
+
+<a href="0015-sql-injection-parte-2-blind.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">15. SQLi — Parte 2 (Blind)</a>
+
+<a href="0016-injecao-xml-xxe.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">16. Injeção de XML (XXE)</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">AV2 — em breve</div>
+<p class="px-2 text-[12px] text-neutral-600 italic">Corrupção de memória fica para depois.</p>
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-sky-500">Simulados (V/F)</div>
+<a href="../simulados/simulado-2026-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2026.1 (gabarito real)</a>
+
+<a href="../simulados/simulado-2025-2.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.2 (gabarito oficial)</a>
+
+<a href="../simulados/simulado-2025-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.1</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Referência rápida</div>
+<a href="../reference/http-taxonomia-vulnerabilidades-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">HTTP: taxonomia de vulnerabilidades</a>
+
+<a href="../reference/tls-https-hsts-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">TLS / HTTPS / HSTS</a>
+
+<a href="../reference/sessao-autenticacao-controle-acesso-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">Sessão / Auth / Controle de acesso</a>
+
+<a href="../reference/xss-cheat-sheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XSS</a>
+
+<a href="../reference/csrf-cors-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">CSRF / CORS</a>
+
+<a href="../reference/sql-injection-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">SQL Injection</a>
+
+<a href="../reference/xxe-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XXE</a>
+
+</nav>
+<button id="teach-sidebar-toggle" class="fixed left-3 top-3 z-50 rounded bg-neutral-900 px-3 py-2 text-xs text-white lg:hidden">&#9776; Lições</button>
+<script>
+(function(){
+  var sb = document.getElementById('teach-sidebar');
+  var btn = document.getElementById('teach-sidebar-toggle');
+  btn.addEventListener('click', function(){ sb.classList.toggle('hidden'); });
+  var here = location.pathname.split('/').pop();
+  document.querySelectorAll('#teach-sidebar a.sidebar-link').forEach(function(a){
+    var target = a.getAttribute('href').split('/').pop();
+    if (target === here) { a.classList.add('bg-neutral-700','text-white','font-semibold'); }
+  });
+})();
+</script>
+<div class="lg:pl-72"><div class="mx-auto max-w-[1100px] px-4 sm:px-8 lg:px-12">
+
+
+<div class="kicker">Aula 0008 · AV1 · Access Control</div>
+<h1>Falhas no controle de acesso: IDOR, escalada vertical e por que "autenticado" não é "autorizado"</h1>
+
+<p>Broken Access Control é a categoria #1 do OWASP Top 10 2021 (A01:2021), e não por acaso: no
+seu pentest, três das 17 vulnerabilidades documentadas caem exatamente aqui —
+<strong>V-06</strong> (IDOR em notas/mensagens), <strong>V-07</strong> (IDOR em perfil de
+usuário) e <strong>V-09</strong> (escalada vertical crítica via campo <code>role</code> aceito
+do cliente). Esta aula formaliza a distinção que a maioria confunde: autenticação prova
+<em>quem</em> você é; controle de acesso decide <em>o que</em> você, sendo quem é, pode fazer
+— e são mecanismos de defesa completamente separados, que falham de formas diferentes.</p>
+
+<div class="toc">
+<h3>Nesta aula</h3>
+<ol>
+<li><a href="#vertical-horizontal">Vertical vs. horizontal: a mesma mecânica, escopos diferentes</a></li>
+<li><a href="#idor">IDOR: o mecanismo exato, não só o sintoma</a></li>
+<li><a href="#lugares-errados">Os quatro lugares errados para confiar em controle de acesso</a></li>
+<li><a href="#acesso-direto">Acesso direto não autenticado e interface administrativa exposta</a></li>
+<li><a href="#gerenciamento-perfis">Gerenciamento ineficaz de perfis de acesso: a causa raiz, nomeada</a></li>
+<li><a href="#checklist">Checklist de correção (para revisão de código e retest)</a></li>
+</ol>
+</div>
+
+<div class="callout">
+<strong>Causa raiz, em uma frase.</strong> Controle de acesso só é confiável quando a decisão
+"este usuário pode acessar/alterar este objeto específico" é recalculada no servidor, a cada
+requisição, usando a identidade vinda da sessão — nunca um valor vindo do cliente (parâmetro,
+cookie não-assinado, campo de formulário, header Referer). Qualquer verificação que confia em
+algo que o cliente pode reescrever é, por definição, controle de acesso quebrado.
+</div>
+
+<h2 id="vertical-horizontal">1. Vertical vs. horizontal: a mesma mecânica, escopos diferentes</h2>
+
+<p>Antes de separar em vertical e horizontal, o slide define a raiz comum, que vale guardar
+literalmente: <strong>escalação de privilégios é a capacidade de realizar uma ação que não foi
+originalmente concebida a partir de um determinado perfil</strong>. Só depois dessa definição
+guarda-chuva é que o professor separa os dois escopos abaixo — a mecânica (agir fora do que o
+próprio perfil permite) é a mesma; o que muda é contra quem/o quê essa ação indevida é
+exercida.</p>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> A pergunta que separa os
+dois: o atacante termina agindo <em>como outro usuário do mesmo nível</em> (horizontal) ou
+<em>com um nível de privilégio que ele nunca deveria ter</em> (vertical)? No código, horizontal
+tipicamente aparece como falta de <code>WHERE owner_id = session.user_id</code>; vertical aparece
+como um campo de papel/privilégio (<code>role</code>, <code>is_admin</code>) sendo lido do
+payload do cliente em vez de calculado/validado no servidor.</div>
+
+<table>
+<tr><th></th><th>Escalação horizontal</th><th>Escalação vertical</th></tr>
+<tr><td>Definição</td><td>Usuário A (perfil X) acessa/age como usuário B, <strong>mesmo</strong>
+perfil X.</td><td>Usuário A (perfil X) realiza ação reservada a um perfil
+<strong>diferente</strong> Y (tipicamente mais privilegiado).</td></tr>
+<tr><td>Exemplo do seu pentest</td><td><strong>V-06</strong>: aluno altera o <code>id</code> em
+<code>/notas/&lt;id&gt;</code> e <code>/mensagens/&lt;message_id&gt;</code> e lê dados de
+outro aluno. <strong>V-07</strong>: <code>/perfil/&lt;user_id&gt;</code> enumerado
+sequencialmente (1, 2, 3…) expõe perfis de terceiros.</td>
+<td><strong>V-09</strong>: aluno envia <code>role=admin</code> no corpo do POST de
+<code>/perfil/editar</code>; a aplicação aceita e atualiza a sessão com o papel elevado.</td></tr>
+<tr><td>CWE típica</td><td>CWE-639 (Authorization Bypass Through User-Controlled Key)</td>
+<td>CWE-266 (Incorrect Privilege Assignment)</td></tr>
+<tr><td>Mecanismo de fundo</td><td>Falta de <em>ownership check</em>: o servidor busca o objeto
+pelo ID informado sem confirmar que o <code>user_id</code> da sessão é o dono (ou tem
+permissão explícita) daquele objeto.</td>
+<td>Falta de <em>allowlist de campos</em> em operações de auto-edição: o servidor faz bind
+direto do corpo da requisição num modelo que inclui campos sensíveis (<code>role</code>,
+<code>is_admin</code>, <code>balance</code>) sem filtrar o que um usuário comum tem permissão
+de alterar em si mesmo.</td></tr>
+</table>
+
+<div class="pegadinha">
+<strong>Pegadinha — confundir gravidade de IDOR com escalada de privilégio.</strong> Por que V-09
+é crítica e V-06/V-07 são altas, não críticas? A escalação
+horizontal (V-06, V-07) compromete confidencialidade de terceiros — grave, mas limitado ao
+escopo de dados. A escalação vertical (V-09) compromete a <strong>árvore de decisão inteira</strong>
+da aplicação: uma vez admin, o atacante herda acesso a todo IDOR, toda função administrativa e
+qualquer outro controle de acesso que dependa do papel — é um multiplicador de todas as outras
+falhas, não uma falha isolada. Isso também explica por que "mass assignment" (aceitar campos
+não previstos num payload) é tratado como uma categoria própria (CWE-915) em code review,
+mesmo sendo "só" uma falha de controle de acesso na raiz.
+</div>
+
+<div class="calc-problem">
+<div class="prompt">📋 V-06 / V-07 — IDOR horizontal em notas, mensagens e perfil</div>
+<div class="model-answer">
+<p class="origem">De onde vêm os valores: o pentest usou uma conta de aluno de teste, com
+<span class="circulo">id=próprio</span> conhecido, e simplesmente variou o identificador na URL
+para acessar dados de <span class="circulo">id=vítima</span> — sem trocar sessão, sem escalar
+privilégio, só mudando um número.</p>
+<ol class="steps">
+<li>Autenticar normalmente como o próprio aluno e observar a URL de um recurso legítimo, ex.:
+<code>/notas/&lt;id&gt;</code> (V-06) ou <code>/perfil/&lt;user_id&gt;</code> (V-07) — o
+identificador do <span class="circulo">próprio</span> objeto aparece aqui.</li>
+<li>Trocar esse identificador por um valor vizinho (<code>id-1</code>, <code>id+1</code>) ou por
+uma sequência (1, 2, 3…), sem alterar cookie/sessão.</li>
+<li>Observar que a resposta retorna dados de outro aluno — nota, mensagem privada, ou perfil —
+porque o servidor busca o registro pelo ID recebido e nunca compara com
+<code>session['user_id']</code> antes de responder.</li>
+<li>Repetir de forma automatizada (Burp Intruder com range numérico) para confirmar enumeração em
+massa de todos os IDs vizinhos — é o que transforma um bug pontual em vazamento de dados de toda
+a base de usuários.</li>
+</ol>
+<p>Correção: comparar <code>objeto.dono_id</code> com <code>session['user_id']</code> (ou
+permissão explícita de admin) antes de responder, em toda rota que aceita identificador de
+objeto — ver pseudocódigo da seção 2.</p>
+</div>
+</div>
+
+<h2 id="idor">2. IDOR: o mecanismo exato, não só o sintoma</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> IDs na URL não são o
+bug — são normais e necessários (REST inteiro depende disso). O bug está numa linha que
+<em>não existe</em>: a comparação entre o dono do recurso encontrado e o usuário da sessão. Em
+code review, procure toda rota que faz <code>SELECT ... WHERE id = ?</code> (ou equivalente) e
+confirme se, logo depois, há uma checagem de posse antes do <code>return</code>/<code>render</code>.</div>
+
+<p>IDOR (Insecure Direct Object Reference) não é "o ID está na URL" — IDs na URL são normais e
+necessários (REST inteiro depende disso). O bug é a aplicação usar essa referência para
+<strong>realizar uma ação</strong> — a definição do slide é deliberadamente mais ampla que só
+"buscar/ler": vale para <code>GET</code> (ler nota de outro aluno), mas exatamente da mesma forma
+para <code>POST</code>/<code>PUT</code>/<code>DELETE</code> (editar ou apagar um recurso de
+outro usuário só trocando o ID no corpo da requisição) — sem <strong>validar posse</strong> antes
+de responder ou executar. Pseudocódigo do padrão vulnerável (caso de leitura), que é literalmente
+o que V-06 documenta em <code>app/routes/grades.py</code>:</p>
+
+<pre><code># Vulnerável — busca sem checar ownership
+@app.route("/notas/&lt;id&gt;")
+def ver_nota(id):
+    nota = db.query("SELECT * FROM notas WHERE id = ?", id)
+    return render(nota)   # nenhuma comparação com session['user_id']
+
+# Corrigido — ownership check obrigatório antes de responder
+@app.route("/notas/&lt;id&gt;")
+def ver_nota(id):
+    nota = db.query("SELECT * FROM notas WHERE id = ?", id)
+    if nota.aluno_id != session['user_id'] and not is_admin(session):
+        abort(403)
+    return render(nota)</code></pre>
+
+<p>A correção não é "esconder o ID" (IDs opacos/UUID só aumentam o custo de enumeração, não
+eliminam a falta de checagem — segurança por obscuridade, o mesmo antipadrão que o slide de
+"acesso direto não autenticado" já rejeita). A correção é <strong>sempre</strong> a comparação
+explícita entre o dono do recurso e o usuário da sessão, em toda rota que aceita um
+identificador de objeto — inclusive em endpoints "secundários" como leitura de mensagem, que o
+V-07 aponta como padrão correlato ao de perfil.</p>
+
+<details class="quiz">
+<summary>Quiz — Trocar <code>/perfil/17992</code> por um UUID aleatório resolve o IDOR do V-07?</summary>
+<div class="answer">Não sozinho. Um UUID torna a enumeração por força bruta impraticável (bom
+como camada extra), mas se algum outro canal vazar UUIDs válidos de outros usuários (resposta
+de uma API de listagem, um link compartilhado, um ID exposto em outro endpoint), o acesso
+direto ainda funciona porque a causa raiz — ausência de checagem de posse no servidor — não
+foi tocada. IDs opacos reduzem a superfície de descoberta; não substituem o controle de
+acesso.</div>
+</details>
+
+<h2 id="lugares-errados">3. Os quatro lugares errados para confiar em controle de acesso</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Em toda revisão de
+código ou teste com Burp Repeater, pergunte: "se eu remover/editar isto num cliente HTTP cru,
+sem passar pela UI, a autorização ainda vale?" Os quatro itens abaixo são exatamente os quatro
+lugares onde essa pergunta costuma revelar que a resposta é "não".</div>
+
+<p>Os slides listam, em ordem crescente de sutileza, quatro padrões de validação que parecem
+funcionar em teste manual e falham no primeiro cliente HTTP customizado (curl, Burp Repeater):</p>
+
+<ul>
+<li><strong>Client-side (JavaScript).</strong> Esconder um botão "Excluir usuário" via CSS ou
+checar permissão em JS não impede a requisição direta ao endpoint — o JavaScript nunca é uma
+fronteira de confiança, é conveniência de UX.</li>
+<li><strong>Header <code>Referer</code>.</strong> Indica de onde a requisição "diz" ter vindo;
+navegadores podem omiti-lo por privacidade e um atacante o define livremente em qualquer
+cliente HTTP raw — nunca uma prova de navegação, muito menos de autorização.</li>
+<li><strong>Cookies não-assinados como flag de privilégio.</strong> O slide lista, literalmente,
+seis nomes de cookie que costumam aparecer nesse papel: <code>admin</code>, <code>isAdmin</code>,
+<code>isAuthenticated</code>, <code>control</code>, <code>allow</code>, <code>hasPrivilege</code>
+(e variações). Se o servidor confia num cookie que o cliente pode editar livremente no DevTools,
+qualquer usuário vira admin trocando um valor de texto.</li>
+<li><strong>Parâmetros de requisição como flag de privilégio</strong> — exatamente o mecanismo
+do V-09: <code>role=admin</code> no corpo do POST. O slide usa, de propósito, a <em>mesma</em>
+lista de nomes candidatos de antes (<code>admin</code>, <code>isAdmin</code>,
+<code>isAuthenticated</code>, <code>control</code>, <code>allow</code>, <code>hasPrivilege</code>)
+para deixar explícito que cookie e parâmetro são só dois canais de transporte diferentes para a
+mesma causa raiz: <strong>o cliente nunca deveria poder declarar seu próprio nível de
+privilégio</strong>. A definição de papel/role deve viver exclusivamente em um fluxo
+administrativo controlado, nunca em uma rota de auto-edição de perfil.</li>
+</ul>
+
+<div class="calc-problem">
+<div class="prompt">📋 V-09 — Escalada vertical crítica via campo role aceito do cliente</div>
+<div class="model-answer">
+<p class="origem">De onde vêm os valores: o pentest interceptou o POST de
+<code>/perfil/editar</code> de uma conta de aluno comum (<span class="circulo">role=aluno</span>)
+no Burp Repeater e adicionou um campo extra ao corpo antes de reenviar.</p>
+<ol class="steps">
+<li>Autenticar como um usuário comum e capturar a requisição legítima de auto-edição de perfil
+(nome, e-mail) em um proxy como o Burp.</li>
+<li>Adicionar ao corpo da requisição um campo não previsto no formulário original:
+<code>role=<span class="circulo">admin</span></code>.</li>
+<li>Reenviar a requisição modificada — a aplicação faz bind direto do payload no modelo de dados
+e grava o campo <code>role</code> sem checar se o próprio usuário tem permissão de alterá-lo.</li>
+<li>Fazer login novamente (ou atualizar a sessão) e confirmar que a conta agora tem privilégio de
+administrador, herdando acesso a toda função administrativa e a qualquer IDOR que dependa do
+papel — o multiplicador de gravidade explicado na pegadinha da seção 1.</li>
+</ol>
+</div>
+</div>
+
+<div class="callout win">
+<strong>Correção de V-09, formalizada.</strong> Em qualquer rota de auto-edição
+(<code>/perfil/editar</code>), fazer <em>allowlist</em> explícita dos campos que o próprio
+usuário pode alterar (nome, e-mail, senha) e <strong>ignorar</strong> — não apenas "não
+mostrar no formulário", mas descartar no servidor mesmo que venha no payload — qualquer campo
+fora dessa lista, especialmente <code>role</code>/<code>is_admin</code>. Mudança de papel deve
+exigir uma rota administrativa separada, que por sua vez re-valida que quem está chamando já é
+admin (nunca confiar na sessão "porque ela já diz que é admin agora" — revalidar em toda rota
+sensível, não só na de entrada).
+</div>
+
+<h2 id="acesso-direto">4. Acesso direto não autenticado e interface administrativa exposta</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Categoria distinta de
+IDOR/escalada — aqui não existe checagem de posse errada, existe <em>nenhuma</em> checagem de
+autenticação. Reconheça testando o recurso sem nenhum cookie de sessão: se ele responde
+normalmente, ou se um fuzzing de diretório trivial (<code>ffuf</code>, <code>gobuster</code>)
+encontra o caminho, a única "proteção" era a URL ser difícil de adivinhar.</div>
+
+<h3>4.1. Interface administrativa acessível externamente</h3>
+
+<p>O slide trata isso como tópico próprio (não é só um exemplo de "acesso direto"): consiste em
+permitir que a interface de administração do sistema seja alcançável a partir da internet. O
+cenário piora se, além de exposta, a interface não tiver mecanismo de autenticação nenhum,
+contando só com a obscuridade da URL como "proteção" — um adversário sem privilégios pode
+simplesmente tentar inferir esse endereço por fuzzing de URL. E mesmo quando existe algum tipo de
+restrição de acesso (allowlist de IP, VPN, etc.), o slide é explícito: <strong>é possível que
+essas restrições falhem</strong> — ou seja, restrição de rede não substitui autenticação e
+autorização própria da interface administrativa, é uma camada extra, não a defesa em si.</p>
+
+<h3>4.2. Acesso direto não autenticado</h3>
+
+<p>Categoria distinta de IDOR/escalada, mas mesma família (A01:2021): acessar diretamente um
+recurso que supostamente deveria ser privado. Os exemplos que o slide lista, literalmente:</p>
+
+<ul>
+<li><strong>Arquivos estáticos</strong> sem controle de acesso no servidor de arquivos —
+extensões citadas no slide: <code>.bkp</code>, <code>.inc</code>, <code>.zip</code>,
+<code>tar.gz</code>, <code>.pdf</code>, <code>.png</code> etc. (qualquer artefato de backup,
+include de código-fonte, arquivo comprimido ou documento que não devia estar publicamente
+acessível).</li>
+<li><strong>Arquivos/rotas dinâmicos que não fazem a checagem do controle de acesso</strong> —
+o equivalente a esquecer o decorator/middleware de autenticação numa rota específica, mesmo que
+o resto da aplicação exija sessão normalmente.</li>
+</ul>
+
+<p>Em ambos os casos, a única "proteção" real observada é a URL ser difícil de adivinhar —
+<strong>segurança por obscuridade</strong>, que um fuzzing de diretório trivial
+(<code>ffuf</code>, <code>gobuster</code>) derruba.</p>
+
+<h2 id="gerenciamento-perfis">5. Gerenciamento ineficaz de perfis de acesso: a causa raiz, nomeada</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve saber isso / como reconhecer no problema.</strong> Este é o tópico que
+fecha o raciocínio da aula: todas as falhas anteriores (validação no cliente, Referer, cookie,
+parâmetro, IDOR, interface exposta) são <em>manifestações concretas</em> de um problema de design
+mais amplo. Se a prova pedir "por que o controle de acesso falhou aqui", a resposta de nível mais
+alto é sempre esta.</div>
+
+<p>O slide reserva um tópico próprio para isso, com uma definição curta e direta: para olhos
+pouco treinados, gerenciar perfis de acesso pode parecer trivial, mas <strong>dizemos que o
+gerenciamento de perfis de acesso está falho quando um usuário é capaz de realizar uma escalação
+de privilégios na aplicação</strong>. Ou seja: escalação de privilégios (seção 1) não é uma
+categoria isolada de bug — é o <em>sintoma observável</em> de que o desenho dos perfis de acesso
+(quem pode fazer o quê, onde essa regra é definida, e onde ela é verificada) tem uma falha
+estrutural. Todo IDOR (seção 2), toda validação client-side/Referer/cookie/parâmetro (seção 3) e
+toda interface administrativa mal exposta (seção 4) são, sob esse enquadramento, formas
+diferentes do mesmo problema de gerenciamento de perfis malfeito — não bugs desconectados entre
+si.</p>
+
+<h2 id="checklist">Checklist de correção (para revisão de código e retest)</h2>
+
+<table>
+<tr><th>Pergunta a fazer em toda rota</th><th>Falha se a resposta for "sim"</th></tr>
+<tr><td>O identificador do objeto vem de parâmetro/URL/body controlado pelo cliente?</td>
+<td>Precisa de ownership check server-side antes de responder (IDOR).</td></tr>
+<tr><td>Algum campo de privilégio (<code>role</code>, <code>admin</code>, <code>balance</code>)
+é aceito em payload de auto-edição?</td><td>Precisa de allowlist de campos editáveis (mass
+assignment / escalada vertical).</td></tr>
+<tr><td>A decisão de autorização depende de Referer, cookie não-assinado ou parâmetro de
+requisição?</td><td>Mover a decisão para o estado de sessão validado server-side.</td></tr>
+<tr><td>A rota administrativa é alcançável sem autenticação, contando só com URL obscura?</td>
+<td>Adicionar autenticação e autorização explícitas, independente de a URL ser "secreta".</td></tr>
+<tr><td>Toda rota sensível revalida o papel do usuário, ou só a rota de login checou uma vez?</td>
+<td>Revalidar autorização em cada requisição sensível, nunca confiar em estado "herdado" da sessão.</td></tr>
+</table>
+
+<div class="ask-teacher">
+Perguntar ao professor: o slide cita, na introdução, que "existem diversos modelos de
+implementação de controle de acesso, como ACL, grupos e papéis, DAC, MAC etc.", mas não
+aprofunda nenhum deles — a aula segue direto para a simplificação didática de "perfis de acesso e
+usuários". Vale confirmar se a AV1 cobra a diferença formal entre esses modelos (ex.: DAC = dono
+do recurso define quem acessa, MAC = política central não-discricionária, ACL = lista explícita
+por recurso, grupos/papéis = nível intermediário tipicamente chamado de RBAC na literatura) ou se
+o foco de prova é só identificar a falha na prática, como nos exemplos de IDOR/escalada.
+</div>
+
+<h2>Fonte primária recomendada</h2>
+<p class="source">
+<a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP Authorization Cheat Sheet</a>
+(complementado pelo <a href="https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html">Insecure Direct Object Reference Prevention Cheat Sheet</a>)
+— é a referência que formaliza "deny by default" e "revalidar em toda requisição", os dois
+princípios usados nesta aula para explicar por que V-06, V-07 e V-09 aconteceram. O slide oficial
+indica como leitura básica <em>The Web Application Hacker's Handbook</em>, 2ª edição (Stuttard e
+Pinto), Capítulo 8 — é o próximo passo depois desta aula para profundidade.
+</p>
+<p class="source">
+Os quatro labs de access control indicados nos slides oficiais (não são genéricos — são estes
+quatro específicos, e cada um mapeia para um tópico diferente desta aula):
+</p>
+<ul class="source">
+<li><a href="https://portswigger.net/web-security/access-control/lab-unprotected-admin-functionality">lab-unprotected-admin-functionality</a>
+— interface administrativa acessível sem nenhuma autenticação, só obscuridade de URL (seção 4.1).</li>
+<li><a href="https://portswigger.net/web-security/access-control/lab-unprotected-admin-functionality-with-unpredictable-url">lab-unprotected-admin-functionality-with-unpredictable-url</a>
+— mesma falha, mas mostrando que uma URL "imprevisível" ainda cai para fuzzing/vazamento por outro canal (seção 4.1).</li>
+<li><a href="https://portswigger.net/web-security/access-control/lab-user-role-controlled-by-request-parameter">lab-user-role-controlled-by-request-parameter</a>
+— escalada vertical via parâmetro de papel controlado pelo cliente, o padrão exato do V-09 (seção 3).</li>
+<li><a href="https://portswigger.net/web-security/access-control/lab-user-id-controlled-by-request-parameter">lab-user-id-controlled-by-request-parameter</a>
+— IDOR horizontal via parâmetro de ID controlado pelo cliente, o padrão exato do V-06/V-07 (seção 2).</li>
+</ul>
+
+<div class="nav">
+<a href="0009-falhas-mecanismo-autenticacao.html">&larr; Falhas no mecanismo de autenticação</a>
+<a href="0011-xss-parte-1-refletido-persistido.html">Cross-Site Scripting — Parte 1 (refletido/persistido) &rarr;</a>
+</div>
+
+</div>
+</div>
+</body>
+</html>

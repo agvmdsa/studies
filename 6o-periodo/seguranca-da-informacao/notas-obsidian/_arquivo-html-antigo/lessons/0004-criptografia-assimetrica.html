@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Criptografia assimétrica: Diffie-Hellman e RSA</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+<style>
+/* Segurança da Informação — shared lesson stylesheet, Tufte-inspired */
+:root {
+  --ink: #1a1a1a;
+  --paper: #fdfbf7;
+  --rule: #d8d2c4;
+  --accent: #8a1f11;
+  --code-bg: #f4f1e8;
+  --muted: #6b6559;
+  --ok: #2f6f4e;
+  --bad: #b8341f;
+  --sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.55;
+  padding: 3rem 0 6rem;
+}
+h1, h2, h3 { font-family: var(--sans); font-weight: 700; line-height: 1.2; }
+h1 { font-size: 2.1rem; border-bottom: 3px solid var(--ink); padding-bottom: .4rem; margin-bottom: .3rem; }
+.kicker { font-family: var(--sans); text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--muted); margin-bottom: .4rem; }
+h2 { font-size: 1.4rem; margin-top: 2.4rem; border-bottom: 1px solid var(--rule); padding-bottom: .2rem; }
+h3 { font-size: 1.1rem; margin-top: 1.6rem; color: var(--accent); }
+p, li { max-width: 68ch; }
+p, ul, ol, blockquote, pre { margin: 0 0 1.15em; }
+ul, ol { padding-left: 1.4em; }
+ul { list-style: disc; }
+ol { list-style: decimal; }
+li { margin-bottom: .3em; }
+li > ul, li > ol { margin-top: .3em; margin-bottom: 0; }
+a { color: var(--accent); }
+code, pre { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem; overflow-x: auto; border-left: 3px solid var(--accent); border-radius: 3px; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3px solid var(--rule); margin-left: 0; padding-left: 1rem; color: var(--muted); font-style: italic; }
+.sidenote, .marginnote {
+  font-size: .9rem; line-height: 1.5; color: var(--muted); font-family: var(--sans);
+  border-left: 3px solid var(--accent); background: var(--code-bg);
+  padding: .7rem 1rem; border-radius: 4px; margin: 1rem 0;
+}
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .92rem; }
+th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); font-family: var(--sans); }
+.callout {
+  border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  background: var(--code-bg); padding: .9rem 1.1rem; border-radius: 4px; margin: 1.4rem 0;
+}
+.callout.warn { border-left-color: #b8860b; }
+.callout.win { border-left-color: #2f6f4e; }
+.source { font-family: var(--sans); font-size: .8rem; color: var(--muted); }
+.nav {
+  font-family: var(--sans); font-size: .85rem; display: flex; justify-content: space-between;
+  border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; color: var(--muted);
+}
+.nav a { text-decoration: none; }
+.ask-teacher {
+  font-family: var(--sans); font-size: .85rem; color: var(--muted);
+  border: 1px dashed var(--rule); padding: .7rem 1rem; border-radius: 4px; margin-top: 2rem;
+}
+.quiz { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.quiz summary { font-family: var(--sans); cursor: pointer; font-weight: 600; }
+.quiz .answer { margin-top: .6rem; padding-top: .6rem; border-top: 1px dashed var(--rule); }
+
+
+/* --- exam-prep components (adotado do workspace de Machine Learning) --- */
+.toc { background: #f6f4ee; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.4rem; margin: 1.5rem 0; }
+.toc h3 { margin-top: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-family: var(--sans); }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin-bottom: .2rem; }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li { counter-increment: step; margin-bottom: .6rem; padding-left: 2.2rem; position: relative; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-size: .8rem; font-weight: 700; font-family: var(--sans);
+  display: flex; align-items: center; justify-content: center;
+}
+.pegadinha { border-left: 3px solid var(--bad); padding-left: .8rem; margin: .8rem 0; font-size: .92rem; }
+.reconhecer { background: #eef6ee; border-left: 3px solid var(--ok); padding: .6rem .9rem; margin: .8rem 0; font-size: .92rem; border-radius: 4px; }
+.circulo { display: inline-block; border: 2px solid var(--accent); border-radius: 50%; padding: .05em .55em; font-weight: 700; line-height: 1.6; }
+.calc-problem { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.2rem; margin: 1.4rem 0; background: #fff; }
+.calc-problem .prompt { font-family: var(--sans); font-weight: 700; font-size: .88rem; color: var(--muted); margin-bottom: .6rem; }
+.calc-problem .origem { font-size: .85rem; color: var(--muted); font-style: italic; margin-bottom: .6rem; }
+.calc-problem .model-answer { font-size: .95rem; }
+</style>
+</head>
+<body>
+<nav id="teach-sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-72 overflow-y-auto bg-neutral-900 px-3 py-4 lg:block">
+<div class="mb-4 px-2">
+<div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Segurança da Informação</div>
+<a href="../MISSION.md" class="text-[11px] text-neutral-500 hover:text-neutral-300">Mission / Resources &rarr;</a>
+</div>
+<div class="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-amber-500">AV1 — Aplicações Web</div>
+<a href="0001-motivacao-panorama-seguranca-cibernetica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">01. Motivação e panorama</a>
+
+<a href="0002-protocolo-http.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">02. Protocolo HTTP</a>
+
+<a href="0003-criptografia-simetrica.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">03. Criptografia simétrica</a>
+
+<a href="0004-criptografia-assimetrica.html" data-current='1' class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">04. Criptografia assimétrica</a>
+
+<a href="0005-simetrica-vs-assimetrica-hibrido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">05. Simétrica vs. assimétrica</a>
+
+<a href="0006-tls-handshake-certificados.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">06. TLS: handshake e certificados</a>
+
+<a href="0007-hsts-e-hardening-https.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">07. HSTS e hardening HTTPS</a>
+
+<a href="0008-falhas-gerenciamento-sessao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">08. Falhas de gerenciamento de sessão</a>
+
+<a href="0009-falhas-mecanismo-autenticacao.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">09. Falhas de autenticação</a>
+
+<a href="0010-falhas-controle-acesso.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">10. Falhas de controle de acesso</a>
+
+<a href="0011-xss-parte-1-refletido-persistido.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">11. XSS — Parte 1</a>
+
+<a href="0012-xss-parte-2-dom-based.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">12. XSS — Parte 2 (DOM)</a>
+
+<a href="0013-csrf-e-cors.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">13. CSRF e CORS</a>
+
+<a href="0014-sql-injection-parte-1-union-error.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">14. SQLi — Parte 1</a>
+
+<a href="0015-sql-injection-parte-2-blind.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">15. SQLi — Parte 2 (Blind)</a>
+
+<a href="0016-injecao-xml-xxe.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">16. Injeção de XML (XXE)</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">AV2 — em breve</div>
+<p class="px-2 text-[12px] text-neutral-600 italic">Corrupção de memória fica para depois.</p>
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-sky-500">Simulados (V/F)</div>
+<a href="../simulados/simulado-2026-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2026.1 (gabarito real)</a>
+
+<a href="../simulados/simulado-2025-2.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.2 (gabarito oficial)</a>
+
+<a href="../simulados/simulado-2025-1.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">2025.1</a>
+
+<div class="mb-1 mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Referência rápida</div>
+<a href="../reference/http-taxonomia-vulnerabilidades-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">HTTP: taxonomia de vulnerabilidades</a>
+
+<a href="../reference/tls-https-hsts-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">TLS / HTTPS / HSTS</a>
+
+<a href="../reference/sessao-autenticacao-controle-acesso-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">Sessão / Auth / Controle de acesso</a>
+
+<a href="../reference/xss-cheat-sheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XSS</a>
+
+<a href="../reference/csrf-cors-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">CSRF / CORS</a>
+
+<a href="../reference/sql-injection-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">SQL Injection</a>
+
+<a href="../reference/xxe-cheatsheet.html" class="sidebar-link block truncate rounded px-2 py-1 text-[13px] leading-snug text-neutral-300 hover:bg-neutral-700 hover:text-white">XXE</a>
+
+</nav>
+<button id="teach-sidebar-toggle" class="fixed left-3 top-3 z-50 rounded bg-neutral-900 px-3 py-2 text-xs text-white lg:hidden">&#9776; Lições</button>
+<script>
+(function(){
+  var sb = document.getElementById('teach-sidebar');
+  var btn = document.getElementById('teach-sidebar-toggle');
+  btn.addEventListener('click', function(){ sb.classList.toggle('hidden'); });
+  var here = location.pathname.split('/').pop();
+  document.querySelectorAll('#teach-sidebar a.sidebar-link').forEach(function(a){
+    var target = a.getAttribute('href').split('/').pop();
+    if (target === here) { a.classList.add('bg-neutral-700','text-white','font-semibold'); }
+  });
+})();
+</script>
+<div class="lg:pl-72"><div class="mx-auto max-w-[1100px] px-4 sm:px-8 lg:px-12">
+
+
+<p class="kicker">Aula 4 · HTTPS: uma breve introdução à criptografia — Parte 1 (2 de 2)</p>
+<h1>Criptografia assimétrica: resolvendo o problema que a simétrica não resolve</h1>
+
+<p>Na lição anterior você ficou com uma pergunta em aberto: como duas partes combinam um segredo compartilhado, com um espião ouvindo toda a conversa, sem nunca terem se falado antes? Até meados dos anos 1970 isso parecia impossível. Esta lição é a resposta — e ela vem de um lugar inesperado: em vez de uma chave só, cada parte passa a ter <strong>duas</strong>, matematicamente relacionadas.</p>
+
+<div class="toc">
+<h3>Nesta lição</h3>
+<ol>
+<li><a href="#virada-1975">A virada de 1975–1976 — e uma dívida histórica</a></li>
+<li><a href="#diffie-hellman">Diffie-Hellman: combinando um segredo em público</a></li>
+<li><a href="#criptografia-assimetrica">O modelo de criptografia assimétrica</a></li>
+<li><a href="#rsa">RSA: cifrando dados de verdade</a></li>
+<li><a href="#cifragem-assinatura">De cifragem a assinatura: um giro de 180°</a></li>
+</ol>
+</div>
+
+<h2 id="virada-1975">A virada de 1975–1976 — e uma dívida histórica</h2>
+<div class="callout win">
+Duas linhas de pesquisa resolveram o problema da distribuição de chaves, de forma independente:
+<ul>
+<li><strong>Ralph Merkle</strong>, sozinho, teve em 1974 a ideia dos "Merkle Puzzles" — a intuição correta (forçar um espião a um esforço de ataque muito maior que o das duas partes legítimas), mas descrita sem o rigor formal exigido pelos revisores da época; o artigo foi rejeitado e só saiu, revisado, em 1978 ("Secure Communications over Insecure Channels", <em>Communications of the ACM</em>).</li>
+<li><strong>Whitfield Diffie e Martin Hellman</strong> publicaram <em>"New Directions in Cryptography"</em> em novembro de 1976 (<em>IEEE Transactions on Information Theory</em>, vol. IT-22, nº 6) — o paper fundador da criptografia de chave pública como campo formal, contendo a construção hoje chamada de troca de chaves Diffie-Hellman.</li>
+</ul>
+Hellman foi, coincidentemente, orientador de doutorado de Merkle em Stanford — e ao longo dos anos passou a defender publicamente que o esquema deveria se chamar "Diffie-Hellman-Merkle", reconhecendo que a intuição de Merkle antecedeu e influenciou o próprio trabalho dele com Diffie. Em <strong>2015</strong>, Diffie e Hellman receberam o <strong>A.M. Turing Award</strong> ("o Nobel da computação") "for fundamental contributions to modern cryptography" — Merkle não foi incluído formalmente como laureado desse prêmio especificamente, apenas reconhecido informalmente pelos próprios premiados como coautor intelectual da ideia. Hoje Merkle também é conhecido por outra contribuição amplamente usada — as "Merkle trees", estrutura de dados por trás do Git, de sistemas de blockchain e de certificate transparency.
+<p class="source">Correção de transcrição: a aula mencionou "2002" para esse prêmio. A data correta do A.M. Turing Award de Diffie e Hellman é 2015. É provável que a fala tenha confundido esse prêmio com o Turing Award de 2002, ano em que Rivest, Shamir e Adleman (ver seção RSA abaixo) foram premiados por sua contribuição separada — dois prêmios Turing diferentes, para duas contribuições diferentes à criptografia de chave pública.</p>
+</div>
+
+<h2 id="diffie-hellman">Diffie-Hellman: combinando um segredo em público</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve:</strong> permitir que duas partes cheguem a um segredo compartilhado conversando por um canal que um espião está ouvindo por inteiro — sem nunca transmitir o segredo em si. <strong>Como reconhecer na prova:</strong> o enunciado dá um primo $p$, um gerador $g$, e pede para "calcular o segredo compartilhado" a partir de expoentes privados ($a$, $b$) ou valores públicos ($A$, $B$). Se a pergunta pedir para <em>cifrar uma mensagem</em>, você está no algoritmo errado — DH não cifra nada (ver pegadinha abaixo).
+</div>
+<p>Diffie-Hellman (DH) é a solução ao problema de distribuição de chaves da lição anterior. Vale a ressalva que o professor faz questão de repetir: DH <strong>não cifra dado nenhum</strong> — ele resolve só o problema de duas partes chegarem a um segredo compartilhado, que depois pode virar a chave de uma cifra simétrica (você vai ver exatamente essa costura na próxima lição). Fica mais fácil de entender via uma analogia de mistura de cores — o próprio slide da disciplina cita como fonte dessa intuição o vídeo <em>"Diffie-Hellman Key Exchange"</em> da Khan Academy.</p>
+
+<h3>A analogia das cores</h3>
+<p>Premissa: é fácil misturar duas tintas, mas é extremamente difícil reverter a mistura de volta às cores originais — essa assimetria fácil/difícil é uma <strong>função de mão única</strong> (one-way function), o ingrediente central de toda criptografia assimétrica.</p>
+<ol class="steps">
+<li><strong>Cor pública base.</strong> Alice e Bob concordam publicamente numa cor (ex.: amarelo) — visível para qualquer observador, incluindo um espião.</li>
+<li><strong>Cores privadas.</strong> Cada um escolhe, em segredo, uma cor própria — Alice escolhe vermelho, Bob escolhe azul. Nenhum dos dois revela essa cor.</li>
+<li><strong>Troca das misturas.</strong> Cada um mistura sua cor privada com a cor base pública e manda essa <em>mistura</em> (nunca a cor privada isolada) pelo canal público: Alice manda "amarelo+vermelho", Bob manda "amarelo+azul".</li>
+<li><strong>O coração do truque.</strong> Cada um pega a mistura que RECEBEU do outro e adiciona a ela sua PRÓPRIA cor privada. Alice pega "amarelo+azul" (de Bob) e adiciona vermelho. Bob pega "amarelo+vermelho" (de Alice) e adiciona azul.</li>
+<li><strong>Resultado.</strong> Os dois chegam à mesma cor final — "amarelo+vermelho+azul" — porque misturar é comutativo (a ordem não importa). Um espião que viu as duas misturas trafegando (e a cor base) não consegue desmisturar para extrair as cores privadas isoladas — desmisturar tintas é, na analogia, computacionalmente inviável.</li>
+</ol>
+<p>Tradução para números: "misturar" vira exponenciação modular com um primo grande — fácil de calcular na ida. "Desmisturar" vira descobrir o expoente original a partir do resultado, do gerador e do módulo — isso é o <strong>problema do logaritmo discreto</strong>, caríssimo para números grandes, e é a base de segurança do DH (um problema matemático <em>diferente</em> do usado pelo RSA, que você vai ver adiante).</p>
+
+<h3>Aritmética modular e raiz primitiva</h3>
+<p>Módulo é "aritmética de relógio": o resultado de uma operação mod N é sempre o resto da divisão por N. Exemplo: $46 \bmod 12 = 10$ (46 ÷ 12 = 3, resto 10; 3×12=36, 46−36=10).</p>
+<p>No DH, o módulo $p$ precisa ser primo, e o gerador $g$ precisa ser uma <strong>raiz primitiva</strong> de $p$: um número que, elevado a cada expoente possível módulo p, produz TODOS os resíduos possíveis (1 a p−1), cada um exatamente uma vez, de forma uniformemente distribuída — nenhuma saída é mais provável que outra. Não existe fórmula fechada para achar uma raiz primitiva; é um processo de tentativa (gerar hipóteses e testar). Isso importa porque garante que os valores públicos calculados (A, B) "parecem" distribuídos aleatoriamente para quem observa de fora, sem vazar pista sobre o expoente privado.</p>
+<p>Verificação de que $g=3$ é raiz primitiva de $p=17$ — potências de 3 módulo 17, para expoentes 1 a 16:</p>
+<table>
+<tr><th>exp</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td></tr>
+<tr><th>3^exp mod 17</th><td>3</td><td>9</td><td>10</td><td>13</td><td>5</td><td>15</td><td>11</td><td>16</td><td>14</td><td>8</td><td>7</td><td>4</td><td>12</td><td>2</td><td>6</td><td>1</td></tr>
+</table>
+<p>Repare: os 16 resíduos possíveis (1 a 16) aparecem cada um exatamente uma vez — isso confirma $3$ como raiz primitiva de $17$. Calcular $3^x \bmod 17$ para um x dado é barato (exponenciação modular por quadrados sucessivos, custo controlado mesmo com números grandes); descobrir x a partir do resultado é que força busca exaustiva — e esse custo explode exponencialmente conforme p cresce. É exatamente essa assimetria de custo, e não nenhuma "mágica", que sustenta o DH.</p>
+
+<h3>Exemplo numérico completo (valores da aula, verificados)</h3>
+<div class="calc-problem">
+<div class="prompt">📋 Exemplo de aula — troca de chaves Diffie-Hellman</div>
+<div class="model-answer">
+<p class="origem">De onde vêm os valores: $p$ e $g$ são públicos e combinados de antemão ($p$ primo, $g$ raiz primitiva de $p$ — confirmado na tabela acima); $a$ e $b$ são escolhidos livremente e em segredo por Alice e Bob; $A$ e $B$ são calculados a partir deles e publicados.</p>
+$$p = 17, \quad g = 3$$
+<p>Alice escolhe em segredo <span class="circulo">a = 15</span> e publica $A = 3^{15} \bmod 17 = 6$ (confira na tabela acima: expoente 15 → 6).</p>
+<p>Bob escolhe em segredo <span class="circulo">b = 13</span> e publica $B = 3^{13} \bmod 17 = 12$ (expoente 13 → 12).</p>
+<p>Alice calcula o segredo compartilhado:</p>
+$$B^a \bmod p = 12^{15} \bmod 17$$
+<p>Bob calcula o mesmo segredo:</p>
+$$A^b \bmod p = 6^{13} \bmod 17$$
+<p>Os dois valores batem, verificado por exponenciação modular (quadrados sucessivos) em $12^{15} \bmod 17$:</p>
+$$12^2 \equiv 8, \quad 12^4 \equiv 8^2 \equiv 13, \quad 12^8 \equiv 13^2 \equiv 16 \pmod{17}$$
+<p>Como $15 = 8+4+2+1$:</p>
+$$12^{15} \equiv 16 \times 13 \times 8 \times 12 \equiv 4 \times 8 \times 12 \equiv 15 \times 12 \equiv \mathbf{10} \pmod{17}$$
+<p>O mesmo cálculo por outro caminho ($6^{13} \bmod 17$) chega igualmente a <span class="circulo">10</span> — esse "10" é o segredo compartilhado que nenhum espião, vendo só $p=17$, $g=3$, $A=6$ e $B=12$ trafegando, consegue calcular sem resolver o logaritmo discreto (achar $a=15$ ou $b=13$ a partir de $A$ ou $B$).</p>
+<p class="source">Nota de verificação: os valores de p, g, a, b, A e B citados em aula foram recalculados dígito a dígito para esta lição e conferem exatamente — nenhuma correção foi necessária nesse exemplo específico.</p>
+</div>
+</div>
+
+<div class="pegadinha">
+<details class="quiz">
+<summary>Verdadeiro ou falso: "O DH é utilizado para cifrar dados usando criptografia assimétrica."</summary>
+<div class="answer"><strong>Falso — pegadinha de prova citada explicitamente em aula.</strong> O Diffie-Hellman NÃO cifra dado nenhum; ele só permite que duas partes combinem um segredo compartilhado sobre um canal inseguro. Quem cifra/decifra dados de fato é outro algoritmo — RSA, na seção seguinte. Dica do próprio professor: ao pensar em DH puro, evite o vocabulário "chave pública/chave privada" (isso pertence ao modelo de cifragem assimétrica); pense em "número privado" (a, b) e "valor público calculado" (A, B) — isso evita confundir os dois algoritmos na prova.</div>
+</details>
+</div>
+
+<h2 id="criptografia-assimetrica">O modelo de criptografia assimétrica</h2>
+
+<div class="reconhecer">
+<strong>Pra que serve:</strong> cifrar/decifrar dados de fato (diferente do DH, que só combina um segredo) e/ou provar autoria via assinatura digital. <strong>Como reconhecer na prova:</strong> o enunciado dá $P$, $Q$ (ou $N$ já fatorado), um expoente público $e$ e pede pra gerar a chave privada $d$, ou dá $e$, $d$, $N$ e uma mensagem $M$ e pede pra cifrar/decifrar um número.
+</div>
+
+<p>Aqui cada parte gera <strong>duas chaves matematicamente relacionadas</strong>: uma pública (distribuída livremente) e uma privada (nunca sai da posse do dono). Diferente do DH, aqui sim existe cifragem real de dados, e o vocabulário "chave pública/privada" se aplica. Stallings formaliza cinco componentes para esse modelo — o paralelo direto dos cinco componentes da cifra simétrica vistos na lição anterior: <em>plaintext input</em> (entrada), <em>encryption algorithm</em>, <em>public and private keys</em> (o componente que caracteriza a criptografia assimétrica), <em>ciphertext</em> (saída) e <em>decryption algorithm</em> (o mesmo algoritmo, executado ao contrário). O modelo de cifragem, em quatro passos:</p>
+<ol class="steps">
+<li>Cada usuário do sistema gera duas chaves — uma para cifrar, outra para decifrar.</li>
+<li>Cada usuário torna pública uma das duas chaves, para que remetentes cifrem mensagens endereçadas a ele — a chave pública.</li>
+<li>Se Bob quer mandar uma mensagem para Alice, ele cifra usando a chave pública de Alice.</li>
+<li>Só a chave privada de Alice decifra — nem Bob, depois de cifrar, consegue reverter.</li>
+</ol>
+<p>Não é mágica: a base é teoria da complexidade computacional — problemas fáceis de calcular em uma direção e (acredita-se) inviáveis de inverter sem informação extra (a chave privada).</p>
+
+<div class="callout">
+<strong>Analogia do cadeado aberto</strong> (didática — não é assim que a literatura formal descreve, mas fixa a direção certa das chaves). Pense na chave pública como um cadeado já aberto que você distribui livremente: cem cópias idênticas espalhadas por aí, todas destrancáveis por uma única chave que só você guarda (a chave privada). Se Rafael quer te mandar uma mensagem, ele escreve o bilhete, põe numa caixa, fecha a caixa e tranca com um dos seus cadeados abertos. A partir desse instante, <strong>nem o próprio Rafael consegue reabrir a caixa</strong> — ele sabe o que escreveu (óbvio, foi ele quem escreveu), mas o RESULTADO da cifragem (o ciphertext) só é revertido por quem tem a chave que fecha aquele cadeado específico: você.
+</div>
+
+<div class="pegadinha">
+<strong>Erro clássico de aluno</strong> (citado como recorrente em turmas anteriores): achar que se cifra com a chave PRIVADA do remetente. Errado. A conta é sempre em função do <strong>destinatário</strong>: cifra-se com a chave PÚBLICA do destinatário, decifra-se com a chave PRIVADA do destinatário — a chave do remetente nunca entra nessa equação. (A chave privada do remetente aparece em outro contexto — assinatura digital, ver seção "De cifragem a assinatura" abaixo.)
+</div>
+
+<h2 id="rsa">RSA: cifrando dados de verdade</h2>
+<p>RSA (Rivest, Shamir, Adleman, 1977) é o primeiro algoritmo de criptografia assimétrica capaz de efetivamente cifrar/decifrar uma mensagem — diferente do DH visto acima, que só combina um segredo. RSA usa como problema difícil a <strong>fatoração de inteiros grandes</strong> — um problema matemático diferente do logaritmo discreto do DH; são duas funções de mão única distintas, não intercambiáveis numa prova. O algoritmo de geração de chaves, exatamente como visto em sala:</p>
+<ol class="steps">
+<li>Escolha dois primos $P$, $Q$ (segredo).</li>
+<li>Calcule $N = P \times Q$ (módulo, torna-se público).</li>
+<li>Calcule $\varphi(N) = (P-1)(Q-1)$ (função totiente de Euler, segredo).</li>
+<li>Escolha $e$ tal que $1 < e < \varphi(N)$ e $\gcd(e, \varphi(N)) = 1$.</li>
+<li>Calcule $d$ tal que $e \cdot d \equiv 1 \pmod{\varphi(N)}$ (inverso modular de $e$).</li>
+</ol>
+$$\text{Chave pública} = (e, N), \qquad \text{Chave privada} = (d, N)$$
+$$\text{Cifrar: } C = M^e \bmod N, \qquad \text{Decifrar: } M = C^d \bmod N$$
+
+<p><strong>Primos distintos, sempre.</strong> P e Q precisam ser diferentes entre si — reusar o mesmo primo colapsa a segurança (o professor brincou em aula: "se você não lembrar isso eu vou ficar puto"). O "tamanho" do RSA (RSA-2048, RSA-4096) se refere aos bits necessários pra representar $N$, não ao tamanho da mensagem.</p>
+
+<p><strong>Coprimos, sem mistério.</strong> Dois números são coprimos quando o Máximo Divisor Comum (MDC) entre eles é 1 — não precisam ser primos individualmente. Exemplos dados em aula: $\gcd(3, 18) = 3$, então <strong>3 e 18 NÃO são coprimos</strong> (3 divide 18); já $\gcd(5, 9) = 1$, então <strong>5 e 9 SÃO coprimos</strong> (mesmo sem nenhum dos dois "parecer" primo relevante à primeira vista — os divisores de 9 são {1,3,9}, e nenhum além de 1 divide 5 também). $\varphi(N)$ conta quantos números no intervalo $[1, N-1]$ são coprimos com $N$; quando $N = P \times Q$ com $P, Q$ primos distintos, isso tem fórmula fechada:</p>
+$$\varphi(N) = (P-1)(Q-1)$$
+<p>Sem essa simplificação, $\varphi(N)$ só sairia de um algoritmo iterativo testando o MDC de cada candidato contra N.</p>
+
+<p><strong>Achar d não é álgebra simples.</strong> É o <strong>inverso multiplicativo de $e$ módulo $\varphi(N)$</strong>, calculado pelo <strong>algoritmo estendido de Euclides</strong> — o professor foi enfático que tentar "isolar d" com álgebra comum (em vez de reconhecer isso como uma congruência) é um erro recorrente. Execução do algoritmo para $e=7$, $\varphi(N)=160$ (o par do exemplo verificado logo abaixo):</p>
+$$160 = 22 \times 7 + 6$$
+$$7 = 1 \times 6 + 1$$
+$$6 = 6 \times 1 + 0 \quad \Rightarrow \quad \gcd(7, 160) = 1 \ \text{(e=7 é válido)}$$
+<p>Substituindo de trás pra frente:</p>
+$$1 = 7 - 1 \times 6$$
+$$6 = 160 - 22 \times 7$$
+$$1 = 7 - 1 \times (160 - 22 \times 7) = 23 \times 7 - 1 \times 160$$
+$$\Rightarrow \quad 23 \times 7 \equiv 1 \pmod{160} \quad \Rightarrow \quad d = 23$$
+
+<p>Ponto pedagógico repetido com ênfase em aula: cifrar ($M^e \bmod N$) e decifrar ($C^d \bmod N$) são <strong>matematicamente a mesma operação</strong> — elevar um número a um expoente e tirar módulo de N. A única diferença é qual dos dois expoentes (e ou d) você usa; "público" e "privado" são só convenção sobre qual metade do par você distribui — a operação em si é simétrica nos dois sentidos. Restrição prática que não aparece no pseudocódigo: a mensagem M cifrada de uma vez precisa ser numericamente <strong>menor que N</strong> — mensagens maiores exigem particionar em blocos (esquemas de padding, fora do escopo desta aula).</p>
+
+<div class="calc-problem">
+<div class="prompt">📋 Exemplo de aula — geração de chaves RSA com números pequenos</div>
+<div class="model-answer">
+<p class="origem">De onde vêm os valores: exemplo historicamente usado no slide da disciplina, com números pequenos o bastante para caber na mão.</p>
+<p>Neste exemplo: $P = $ <span class="circulo">5</span>, $Q = $ <span class="circulo">11</span>.</p>
+$$N = P \times Q = 55, \qquad \varphi(N) = (P-1)(Q-1) = 4 \times 10 = 40$$
+<p>Escolhendo <span class="circulo">e = 3</span> ($\gcd(3, 40) = 1$), o $d$ que satisfaz $3d \equiv 1 \pmod{40}$ é <span class="circulo">d = 27</span> (checagem: $3 \times 27 = 81$, e $81 \bmod 40 = 1$).</p>
+$$\text{Chave pública} = (3, 55), \qquad \text{Chave privada} = (27, 55)$$
+</div>
+</div>
+
+<div class="ask-teacher">
+<strong>Mudança confirmada no slide 2026.2:</strong> esse exemplo numérico (P=5, Q=11, incluindo a demonstração de achar d=27 por tentativa exaustiva, $3 \times 1, 3 \times 2, \ldots, 3 \times 27$) foi <strong>removido</strong> do slide atualizado — a seção RSA do slide atual pula direto da intuição "fatoração de primos, mesma ideia do DH" para a pergunta "como Bob sabe que a chave pertence à Alice?". Mantivemos a conta aqui porque ela é curta e correta, e porque a tentativa exaustiva ilustra bem por que o algoritmo estendido de Euclides (usado logo acima, com e=7 e φ(N)=160) é preferível na prática. Pergunte ao professor se o corte foi por tempo de aula ou porque o exemplo foi considerado redundante com os outros dois exemplos numéricos trabalhados em sala (N=187 e o do seu <code>CRIPTO - RSA.md</code>).
+</div>
+
+<div class="calc-problem">
+<div class="prompt">📋 Você já validou isso com código — <code>CRIPTO - RSA.md</code></div>
+<div class="model-answer">
+<p class="origem">De onde vêm os valores: exercício próprio, com $P=13$, $Q=17$ escolhidos livremente; $e=5$ escolhido respeitando $\gcd(e,\varphi(N))=1$; $d$ derivado por Euclides estendido; mensagem $M$ = o byte <code>0x41</code>.</p>
+<p>Neste exemplo: $P = $ <span class="circulo">13</span>, $Q = $ <span class="circulo">17</span>.</p>
+$$N = 221, \qquad \varphi(N) = 12 \times 16 = 192$$
+<p><span class="circulo">e = 5</span>, <span class="circulo">d = 77</span> (checagem: $5 \times 77 = 385$, $385 \bmod 192 = 1$ ✓).</p>
+<p>Cifrando $M = \texttt{0x41} = 65$:</p>
+$$65^5 \bmod 221$$
+<p>Fazendo a exponenciação modular por quadrados sucessivos:</p>
+$$65^2 \equiv 26, \quad 65^4 \equiv 26^2 \equiv 13, \quad 65^5 \equiv 13 \times 65 \equiv \mathbf{182} \pmod{221}$$
+<p>Bate exatamente com a saída do seu programa (<code>182</code>). Decifrando:</p>
+$$182^{77} \bmod 221 \;=\; 65 = \texttt{0x41}$$
+</div>
+</div>
+
+<div class="calc-problem">
+<div class="prompt">📋 Mais um exemplo numérico, dado em aula e verificado dígito a dígito</div>
+<div class="model-answer">
+<p class="origem">De onde vêm os valores: $N=187$ e a chave pública $e=7$ dadas em aula; $d$ é o mesmo par de Euclides estendido calculado acima para $\varphi(N)=160$; mensagem $M=88$ escolhida pelo professor.</p>
+$$N = 187 = 11 \times 17 \ \text{(dois primos distintos)}, \qquad \varphi(187) = 10 \times 16 = 160$$
+<p>Consistência: $\gcd(7,160)=1$ ✓ (7 é primo e não divide 160); $7 \times 23 = 161 \equiv 1 \pmod{160}$ ✓ — exatamente o <span class="circulo">d = 23</span> que o algoritmo estendido de Euclides acima produz para esse par (com <span class="circulo">e = 7</span>).</p>
+<p>Cifrando:</p>
+$$88^7 \bmod 187$$
+<p>Por quadrados sucessivos:</p>
+$$88^2 \equiv 77, \quad 88^4 \equiv 77^2 \equiv 132, \quad 88^7 = 88^4 \times 88^2 \times 88^1 \equiv 132 \times 77 \times 88 \equiv \mathbf{11} \pmod{187}$$
+<p>Decifrando: $11^{23} \bmod 187$ — usando $23 = 16+4+2+1$:</p>
+$$11^2 \equiv 121, \quad 11^4 \equiv 55, \quad 11^8 \equiv 33, \quad 11^{16} \equiv 154 \pmod{187}$$
+$$11^{23} = 11^{16} \times 11^4 \times 11^2 \times 11^1 \equiv 154 \times 55 \times 121 \times 11 \equiv \mathbf{88} \pmod{187}$$
+<p>Volta exatamente ao valor original.</p>
+<p class="source">Nota de verificação: os valores N=187, e=7, d=23, M=88, C=11 citados em aula foram recalculados dígito a dígito para esta lição e conferem exatamente — nenhuma correção foi necessária nesse exemplo específico.</p>
+</div>
+</div>
+
+<p>Note a escala do exercício: $P$ e $Q$ de poucos dígitos servem só para você fazer a conta à mão ou verificar por código. RSA de verdade usa primos de centenas de dígitos — módulos de 2048 ou 3072 bits são o mínimo recomendado hoje (OWASP, NIST SP 800-57) justamente porque a fatoração de um número de 512 bits já é factível para um atacante com recursos moderados (fatorado publicamente em 1999 e reforçado por avanços de hardware desde então).</p>
+
+<div class="sidenote">Rivest, Shamir e Adleman também levaram o A.M. Turing Award — em 2002, "for their ingenious contribution for making public-key cryptography useful in practice". É provável que seja esse o prêmio que a fala em aula confundiu com o de Diffie-Hellman (2015) ao citar "2002" na história do DH: dois prêmios Turing diferentes, para duas contribuições diferentes.</div>
+
+<h2 id="cifragem-assinatura">De cifragem a assinatura: um giro de 180°</h2>
+<p>O slide chega a esta seção por uma pergunta específica, colocada na voz de Bob depois de ver o RSA cifrar de verdade: <strong>"Massa! Mas como eu, Bob, sei que a chave para qual eu estou cifrando, de fato, pertence a Alice?"</strong> Nada no que você viu até aqui — DH, RSA, exponenciação modular — responde isso. Cifrar corretamente com uma chave pública não garante nada sobre <em>de quem</em> é essa chave; esse problema de identidade fica em aberto e só vai ser resolvido de verdade com certificados X.509 e Autoridades Certificadoras, duas lições adiante. Por ora, o slide dá um passo intermediário: construir um mecanismo para provar posse de uma chave privada — a assinatura digital.</p>
+<div class="ask-teacher">
+<strong>Disclaimer do próprio slide, antes de entrar em assinaturas:</strong> "existem diversos esquemas de assinatura digital, a ideia aqui é dar a intuição destes esquemas." O que segue é a lógica geral por trás de qualquer assinatura baseada em chave pública/privada — não é, literalmente, "o" algoritmo RSA de assinatura (que tem detalhes de padding e formatação fora do escopo desta aula), mas a estrutura conceitual da qual toda variante parte.
+</div>
+<p>Reflexão que o slide propõe: o que acontece se Bob cifra uma mensagem com a <strong>própria chave privada</strong>? Qualquer um com a chave pública de Bob consegue "decifrar" — então isso não dá confidencialidade. Mas dá outra coisa: <strong>prova de autoria</strong>, porque só quem possui a chave privada de Bob poderia ter produzido aquele ciphertext. É a base de assinaturas digitais — o slide enquadra isso como "provar que você é dono de uma determinada chave privada". Na prática, não se assina a mensagem inteira (caro computacionalmente), assina-se um <em>hash</em> dela — H(mensagem) cifrado com a chave privada do emissor. O receptor recalcula o hash da mensagem recebida e compara com o hash decifrado usando a chave pública do emissor; se baterem, a mensagem não foi alterada (integridade) e veio de quem alega ter enviado (autenticidade/não-repúdio).</p>
+
+<p>Isso resolve confidencialidade e autenticidade como problemas separados — e frequentemente combinados: cifrar com a chave pública do destinatário <em>e</em> assinar com a chave privada do remetente. É exatamente o mecanismo por trás do campo de assinatura em um certificado X.509, que você vai encontrar duas lições adiante.</p>
+
+<div class="ask-teacher">
+Você resolveu o problema da lição anterior — combinar/usar um segredo sem canal seguro prévio. Mas sobrou um custo: tudo aqui envolveu exponenciação modular sobre números de centenas de dígitos. Isso é caro. A próxima lição resolve exatamente essa tensão.
+</div>
+
+<footer class="nav">
+<a href="0003-criptografia-simetrica.html">← Criptografia simétrica</a>
+<a href="0005-simetrica-vs-assimetrica-hibrido.html">Simétrica vs. assimétrica: opostas ou complementares? →</a>
+</footer>
+
+</div>
+</div>
+</body>
+</html>

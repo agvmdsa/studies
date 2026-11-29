@@ -53,6 +53,10 @@ Um HTML por nota cobre o bloco de corrupção de memória, no mesmo estilo (step
 - `aulas-html/conceito-format-string.html` — [[06 Format String]]
 - `aulas-html/conceito-heap-overflow.html` — [[07 Heap Overflow]]
 
+`aulas-html/checklist-av2.html` — os mesmos itens de [[Checklist de revisão AV2]], com caixa de marcação de verdade e progresso salvo no navegador (por item e por nota).
+
+Esses 7 arquivos têm uma barra lateral em comum, ligando todos entre si e ao checklist — dá pra navegar o bloco inteiro de AV2 sem voltar pro índice a cada troca de assunto.
+
 ## Revisão rápida
 
 [[Cheatsheet AV2]] — referência em tabelas (técnicas de SQLi, mitigações de stack/heap, specifiers de format string etc.), complementar ao [[Checklist de revisão AV2]].

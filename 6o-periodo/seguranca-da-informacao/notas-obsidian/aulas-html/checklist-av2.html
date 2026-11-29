@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist de revisão — AV2</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6559; --paper:#fdfbf7; --rule:#d8d2c4;
+    --amarelo:#fff3a3; --vermelho:#ffb3b3; --verde:#b3f0b3; --azul:#b3d9ff; --cinza:#e3e3e3;
+    --red:#8a1f11; --red-dark:#5c1309; --green-ink:#1f6d2a; --blue-ink:#1565c0;
+  }
+  *{box-sizing:border-box;}
+  html{font-size:19px;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif; display:flex; align-items:flex-start;}
+  code{background:#efe9d8; padding:1px 5px; border-radius:4px; font-family:ui-monospace,Menlo,monospace; font-size:.86em;}
+
+  /* ---- sidebar ---- */
+  .sidebar{width:230px; flex:0 0 230px; background:#fff; border-right:1px solid var(--rule); min-height:100vh; position:sticky; top:0; padding:22px 14px; overflow-y:auto; max-height:100vh;}
+  .sidebar .side-title{font-size:.62rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:800; margin:0 0 12px; padding:0 8px;}
+  .sidebar .side-group{margin-bottom:18px;}
+  .sidebar .side-group:last-child{margin-bottom:0;}
+  .sidebar a{display:block; padding:9px 10px; border-radius:7px; color:var(--ink); text-decoration:none; font-size:.82rem; font-weight:700; margin-bottom:3px; border:1px solid transparent;}
+  .sidebar a:hover{background:#f1ede1;}
+  .sidebar a.current{background:var(--amarelo); border-color:#8a6d00;}
+  .content{flex:1; min-width:0;}
+  @media (max-width:860px){
+    body{flex-direction:column;}
+    .sidebar{width:100%; flex:none; position:static; min-height:0; max-height:none; border-right:none; border-bottom:1px solid var(--rule); display:flex; flex-wrap:wrap; gap:4px; padding:10px 14px;}
+    .sidebar .side-title{display:none;}
+    .sidebar .side-group{display:contents;}
+    .sidebar a{margin-bottom:0; padding:6px 10px; font-size:.74rem;}
+  }
+
+  .wrap{max-width:1400px; margin:0 auto; padding:26px 40px 90px;}
+  h1{font-size:1.9rem; margin:0 0 4px;}
+  h2{font-size:1.3rem; margin:0; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .sub{color:var(--muted); font-size:1.05rem; margin:0 0 18px; line-height:1.5;}
+
+  /* ---- progresso geral ---- */
+  .overall{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:16px 20px; margin-bottom:22px; display:flex; align-items:center; gap:18px; flex-wrap:wrap;}
+  .overall .num{font-size:1.8rem; font-weight:800; font-family:ui-monospace,Menlo,monospace;}
+  .overall .bar-wrap{flex:1; min-width:200px;}
+  .bar-wrap .bar-bg{background:var(--cinza); border-radius:999px; height:14px; overflow:hidden;}
+  .bar-wrap .bar-fill{background:var(--green-ink); height:100%; width:0%; transition:width .25s;}
+  .reset-btn{background:#e8e4d8; border:none; padding:9px 16px; border-radius:6px; font-weight:700; font-size:.8rem; cursor:pointer; color:#333; white-space:nowrap;}
+  .reset-btn:hover{filter:brightness(.95);}
+
+  /* ---- seções ---- */
+  .topic-card{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:18px 22px; margin-bottom:18px;}
+  .topic-head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--rule);}
+  .topic-head a.gotolink{font-size:.76rem; font-weight:700; color:var(--blue-ink); text-decoration:none; background:#eef4ff; padding:5px 11px; border-radius:999px; border:1px solid var(--blue-ink); white-space:nowrap;}
+  .topic-head a.gotolink:hover{background:var(--blue-ink); color:#fff;}
+  .topic-progress{font-size:.78rem; color:var(--muted); font-weight:700; font-family:ui-monospace,Menlo,monospace; white-space:nowrap;}
+  .mini-bar{background:var(--cinza); border-radius:999px; height:6px; overflow:hidden; margin-top:4px; width:120px;}
+  .mini-bar .fill{background:var(--green-ink); height:100%; width:0%; transition:width .25s;}
+  .topic-head .right{display:flex; flex-direction:column; align-items:flex-end; gap:2px;}
+
+  .chk-item{display:flex; align-items:flex-start; gap:10px; padding:7px 6px; border-radius:6px; cursor:pointer; font-size:.92rem; line-height:1.45;}
+  .chk-item:hover{background:#faf7ee;}
+  .chk-item input{margin-top:4px; width:16px; height:16px; accent-color:var(--green-ink); cursor:pointer; flex:0 0 auto;}
+  .chk-item.sub{margin-left:26px; font-size:.86rem; color:#333;}
+  .chk-item span.txt{flex:1;}
+  .chk-item.checked span.txt{color:var(--muted); text-decoration:line-through; text-decoration-color:var(--green-ink);}
+
+  footer{margin-top:30px; padding-top:14px; border-top:1px solid var(--rule); font-size:.78rem; color:var(--muted);}
+</style>
+</head>
+<body>
+<nav class="sidebar">
+  <p class="side-title">AV2 — revisão rápida</p>
+  <div class="side-group">
+    <a href="checklist-av2.html" class="current">✅ Checklist</a>
+  </div>
+  <div class="side-group">
+    <p class="side-title">Conteúdo interativo</p>
+    <a href="sqli-csrf-interativo.html">💉 SQLi &amp; CSRF</a>
+    <a href="conceito-memory-corruption.html">🧠 Memory Corruption</a>
+    <a href="conceito-stack-overflow.html">📚 Stack Overflow</a>
+    <a href="conceito-integer-overflow.html">🔢 Integer Overflow</a>
+    <a href="conceito-format-string.html">📝 Format String</a>
+    <a href="conceito-heap-overflow.html">🧱 Heap Overflow</a>
+  </div>
+</nav>
+<div class="content">
+<div class="wrap">
+  <h1>✅ Checklist de revisão — AV2</h1>
+  <p class="sub">Mesmos itens de <code>Checklist de revisão AV2.md</code>, aqui com caixa de marcação de verdade. Marque o que já consegue explicar de cabeça: o que é, por que existe, qual a pegadinha de prova. O progresso fica salvo neste navegador (não sincroniza entre dispositivos).</p>
+
+  <div class="overall">
+    <div class="num" id="overallNum">0%</div>
+    <div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" id="overallBar"></div></div></div>
+    <button class="reset-btn" id="resetBtn">↺ Limpar tudo</button>
+  </div>
+
+  <div id="sectionsWrap"></div>
+
+  <footer>Os itens e o texto vêm de <code>AV2/Checklist de revisão AV2.md</code> — se a nota for atualizada, esta página pode ficar desatualizada até ser regerada.</footer>
+</div>
+</div>
+
+<script>
+function el(id){ return document.getElementById(id); }
+
+// ===================================================================
+// dados — mesmos itens de "Checklist de revisão AV2.md"
+// ===================================================================
+var SECTIONS = [
+  {id:'s01', title:'01 — SQL Injection', link:'sqli-csrf-interativo.html', items:[
+    {t:'Definição: dado do usuário concatenado numa consulta SQL, sem tratamento'},
+    {t:'Taxonomia: injeção do lado do servidor (SQL, template, GraphQL, XPath, comando de SO, SMTP, XML, LDAP, NoSQL)'},
+    {t:'Mecanismo de subversão de login: aspa fecha a string, <code>--</code> comenta o resto (ex.: <code>administrator\'--</code>)'},
+    {t:'Pegadinha: não é exclusivo de SELECT — afeta INSERT, UPDATE, DELETE também'},
+    {t:'Pegadinha: parâmetro numérico sem aspas é igualmente injetável'},
+    {t:'UNION-based: mesmo número de colunas e tipos compatíveis; descobrir colunas (ORDER BY ou NULL), achar coluna de texto, extrair de outra tabela'},
+    {t:'Error-based: aproveitar mensagem de erro verbosa do banco pra vazar dado'},
+    {t:'Blind: boolean-based (diferença de resposta) e time-based (diferença de tempo), ambos com extração caractere a caractere'},
+    {t:'Correção: prepared statements (estrutura compilada separada do dado); allowlist quando o dado define identificador (tabela/coluna), não valor'},
+    {t:'Pegadinha (prova): SQLi não exige acesso direto ao banco pela internet — passa pela aplicação'}
+  ]},
+  {id:'s02', title:'02 — CSRF', link:'sqli-csrf-interativo.html', items:[
+    {t:'Definição: servidor confia no navegador autenticado; ação disparada sem consentimento da vítima'},
+    {t:'Mecanismo: cookie é anexado pelo domínio de destino da requisição, não pela origem de quem a disparou'},
+    {t:'Pegadinha: CSRF clássico é cego — a Same-Origin Policy impede o atacante de ler a resposta'},
+    {t:'GET (zero interação) × POST (precisa de auto-submit via JS); SameSite=Lax (padrão atual) já mitiga boa parte do CSRF via POST'},
+    {t:'Correção: token anti-CSRF (per-session × per-page); funciona porque o atacante não consegue ler a página pra descobrir o token'},
+    {t:'CSRF ≠ CORS: CSRF é sobre impedir execução, CORS é sobre permitir leitura entre origens'},
+    {t:'Pegadinha: HttpOnly não protege contra CSRF (protege contra leitura via JS/XSS, não contra o navegador anexar o cookie)'},
+    {t:'Defesas que não funcionam: cookie "anti-CSRF", múltiplos passos, token só em POST, token não amarrado à sessão, token reutilizável'},
+    {t:'Pegadinha (prova): se há XSS, a defesa de token cai (o script lê o token direto do DOM) — ver 07 XSS'}
+  ]},
+  {id:'s03', title:'03 — Memory Corruption, Pilha e x86', link:'conceito-memory-corruption.html', items:[
+    {t:'Definição de memory corruption e que é uma classe de falhas'},
+    {t:'Stack-based buffer overflow, use-after-free, integer overflow, format string', sub:true},
+    {t:'Todas nascem de erro de programação (verificação ausente ou manipulação incorreta da memória)', sub:true},
+    {t:'Por que existe em C/C++ e não em linguagens memory safe'},
+    {t:'A linguagem delega a checagem ao programador em troca de desempenho', sub:true},
+    {t:'Go e Rust são memory safe por padrão, mas permitem blocos unsafe', sub:true},
+    {t:'Pegadinha (prova): dá para escrever código seguro em C com boas práticas', sub:true},
+    {t:'Pegadinha (prova): não é falha de SQL/web, não serve só para DoS e pode ser remota', sub:true},
+    {t:'Buffer overflow: dado copiado excede o espaço reservado (analogia do copo)'},
+    {t:'Páginas de memória e MMU: isolamento lógico entre programas'},
+    {t:'Layout x86 de 32 bits: Kernel, Stack, Heap, BSS, Data, Text'},
+    {t:'Kernel é um programa com privilégio mais alto; User Land × Kernel Land', sub:true},
+    {t:'Heap como região ≠ heap como estrutura de dados', sub:true},
+    {t:'Pilha: LIFO, cresce para endereços menores, guarda locais, parâmetros e endereço de retorno'},
+    {t:'Registradores EIP, ESP e EBP'},
+    {t:'Pegadinha: registradores são da CPU, não ficam na memória RAM', sub:true},
+    {t:'PUSH, POP, CALL, RET e LEAVE: o que cada um faz'},
+    {t:'Pegadinha: CALL faz duas coisas (empilha o retorno e muda o EIP)', sub:true},
+    {t:'Stack frame, prólogo e epílogo'},
+    {t:'Prólogo aloca; epílogo desfaz e devolve o controle', sub:true},
+    {t:'Pegadinha (prova): mexem na pilha, nunca na heap', sub:true},
+    {t:'Pegadinha (prova): o prólogo roda depois do call, na função chamada', sub:true},
+    {t:'Prólogo e epílogo não são opcionais: sem eles a chamada de função não funciona', sub:true},
+    {t:'Parâmetros passam pela pilha OU por registrador — não é sempre a pilha', sub:true},
+    {t:'Biblioteca dinâmica fica entre heap e stack; estática é copiada para o Text', sub:true},
+    {t:'Liberar/desalocar memória não a apaga; sobra lixo de chamadas anteriores', sub:true},
+    {t:'Padrões de prova sobre memory corruption'},
+    {t:'Não exige alterar byte sensível; efeito retardado; não determinismo', sub:true},
+    {t:'Corromper variável de estado muda a lógica sem desviar fluxo', sub:true},
+    {t:'ASLR + DEP + canário juntos não garantem invulnerabilidade', sub:true}
+  ]},
+  {id:'s04', title:'04 — Stack Overflow, Shellcode e ret2libc', link:'conceito-stack-overflow.html', items:[
+    {t:'Mecanismo: o buffer enche para endereços maiores e atinge o EBP salvo e depois o endereço de retorno'},
+    {t:'Controlar o endereço de retorno é controlar o EIP (AAAA sobrescreve o retorno → SIGSEGV prova o controle)'},
+    {t:'Pegadinha: stack overflow (esgotamento por recursão) ≠ stack-based buffer overflow'},
+    {t:'Shellcode: opcodes de código de máquina, não comandos bash'},
+    {t:'Construção: programa em assembly + extração dos opcodes + injeção', sub:true},
+    {t:'ret2libc: reutiliza código legítimo da libc, sem injetar código'},
+    {t:'Contorna pilha não executável (DEP/NX)', sub:true},
+    {t:'Correção: evitar funções sem checagem de tamanho; mitigações ASLR, canário e pilha não executável'},
+    {t:'Pegadinha (prova): evitar gets() não basta', sub:true},
+    {t:'Pegadinha (prova): nenhuma mitigação sozinha elimina o problema', sub:true},
+    {t:'Pegadinha: <code>strcpy</code> não é proibida, precisa de garantia de tamanho', sub:true},
+    {t:'NOP sled: tolerância à imprecisão do endereço de retorno, não é truque mágico'},
+    {t:'NX/DEP: página de pilha marcada não executável; impede executar ali, não impede desviar o EIP'},
+    {t:'ret2libc contorna NX/DEP reaproveitando função já carregada (a libc está sempre no processo)'},
+    {t:'ROP/gadgets: generalização do ret2libc para qualquer trecho de código já existente'},
+    {t:'Canário: valor sentinela entre locais e retorno, checado no epílogo'},
+    {t:'Pegadinha: se o atacante lê o valor por outro meio, pode reescrevê-lo e passar pela checagem', sub:true},
+    {t:'ASLR: muda a base, não a estrutura interna/distância relativa'},
+    {t:'Pegadinha (prova): um vazamento de endereço (leak) permite recalcular as demais posições — ASLR não é eficaz contra isso', sub:true},
+    {t:'Mitigações atuam em conjunto; cada uma isolada tem contorno conhecido'}
+  ]},
+  {id:'s05', title:'05 — Integer Overflow e Wraparound', link:'conceito-integer-overflow.html', items:[
+    {t:'Inteiros em C: unsigned × signed, faixas, complemento de 2'},
+    {t:'Os três comportamentos do C: bem definido, definido pela implementação, indefinido'},
+    {t:'Pegadinha (prova): <code>char</code> sem modificador NÃO é signed por definição do padrão — é a implementação que escolhe', sub:true},
+    {t:'Pegadinha central: unsigned nunca tem overflow, tem wraparound (bem definido, módulo máximo+1)'},
+    {t:'Signed que estoura é undefined behavior; "wraparound silencioso" é comum mas não garantido'},
+    {t:'Conversão explícita × implícita'},
+    {t:'Promoção de inteiros: tipos menores que int viram int — na OPERAÇÃO, nunca na atribuição; não muda o tipo da variável'},
+    {t:'Pegadinha: intermediário guardado num tipo menor pode estourar mesmo a expressão original não estourando', sub:true},
+    {t:'Rank de conversão e conversões aritméticas usuais'},
+    {t:'Exemplo: comparar int −1 com unsigned 1 dá resultado contraintuitivo', sub:true},
+    {t:'Não precisa decorar as regras de conversão, só saber que existem', sub:true},
+    {t:'Que falhas isso viabiliza e como corrigir'},
+    {t:'Checar o limite antes da operação, não depois (depois, o wraparound já aconteceu)', sub:true}
+  ]},
+  {id:'s06', title:'06 — Format String', link:'conceito-format-string.html', items:[
+    {t:'Definição: dado do usuário usado como format string'},
+    {t:'Funções variádicas: exigem ao menos 1 argumento fixo; quem chama informa quantidade e tipo'},
+    {t:'Anatomia da format string e o que é o conversion specifier (único campo obrigatório)'},
+    {t:'<code>printf</code> sabe a quantidade pela contagem de <code>%</code> e o tipo pelo specifier', sub:true},
+    {t:'Por que <code>%s</code> sem argumentos quebra o programa'},
+    {t:'O que importa é o PRIMEIRO argumento ser controlado pelo atacante, não os demais'},
+    {t:'Impactos: vazamento de memória, escrita, execução de código, subversão de ASLR e canário'},
+    {t:'<code>%x</code> vaza dados da pilha (prefira a <code>%s</code>, que pode seguir ponteiro e dar segfault); <code>%n</code> escreve a contagem de caracteres em um endereço', sub:true},
+    {t:'Leak de format string pode revelar o canário (reescrito intacto depois) e o offset para contornar o ASLR', sub:true},
+    {t:'Correção: format string sempre literal, dado do usuário como argumento'},
+    {t:'Pegadinha (prova): ASLR não elimina o problema, o próprio vazamento revela endereços', sub:true},
+    {t:'Pegadinha (prova): não é só leitura, também permite escrita', sub:true}
+  ]},
+  {id:'s07', title:'07 — Heap Overflow', link:'conceito-heap-overflow.html', items:[
+    {t:'Heap overflow ≠ esgotar o heap (faltar memória)'},
+    {t:'Por que o heap tem várias primitivas de exploração (arbitrary write, pointer overwrite, vtable hijack, UAF, double free), ao contrário do alvo único da pilha'},
+    {t:'"Heap" é só o nome da região de memória; não confundir com a estrutura de dados heap'},
+    {t:'Existem vários heap allocators (ptmalloc, jemalloc, tcmalloc, scudo...) — não há um layout de metadado universal'},
+    {t:'malloc (não inicializa), calloc (inicializa com zero), realloc (redimensiona preservando dados), free (não apaga o conteúdo, só marca a região como livre)'},
+    {t:'O que pode ser corrompido: dado de uso e, dependendo do alocador, metadados de controle'},
+    {t:'Contraste com a pilha: não há alvo único como o endereço de retorno'},
+    {t:'Corrupção pode não quebrar o programa na hora (efeito só aparece quando o dado for usado)'},
+    {t:'Mesma causa raiz do stack overflow: falta de checagem de tamanho ao copiar'},
+    {t:'Ligação dinâmica × estática, em alto nível'},
+    {t:'GOT/PLT: camada indireta porque o endereço real só existe em tempo de execução'},
+    {t:'Pegadinha: essa indireção é o que permite ASLR e ligação dinâmica coexistirem sem quebrar as chamadas', sub:true},
+    {t:'RELRO: resolve tudo antes do <code>main</code> e torna a tabela só leitura (Partial × Full, sem detalhe confirmado)'},
+    {t:'Use-after-free: usar um ponteiro para memória já liberada; <code>free</code> não apaga o dado, então uma alocação seguinte pode reocupar o mesmo endereço'},
+    {t:'Correção: <code>ptr = NULL</code> logo depois de <code>free(ptr)</code>', sub:true},
+    {t:'Pendente: UAF, double free e vtable hijack têm só lastro de slide, nenhuma confirmação de aula desta turma', sub:true}
+  ]}
+];
+
+// ===================================================================
+// localStorage
+// ===================================================================
+var STORE_KEY = 'av2-checklist-v1';
+function loadState(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+  catch(e){ return {}; }
+}
+function saveState(state){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch(e){ /* localStorage indisponível (ex.: file:// em algum navegador) — segue só na memória da página */ }
+}
+var state = loadState();
+
+// ===================================================================
+// render
+// ===================================================================
+var wrap = el('sectionsWrap');
+var allCheckboxes = [];
+
+SECTIONS.forEach(function(sec){
+  var card = document.createElement('div');
+  card.className = 'topic-card';
+
+  var head = document.createElement('div');
+  head.className = 'topic-head';
+  head.innerHTML =
+    '<h2>' + sec.title + ' <a class="gotolink" href="' + sec.link + '">ver interativo →</a></h2>' +
+    '<div class="right"><div class="topic-progress" id="prog-' + sec.id + '">0 / ' + sec.items.length + '</div>' +
+    '<div class="mini-bar"><div class="fill" id="bar-' + sec.id + '"></div></div></div>';
+  card.appendChild(head);
+
+  sec.items.forEach(function(item, i){
+    var itemId = sec.id + '-' + i;
+    var label = document.createElement('label');
+    label.className = 'chk-item' + (item.sub ? ' sub' : '');
+    label.innerHTML = '<input type="checkbox" data-id="' + itemId + '"><span class="txt">' + item.t + '</span>';
+    card.appendChild(label);
+    var cb = label.querySelector('input');
+    cb.checked = !!state[itemId];
+    if(cb.checked){ label.classList.add('checked'); }
+    allCheckboxes.push({cb:cb, label:label, sectionId:sec.id});
+  });
+
+  wrap.appendChild(card);
+});
+
+// ===================================================================
+// progresso
+// ===================================================================
+function updateProgress(){
+  var totalAll = 0, checkedAll = 0;
+  SECTIONS.forEach(function(sec){
+    var total = sec.items.length;
+    var checked = allCheckboxes.filter(function(x){ return x.sectionId === sec.id && x.cb.checked; }).length;
+    totalAll += total; checkedAll += checked;
+    el('prog-' + sec.id).textContent = checked + ' / ' + total;
+    el('bar-' + sec.id).style.width = (total ? (checked / total * 100) : 0) + '%';
+  });
+  var pct = totalAll ? Math.round(checkedAll / totalAll * 100) : 0;
+  el('overallNum').textContent = pct + '% (' + checkedAll + '/' + totalAll + ')';
+  el('overallBar').style.width = pct + '%';
+}
+
+allCheckboxes.forEach(function(x){
+  x.cb.addEventListener('change', function(){
+    state[x.cb.dataset.id] = x.cb.checked;
+    saveState(state);
+    x.label.classList.toggle('checked', x.cb.checked);
+    updateProgress();
+  });
+});
+
+el('resetBtn').addEventListener('click', function(){
+  if(!confirm('Desmarcar todos os itens do checklist?')) return;
+  state = {};
+  saveState(state);
+  allCheckboxes.forEach(function(x){ x.cb.checked = false; x.label.classList.remove('checked'); });
+  updateProgress();
+});
+
+updateProgress();
+</script>
+</body>
+</html>

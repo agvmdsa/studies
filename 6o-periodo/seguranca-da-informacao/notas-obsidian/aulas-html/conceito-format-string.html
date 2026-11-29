@@ -12,7 +12,7 @@
   }
   *{box-sizing:border-box;}
   body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;}
-  .wrap{max-width:980px; margin:0 auto; padding:24px 18px 90px;}
+  .wrap{max-width:1400px; margin:0 auto; padding:26px 40px 90px;}
   h1{font-size:1.55rem; margin:0 0 4px;}
   h2{font-size:1.2rem; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
   h2:first-of-type{border-top:none; padding-top:0; margin-top:18px;}
@@ -95,9 +95,44 @@
   .flip-hint{font-size:.72rem; color:var(--muted); font-style:italic;}
 
   footer{margin-top:40px; padding-top:14px; border-top:1px solid var(--rule); font-size:.78rem; color:var(--muted);}
+
+  /* ---- layout com sidebar + largura ampliada ---- */
+  html{font-size:19px;}
+  body{display:flex; align-items:flex-start;}
+  .sidebar{width:230px; flex:0 0 230px; background:#fff; border-right:1px solid var(--rule); min-height:100vh; position:sticky; top:0; padding:22px 14px; overflow-y:auto; max-height:100vh;}
+  .sidebar .side-title{font-size:.62rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:800; margin:0 0 12px; padding:0 8px;}
+  .sidebar .side-group{margin-bottom:18px;}
+  .sidebar .side-group:last-child{margin-bottom:0;}
+  .sidebar a{display:block; padding:9px 10px; border-radius:7px; color:var(--ink); text-decoration:none; font-size:.82rem; font-weight:700; margin-bottom:3px; border:1px solid transparent;}
+  .sidebar a:hover{background:#f1ede1;}
+  .sidebar a.current{background:var(--amarelo); border-color:#8a6d00;}
+  .content{flex:1; min-width:0;}
+  @media (max-width:860px){
+    body{flex-direction:column;}
+    .sidebar{width:100%; flex:none; position:static; min-height:0; max-height:none; border-right:none; border-bottom:1px solid var(--rule); display:flex; flex-wrap:wrap; gap:4px; padding:10px 14px;}
+    .sidebar .side-title{display:none;}
+    .sidebar .side-group{display:contents;}
+    .sidebar a{margin-bottom:0; padding:6px 10px; font-size:.74rem;}
+  }
 </style>
 </head>
 <body>
+<nav class="sidebar">
+  <p class="side-title">AV2 — revisão rápida</p>
+  <div class="side-group">
+    <a href="checklist-av2.html">✅ Checklist</a>
+  </div>
+  <div class="side-group">
+    <p class="side-title">Conteúdo interativo</p>
+    <a href="sqli-csrf-interativo.html">💉 SQLi &amp; CSRF</a>
+    <a href="conceito-memory-corruption.html">🧠 Memory Corruption</a>
+    <a href="conceito-stack-overflow.html">📚 Stack Overflow</a>
+    <a href="conceito-integer-overflow.html">🔢 Integer Overflow</a>
+    <a href="conceito-format-string.html" class="current">📝 Format String</a>
+    <a href="conceito-heap-overflow.html">🧱 Heap Overflow</a>
+  </div>
+</nav>
+<div class="content">
 <div class="wrap">
   <h1>Format String</h1>
   <p class="sub">Material de apoio interativo para <code>06 Format String.md</code>. A prova do professor sobre este assunto é conceitual — objetivas V/F e dissertativas no formato "impacto → mecanismo", com pegadinha em palavras absolutas ("sempre", "nunca", "só leitura", "exclusivo"). Por isso este material não entra em endereço de memória, debugger nem construção de payload byte a byte: o foco é o mecanismo. Clique nos botões, chips e cartões — tudo aqui tem alguma interação.</p>
@@ -190,6 +225,7 @@ snprintf(buffer, sizeof(buffer), "Hello, %s!\n", argv[1]);
   <div class="card atencao"><span class="tag">Padrão das alternativas falsas</span>Nas provas, as alternativas erradas sobre format string, ASLR ou leitura/escrita quase sempre vêm com uma palavra absoluta: "exclusivo", "limitada a", "nunca", "impede completamente", "elimina", "sempre", "só". Quando aparecer um desses termos, desconfie.</div>
 
   <footer>Material de apoio opcional, complementar à nota <code>06 Format String.md</code>. Não substitui a nota — serve pra visualizar o mecanismo. Conteúdo além da gravação de 03/11 (escrita arbitrária completa com <code>%n</code>, demos ao vivo) fica fora deste material, igual já está marcado na nota-fonte.</footer>
+</div>
 </div>
 
 <script>

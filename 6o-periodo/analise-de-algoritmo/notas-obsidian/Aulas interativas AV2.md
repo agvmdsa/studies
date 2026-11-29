@@ -65,3 +65,6 @@ Quatro questões de 2 pontos (três dissertativas sobre pseudocódigo e um V/F) 
 
 ## Gabarito por questão
 Em todos os simulados (e no treino V/F) cada questão tem o botão "Mostrar gabarito desta questão". Se o gabarito for aberto antes de responder, a questão não pontua (as dissertativas continuam com a autocorreção pela rubrica); se for aberto depois de responder, a pontuação é mantida.
+
+## Simulado só de objetivas
+- `simulado-objetivo-20.html`: 20 questões objetivas (múltipla escolha, V/F e V/F com combinação), 0,5 ponto cada, soma 10. Questões 1 a 7: busca exaustiva; 8 a 13: gulosos; 14 a 20: programação dinâmica. Inclui questões com pseudocódigo (complexidade do GEN-SOMA, mochila com laço crescente, troco inicializado com 0).

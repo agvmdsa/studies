@@ -12,3 +12,5 @@
 - Escopo do primeiro simulado (confirmado com o usuário): os 9 tópicos com slide na pasta — Complexidade, Ordenação, Busca, Árvores, Recursividade, Revisão de Grafos, Algoritmos para Strings, Heaps, Busca Exaustiva.
 
 - **Atualização (aviso do professor no Classroom, 2026-11-23): a AV2 NÃO será mais no laboratório, será em sala, em um único encontro no dia 30/11, com a Mini Prova combinada à AV2. A questão que seria de programação foi substituída por uma dissertativa: o professor entrega um algoritmo em pseudocódigo e a questão é dissertativa sobre ele.** Escopo da AV2: Busca Exaustiva (14), Algoritmos Gulosos (16) e Programação Dinâmica (17). Treino: [[Simulado AV2 - Resolvido]], [[Aulas interativas AV2]].
+
+- **Formato da AV2 (aviso de 2026-11-23): 6 questões somando 10 pontos; duas pequenas valem 1 ponto cada. Houve 2 entregas que valeram 0,5 ponto extra cada (até 1 ponto extra). A divisão das outras quatro (2 pontos cada) é suposição.** Treino: `aulas-html/prova-modelo-*.html`.

@@ -40,6 +40,7 @@
   <a href="conceito-guloso-caminhao.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Caminhão elétrico (atividade 2)</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 17 — Programação Dinâmica</p>
   <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
+  <a href="conceito-pd-pilha-recursao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Recursão, pilha e PD (visual)</a>
   <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
   <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
   <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
@@ -54,6 +55,11 @@
   <a href="simulado-guloso.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Algoritmos Gulosos</a>
   <a href="simulado-pd.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Programação Dinâmica</a>
   <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo: Busca + Guloso + PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Prova modelo (6 questões, 10 pts)</p>
+  <a href="prova-modelo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 1</a>
+  <a href="prova-modelo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 2</a>
+  <a href="prova-modelo-3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 3</a>
+  <a href="prova-modelo-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 4</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino e prova</p>
   <a href="dissertativa-pseudocodigo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativa sobre pseudocódigo</a>
   <a href="treino-vf-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: V/F da AV2</a>
@@ -205,6 +211,8 @@ const PRESETS_C = {
   p1: { nome: "D=30, B=10 (contraexemplo)", D: 30, B: 10, postos: [[5, 25], [10, 5], [12, 20]] },
   p2: { nome: "D=100, B=10 (enunciado)", D: 100, B: 10, postos: [[10, 60], [20, 30], [30, 30], [60, 40]] },
   p3: { nome: "D=400, B=100 (enunciado)", D: 400, B: 100, postos: [[50, 40], [100, 250], [150, 50], [300, 100]] },
+  p4: { nome: "D=100, B=1 (impossível)", D: 100, B: 1, postos: [[10, 100]] },
+  p5: { nome: "D=1, B=1 (sem postos)", D: 1, B: 1, postos: [] },
 };
 function simulaC(D, B, postos, modo) {
   const ps = [...postos].sort((a, b) => a[0] - b[0]);
@@ -278,34 +286,148 @@ function Caminhao() {
   );
 }
 
+function Execucao() {
+  const [k, setK] = useState("p2");
+  const NOMES = { p2: "Exemplo 1 (D=100, B=10)", p4: "Exemplo 2 (D=100, B=1)", p5: "Exemplo 3 (D=1, B=1)", p3: "Exemplo 4 (D=400, B=100)" };
+  const P = PRESETS_C[k];
+  const passos = useMemo(() => simulaC(P.D, P.B, P.postos, "carga"), [k]);
+  const linhas = [];
+  let antes = P.B;
+  passos.slice(1).forEach(st => { linhas.push({ antes, cand: st.cand, esc: st.esc, depois: st.alc, imp: st.impossivel }); antes = st.alc; });
+  const ult = passos[passos.length - 1];
+  const res = ult.impossivel ? "−1" : ult.usados.length + (ult.usados.length === 1 ? " parada" : " paradas");
+  return (
+    <Box>
+      <div className="mb-2">{Object.keys(NOMES).map(x => <Btn key={x} on={k === x} onClick={() => setK(x)}>{NOMES[x]}</Btn>)}</div>
+      <p className="text-sm mb-2">Postos (km, carga): {P.postos.length ? P.postos.map(q => "(" + q[0] + ", " + q[1] + ")").join("  ") : "nenhum"} · alcance inicial = B = <b>{P.B}</b> · destino D = <b>{P.D}</b></p>
+      {linhas.length === 0 ? (
+        <div className="text-sm p-3 rounded bg-emerald-50 text-emerald-900">O alcance inicial {P.B} já cobre D = {P.D}: nenhuma parada é necessária.</div>
+      ) : (
+        <table className="w-full text-sm border border-neutral-300">
+          <thead className="bg-neutral-100"><tr><th className="p-2 text-left">alcance antes</th><th className="p-2 text-left">postos ao alcance (p ≤ alcance)</th><th className="p-2 text-left">escolhe (maior e)</th><th className="p-2 text-left">novo alcance</th></tr></thead>
+          <tbody>
+            {linhas.map((l, i) => (
+              <tr key={i} className="border-t">
+                <td className="p-2">{l.antes}</td>
+                <td className="p-2">{l.cand.length ? l.cand.map(q => "(" + q[0] + ", " + q[1] + ")").join("  ") : "nenhum"}</td>
+                <td className="p-2 font-bold">{l.esc ? "(" + l.esc[0] + ", " + l.esc[1] + ")" : "—"}</td>
+                <td className="p-2">{l.imp ? "sem candidatos e " + l.antes + " < " + P.D + ": impossível" : l.depois + (l.depois >= P.D ? " ≥ " + P.D + " (chegou)" : "")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <div className={"text-sm p-3 rounded mt-2 " + (ult.impossivel ? "bg-red-50 text-red-900" : "bg-blue-50 text-blue-900")}>Resposta: <b>{res}</b></div>
+    </Box>
+  );
+}
+
 const PAGE = {
   title: "Caminhão elétrico: o critério certo",
-  sub: "Atividade 2 · parar no posto mais distante x posto de maior carga",
+  sub: "Atividade 2 · uma questão típica de guloso, passo a passo",
   steps: [
-    { title: "O problema", body: (
+    { title: "O problema em linguagem simples", body: (
       <div>
-        <p className="mb-2">O caminhão parte do km 0 com bateria para rodar B km e precisa chegar ao km D. Cada posto i fica no km p e fornece mais e km de autonomia. Queremos o <b>menor número de paradas</b>.</p>
-        <Callout t="formula">alcance = B + soma das cargas e dos postos usados. Um posto só pode ser usado se p ≤ alcance no momento da parada.</Callout>
-        <Callout t="pegadinha">a posição p só decide se o posto <b>pode ser usado</b>. Quem aumenta o alcance é a carga e.</Callout>
+        <p className="mb-2">O caminhão sai do km 0 com bateria para rodar <b>B</b> km e precisa chegar ao km <b>D</b>. No km p há um posto que carrega mais <b>e</b> km. Cada parada custa caro, então queremos o <b>menor número de paradas</b>. Se for impossível chegar, a resposta é −1.</p>
+        <Callout t="formula">$R = B + @sum e_‹i›$, onde R é o alcance e a soma é das cargas dos postos em que o caminhão parou.</Callout>
+        <div className="grid md:grid-cols-2 gap-3 text-sm">
+          <div className="border-2 border-blue-300 bg-blue-50 rounded p-3"><b>A posição p</b><br />só diz se dá para <b>chegar</b> no posto: precisa ser p ≤ R.</div>
+          <div className="border-2 border-emerald-300 bg-emerald-50 rounded p-3"><b>A carga e</b><br />é quem <b>aumenta o alcance</b>. A bateria é ilimitada, então nada se perde.</div>
+        </div>
+        <Callout t="pegadinha">todo o raciocínio da questão está nessa observação: o que importa para chegar mais longe é a carga, não a distância do posto.</Callout>
       </div>) },
-    { title: "Dois critérios, um simulador", body: (
+    { title: "O erro clássico: parar no posto mais distante", body: (
       <div>
-        <p className="mb-2 text-sm">Compare <b>posto mais distante</b> com <b>maior carga</b>. No primeiro cenário (D=30, B=10) o mais distante faz 2 paradas e o ótimo é 1. Nos cenários do enunciado, os dois coincidem, o que mostra o perigo de testar com um exemplo só.</p>
+        <p className="mb-2 text-sm">Parece lógico: "quanto mais longe eu parar, menos paradas sobram". Mas a posição não aumenta o alcance.</p>
+        <p className="mb-2 text-sm"><b>Contraexemplo:</b> D = 30, B = 10, postos (p, e) = (5, 25), (10, 5), (12, 20).</p>
+        <table className="w-full text-sm border border-neutral-300 mb-2">
+          <thead className="bg-neutral-100"><tr><th className="p-2 text-left">Critério</th><th className="p-2 text-left">Passo a passo</th><th className="p-2 text-left">Paradas</th></tr></thead>
+          <tbody>
+            <tr className="border-t bg-red-50"><td className="p-2"><b>Mais distante</b></td><td className="p-2">alcance 10: o mais distante ao alcance é o km 10 (+5) → alcance 15 → o mais distante é o km 12 (+20) → alcance 35</td><td className="p-2 font-bold">2</td></tr>
+            <tr className="border-t bg-emerald-50"><td className="p-2"><b>Maior carga</b></td><td className="p-2">alcance 10: postos ao alcance km 5 (+25) e km 10 (+5) → pega o km 5 → alcance 35 ≥ 30</td><td className="p-2 font-bold">1</td></tr>
+          </tbody>
+        </table>
+        <Callout t="pegadinha">o posto do km 10 parecia bom por ser mais longe, mas só dá +5. O do km 5 dá +25. Nos exemplos 1 e 4 do enunciado os dois critérios coincidem, por isso testar só neles não prova nada: é o contraexemplo que mostra a diferença.</Callout>
+      </div>) },
+    { title: "O critério certo: maior carga", body: (
+      <div>
+        <p className="mb-2 text-sm">A cada parada, entre os postos que o caminhão consegue usar (p ≤ alcance), pega o de <b>maior carga e</b>.</p>
+        <Callout t="def">forma de pensar que evita confusão: o caminhão anda e só para quando <b>precisa</b>. Quando o alcance não chega ao próximo posto (ou ao destino), ele olha para trás e escolhe, entre os postos por onde já passou e não usou, o de maior carga. É a versão com heap, uma fila em que sai sempre o maior.</Callout>
+        <Code>{`alcance = B ; paradas = 0
+enquanto alcance < D:
+    candidatos = postos ainda não usados com p <= alcance
+    se não há candidatos: devolve -1
+    escolhe o candidato de MAIOR e
+    alcance = alcance + e ; paradas = paradas + 1
+devolve paradas`}</Code>
+      </div>) },
+    { title: "Simulador: compare os dois critérios", body: (
+      <div>
+        <p className="mb-2 text-sm">Alterne entre o posto mais distante e a maior carga, e avance parada a parada. Verde = posto usado, amarelo = ao alcance.</p>
         <Caminhao />
-        <p className="text-xs text-neutral-600 mt-2">No critério da maior carga, o caminhão decide "de forma retroativa": entre os postos já ao alcance, usa o de maior carga (como se tivesse parado nele ao passar). É assim que o algoritmo com heap funciona.</p>
+        <p className="text-xs text-neutral-600 mt-2">No critério da maior carga, o caminhão decide de forma retroativa: entre os postos já ao alcance, usa o de maior carga (como se tivesse parado nele ao passar). É assim que o algoritmo com heap funciona.</p>
       </div>) },
-    { title: "Por que maior carga é ótimo", body: (
+    { title: "Execução à mão: os exemplos do enunciado", body: (
       <div>
-        <p className="mb-2 text-sm"><b>Troca:</b> seja g o posto alcançável de maior e e S uma solução ótima.</p>
+        <p className="mb-2 text-sm">Em prova, a tabela alcance → candidatos → escolha → novo alcance é a forma mais segura de executar o algoritmo. Escolha um exemplo:</p>
+        <Execucao />
+        <Callout t="conexao">casos especiais: se B já cobre D, a resposta é <b>0</b> paradas; se sobra alcance menor que D sem candidatos, a resposta é <b>−1</b>.</Callout>
+      </div>) },
+    { title: "Por que é guloso e por que está correto", body: (
+      <div>
+        <div className="grid md:grid-cols-2 gap-3 text-sm mb-2">
+          <div className="border-2 border-emerald-300 bg-emerald-50 rounded p-3"><b>Subestrutura ótima</b><br />depois da primeira parada no posto g, sobra o <b>mesmo problema</b>, com bateria B + e<sub>g</sub> e sem o posto g. Se houvesse um jeito melhor de resolver o resto, bastaria colocá-lo depois de g e a solução inteira melhoraria.</div>
+          <div className="border-2 border-emerald-300 bg-emerald-50 rounded p-3"><b>Propriedade gulosa</b><br />existe uma solução ótima que começa pelo posto de maior carga entre os alcançáveis.</div>
+        </div>
+        <p className="text-sm font-bold mb-1">Prova por troca (escreva assim na prova)</p>
+        <p className="text-sm mb-1">Seja g o posto alcançável de maior e, e S uma solução ótima.</p>
         <ul className="list-disc ml-6 text-sm mb-2">
-          <li>Se g está em S, coloque g primeiro: o alcance antes de cada outra parada só aumenta.</li>
-          <li>Se g não está em S, troque a primeira parada $s_‹1›$ por g. Como e<sub>g</sub> ≥ e<sub>$s_‹1›$</sub>, o alcance não diminui e as paradas seguintes continuam viáveis.</li>
+          <li><b>Se g está em S:</b> coloque g na primeira posição. Como g é alcançável desde o início, o alcance antes de cada outra parada só aumenta. S continua válida e com o mesmo tamanho.</li>
+          <li><b>Se g não está em S:</b> troque a primeira parada de S, chamada $s_‹1›$, por g. Como g tem a maior carga, e<sub>g</sub> ≥ e<sub>$s_‹1›$</sub>. O alcance depois da primeira parada não diminui e as seguintes continuam viáveis. O número de paradas é o mesmo.</li>
         </ul>
-        <Callout t="formula">custo $O(N \log N)$: cada posto entra no heap uma vez e sai no máximo uma vez.</Callout>
-        <Callout t="conexao">é o mesmo roteiro da lição de prova por troca (palestras), agora num problema diferente.</Callout>
+        <Callout t="def">nos dois casos existe solução ótima que começa em g. Repetindo para o subproblema restante, o guloso inteiro é ótimo.</Callout>
+      </div>) },
+    { title: "Quando dá −1, quando dá 0, e o custo", body: (
+      <div>
+        <table className="w-full text-sm border border-neutral-300 mb-2">
+          <thead className="bg-neutral-100"><tr><th className="p-2 text-left">Situação</th><th className="p-2 text-left">Resposta</th><th className="p-2 text-left">Por quê</th></tr></thead>
+          <tbody>
+            <tr className="border-t"><td className="p-2">B ≥ D</td><td className="p-2 font-bold">0 paradas</td><td className="p-2">o alcance inicial já chega ao destino</td></tr>
+            <tr className="border-t"><td className="p-2">alcance &lt; D e nenhum posto novo com p ≤ alcance</td><td className="p-2 font-bold">−1</td><td className="p-2">o guloso sempre usa o máximo possível: o alcance atual já é o maior possível, então nenhuma estratégia chegaria</td></tr>
+          </tbody>
+        </table>
+        <Callout t="formula">custo $O(N @log N)$: ordenar os postos custa $O(N @log N)$; cada posto entra no heap uma vez e sai no máximo uma vez, e cada operação do heap custa $O(@log N)$.</Callout>
+      </div>) },
+    { title: "Perguntas que provavelmente cairiam", body: (
+      <div>
+        <table className="w-full text-sm border border-neutral-300 mb-2">
+          <thead className="bg-neutral-100"><tr><th className="p-2 text-left">Pergunta</th><th className="p-2 text-left">O que escrever</th></tr></thead>
+          <tbody>
+            <tr className="border-t"><td className="p-2">Qual a função de objetivo?</td><td className="p-2">Maior carga e entre os postos alcançáveis. A posição só decide se o posto é alcançável.</td></tr>
+            <tr className="border-t"><td className="p-2">"Parar no mais distante" funciona?</td><td className="p-2">Não. Contraexemplo com números: D=30, B=10, (5,25), (10,5), (12,20): 2 paradas contra 1.</td></tr>
+            <tr className="border-t"><td className="p-2">Por que tem subestrutura ótima?</td><td className="p-2">Depois da primeira parada sobra o mesmo problema com bateria B + e_g.</td></tr>
+            <tr className="border-t"><td className="p-2">Prove que o guloso é ótimo.</td><td className="p-2">Argumento de troca (passo anterior).</td></tr>
+            <tr className="border-t"><td className="p-2">Execute para esta entrada.</td><td className="p-2">Tabela alcance → candidatos → escolha → novo alcance.</td></tr>
+            <tr className="border-t"><td className="p-2">Quando retorna −1?</td><td className="p-2">Alcance &lt; D e nenhum posto novo ao alcance.</td></tr>
+            <tr className="border-t"><td className="p-2">Complexidade?</td><td className="p-2">$O(N @log N)$, pelo heap (e pela ordenação).</td></tr>
+          </tbody>
+        </table>
+        <Callout t="pegadinha">erros comuns: testar o critério só nos exemplos do enunciado (onde os dois coincidem), esquecer que o alcance novo é alcance + e (e não posição + e), e esquecer os casos −1 e 0 paradas.</Callout>
+      </div>) },
+    { title: "Teste rápido", body: (
+      <div>
         <Quiz q="No caminhão elétrico, qual função de objetivo leva ao ótimo?"
           opts={["posto alcançável mais distante", "posto alcançável de maior carga", "posto mais próximo", "o primeiro posto"]} ok={1}
           why="O alcance novo é alcance + e: a carga é o que importa. A posição só diz se dá para chegar." />
+        <Quiz q="D = 30, B = 10, postos (5,25), (10,5), (12,20). Quantas paradas o critério do posto mais distante faz, e quantas faz o ótimo?"
+          opts={["1 e 1", "2 e 1", "1 e 2", "2 e 2"]} ok={1}
+          why="Mais distante: km 10 (+5) e depois km 12 (+20): 2 paradas. Ótimo: só o km 5 (+25): 1 parada." />
+        <Quiz q="D = 100, B = 1 e um único posto no km 10. Qual é a resposta?"
+          opts={["0", "1", "−1", "10"]} ok={2}
+          why="O alcance 1 não chega ao posto do km 10, e o destino não foi alcançado: impossível." />
+        <Quiz q="Qual é a complexidade do algoritmo guloso correto?"
+          opts={["$O(N^‹2›)$", "$O(2^N)$", "$O(N @log N)$", "$O(1)$"]} ok={2}
+          why="Ordenação mais operações de heap: cada posto entra e sai do heap no máximo uma vez." />
       </div>) },
   ],
 };

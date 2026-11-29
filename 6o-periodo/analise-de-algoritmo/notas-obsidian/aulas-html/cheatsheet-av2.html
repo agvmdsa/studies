@@ -40,6 +40,7 @@
   <a href="conceito-guloso-caminhao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Caminhão elétrico (atividade 2)</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 17 — Programação Dinâmica</p>
   <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
+  <a href="conceito-pd-pilha-recursao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Recursão, pilha e PD (visual)</a>
   <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
   <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
   <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
@@ -54,6 +55,11 @@
   <a href="simulado-guloso.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Algoritmos Gulosos</a>
   <a href="simulado-pd.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Programação Dinâmica</a>
   <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo: Busca + Guloso + PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Prova modelo (6 questões, 10 pts)</p>
+  <a href="prova-modelo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 1</a>
+  <a href="prova-modelo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 2</a>
+  <a href="prova-modelo-3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 3</a>
+  <a href="prova-modelo-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 4</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino e prova</p>
   <a href="dissertativa-pseudocodigo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativa sobre pseudocódigo</a>
   <a href="treino-vf-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: V/F da AV2</a>
@@ -201,59 +207,120 @@ function fmt(n) {
 }
 
 
+const SECOES = [
+  { id: "a14", titulo: "Aula 14 · Busca exaustiva (força bruta)", cor: "border-red-300 bg-red-50", linhas: [
+    ["Busca exaustiva (força bruta)", "Gera todas as soluções possíveis e escolhe a melhor (ou conta quantas existem). Sempre dá a resposta certa, mas pode ser muito lenta.", "Testar os $2^n$ subconjuntos de n palestras e ficar com o maior sem sobreposição."],
+    ["Árvore de busca", "Desenho da execução: cada nível é uma decisão, cada folha é uma solução completa. Contar folhas dá o custo.", "Subconjuntos: cada nó tem 2 filhos (entra ou não entra) e a árvore tem $2^n$ folhas."],
+    ["Solução parcial", "O que já foi decidido até o momento, antes de terminar a solução.", "No GEN, o vetor v com os elementos escolhidos até agora."],
+    ["Subconjuntos (GEN)", "Cada elemento tem duas opções: entrar ou não entrar. Gera $2^n$ soluções. O PUSH/POP desfaz a escolha ao voltar.", "n = 3 gera 8 subconjuntos: { }, {3}, {2}, {2,3}, {1}, {1,3}, {1,2}, {1,2,3}."],
+    ["Permutações (PERM)", "Cada posição escolhe um elemento ainda não usado; a ordem importa. Gera $n!$ soluções. O vetor p marca os usados (p[i] = 1).", "n = 3 gera 6: [1,2,3], [1,3,2], [2,1,3], [2,3,1], [3,1,2], [3,2,1]."],
+    ["Backtracking (retrocesso)", "Começa de uma solução vazia, a estende passo a passo e, ao esgotar um caminho, retrocede: desfaz a última escolha e tenta a próxima alternativa.", "N rainhas: coloca uma rainha por linha; se não há casa livre na linha, volta e muda a rainha anterior."],
+    ["Poda", "Cortar um ramo da árvore assim que se sabe que nele não existe solução, sem explorá-lo. Reduz muito o tempo na prática, mas não muda o pior caso teórico.", "Soma de subconjunto com números positivos: se a soma parcial já passou do alvo, corta o ramo."],
+    ["Poda válida x inválida", "Poda válida só corta ramos sem solução. Inválida corta algum ramo que tinha solução e faz o algoritmo errar.", "break em vetor não ordenado: depois de {1,2} (soma 3) o 7 estoura e o break esconde o 5, perdendo {1,2,5}."],
+    ["Meet in the middle", "Divide o espaço de busca em duas metades iguais, busca em cada uma e combina. Só compensa se existir uma combinação eficiente.", "Lista de 40 números: cada metade gera $2^‹20›$ somas (cerca de 1 milhão) em vez de $2^‹40›$."],
+  ], extra: [
+    ["$O(2^n)$", "subconjuntos"], ["$O($n!$)$", "permutações"], ["$O(2^‹n/2›)$ = $O(@sqrt‹2^n›)$", "meet in the middle (ainda exponencial, mas muito menor)"],
+  ] },
+  { id: "a16", titulo: "Aula 16 · Algoritmos gulosos", cor: "border-emerald-300 bg-emerald-50", linhas: [
+    ["Algoritmo guloso", "Em cada passo faz a melhor escolha do momento e nunca volta atrás. Rápido, mas só é correto em alguns problemas.", "Troco com moedas 25, 10, 5, 1: pega sempre a maior moeda que cabe."],
+    ["Escolha ótima local x solução ótima global", "Local é o que parece melhor naquele passo; global é a melhor solução do problema inteiro. O guloso torce para que a soma dos melhores passos dê o melhor total.", "Troco {1,3,4}, valor 6: o melhor local é pegar o 4 (maior), mas o melhor global é 3 + 3."],
+    ["Função de objetivo (critério)", "A regra que define qual é a melhor escolha agora. Quase todo o trabalho de montar um guloso é escolher esse critério. Pode haver vários critérios e só um funcionar.", "Palestras: 'a mais curta' e 'começa mais cedo' falham; 'termina mais cedo' acerta."],
+    ["Subestrutura ótima", "Depois de fazer uma escolha, o que sobra é o mesmo problema, menor, e a melhor solução do resto, somada à escolha, forma uma solução ótima do problema inteiro.", "Palestras: após escolher a primeira, sobra o mesmo problema só com as palestras que começam depois do fim dela."],
+    ["Propriedade gulosa", "A escolha do critério (a melhor local) já faz parte de alguma solução ótima. Por isso nunca precisa ser desfeita. Sem ela, o guloso pode errar.", "Palestras: existe solução ótima que começa pela que termina mais cedo (tem a propriedade). Troco {1,3,4}: o 4 não está em nenhuma solução ótima para 6 (não tem a propriedade)."],
+    ["Contraexemplo", "Um caso concreto, com números, em que o guloso responde pior que o ótimo. Basta um para refutar o critério. Um caso em que acerta não prova nada.", "A[1,5], B[4,6], C[5,9] com 'a mais curta': escolhe só B (1 palestra); o ótimo é {A, C} (2)."],
+    ["Argumento de troca", "Prova de que o guloso é ótimo: pegue uma solução ótima sem a escolha g do guloso, troque a primeira escolha dela por g e mostre que continua válida e do mesmo tamanho.", "Palestras: g termina antes (ou junto) da primeira palestra da ótima, então a troca não cria sobreposição."],
+    ["Ordenação como parte do critério", "O guloso pega o primeiro candidato compatível da lista. A ordem em que a lista é percorrida é o critério. Sem ordenar pelo critério certo, o resultado não é garantido.", "Palestras só funcionam ordenadas pelo fim. Sem ordenar, A[0,6], B[1,4], C[5,7] dá 1 em vez de 2."],
+    ["Caminhão elétrico", "Alcance = B + soma das cargas dos postos usados. A posição só diz se o posto é alcançável; a carga é o que aumenta o alcance.", "Critério certo: posto alcançável de maior carga. 'O mais distante' falha: D=30, B=10, (5,25), (10,5), (12,20) dá 2 paradas contra 1."],
+  ], extra: [
+    ["$O(n @log n)$", "custo típico, dominado pela ordenação"], ["Palestras", "a mais curta ✗ · começa mais cedo ✗ · termina mais cedo ✓"],
+  ] },
+  { id: "a17", titulo: "Aula 17 · Programação dinâmica", cor: "border-blue-300 bg-blue-50", linhas: [
+    ["Programação dinâmica (PD)", "Resolve cada subproblema uma única vez e guarda a resposta numa tabela, em vez de recalcular. Serve para problemas de otimização e de contagem.", "Fibonacci: guarda FIB(k) assim que calcula."],
+    ["Subproblema (estado)", "Um pedaço menor do problema, identificado por parâmetros. A PD resolve todos os estados necessários.", "FIB(k); dp[i][x] = 'dá para formar a soma x com os i primeiros itens?'."],
+    ["Sobreposição de subproblemas", "O mesmo subproblema é pedido várias vezes dentro da recursão. É o que justifica a PD; se fossem independentes, seria divisão e conquista.", "FIB(3) é calculado 2 vezes e FIB(2) 3 vezes dentro de FIB(5)."],
+    ["Subestrutura ótima (na PD)", "A solução ótima do problema é montada a partir de soluções ótimas dos subproblemas.", "Mochila: o melhor valor com i itens usa o melhor valor com i−1 itens."],
+    ["Caso base", "Estado que se resolve direto, sem recorrência. Sem ele a recursão não para.", "FIB(0) = 0 e FIB(1) = 1."],
+    ["Recorrência", "A fórmula que calcula um estado a partir de estados menores.", "$FIB(n) = FIB(n-1) + FIB(n-2)$."],
+    ["Memoização (top-down)", "Recursão natural + um caderno (dicionário): antes de calcular, consulta; depois de calcular, guarda. Só calcula o que a recursão alcança.", "FIB-MEMOIZADO com o dicionário m."],
+    ["Tabular (bottom-up)", "Um laço preenche a tabela do menor subproblema para o maior, sem recursão. A ordem do laço precisa garantir que os subproblemas usados já estejam prontos.", "for i = 2 to n: r[i] = r[i−1] + r[i−2]."],
+    ["Soma de subconjunto", "p[x] = 'dá para formar a soma x?'. Para cada item, o laço de x vai de t até o valor do item (decrescente), para o item entrar no máximo uma vez.", "S = {3,34,4,12,5,2}, t = 9: sim (4 + 5). Custo $O(n @cdot t)$."],
+    ["Mochila 0/1 (vetor único)", "d[w] = melhor valor com capacidade w. Laço de w decrescente: cada item uma vez (0/1). Laço crescente: o item pode repetir (mochila ilimitada).", "p=[1,3,4], v=[15,20,30], W=4: decrescente dá 35; crescente dá 60 (item 1 usado 4 vezes)."],
+    ["4 passos (Cormen)", "1) estrutura da solução ótima; 2) recorrência; 3) calcular de baixo para cima; 4) reconstruir a solução.", "Na mochila, o passo 4 sobe a matriz identificando os itens levados."],
+  ], extra: [
+    ["Fibonacci ingênuo", "tempo $@Theta(@varphi^‹n›)$, espaço $@Theta(n)$ (pilha)"],
+    ["Memoizado / tabular", "tempo $@Theta(n)$, espaço $@Theta(n)$"],
+    ["Tabular com 2 variáveis", "tempo $@Theta(n)$, espaço $@Theta(1)$"],
+  ] },
+];
+
 function Cheat() {
-  const Tab = ({ titulo, linhas, cab }) => (
-    <Box>
-      <p className="font-bold mb-2">{titulo}</p>
-      <table className="w-full text-sm border border-neutral-300">
-        <thead className="bg-neutral-100"><tr>{cab.map((c, i) => <th key={i} className="p-2 text-left">{c}</th>)}</tr></thead>
-        <tbody>{linhas.map((l, i) => <tr key={i} className="border-t">{l.map((c, j) => <td key={j} className="p-2">{c}</td>)}</tr>)}</tbody>
-      </table>
+  const Tab = ({ s }) => (
+    <Box className="mb-5">
+      <p className="font-bold text-lg mb-2">{s.titulo}</p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm border border-neutral-300">
+          <thead className="bg-neutral-100"><tr><th className="p-2 text-left w-48">Termo</th><th className="p-2 text-left">O que é</th><th className="p-2 text-left">Exemplo</th></tr></thead>
+          <tbody>
+            {s.linhas.map((l, i) => (
+              <tr key={i} className="border-t align-top">
+                <td className="p-2 font-bold">{l[0]}</td><td className="p-2">{l[1]}</td><td className="p-2 text-neutral-700">{l[2]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className={"border-l-4 rounded p-3 mt-3 text-sm " + s.cor}>
+        <b>Custos e resumos:</b>
+        <ul className="list-disc ml-5 mt-1">{s.extra.map((x, i) => <li key={i}>{x[0]}: {x[1]}</li>)}</ul>
+      </div>
     </Box>
   );
   return (
     <div className="max-w-7xl mx-auto px-8 py-10">
       <h1 className="text-2xl font-bold text-indigo-950 mb-1">Cheatsheet AV2</h1>
-      <p className="text-sm text-neutral-600 mb-4">Busca exaustiva, Gulosos e Programação Dinâmica numa página.</p>
+      <p className="text-sm text-neutral-600 mb-4">Busca exaustiva, gulosos e programação dinâmica. Cada termo vem com o que é, em palavras simples, e um exemplo.</p>
+      <div className="mb-4 text-sm">{SECOES.map(s => <a key={s.id} href={"#" + s.id} className="inline-block mr-2 mb-2 px-3 py-1.5 rounded bg-neutral-200 hover:bg-neutral-300 font-semibold">{s.titulo.split(" · ")[0]}</a>)}<a href="#comp" className="inline-block mr-2 mb-2 px-3 py-1.5 rounded bg-neutral-200 hover:bg-neutral-300 font-semibold">Comparação</a><a href="#peg" className="inline-block mr-2 mb-2 px-3 py-1.5 rounded bg-neutral-200 hover:bg-neutral-300 font-semibold">Pegadinhas</a></div>
+      {SECOES.map(s => <div key={s.id} id={s.id}><Tab s={s} /></div>)}
 
-      <Tab titulo="Aula 14 · Busca exaustiva" cab={["Técnica", "Ideia", "Custo"]} linhas={[
-        ["Subconjuntos", "cada elemento entra ou não (árvore binária)", "$2^‹n›$"],
-        ["Permutações", "cada posição escolhe um livre (vetor p)", "$n!$"],
-        ["Backtracking", "estende, descarta e retrocede (N rainhas, N=4: 2 soluções)", "exponencial"],
-        ["Poda", "corta ramos sem solução; não muda o pior caso", "grade 7×7: 483 s → 0,6 s"],
-        ["Meet in the middle", "duas metades + combinação eficiente", "$2^‹n/2›$ = $@sqrt‹2^‹n››$"],
-      ]} />
+      <div id="comp"><Box className="mb-5">
+        <p className="font-bold text-lg mb-2">Comparação das três técnicas</p>
+        <table className="w-full text-sm border border-neutral-300 mb-3">
+          <thead className="bg-neutral-100"><tr><th className="p-2 text-left"></th><th className="p-2 text-left">Força bruta</th><th className="p-2 text-left">Guloso</th><th className="p-2 text-left">Programação dinâmica</th></tr></thead>
+          <tbody>
+            <tr className="border-t"><td className="p-2 font-bold">Ideia</td><td className="p-2">testa todas as soluções</td><td className="p-2">uma escolha local por passo</td><td className="p-2">resolve cada subproblema uma vez e guarda</td></tr>
+            <tr className="border-t"><td className="p-2 font-bold">Sempre ótima?</td><td className="p-2">sim</td><td className="p-2">só com a propriedade gulosa</td><td className="p-2">sim</td></tr>
+            <tr className="border-t"><td className="p-2 font-bold">Volta atrás?</td><td className="p-2">sim (backtracking)</td><td className="p-2">nunca</td><td className="p-2">considera todas as opções de cada subproblema</td></tr>
+            <tr className="border-t"><td className="p-2 font-bold">Custo típico</td><td className="p-2">$2^n$, $n!$</td><td className="p-2">$O(n @log n)$</td><td className="p-2">polinomial, ex.: $O(n @cdot t)$</td></tr>
+            <tr className="border-t"><td className="p-2 font-bold">Risco</td><td className="p-2">ficar lenta demais</td><td className="p-2">resposta errada</td><td className="p-2">exige subproblemas que se sobrepõem</td></tr>
+          </tbody>
+        </table>
+        <p className="font-bold mb-1">Como reconhecer num pseudocódigo</p>
+        <table className="w-full text-sm border border-neutral-300">
+          <tbody>
+            <tr className="border-t"><td className="p-2">PUSH, chamada recursiva, POP (desfaz e tenta outro)</td><td className="p-2 font-bold">busca exaustiva / backtracking</td></tr>
+            <tr className="border-t"><td className="p-2">vetor p de usados e laço com continue</td><td className="p-2 font-bold">permutações</td></tr>
+            <tr className="border-t"><td className="p-2">ORDENA + laço que escolhe e segue, sem desfazer</td><td className="p-2 font-bold">guloso (olhe o critério da ordenação)</td></tr>
+            <tr className="border-t"><td className="p-2">tabela d[ ] preenchida por laços</td><td className="p-2 font-bold">PD tabular</td></tr>
+            <tr className="border-t"><td className="p-2">dicionário consultado antes de calcular</td><td className="p-2 font-bold">PD com memoização</td></tr>
+          </tbody>
+        </table>
+      </Box></div>
 
-      <Tab titulo="Aula 16 · Gulosos" cab={["Ponto", "Resumo"]} linhas={[
-        ["Definição", "escolha ótima local a cada passo, sem reconsiderar"],
-        ["Precisa de", "subestrutura ótima E propriedade gulosa"],
-        ["Função de objetivo", "regra de escolha; nem toda regra plausível funciona"],
-        ["Palestras", "mais curta ✗ · começa mais cedo ✗ · termina mais cedo ✓"],
-        ["Prova", "argumento de troca; para refutar, um contraexemplo"],
-        ["Custo típico", "$O(n @log n)$ pela ordenação"],
-      ]} />
-
-      <Tab titulo="Aula 17 · Programação Dinâmica" cab={["Ponto", "Resumo"]} linhas={[
-        ["Quando", "otimização e contagem; subproblemas que se SOBREPÕEM"],
-        ["Memoização", "cima para baixo, recursiva, guarda resultados"],
-        ["Tabular", "baixo para cima, iterativa, menor para maior"],
-        ["Assintótico", "igual nos dois (tabular: constantes melhores)"],
-        ["4 passos", "estrutura · recorrência · calcular · construir"],
-        ["Fibonacci", "ingênuo $@Theta(@varphi ^‹n›)$ · memo $@Theta(n)$/$@Theta(n)$ · tabular $@Theta(n)$/$@Theta(n)$ · espaço const. $@Theta(n)$/$@Theta(1)$"],
-        ["Soma de subconjunto", "possivel[x] |= possivel[x−item], x decrescente · $O(n @cdot t)$"],
-        ["Mochila 0/1", "w decrescente (laço crescente = ilimitada)"],
-      ]} />
-
-      <Box className="bg-red-50 border-red-300">
-        <p className="font-bold mb-2">Pegadinhas que já caíram</p>
+      <div id="peg"><Box className="bg-red-50 border-red-300">
+        <p className="font-bold mb-2">Pegadinhas que já caíram ou provavelmente caem</p>
         <ul className="list-disc ml-6 text-sm">
-          <li>Memoização ↔ tabular, cima ↔ baixo.</li>
-          <li>"PD não se aplica a maximizar" e "PD não se aplica quando há sobreposição": falsos.</li>
-          <li>Árvore com 2 filhos por nó é $2^‹n›$, não $n!$.</li>
-          <li>$O(2^‹n›)$ e $O(2^‹n/2›)$ não são equivalentes.</li>
-          <li>N rainhas se resolve por backtracking.</li>
+          <li><b>Memoização é top-down</b> (recursiva); <b>tabular é bottom-up</b> (iterativa). Trocar os dois é a pegadinha clássica.</li>
+          <li>"PD não se aplica a maximizar" e "PD não se aplica quando os subproblemas se sobrepõem": os dois são <b>falsos</b>.</li>
+          <li>Árvore com <b>2 filhos por nó</b> (entra ou não entra) é $2^n$, não $n!$.</li>
+          <li>$O(2^n)$ e $O(2^‹n/2›)$ <b>não</b> são equivalentes.</li>
+          <li>N rainhas <b>se resolve</b> por backtracking.</li>
+          <li>Poda <b>não muda</b> o pior caso teórico e é <b>opcional</b>.</li>
+          <li>Guloso <b>nem sempre</b> acha o ótimo: precisa de subestrutura ótima <b>e</b> propriedade gulosa. Só subestrutura ótima não basta.</li>
+          <li>Para refutar um critério guloso, apresente <b>um contraexemplo com números</b>.</li>
+          <li>Num guloso de palestras, olhe a linha <b>ORDENA</b>: tem que ser pelo <b>fim</b>.</li>
+          <li>Mochila: laço de w <b>decrescente</b> = 0/1; crescente = ilimitada.</li>
         </ul>
-      </Box>
+      </Box></div>
     </div>
   );
 }

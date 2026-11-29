@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Recursão, pilha e PD</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+  @keyframes pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+  .pop { animation: pop .3s ease-out; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .shake { animation: shake .25s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-56 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-1">Análise de Algoritmos</p><p class="text-xs text-neutral-600 mb-3">AV2 · Busca, Gulosos e PD</p>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Início</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mapa da AV2</a>
+  <a href="comparacao-tecnicas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Comparação: bruta x guloso x PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Busca Exaustiva</p>
+  <a href="conceito-busca-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é busca exaustiva</a>
+  <a href="conceito-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (2ⁿ)</a>
+  <a href="conceito-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (n!)</a>
+  <a href="conceito-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking: N rainhas</a>
+  <a href="conceito-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda da árvore</a>
+  <a href="conceito-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 16 — Algoritmos Gulosos</p>
+  <a href="conceito-guloso-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é um guloso</a>
+  <a href="conceito-guloso-funcao-objetivo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Função de objetivo (palestras)</a>
+  <a href="conceito-guloso-troca.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova por troca</a>
+  <a href="conceito-guloso-caminhao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Caminhão elétrico (atividade 2)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 17 — Programação Dinâmica</p>
+  <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
+  <a href="conceito-pd-pilha-recursao.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Recursão, pilha e PD (visual)</a>
+  <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
+  <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
+  <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados de Busca Exaustiva</p>
+  <a href="simulado-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (GEN)</a>
+  <a href="simulado-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (PERM)</a>
+  <a href="simulado-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking (N rainhas)</a>
+  <a href="simulado-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda</a>
+  <a href="simulado-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <a href="simulado-busca-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (todos os conceitos)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados grandes · AV2</p>
+  <a href="simulado-guloso.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Algoritmos Gulosos</a>
+  <a href="simulado-pd.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Programação Dinâmica</a>
+  <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo: Busca + Guloso + PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Prova modelo (6 questões, 10 pts)</p>
+  <a href="prova-modelo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 1</a>
+  <a href="prova-modelo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 2</a>
+  <a href="prova-modelo-3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 3</a>
+  <a href="prova-modelo-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino e prova</p>
+  <a href="dissertativa-pseudocodigo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativa sobre pseudocódigo</a>
+  <a href="treino-vf-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: V/F da AV2</a>
+  <a href="simulado-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado AV2 (do professor)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado B (mochila, guloso)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado C (troco, backtracking)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado D (palestras)</a>
+  <a href="simulado-av2-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado E (subconjuntos, Fibonacci)</a>
+  <a href="cheatsheet-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet AV2</a>
+</nav>
+
+<div class="ml-56">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState, useMemo, useEffect } = React;
+
+function Tx({ s }) {
+  const partes = s.split(/(\$[^$]+\$)/);
+  return (
+    <React.Fragment>
+      {partes.map((p, i) => {
+        if (p.length > 1 && p[0] === "$" && p[p.length - 1] === "$") {
+          const tex = p.slice(1, -1).replace(/‹/g, "{").replace(/›/g, "}").replace(/@(\w+)/g, "\\$1");
+          return <span key={i} dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { throwOnError: false }) }} />;
+        }
+        return p;
+      })}
+    </React.Fragment>
+  );
+}
+if (!React.__mathPatch) {
+  const _ce = React.createElement;
+  React.createElement = function (type, props, ...children) {
+    const novos = children.map(ch => (typeof ch === "string" && ch.indexOf("$") >= 0) ? _ce(Tx, { s: ch }) : ch);
+    return _ce(type, props, ...novos);
+  };
+  React.__mathPatch = true;
+}
+
+const CORES = {
+  formula:   { c: "border-amber-500 bg-amber-50",    r: "Fórmula" },
+  pegadinha: { c: "border-red-500 bg-red-50",        r: "Pegadinha" },
+  def:       { c: "border-emerald-500 bg-emerald-50", r: "Definição" },
+  conexao:   { c: "border-blue-500 bg-blue-50",      r: "Conexão" },
+};
+
+function Callout({ t, children }) {
+  const m = CORES[t];
+  return (
+    <div className={"border-l-4 p-3 rounded text-sm my-3 " + m.c}>
+      <b>{m.r}:</b> {children}
+    </div>
+  );
+}
+
+function Code({ children }) {
+  return <pre className="bg-neutral-900 text-neutral-100 text-xs rounded-lg p-3 my-3 overflow-x-auto leading-relaxed">{children}</pre>;
+}
+
+function Box({ children, className }) {
+  return <div className={"border border-neutral-300 rounded-lg bg-neutral-50 p-4 my-3 " + (className || "")}>{children}</div>;
+}
+
+function Btn({ onClick, children, on, disabled }) {
+  return (
+    <button onClick={onClick} disabled={disabled}
+      className={"px-3 py-1.5 rounded text-sm font-semibold mr-2 mb-1 disabled:opacity-40 " + (on ? "bg-indigo-700 text-white" : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300")}>
+      {children}
+    </button>
+  );
+}
+
+function Quiz({ q, opts, ok, why, onAnswer }) {
+  const [sel, setSel] = useState(null);
+  const escolher = (i) => {
+    if (sel !== null) return;
+    setSel(i);
+    if (onAnswer) onAnswer(i === ok);
+  };
+  return (
+    <div className="my-4">
+      <p className="font-semibold mb-2">{q}</p>
+      {opts.map((o, i) => {
+        let cls = "bg-white border-neutral-300 hover:bg-neutral-100";
+        if (sel !== null && i === ok) cls = "bg-emerald-100 border-emerald-500";
+        else if (sel === i) cls = "bg-red-100 border-red-500";
+        return (
+          <button key={i} onClick={() => escolher(i)}
+            className={"block w-full text-left border rounded px-3 py-2 mb-1.5 text-sm " + cls}>
+            {o}
+          </button>
+        );
+      })}
+      {sel !== null && (
+        <div className={"text-sm p-3 rounded mt-2 fadein " + (sel === ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900")}>
+          <b>{sel === ok ? "Certo. " : "Errado. "}</b>{why}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300">← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button onClick={() => setStep(s => Math.min(total - 1, s + 1))} disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800">Próximo →</button>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+  if (PAGE.custom) {
+    const Custom = PAGE.custom;
+    return <Custom />;
+  }
+  const steps = PAGE.steps;
+  return (
+    <div className="max-w-7xl mx-auto px-8 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{PAGE.title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{PAGE.sub}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+
+function fmt(n) {
+  if (typeof n === "bigint") return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return Math.round(n).toLocaleString("pt-BR");
+}
+
+
+function gerarEventos(n, memo) {
+  const ev = [], pilha = [], mm = {}, nos = [];
+  let chamadas = 0, maxProf = 0;
+  const snap = (tipo, msg) => ev.push({ tipo, msg, pilha: pilha.map(f => ({ ...f })), memo: { ...mm }, nos: nos.map(x => ({ ...x })), chamadas, maxProf });
+  function fib(k, prof) {
+    chamadas++;
+    const no = { k, prof, status: "ativa", val: null };
+    nos.push(no);
+    if (memo && (k in mm)) {
+      pilha.push({ k, fase: "acerto", a: null, b: null });
+      maxProf = Math.max(maxProf, pilha.length);
+      no.status = "acerto"; no.val = mm[k];
+      snap("acerto", "FIB(" + k + ") já está no dicionário: devolve m[" + k + "] = " + mm[k] + " sem recalcular nada.");
+      pilha.pop();
+      return mm[k];
+    }
+    const f = { k, fase: "inicio", a: null, b: null };
+    pilha.push(f);
+    maxProf = Math.max(maxProf, pilha.length);
+    snap("chama", "Chama FIB(" + k + "): um novo quadro é empilhado.");
+    let v;
+    if (k <= 1) {
+      v = k; f.fase = "base";
+      snap("base", "k ≤ 1: caso base. Devolve " + k + " sem fazer outra chamada.");
+    } else {
+      f.fase = "esp1";
+      snap("desce", "FIB(" + k + ") precisa de FIB(" + (k - 1) + ") primeiro e fica esperando na pilha.");
+      f.a = fib(k - 1, prof + 1);
+      f.fase = "esp2";
+      snap("desce", "FIB(" + (k - 1) + ") voltou com " + f.a + ". Agora FIB(" + k + ") chama FIB(" + (k - 2) + ").");
+      f.b = fib(k - 2, prof + 1);
+      f.fase = "soma";
+      v = f.a + f.b;
+      snap("soma", "FIB(" + k + ") = " + f.a + " + " + f.b + " = " + v + ".");
+      if (memo) { mm[k] = v; snap("grava", "Grava m[" + k + "] = " + v + " no dicionário."); }
+    }
+    no.status = "pronta"; no.val = v;
+    snap("retorna", "FIB(" + k + ") devolve " + v + " e o quadro sai da pilha.");
+    pilha.pop();
+    return v;
+  }
+  const r = fib(n, 0);
+  snap("fim", "Fim: FIB(" + n + ") = " + r + ". A pilha está vazia. Total de chamadas: " + chamadas + ".");
+  return ev;
+}
+
+const FASES = {
+  inicio: "acabou de ser chamado",
+  base: "caso base",
+  esp1: "esperando FIB(k−1)",
+  esp2: "esperando FIB(k−2)",
+  soma: "somando a + b",
+  acerto: "achou no dicionário",
+};
+
+function PilhaFib({ memo0 }) {
+  const [n, setN] = useState(4);
+  const [memo, setMemo] = useState(!!memo0);
+  const [i, setI] = useState(0);
+  const [tocando, setTocando] = useState(false);
+  const [vel, setVel] = useState(450);
+  const ev = useMemo(() => gerarEventos(n, memo), [n, memo]);
+  const e = ev[Math.min(i, ev.length - 1)];
+  useEffect(() => {
+    if (!tocando) return;
+    if (i >= ev.length - 1) { setTocando(false); return; }
+    const id = setTimeout(() => setI(x => x + 1), vel);
+    return () => clearTimeout(id);
+  }, [tocando, i, vel, ev]);
+  const reset = () => { setI(0); setTocando(false); };
+  const topo = e.pilha.length - 1;
+  const cor = { chama: "bg-amber-50 text-amber-900", desce: "bg-amber-50 text-amber-900", base: "bg-emerald-50 text-emerald-900", soma: "bg-blue-50 text-blue-900", grava: "bg-blue-50 text-blue-900", retorna: "bg-emerald-50 text-emerald-900", acerto: "bg-sky-100 text-sky-900", fim: "bg-emerald-100 text-emerald-900" };
+  return (
+    <Box>
+      <div className="mb-2">
+        {[3, 4, 5, 6].map(x => <Btn key={x} on={x === n} onClick={() => { setN(x); reset(); }}>FIB({x})</Btn>)}
+        <Btn on={memo} onClick={() => { setMemo(!memo); reset(); }}>{memo ? "Memoização: LIGADA" : "Memoização: desligada"}</Btn>
+      </div>
+      <div className="grid md:grid-cols-3 gap-4">
+        <div>
+          <p className="text-xs font-bold mb-1">Pilha de chamadas (topo em cima)</p>
+          <div className="border-2 border-neutral-400 rounded-lg p-2 min-h-[200px] bg-white flex flex-col justify-end">
+            {e.pilha.length === 0 && <p className="text-xs text-neutral-400 text-center py-8">pilha vazia</p>}
+            {[...e.pilha].reverse().map((f, idx) => {
+              const eTopo = idx === 0;
+              return (
+                <div key={e.pilha.length - idx} className={"pop border-2 rounded p-2 mb-1.5 text-sm " + (eTopo ? "bg-amber-200 border-amber-600" : "bg-neutral-100 border-neutral-400")}>
+                  <b>FIB({f.k})</b> <span className="text-xs text-neutral-600">{eTopo ? "← topo" : ""}</span>
+                  <div className="text-xs text-neutral-700">{FASES[f.fase].replace("k−1", String(f.k - 1)).replace("k−2", String(f.k - 2))}</div>
+                  {(f.a !== null || f.b !== null) && <div className="text-xs font-mono">{f.a !== null ? "a = " + f.a : ""}{f.b !== null ? "  b = " + f.b : ""}</div>}
+                </div>
+              );
+            })}
+          </div>
+          <p className="text-xs text-neutral-600 mt-1">Tamanho agora: <b>{e.pilha.length}</b> · máximo até aqui: <b>{e.maxProf}</b></p>
+        </div>
+        <div>
+          <p className="text-xs font-bold mb-1">Árvore de chamadas</p>
+          <div className="border rounded-lg bg-white p-2 max-h-[300px] overflow-y-auto font-mono text-xs">
+            {e.nos.map((x, idx) => (
+              <div key={idx} style={{ paddingLeft: x.prof * 14 }} className={"py-0.5 " + (x.status === "ativa" ? "text-amber-700 font-bold" : (x.status === "acerto" ? "text-sky-700" : "text-emerald-700"))}>
+                FIB({x.k}){x.status === "pronta" ? " = " + x.val : (x.status === "acerto" ? " = " + x.val + "  (dicionário)" : "  ...")}
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-neutral-600 mt-1">Chamadas feitas: <b>{e.chamadas}</b></p>
+        </div>
+        <div>
+          <p className="text-xs font-bold mb-1">{memo ? "Dicionário m (memoização)" : "Sem memoização"}</p>
+          <div className="border rounded-lg bg-white p-2 min-h-[100px]">
+            {!memo && <p className="text-xs text-neutral-500">Nada é guardado: o mesmo FIB(k) é recalculado sempre que aparece.</p>}
+            {memo && Object.keys(e.memo).length === 0 && <p className="text-xs text-neutral-400">vazio</p>}
+            {memo && Object.keys(e.memo).map(k => (
+              <span key={k} className={"inline-block m-0.5 px-2 py-1 rounded border text-xs font-mono " + (e.tipo === "grava" && e.pilha.length && e.pilha[e.pilha.length - 1].k === +k ? "bg-amber-200 border-amber-600" : "bg-emerald-100 border-emerald-500")}>m[{k}] = {e.memo[k]}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+      <p className={"text-sm p-3 rounded my-3 " + cor[e.tipo]}>{e.msg}</p>
+      <input type="range" min="0" max={ev.length - 1} value={i} onChange={x => { setI(+x.target.value); setTocando(false); }} className="w-full mb-1" />
+      <p className="text-xs text-neutral-600 mb-2">Evento {i + 1} de {ev.length}</p>
+      <Btn onClick={reset}>↺</Btn>
+      <Btn onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0}>←</Btn>
+      <Btn on={tocando} onClick={() => { if (i >= ev.length - 1) setI(0); setTocando(!tocando); }}>{tocando ? "⏸ Pausar" : "▶ Executar"}</Btn>
+      <Btn onClick={() => setI(Math.min(ev.length - 1, i + 1))} disabled={i >= ev.length - 1}>→</Btn>
+      <span className="text-xs text-neutral-600 ml-2">Velocidade:</span>
+      {[["Lenta", 900], ["Média", 450], ["Rápida", 150]].map(x => <Btn key={x[0]} on={vel === x[1]} onClick={() => setVel(x[1])}>{x[0]}</Btn>)}
+    </Box>
+  );
+}
+
+function TabularFib() {
+  const [n, setN] = useState(8);
+  const [i, setI] = useState(1);
+  const [cte, setCte] = useState(false);
+  const r = useMemo(() => { const a = [0, 1]; for (let k = 2; k <= 40; k++) a.push(a[k - 1] + a[k - 2]); return a; }, []);
+  const passo = Math.min(Math.max(i, 1), n);
+  const mudaN = (x) => { setN(x); setI(1); };
+  return (
+    <Box>
+      <p className="text-sm mb-2">n = <b>{n}</b>. Aqui não há recursão nem pilha de chamadas: um laço preenche a tabela do menor subproblema para o maior.</p>
+      <input type="range" min="2" max="15" value={n} onChange={e => mudaN(+e.target.value)} className="w-full mb-2" />
+      <div className="mb-2">
+        <Btn on={!cte} onClick={() => setCte(false)}>guarda toda a tabela r[0..n]</Btn>
+        <Btn on={cte} onClick={() => setCte(true)}>guarda só os dois últimos (espaço constante)</Btn>
+      </div>
+      {!cte ? (
+        <div className="flex flex-wrap mb-2">
+          {Array.from({ length: n + 1 }).map((_, k) => {
+            const feito = k <= passo;
+            const ehNovo = k === passo && passo >= 2;
+            const dep = passo >= 2 && (k === passo - 1 || k === passo - 2);
+            let cls = "bg-neutral-100 border-neutral-300 text-neutral-300";
+            if (feito) cls = "bg-emerald-100 border-emerald-500";
+            if (dep) cls = "bg-sky-200 border-sky-600";
+            if (ehNovo) cls = "bg-amber-200 border-amber-600";
+            return <div key={k} className={"w-14 h-14 m-0.5 border-2 rounded flex flex-col items-center justify-center text-sm " + cls}><span className="text-[10px] text-neutral-500">r[{k}]</span><b>{feito ? r[k] : "?"}</b></div>;
+          })}
+        </div>
+      ) : (
+        <div className="flex mb-2 items-center">
+          {passo >= 2 ? (<>
+            <div className="w-24 h-14 m-1 border-2 rounded bg-sky-200 border-sky-600 flex flex-col items-center justify-center text-sm"><span className="text-[10px]">anterior (r[{passo - 2}])</span><b>{r[passo - 2]}</b></div>
+            <div className="w-24 h-14 m-1 border-2 rounded bg-sky-200 border-sky-600 flex flex-col items-center justify-center text-sm"><span className="text-[10px]">atual (r[{passo - 1}])</span><b>{r[passo - 1]}</b></div>
+            <span className="mx-2">→</span>
+            <div className="w-24 h-14 m-1 border-2 rounded bg-amber-200 border-amber-600 flex flex-col items-center justify-center text-sm"><span className="text-[10px]">novo (r[{passo}])</span><b>{r[passo]}</b></div>
+          </>) : <span className="text-sm">r[0] = 0 e r[1] = 1 (valores iniciais)</span>}
+        </div>
+      )}
+      <p className="text-sm mb-2">{passo < 2 ? "Valores iniciais: r[0] = 0 e r[1] = 1." : "i = " + passo + ": r[" + passo + "] = r[" + (passo - 1) + "] + r[" + (passo - 2) + "] = " + r[passo - 1] + " + " + r[passo - 2] + " = " + r[passo] + "."}</p>
+      <Btn onClick={() => setI(Math.max(1, passo - 1))} disabled={passo <= 1}>← Voltar</Btn>
+      <Btn onClick={() => setI(Math.min(n, passo + 1))} disabled={passo >= n}>Próximo →</Btn>
+      <Btn onClick={() => setI(1)}>↺</Btn>
+      <p className="text-xs text-neutral-600 mt-2">{cte ? "Memória usada: só 2 valores, ou seja, $@Theta(1)$ de espaço." : "Memória usada: a tabela com n + 1 células, ou seja, $@Theta(n)$ de espaço."} Tempo: n − 1 passos do laço, $@Theta(n)$.</p>
+    </Box>
+  );
+}
+
+function Limite() {
+  const [n, setN] = useState(500);
+  const LIM = 1000;
+  const quadros = (x) => x;
+  const estoura = quadros(n) >= LIM - 10;
+  return (
+    <Box>
+      <p className="text-sm mb-2">Quanto vale n? Veja a profundidade máxima da pilha em cada versão do Fibonacci e o limite padrão de recursão do Python (1000).</p>
+      <input type="range" min="10" max="3000" step="10" value={n} onChange={e => setN(+e.target.value)} className="w-full mb-1" />
+      <p className="text-sm mb-2">n = <b>{n}</b></p>
+      <table className="w-full text-sm border border-neutral-300">
+        <thead className="bg-neutral-100"><tr><th className="p-2 text-left">Versão</th><th className="p-2 text-left">Profundidade máxima da pilha</th><th className="p-2 text-left">No Python (limite 1000)</th></tr></thead>
+        <tbody>
+          <tr className="border-t"><td className="p-2">Ingênua (recursiva)</td><td className="p-2">{n} quadros</td><td className={"p-2 font-bold " + (estoura ? "text-red-700" : "text-emerald-700")}>{estoura ? "RecursionError" : "ok (mas $@Theta(@varphi^‹n›)$ de tempo)"}</td></tr>
+          <tr className="border-t"><td className="p-2">Memoizada (top-down)</td><td className="p-2">{n} quadros</td><td className={"p-2 font-bold " + (estoura ? "text-red-700" : "text-emerald-700")}>{estoura ? "RecursionError" : "ok"}</td></tr>
+          <tr className="border-t"><td className="p-2">Tabular (bottom-up)</td><td className="p-2">1 quadro (só o laço)</td><td className="p-2 font-bold text-emerald-700">ok para qualquer n</td></tr>
+        </tbody>
+      </table>
+      <p className="text-xs text-neutral-600 mt-2">A pilha tem a profundidade da <b>maior cadeia de chamadas aninhadas</b>, não o total de chamadas. Na distância de edição (atividade 3) com duas strings de $10^‹4›$ caracteres, a cadeia chega a 2 · $10^‹4›$ chamadas aninhadas: a memoização estoura a pilha e a versão tabular não.</p>
+    </Box>
+  );
+}
+
+const PAGE = {
+  title: "Recursão, pilha de chamadas e PD",
+  sub: "Aula 17 · como a recursão executa, o que a memoização muda e por que a tabular não usa pilha",
+  steps: [
+    { title: "A pilha de chamadas: o que acontece em cada chamada", body: (
+      <div>
+        <p className="mb-2">Toda vez que uma função é chamada, o computador cria um <b>quadro</b> (frame) com as variáveis locais da chamada e o ponto de retorno, e o <b>empilha</b>. Quando a função termina, o quadro é <b>desempilhado</b> e a execução volta para quem chamou.</p>
+        <div className="grid md:grid-cols-2 gap-4 mb-2">
+          <div>
+            <p className="text-xs font-bold mb-1">FIB(3) no meio da execução, pilha de baixo para cima:</p>
+            <div className="border-2 border-neutral-400 rounded-lg p-2 bg-white">
+              <div className="border-2 border-amber-600 bg-amber-200 rounded p-2 mb-1.5 text-sm"><b>FIB(1)</b> ← topo (caso base, devolve 1)</div>
+              <div className="border-2 border-neutral-400 bg-neutral-100 rounded p-2 mb-1.5 text-sm"><b>FIB(2)</b> esperando FIB(1) terminar</div>
+              <div className="border-2 border-neutral-400 bg-neutral-100 rounded p-2 text-sm"><b>FIB(3)</b> esperando FIB(2) terminar</div>
+            </div>
+          </div>
+          <div className="text-sm">
+            <p className="mb-2"><b>Regra da pilha (LIFO):</b> o último quadro empilhado é o primeiro a sair. Só o quadro do <b>topo</b> está executando; os de baixo estão <b>esperando</b>.</p>
+            <ul className="list-disc ml-5">
+              <li><b>Chamar</b> = empilhar um quadro.</li>
+              <li><b>Retornar</b> = desempilhar e entregar o valor ao quadro de baixo.</li>
+              <li><b>Caso base</b> = chamada que devolve sem chamar ninguém. Sem ele a pilha cresce sem parar (estouro de pilha).</li>
+            </ul>
+          </div>
+        </div>
+        <Callout t="def">profundidade da recursão = altura máxima da pilha = maior cadeia de chamadas aninhadas. Ela define o <b>espaço</b> gasto pela recursão: no Fibonacci, $@Theta(n)$.</Callout>
+      </div>) },
+    { title: "Execute o FIB ingênuo, passo a passo", body: (
+      <div>
+        <p className="mb-2 text-sm">Veja a pilha crescer e encolher, a árvore de chamadas se formar e o contador de chamadas subir. Deixe a memoização <b>desligada</b> e repare como os mesmos FIB(k) reaparecem.</p>
+        <PilhaFib memo0={false} />
+        <Callout t="conexao">o número de chamadas é o tamanho da árvore: cresce como $@varphi^‹n›$. A altura da pilha é só a profundidade da árvore: n. Tempo e espaço são coisas diferentes.</Callout>
+      </div>) },
+    { title: "Agora com memoização", body: (
+      <div>
+        <p className="mb-2 text-sm">Ligue a memoização (ou use o botão abaixo). Antes de calcular, cada chamada consulta o dicionário <b>m</b>. Se já tem o valor, devolve na hora: a chamada vira uma folha azul e a subárvore inteira desaparece.</p>
+        <PilhaFib memo0={true} />
+        <Callout t="pegadinha">a memoização <b>não elimina a recursão</b> nem a pilha: a profundidade máxima continua sendo n. O que ela elimina é o recálculo, derrubando o tempo de exponencial para $@Theta(n)$. O espaço fica $@Theta(n)$ (dicionário + pilha).</Callout>
+      </div>) },
+    { title: "A forma tabular: sem recursão, sem pilha", body: (
+      <div>
+        <p className="mb-2 text-sm">Na forma tabular o próprio laço garante a ordem: calcula do menor subproblema para o maior, e cada passo só lê valores já prontos. Não existe chamada, então não existe pilha.</p>
+        <TabularFib />
+        <Callout t="def">por isso a tabular costuma ter fatores constantes melhores: sem custo de empilhar e desempilhar quadros, e sem risco de estourar a pilha.</Callout>
+      </div>) },
+    { title: "Espaço, tempo e o limite de recursão", body: (
+      <div>
+        <Limite />
+        <table className="w-full text-sm border border-neutral-300 mt-3 mb-2">
+          <thead className="bg-neutral-100"><tr><th className="p-2 text-left">Versão</th><th className="p-2 text-left">Tempo</th><th className="p-2 text-left">Espaço</th><th className="p-2 text-left">De onde vem o espaço</th></tr></thead>
+          <tbody>
+            <tr className="border-t"><td className="p-2">Ingênua</td><td className="p-2">$@Theta(@varphi^‹n›)$</td><td className="p-2">$@Theta(n)$</td><td className="p-2">só a pilha (profundidade n)</td></tr>
+            <tr className="border-t"><td className="p-2">Memoizada</td><td className="p-2">$@Theta(n)$</td><td className="p-2">$@Theta(n)$</td><td className="p-2">dicionário + pilha</td></tr>
+            <tr className="border-t"><td className="p-2">Tabular</td><td className="p-2">$@Theta(n)$</td><td className="p-2">$@Theta(n)$</td><td className="p-2">a tabela r[0..n]</td></tr>
+            <tr className="border-t"><td className="p-2">Tabular, 2 variáveis</td><td className="p-2">$@Theta(n)$</td><td className="p-2">$@Theta(1)$</td><td className="p-2">só os dois últimos valores</td></tr>
+          </tbody>
+        </table>
+        <Callout t="pegadinha">tempo e espaço são eixos separados: a ingênua gasta pouco espaço (só a pilha) e muito tempo; a memoizada troca espaço por tempo.</Callout>
+      </div>) },
+    { title: "Teste rápido", body: (
+      <div>
+        <Quiz q="Num FIB ingênuo, quantos quadros existem na pilha, no máximo, para FIB(5)?"
+          opts={["5 (profundidade n)", "15 (o número de chamadas)", "2", "$5!$ = 120"]} ok={0}
+          why="A pilha só guarda a cadeia atual de chamadas aninhadas: FIB(5) → FIB(4) → FIB(3) → FIB(2) → FIB(1), ou seja, 5 quadros. As 15 chamadas acontecem uma de cada vez, não todas ao mesmo tempo." />
+        <Quiz q="A memoização elimina a pilha de chamadas?"
+          opts={["Sim, deixa de ser recursiva", "Não: continua recursiva; o que some é o recálculo", "Sim, e usa só espaço constante", "Depende do compilador"]} ok={1}
+          why="A profundidade máxima continua n. A memoização só impede refazer subproblemas já resolvidos, derrubando o tempo para $@Theta(n)$." />
+        <Quiz q="Por que a versão tabular não estoura a pilha para n grande?"
+          opts={["Porque usa menos tempo", "Porque é um laço: não há chamadas recursivas aninhadas", "Porque guarda menos valores", "Porque usa um dicionário"]} ok={1}
+          why="O laço calcula os subproblemas em ordem; nenhum quadro extra é empilhado." />
+        <Quiz q="Qual a diferença entre o número de chamadas do FIB ingênuo e a altura da pilha?"
+          opts={["São a mesma coisa", "Chamadas = tamanho da árvore (exponencial); altura da pilha = profundidade da árvore (n)", "A altura da pilha é exponencial", "O número de chamadas é n"]} ok={1}
+          why="Chamadas ocorrem ao longo do tempo; a pilha guarda só as que estão abertas ao mesmo tempo." />
+      </div>) },
+  ],
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

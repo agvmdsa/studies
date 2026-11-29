@@ -18,9 +18,10 @@ Páginas HTML na pasta `aulas-html/` (abrir no navegador; precisam de internet p
 
 ## Aula 17 · Programação Dinâmica ([[17 Programação Dinâmica]])
 - `conceito-pd-o-que-e.html` (árvore do Fibonacci com e sem memoização)
-- `conceito-pd-fibonacci.html` (memoização x tabular)
-- `conceito-pd-soma-subconjunto.html` (tabela editável, questão 1 do simulado)
-- `conceito-pd-mochila.html` (versões A e B lado a lado)
+- `conceito-pd-pilha-recursao.html` (pilha de chamadas, árvore de recursão e dicionário passo a passo; tabular sem pilha; limite de recursão)
+- `conceito-pd-fibonacci.html` (memoização como caderno interativo, ordem de preenchimento da tabular, receita de uma PD)
+- `conceito-pd-soma-subconjunto.html` (matriz dp[i][x] célula a célula, os dois sentidos do laço lado a lado, memoização com contagem de estados)
+- `conceito-pd-mochila.html` (matriz d[i][w] com reconstrução dos itens, leitura do vetor antigo x novo, por que o guloso falha)
 
 ## Treino e prova (a Q1 agora é dissertativa sobre pseudocódigo)
 - `dissertativa-pseudocodigo.html` (roteiro de 5 perguntas, exemplo resolvido) ([[Simulado AV2 - Resolvido]], [[Checklist de revisão AV2]])
@@ -48,3 +49,10 @@ Misturam múltipla escolha (marque X), V/F item a item, V/F com combinação (le
 
 ## Comparação
 - `comparacao-tecnicas.html` (força bruta x guloso x PD: mesmo problema resolvido, custos com LaTeX e como reconhecer cada uma)
+
+## Provas modelo (formato suposto da AV2: 6 questões, 10 pontos)
+Quatro questões de 2 pontos (três dissertativas sobre pseudocódigo e um V/F) e duas de 1 ponto. A divisão de pontos é uma suposição.
+- `prova-modelo-1.html`
+- `prova-modelo-2.html`
+- `prova-modelo-3.html`
+- `prova-modelo-4.html`

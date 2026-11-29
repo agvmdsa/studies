@@ -40,6 +40,7 @@
   <a href="conceito-guloso-caminhao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Caminhão elétrico (atividade 2)</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 17 — Programação Dinâmica</p>
   <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
+  <a href="conceito-pd-pilha-recursao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Recursão, pilha e PD (visual)</a>
   <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
   <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Soma de subconjunto (Q1)</a>
   <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
@@ -54,6 +55,11 @@
   <a href="simulado-guloso.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Algoritmos Gulosos</a>
   <a href="simulado-pd.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Programação Dinâmica</a>
   <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo: Busca + Guloso + PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Prova modelo (6 questões, 10 pts)</p>
+  <a href="prova-modelo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 1</a>
+  <a href="prova-modelo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 2</a>
+  <a href="prova-modelo-3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 3</a>
+  <a href="prova-modelo-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 4</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino e prova</p>
   <a href="dissertativa-pseudocodigo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativa sobre pseudocódigo</a>
   <a href="treino-vf-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: V/F da AV2</a>
@@ -201,6 +207,145 @@ function fmt(n) {
 }
 
 
+function Tabela2D() {
+  const [txt, setTxt] = useState("3, 4, 5");
+  const [alvo, setAlvo] = useState(9);
+  const [k, setK] = useState(0);
+  const S = txt.split(/[ ,;]+/).map(Number).filter(x => Number.isInteger(x) && x > 0).slice(0, 5);
+  const t = Math.max(1, Math.min(12, alvo | 0));
+  const n = S.length;
+  const dp = useMemo(() => {
+    const m = [Array.from({ length: t + 1 }, (_, x) => x === 0)];
+    for (let i = 1; i <= n; i++) m.push(Array.from({ length: t + 1 }, (_, x) => m[i - 1][x] || (x >= S[i - 1] && m[i - 1][x - S[i - 1]])));
+    return m;
+  }, [txt, t]);
+  const total = n * (t + 1);
+  const passo = Math.min(k, total);
+  const atual = passo > 0 ? [1 + Math.floor((passo - 1) / (t + 1)), (passo - 1) % (t + 1)] : null;
+  const feita = (i, x) => i === 0 || (i - 1) * (t + 1) + x + 1 <= passo;
+  let msg = "Linha 0: com zero itens só a soma 0 é possível. Aperte 'Próxima célula'.";
+  if (atual) {
+    const [i, x] = atual, s = S[i - 1];
+    const a = dp[i - 1][x], b = x >= s ? dp[i - 1][x - s] : null;
+    msg = "dp[" + i + "][" + x + "] (item " + s + "): " + (b === null ? "x < " + s + ", o item não cabe: copia dp[" + (i - 1) + "][" + x + "] = " + (a ? "V" : "F") : "dp[" + (i - 1) + "][" + x + "] = " + (a ? "V" : "F") + " OU dp[" + (i - 1) + "][" + (x - s) + "] = " + (b ? "V" : "F")) + " → " + (dp[i][x] ? "V" : "F");
+  }
+  return (
+    <Box>
+      <p className="text-sm mb-2">dp[i][x] = "dá para formar a soma x usando só os <b>i primeiros</b> itens?" Cada célula olha a linha de cima: sem o item i (mesma coluna) ou com o item i (coluna x − item).</p>
+      <input value={txt} onChange={e => { setTxt(e.target.value); setK(0); }} className="border rounded px-2 py-1 text-sm w-40 mr-2" />
+      alvo <input type="number" value={alvo} onChange={e => { setAlvo(+e.target.value); setK(0); }} className="border rounded px-2 py-1 text-sm w-16 ml-1" />
+      <div className="overflow-x-auto my-3">
+        <table className="text-xs border border-neutral-300">
+          <thead><tr><th className="border border-neutral-300 px-2 py-1 bg-neutral-100">i \ x</th>{Array.from({ length: t + 1 }).map((_, x) => <th key={x} className="border border-neutral-300 px-2 py-1 bg-neutral-100">{x}</th>)}</tr></thead>
+          <tbody>
+            {dp.map((lin, i) => (
+              <tr key={i}>
+                <th className="border border-neutral-300 px-2 py-1 bg-neutral-100 text-left">{i === 0 ? "0 (nenhum)" : i + " (item " + S[i - 1] + ")"}</th>
+                {lin.map((v, x) => {
+                  const ok = feita(i, x);
+                  const ehAtual = atual && atual[0] === i && atual[1] === x;
+                  const fonte = atual && ((atual[0] - 1 === i && atual[1] === x) || (atual[0] - 1 === i && atual[1] - S[atual[0] - 1] === x));
+                  let cls = "text-neutral-300";
+                  if (ok) cls = v ? "bg-emerald-100" : "bg-neutral-50 text-neutral-500";
+                  if (fonte) cls = "bg-sky-200 font-bold";
+                  if (ehAtual) cls = "bg-amber-300 font-bold";
+                  return <td key={x} className={"border border-neutral-300 px-2 py-1 text-center " + cls}>{ok ? (v ? "V" : "F") : "·"}</td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-sm p-3 rounded bg-neutral-100 mb-2">{msg}</p>
+      <Btn onClick={() => setK(Math.min(total, passo + 1))} disabled={passo >= total}>Próxima célula →</Btn>
+      <Btn onClick={() => setK(Math.min(total, (Math.floor(passo / (t + 1)) + 1) * (t + 1)))} disabled={passo >= total}>Terminar a linha</Btn>
+      <Btn onClick={() => setK(total)}>Mostrar tudo</Btn>
+      <Btn onClick={() => setK(0)}>↺</Btn>
+      {passo >= total && <div className={"text-sm p-3 rounded mt-2 fadein " + (dp[n][t] ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900")}>Resposta: dp[{n}][{t}] = {dp[n][t] ? "V" : "F"}. {dp[n][t] ? "Existe subconjunto com soma " + t + "." : "Não existe subconjunto com soma " + t + "."}</div>}
+      <p className="text-xs text-neutral-600 mt-2">Amarelo = célula calculada; azul = as duas células de cima que ela consulta. Tempo = número de células, $O(n @cdot t)$; espaço da matriz também $O(n @cdot t)$.</p>
+    </Box>
+  );
+}
+
+function Direcao() {
+  const [s, setS] = useState(3);
+  const [k, setK] = useState(0);
+  const T = 9;
+  const roda = (dir) => {
+    const p = Array.from({ length: T + 1 }, (_, x) => x === 0);
+    const novos = new Set();
+    const passos = [{ p: [...p], x: null, le: null, leNovo: false }];
+    const xs = dir === "cres" ? Array.from({ length: T - s + 1 }, (_, i) => s + i) : Array.from({ length: T - s + 1 }, (_, i) => T - i);
+    for (const x of xs) {
+      const le = x - s, leNovo = novos.has(le), val = p[le];
+      if (val) { p[x] = true; novos.add(x); }
+      passos.push({ p: [...p], x, le, leNovo, val });
+    }
+    return passos;
+  };
+  const A = useMemo(() => roda("cres"), [s]), D = useMemo(() => roda("dec"), [s]);
+  const kk = Math.min(k, A.length - 1);
+  const col = (passos, nome, cor) => {
+    const st = passos[kk];
+    return (
+      <div className="mb-3">
+        <p className={"text-sm font-bold mb-1 " + cor}>{nome}</p>
+        <div className="flex flex-wrap">
+          {st.p.map((v, x) => {
+            let cls = v ? "bg-emerald-100 border-emerald-500" : "bg-neutral-50 border-neutral-300 text-neutral-500";
+            if (st.x === x) cls = "bg-amber-300 border-amber-600";
+            else if (st.le === x) cls = (st.leNovo ? "bg-red-300 border-red-600" : "bg-sky-200 border-sky-600");
+            return <div key={x} className={"w-10 m-0.5 border-2 rounded text-center text-xs py-1 " + cls}><div className="text-[9px] text-neutral-500">{x}</div>{v ? "V" : "F"}</div>;
+          })}
+        </div>
+        <p className="text-xs mt-1">{st.x === null ? "Estado inicial." : "x = " + st.x + ": lê p[" + st.le + "] = " + (st.leNovo ? "V, valor que ESTE MESMO item acabou de marcar (vermelho): o item é reaproveitado." : (st.val ? "V, valor da rodada anterior (azul): uso legítimo." : "F, valor da rodada anterior (azul)."))}</p>
+      </div>
+    );
+  };
+  return (
+    <Box>
+      <p className="text-sm mb-2">Um único item (valor <b>{s}</b>) e alvo {T}. O mesmo laço, nas duas direções. O item deveria entrar <b>no máximo uma vez</b>, então só a soma {s} deveria ficar verdadeira.</p>
+      <div className="mb-2">{[2, 3, 4].map(x => <Btn key={x} on={s === x} onClick={() => { setS(x); setK(0); }}>item {x}</Btn>)}</div>
+      {col(A, "Laço crescente (x de " + s + " até " + T + ")", "text-red-700")}
+      {col(D, "Laço decrescente (x de " + T + " até " + s + ")", "text-emerald-700")}
+      <Btn onClick={() => setK(Math.max(0, kk - 1))} disabled={kk === 0}>← Voltar</Btn>
+      <Btn onClick={() => setK(Math.min(A.length - 1, kk + 1))} disabled={kk >= A.length - 1}>Próximo x →</Btn>
+      <Btn onClick={() => setK(A.length - 1)}>Terminar</Btn>
+      <Btn onClick={() => setK(0)}>↺</Btn>
+      {kk === A.length - 1 && <div className="text-sm p-3 rounded mt-2 bg-blue-50 text-blue-900 fadein">Soma {T} possível? Crescente: <b>{A[kk].p[T] ? "V" : "F"}</b> (usou o item várias vezes). Decrescente: <b>{D[kk].p[T] ? "V" : "F"}</b> (usou o item no máximo uma vez).</div>}
+    </Box>
+  );
+}
+
+function SomaMemo() {
+  const [txt, setTxt] = useState("3, 34, 4, 12, 5, 2");
+  const [alvo, setAlvo] = useState(9);
+  const S = txt.split(/[ ,;]+/).map(Number).filter(x => Number.isInteger(x) && x > 0).slice(0, 14);
+  const t = Math.max(1, Math.min(60, alvo | 0));
+  const r = useMemo(() => {
+    let cn = 0;
+    const naive = (k, resto) => { cn++; if (resto === 0) return 1; if (k === S.length || resto < 0) return 0; return naive(k + 1, resto - S[k]) + naive(k + 1, resto); };
+    const total = naive(0, t);
+    let cm = 0; const m = new Map();
+    const memo = (k, resto) => { cm++; const key = k + "," + resto; if (m.has(key)) return m.get(key); let v; if (resto === 0) v = 1; else if (k === S.length || resto < 0) v = 0; else v = memo(k + 1, resto - S[k]) + memo(k + 1, resto); m.set(key, v); return v; };
+    memo(0, t);
+    return { total, cn, cm, estados: m.size, tabela: (S.length + 1) * (t + 1) };
+  }, [txt, t]);
+  return (
+    <Box>
+      <p className="text-sm mb-2">Versão recursiva que <b>conta</b> os subconjuntos de soma t. O estado é o par (k, resto): "a partir do item k, falta somar resto". Compare sem e com memoização.</p>
+      <input value={txt} onChange={e => setTxt(e.target.value)} className="border rounded px-2 py-1 text-sm w-60 mr-2" />
+      alvo <input type="number" value={alvo} onChange={e => setAlvo(+e.target.value)} className="border rounded px-2 py-1 text-sm w-16 ml-1" />
+      <div className="grid md:grid-cols-3 gap-3 mt-3 text-sm">
+        <div className="bg-red-50 border border-red-300 rounded p-3"><b>Sem memoização</b><br />{fmt(r.cn)} chamadas</div>
+        <div className="bg-emerald-50 border border-emerald-300 rounded p-3"><b>Com memoização</b><br />{fmt(r.cm)} chamadas<br /><span className="text-xs">{fmt(r.estados)} estados (k, resto) distintos</span></div>
+        <div className="bg-sky-50 border border-sky-300 rounded p-3"><b>Tabela completa</b><br />{fmt(r.tabela)} células<br /><span className="text-xs">(n + 1) · (t + 1)</span></div>
+      </div>
+      <p className="text-sm mt-2">Subconjuntos que somam {t}: <b>{r.total}</b>. A memoização só calculou {fmt(r.estados)} dos {fmt(r.tabela)} estados possíveis: o top-down não avalia o que a recursão não alcança.</p>
+    </Box>
+  );
+}
+
 function SomaDemo() {
   const [txt, setTxt] = useState("3, 34, 4, 12, 5, 2");
   const [alvo, setAlvo] = useState(9);
@@ -269,6 +414,17 @@ const PAGE = {
         <Callout t="formula">$possivel[x] = possivel[x] @lor possivel[x - item]$, com $possivel[0] = $ verdadeiro.</Callout>
         <p className="text-sm mb-2">Intuição: para formar x usando o item atual, preciso formar x − item com os itens anteriores.</p>
       </div>) },
+    { title: "A tabela de duas dimensões", body: (
+      <div>
+        <p className="mb-2 text-sm">Antes de compactar em um vetor, vale entender a versão completa. O estado tem <b>dois</b> índices: quantos itens já foram considerados (i) e a soma desejada (x).</p>
+        <Callout t="formula">$dp[i][x] = dp[i-1][x] @lor dp[i-1][x - S[i]]$, com $dp[0][0] =$ V e $dp[0][x] =$ F para x &gt; 0.</Callout>
+        <ul className="list-disc ml-6 text-sm mb-2">
+          <li><b>dp[i−1][x]:</b> formar x <b>sem</b> usar o item i.</li>
+          <li><b>dp[i−1][x − S[i]]:</b> formar x <b>usando</b> o item i (falta somar x − S[i] com os itens anteriores). Só vale se x ≥ S[i].</li>
+        </ul>
+        <Tabela2D />
+        <Callout t="conexao">cada célula olha só a linha de cima. Isso é o que permite compactar tudo em um vetor, mas exige cuidado com a ordem (próximo passo).</Callout>
+      </div>) },
     { title: "O código", body: (
       <div>
         <Code>{`def soma_subconjunto(s, alvo):
@@ -284,7 +440,26 @@ print(soma_subconjunto([3, 34, 4, 12, 5, 2], 9))   # True`}</Code>
         <Callout t="pegadinha">o laço de t vai de <b>trás para frente</b>. Se fosse crescente, um mesmo item poderia ser usado várias vezes (a mesma ideia da mochila, próxima página).</Callout>
         <Callout t="formula">tempo $O(n @cdot t)$, espaço $O(t)$. A busca exaustiva é $O(2^‹n›)$.</Callout>
       </div>) },
-    { title: "Rode a tabela", body: (<div><SomaDemo /></div>) },
+    { title: "Rode a tabela", body: (<div><SomaDemo /></div>) },    { title: "Por que o laço é decrescente: veja os dois sentidos", body: (
+      <div>
+        <p className="mb-2 text-sm">No vetor único, a "linha i" sobrescreve a "linha i−1". Se você lê uma posição que <b>já foi atualizada pelo mesmo item</b>, está lendo a linha i em vez da i−1, e o item é reaproveitado.</p>
+        <Direcao />
+        <Callout t="pegadinha">laço decrescente: lê da rodada anterior, cada item entra no máximo uma vez. Laço crescente: o item pode entrar várias vezes (resolveria a soma com repetição, como o troco com moedas ilimitadas).</Callout>
+      </div>) },
+
+    { title: "Soma de subconjunto com memoização", body: (
+      <div>
+        <p className="mb-2 text-sm">O mesmo problema de cima para baixo. O estado é o par <b>(k, resto)</b>: "a partir do item k, quanto falta somar". Sem guardar, o mesmo par reaparece muitas vezes.</p>
+        <Code>{`CONTA(k, resto)
+  if (k, resto) ∈ m  return m[(k, resto)]
+  if resto == 0       q = 1
+  else if k == n ou resto < 0   q = 0
+  else  q = CONTA(k + 1, resto − S[k]) + CONTA(k + 1, resto)
+  m[(k, resto)] = q
+  return q`}</Code>
+        <SomaMemo />
+        <Callout t="def">o número de estados distintos é no máximo $n @cdot (t + 1)$, por isso o tempo vira $O(n @cdot t)$ em vez de $O(2^n)$. É pseudo-polinomial: depende do <b>valor</b> de t, não só do número de itens.</Callout>
+      </div>) },
     { title: "Versão exaustiva (alternativa na prova)", body: (
       <div>
         <Code>{`def existe(s, alvo, i=0):

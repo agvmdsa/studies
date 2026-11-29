@@ -40,6 +40,7 @@
   <a href="conceito-guloso-caminhao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Caminhão elétrico (atividade 2)</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 17 — Programação Dinâmica</p>
   <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
+  <a href="conceito-pd-pilha-recursao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Recursão, pilha e PD (visual)</a>
   <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Memoização x Tabular (Fibonacci)</a>
   <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
   <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
@@ -54,6 +55,11 @@
   <a href="simulado-guloso.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Algoritmos Gulosos</a>
   <a href="simulado-pd.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Programação Dinâmica</a>
   <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo: Busca + Guloso + PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Prova modelo (6 questões, 10 pts)</p>
+  <a href="prova-modelo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 1</a>
+  <a href="prova-modelo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 2</a>
+  <a href="prova-modelo-3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 3</a>
+  <a href="prova-modelo-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 4</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino e prova</p>
   <a href="dissertativa-pseudocodigo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativa sobre pseudocódigo</a>
   <a href="treino-vf-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: V/F da AV2</a>
@@ -201,6 +207,64 @@ function fmt(n) {
 }
 
 
+function Caderno() {
+  const [cache, setCache] = useState({});
+  const [log, setLog] = useState([]);
+  const [contas, setContas] = useState(0);
+  const [pedidos, setPedidos] = useState(0);
+  const pedir = (k) => {
+    const c = { ...cache }; const novas = []; let chamadas = 0;
+    const f = (x) => { chamadas++; if (x in c) return c[x]; const v = x <= 1 ? x : f(x - 1) + f(x - 2); c[x] = v; novas.push(x); return v; };
+    const v = f(k);
+    setCache(c); setContas(contas + novas.length); setPedidos(pedidos + 1);
+    setLog([{ k, v, novas, chamadas }, ...log].slice(0, 6));
+  };
+  const limpar = () => { setCache({}); setLog([]); setContas(0); setPedidos(0); };
+  const chaves = Object.keys(cache).map(Number).sort((a, b) => a - b);
+  return (
+    <Box>
+      <p className="text-sm mb-2">O <b>caderno</b> é o dicionário m. Peça alguns FIB(k), <b>em qualquer ordem</b>, e veja o que é calculado de verdade e o que sai direto do caderno.</p>
+      <div className="mb-2">{[3, 5, 6, 8, 10].map(k => <Btn key={k} onClick={() => pedir(k)}>FIB({k})</Btn>)}<Btn onClick={limpar}>Limpar caderno</Btn></div>
+      <div className="border rounded-lg bg-white p-3 mb-2 min-h-[56px]">
+        <p className="text-xs font-bold mb-1">Caderno (m):</p>
+        {chaves.length === 0 ? <span className="text-xs text-neutral-400">vazio</span> : chaves.map(k => (
+          <span key={k} className={"inline-block m-0.5 px-2 py-1 rounded border text-xs font-mono " + (log[0] && log[0].novas.includes(k) ? "bg-amber-200 border-amber-600" : "bg-emerald-100 border-emerald-500")}>m[{k}] = {cache[k]}</span>
+        ))}
+      </div>
+      <div className="font-mono text-xs bg-neutral-900 text-neutral-100 rounded p-3 mb-2">
+        {log.length === 0 && <div className="text-neutral-400">clique em um FIB(k) acima</div>}
+        {log.map((l, i) => (
+          <div key={i} className={i === 0 ? "text-amber-300" : "text-neutral-400"}>
+            FIB({l.k}) = {l.v} → {l.novas.length === 0 ? "ACERTO: já estava no caderno, nenhuma conta nova" : "calculou " + l.novas.length + " entrada(s) nova(s): " + l.novas.join(", ")}
+          </div>
+        ))}
+      </div>
+      <p className="text-sm">Pedidos: <b>{pedidos}</b> · contas realmente feitas (entradas gravadas): <b>{contas}</b></p>
+      <p className="text-xs text-neutral-600 mt-1">Peça FIB(10) e depois FIB(8): o segundo sai direto do caderno. Pedir FIB(6) antes de FIB(10) também faz o FIB(10) calcular menos.</p>
+    </Box>
+  );
+}
+
+function OrdemPreenchimento() {
+  const [n, setN] = useState(6);
+  const memo = [];
+  const visto = new Set();
+  (function f(k) { if (visto.has(k)) return; if (k > 1) { f(k - 1); f(k - 2); } visto.add(k); memo.push(k); })(n);
+  const tab = Array.from({ length: n + 1 }, (_, i) => i);
+  const chip = (k, i, cor) => <span key={i} className={"inline-flex flex-col items-center justify-center w-12 h-12 m-0.5 rounded border-2 text-sm " + cor}><span className="text-[9px] text-neutral-500">{i + 1}º</span><b>{k}</b></span>;
+  return (
+    <Box>
+      <p className="text-sm mb-2">n = <b>{n}</b>. Cada quadrado é o subproblema FIB(k); o número pequeno é a <b>ordem</b> em que ele foi resolvido pela primeira vez.</p>
+      <input type="range" min="3" max="10" value={n} onChange={e => setN(+e.target.value)} className="w-full mb-3" />
+      <p className="text-sm font-bold">Memoização (de cima para baixo): desce até os casos base e resolve na volta</p>
+      <div className="mb-3">{memo.map((k, i) => chip(k, i, "bg-amber-100 border-amber-500"))}</div>
+      <p className="text-sm font-bold">Tabular (de baixo para cima): resolve na ordem natural do laço</p>
+      <div className="mb-2">{tab.map((k, i) => chip(k, i, "bg-sky-100 border-sky-500"))}</div>
+      <p className="text-xs text-neutral-600">No Fibonacci os dois resolvem os mesmos n + 1 subproblemas, em ordens parecidas. A diferença é quem decide a ordem: na memoização é a <b>recursão</b>; na tabular é o <b>laço</b>, que você escreve garantindo que, ao calcular r[i], os subproblemas menores já estão prontos.</p>
+    </Box>
+  );
+}
+
 function contaFib(n) {
   const ing = [1, 1];
   for (let i = 2; i <= n; i++) ing[i] = 1 + ing[i - 1] + ing[i - 2];
@@ -230,6 +294,17 @@ const PAGE = {
   title: "Memoização x Tabular (Fibonacci)",
   sub: "Aula 17 · os dois estilos de PD",
   steps: [
+    { title: "Memoização: o caderno", body: (
+      <div>
+        <p className="mb-2"><b>Memoização</b> é guardar o resultado de uma chamada para não calculá-lo de novo. A função "lembra" o que já fez, como alguém que anota num caderno cada conta que resolve.</p>
+        <div className="grid md:grid-cols-3 gap-3 text-sm mb-2">
+          <div className="border-2 border-indigo-300 bg-indigo-50 rounded p-3"><b>1. Consulta</b><br />o resultado já está no caderno (dicionário)? Se sim, devolve e acabou.</div>
+          <div className="border-2 border-indigo-300 bg-indigo-50 rounded p-3"><b>2. Calcula</b><br />se não está, faz a conta normalmente (a recursão).</div>
+          <div className="border-2 border-indigo-300 bg-indigo-50 rounded p-3"><b>3. Guarda</b><br />antes de devolver, anota o resultado no caderno.</div>
+        </div>
+        <Callout t="def">memoização = recursão + caderno. A função continua recursiva; só ganha a consulta e a gravação. É o estilo <b>top-down</b> (de cima para baixo) da PD.</Callout>
+        <Caderno />
+      </div>) },
     { title: "Dois estilos, o mesmo assintótico", body: (
       <div>
         <table className="w-full text-sm border border-neutral-300 mb-2">
@@ -270,6 +345,28 @@ const PAGE = {
     r[i] = r[i − 1] + r[i − 2]
   return r[n]`}</Code>
         <p className="text-sm">Quando calcula r[i], os subproblemas menores r[i−1] e r[i−2] já estão resolvidos e salvos.</p>
+      </div>) },
+    { title: "Tabular: a ordem de preenchimento", body: (
+      <div>
+        <p className="mb-2 text-sm">Na tabular <b>você</b> escolhe a ordem do laço, e ela precisa garantir que, ao calcular um subproblema, os que ele consulta já estão prontos. Para descobrir a ordem, pergunte: "<b>de quem esse subproblema depende?</b>"</p>
+        <Callout t="formula">$r[i] = r[i-1] + r[i-2]$: r[i] depende dos dois anteriores, então o laço vai de 2 até n, em ordem crescente.</Callout>
+        <OrdemPreenchimento />
+        <Callout t="pegadinha">na memoização a recursão descobre a ordem sozinha (desce até os casos base e resolve na volta). Na tabular, errar a ordem do laço é errar a resposta, como no laço da mochila.</Callout>
+      </div>) },
+    { title: "A receita de uma PD (vale para qualquer problema)", body: (
+      <div>
+        <p className="mb-2 text-sm">Para montar uma PD, responda cinco perguntas. Veja como ficam nos três problemas desta aula:</p>
+        <table className="w-full text-sm border border-neutral-300 mb-2">
+          <thead className="bg-neutral-100"><tr><th className="p-2 text-left"></th><th className="p-2 text-left">Fibonacci</th><th className="p-2 text-left">Soma de subconjunto</th><th className="p-2 text-left">Mochila 0/1</th></tr></thead>
+          <tbody>
+            <tr className="border-t"><td className="p-2 font-bold">Estado</td><td className="p-2">r[i] = FIB(i)</td><td className="p-2">dp[i][x]: dá para formar x com os i primeiros itens?</td><td className="p-2">d[i][w]: melhor valor com os i primeiros itens e capacidade w</td></tr>
+            <tr className="border-t"><td className="p-2 font-bold">Base</td><td className="p-2">r[0] = 0, r[1] = 1</td><td className="p-2">dp[0][0] = V; dp[0][x &gt; 0] = F</td><td className="p-2">d[0][w] = 0</td></tr>
+            <tr className="border-t"><td className="p-2 font-bold">Transição</td><td className="p-2">r[i−1] + r[i−2]</td><td className="p-2">dp[i−1][x] OU dp[i−1][x − S[i]]</td><td className="p-2">max( d[i−1][w], d[i−1][w − p[i]] + v[i] )</td></tr>
+            <tr className="border-t"><td className="p-2 font-bold">Resposta</td><td className="p-2">r[n]</td><td className="p-2">dp[n][t]</td><td className="p-2">d[n][W]</td></tr>
+            <tr className="border-t"><td className="p-2 font-bold">Ordem</td><td className="p-2">i crescente</td><td className="p-2">i crescente</td><td className="p-2">i crescente</td></tr>
+          </tbody>
+        </table>
+        <Callout t="conexao">estado, base, transição, resposta e ordem são os passos 1 a 3 de Cormen (estrutura, recorrência e cálculo de baixo para cima). Escrever essas cinco linhas é o grosso de qualquer questão de PD.</Callout>
       </div>) },
     { title: "Compare as contagens", body: (<div><Comparador /></div>) },
     { title: "Complexidades do slide", body: (

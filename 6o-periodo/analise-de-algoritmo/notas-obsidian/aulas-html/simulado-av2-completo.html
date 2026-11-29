@@ -40,6 +40,7 @@
   <a href="conceito-guloso-caminhao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Caminhão elétrico (atividade 2)</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 17 — Programação Dinâmica</p>
   <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
+  <a href="conceito-pd-pilha-recursao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Recursão, pilha e PD (visual)</a>
   <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
   <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
   <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
@@ -54,6 +55,11 @@
   <a href="simulado-guloso.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Algoritmos Gulosos</a>
   <a href="simulado-pd.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Programação Dinâmica</a>
   <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Completo: Busca + Guloso + PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Prova modelo (6 questões, 10 pts)</p>
+  <a href="prova-modelo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 1</a>
+  <a href="prova-modelo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 2</a>
+  <a href="prova-modelo-3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 3</a>
+  <a href="prova-modelo-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 4</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino e prova</p>
   <a href="dissertativa-pseudocodigo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativa sobre pseudocódigo</a>
   <a href="treino-vf-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: V/F da AV2</a>
@@ -223,7 +229,7 @@ const DATA = {
   },
   {
    "tipo": "mc",
-   "q": "Quando a busca exaustiva fica lenta demais, o slide aponta como alternativas:",
+   "q": "Quando a busca exaustiva fica lenta demais, quais são as alternativas mais usadas?",
    "opts": [
     "algoritmos gulosos ou programação dinâmica",
     "apenas mais memória",
@@ -231,7 +237,7 @@ const DATA = {
     "trocar de linguagem"
    ],
    "ok": 0,
-   "why": "Texto do slide da Aula 14.",
+   "why": "Quando a exaustiva fica lenta, usa-se guloso ou PD, conforme a estrutura do problema.",
    "pts": 0.5,
    "code": null,
    "fig": null
@@ -307,7 +313,7 @@ const DATA = {
   },
   {
    "tipo": "mc",
-   "q": "Dada uma lista com n = 40 números, decidir se algum subconjunto soma x. A enumeração de $2^{40}$ subconjuntos é inviável. Qual técnica do slide reduz o trabalho para cerca de $2^{20}$?",
+   "q": "Dada uma lista com n = 40 números, decidir se algum subconjunto soma x. A enumeração de $2^{40}$ subconjuntos é inviável. Qual técnica reduz o trabalho para cerca de $2^{20}$?",
    "opts": [
     "meet in the middle",
     "permutações",
@@ -424,7 +430,7 @@ const DATA = {
     true
    ],
    "expl": [
-    "Efeito do slide.",
+    "Menos ramos explorados significa menos tempo.",
     "Não altera a classe de pior caso.",
     "Se c[i] estoura, os seguintes (maiores) também estouram."
    ],
@@ -542,15 +548,15 @@ const DATA = {
   },
   {
    "tipo": "mc",
-   "q": "No exemplo do slide (grade 7×7), o tempo caiu de 483 s para 0,6 s. Aproximadamente quantas vezes mais rápido ficou?",
+   "q": "Na soma de subconjunto com números positivos, qual condição permite podar um ramo com segurança?",
    "opts": [
-    "cerca de 10 vezes",
-    "cerca de 80 vezes",
-    "cerca de 800 vezes",
-    "cerca de 8 milhões de vezes"
+    "a soma parcial já ultrapassou o alvo",
+    "a soma parcial ainda é menor que o alvo",
+    "o elemento atual é par",
+    "restam muitos elementos"
    ],
-   "ok": 2,
-   "why": "$483 / 0{,}6 \\approx 805$. (As chamadas caíram de 76 bilhões para 69 milhões.)",
+   "ok": 0,
+   "why": "Com números positivos a soma só cresce, então se já passou do alvo nenhum ramo abaixo chega nele.",
    "pts": 1,
    "code": null,
    "fig": null
@@ -637,7 +643,7 @@ const DATA = {
     "Divide a busca em duas metades e combina os resultados"
    ],
    "ok": 0,
-   "why": "Definição do slide (Halim). As outras são busca exaustiva, PD e meet in the middle.",
+   "why": "As outras opções descrevem busca exaustiva, PD e meet in the middle.",
    "pts": 0.5,
    "code": null,
    "fig": null
@@ -674,9 +680,9 @@ const DATA = {
    ],
    "expl": [
     "Só com subestrutura ótima e propriedade gulosa.",
-    "É a definição do slide.",
+    "É a definição de propriedade gulosa.",
     "A PD também tem subestrutura ótima; falta a propriedade gulosa.",
-    "Roughgarden: há várias maneiras e, por vezes, só uma funciona."
+    "Há várias maneiras de definir o critério e, por vezes, só uma funciona."
    ],
    "pts": 1.5,
    "code": null,
@@ -764,7 +770,7 @@ const DATA = {
     "não usa função de objetivo"
    ],
    "ok": 0,
-   "why": "Ordenar por início é a função 2 do slide, que falha: A[1,20] bloqueia B, C e D.",
+   "why": "Ordenar por início é um critério que falha: A[1,20] bloqueia B, C e D.",
    "pts": 1,
    "code": "PALESTRAS(P, n)\n  ORDENA(P) por início crescente\n  escolhidas = ∅\n  fim = −∞\n  for i = 1 to n\n    if P[i].inicio ≥ fim\n      escolhidas = escolhidas ∪ {P[i]}\n      fim = P[i].fim\n  return |escolhidas|",
    "fig": null
@@ -789,7 +795,7 @@ const DATA = {
     "Que propriedades o problema precisa ter para o guloso funcionar?"
    ],
    "modelo": [
-    "Escolhe sempre a palestra mais curta que couber (função de objetivo 1).",
+    "Escolhe sempre a palestra mais curta que couber (critério da mais curta).",
     "Não. Com A = [1,5], B = [4,6], C = [5,9] ela escolhe B (duração 2) e bloqueia A e C: devolve 1, mas o ótimo é 2 ({A, C}).",
     "Ordenar pelo horário de término (a que termina mais cedo): terminar cedo deixa mais tempo livre; pelo argumento de troca, trocar a primeira palestra de uma ótima pela que termina primeiro não cria sobreposição.",
     "Subestrutura ótima e propriedade gulosa (a melhor escolha do momento nunca precisa ser reconsiderada)."
@@ -824,7 +830,7 @@ const DATA = {
     "A PD nunca usa tabela"
    ],
    "ok": 0,
-   "why": "Cormen: a PD se aplica quando os subproblemas compartilham subsubproblemas.",
+   "why": "A PD se aplica quando os subproblemas compartilham subsubproblemas.",
    "pts": 0.5,
    "code": null,
    "fig": null
@@ -868,7 +874,7 @@ const DATA = {
     false
    ],
    "expl": [
-    "Texto do slide.",
+    "É a definição de memoização.",
     "Sem chamadas recursivas e sem pilha.",
     "O ingênuo é $\\Theta(\\varphi^n)$."
    ],
@@ -894,7 +900,7 @@ const DATA = {
     "$\\Theta(\\log n)$"
    ],
    "ok": 0,
-   "why": "Tabela do slide: ingênua $\\Theta(\\varphi^n)$, memoizada e bottom-up $\\Theta(n)$.",
+   "why": "O ingênuo recalcula subproblemas: ingênua $\\Theta(\\varphi^n)$, memoizada e bottom-up $\\Theta(n)$.",
    "pts": 0.5,
    "code": null,
    "fig": null
@@ -1027,13 +1033,13 @@ const DATA = {
     "O que o algoritmo faz e o que cada nível da recursão representa?",
     "Onde ocorre o retrocesso no pseudocódigo?",
     "O que aconteceria se o teste ATACA fosse removido?",
-    "A validação com ATACA é o mesmo que a poda do slide? Justifique."
+    "A validação com ATACA é o mesmo que uma poda? Justifique."
    ],
    "modelo": [
     "Lista as posições das N rainhas sem ataque; o nível r da recursão é a escolha da coluna da rainha da linha r.",
     "No POP(cols) após a chamada recursiva: a última escolha é desfeita e o laço tenta a próxima coluna.",
     "Processaria todas as $N^N$ configurações (256 para N = 4), inclusive as inválidas: continuaria correto como geração, mas sem descartar caminhos cedo.",
-    "O ATACA é o próprio backtracking (descartar o inválido ao construir). Poda, no sentido do slide, é uma otimização adicional que detecta ainda mais cedo que a parcial não leva a solução."
+    "O ATACA é o próprio backtracking (descartar o inválido ao construir). Poda é uma otimização adicional que detecta ainda mais cedo que a parcial não leva a solução."
    ],
    "rubrica": [
     [

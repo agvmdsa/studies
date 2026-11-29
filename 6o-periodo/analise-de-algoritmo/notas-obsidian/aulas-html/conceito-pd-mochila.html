@@ -40,6 +40,7 @@
   <a href="conceito-guloso-caminhao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Caminhão elétrico (atividade 2)</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 17 — Programação Dinâmica</p>
   <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
+  <a href="conceito-pd-pilha-recursao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Recursão, pilha e PD (visual)</a>
   <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
   <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
   <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Mochila 0/1 x ilimitada</a>
@@ -54,6 +55,11 @@
   <a href="simulado-guloso.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Algoritmos Gulosos</a>
   <a href="simulado-pd.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Programação Dinâmica</a>
   <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo: Busca + Guloso + PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Prova modelo (6 questões, 10 pts)</p>
+  <a href="prova-modelo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 1</a>
+  <a href="prova-modelo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 2</a>
+  <a href="prova-modelo-3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 3</a>
+  <a href="prova-modelo-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 4</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino e prova</p>
   <a href="dissertativa-pseudocodigo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativa sobre pseudocódigo</a>
   <a href="treino-vf-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: V/F da AV2</a>
@@ -201,6 +207,137 @@ function fmt(n) {
 }
 
 
+function Mochila2D() {
+  const [P, setP] = useState("1, 3, 4");
+  const [V, setV] = useState("15, 20, 30");
+  const [W, setW] = useState(4);
+  const [k, setK] = useState(0);
+  const p = P.split(/[ ,;]+/).map(Number).filter(x => Number.isInteger(x) && x > 0).slice(0, 5);
+  const v0 = V.split(/[ ,;]+/).map(Number).filter(x => Number.isFinite(x));
+  const n = Math.min(p.length, v0.length);
+  const pp = p.slice(0, n), vv = v0.slice(0, n);
+  const cap = Math.max(1, Math.min(10, W | 0));
+  const d = useMemo(() => {
+    const m = [Array(cap + 1).fill(0)];
+    for (let i = 1; i <= n; i++) m.push(Array.from({ length: cap + 1 }, (_, w) => w >= pp[i - 1] ? Math.max(m[i - 1][w], m[i - 1][w - pp[i - 1]] + vv[i - 1]) : m[i - 1][w]));
+    return m;
+  }, [P, V, cap]);
+  const total = n * (cap + 1);
+  const passo = Math.min(k, total);
+  const atual = passo > 0 ? [1 + Math.floor((passo - 1) / (cap + 1)), (passo - 1) % (cap + 1)] : null;
+  const feita = (i, w) => i === 0 || (i - 1) * (cap + 1) + w + 1 <= passo;
+  const escolhidos = [];
+  { let w = cap; for (let i = n; i >= 1; i--) { if (d[i][w] !== d[i - 1][w]) { escolhidos.push(i); w -= pp[i - 1]; } } }
+  const fim = passo >= total;
+  let msg = "Linha 0: com zero itens o valor é 0 em qualquer capacidade. Aperte 'Próxima célula'.";
+  if (atual) {
+    const [i, w] = atual, pi = pp[i - 1], vi = vv[i - 1];
+    msg = w < pi ? "d[" + i + "][" + w + "]: o item " + i + " (peso " + pi + ") não cabe; copia d[" + (i - 1) + "][" + w + "] = " + d[i - 1][w] + "."
+      : "d[" + i + "][" + w + "] = max( sem o item: d[" + (i - 1) + "][" + w + "] = " + d[i - 1][w] + " , com o item: d[" + (i - 1) + "][" + (w - pi) + "] + " + vi + " = " + (d[i - 1][w - pi] + vi) + " ) = " + d[i][w];
+  }
+  return (
+    <Box>
+      <p className="text-sm mb-2">d[i][w] = melhor valor usando só os <b>i primeiros</b> itens com capacidade <b>w</b>. Cada célula escolhe entre <b>não levar</b> o item i (célula de cima) ou <b>levar</b> (célula de cima, w − peso, mais o valor).</p>
+      p <input value={P} onChange={e => { setP(e.target.value); setK(0); }} className="border rounded px-2 py-1 text-sm w-28 mx-2" />
+      v <input value={V} onChange={e => { setV(e.target.value); setK(0); }} className="border rounded px-2 py-1 text-sm w-32 mx-2" />
+      W <input type="number" value={W} onChange={e => { setW(+e.target.value); setK(0); }} className="border rounded px-2 py-1 text-sm w-16 ml-1" />
+      <div className="overflow-x-auto my-3">
+        <table className="text-xs border border-neutral-300">
+          <thead><tr><th className="border border-neutral-300 px-2 py-1 bg-neutral-100">i \ w</th>{Array.from({ length: cap + 1 }).map((_, w) => <th key={w} className="border border-neutral-300 px-2 py-1 bg-neutral-100">{w}</th>)}</tr></thead>
+          <tbody>
+            {d.map((lin, i) => (
+              <tr key={i}>
+                <th className="border border-neutral-300 px-2 py-1 bg-neutral-100 text-left">{i === 0 ? "0 (nenhum)" : i + " (p=" + pp[i - 1] + ", v=" + vv[i - 1] + ")"}</th>
+                {lin.map((x, w) => {
+                  const ok = feita(i, w);
+                  const ehAtual = atual && atual[0] === i && atual[1] === w;
+                  const fonte = atual && atual[0] - 1 === i && (atual[1] === w || atual[1] - pp[atual[0] - 1] === w);
+                  let cls = "text-neutral-300";
+                  if (ok) cls = "bg-neutral-50";
+                  if (fonte) cls = "bg-sky-200 font-bold";
+                  if (ehAtual) cls = "bg-amber-300 font-bold";
+                  return <td key={w} className={"border border-neutral-300 px-2 py-1 text-center " + cls}>{ok ? x : "·"}</td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-sm p-3 rounded bg-neutral-100 mb-2">{msg}</p>
+      <Btn onClick={() => setK(Math.min(total, passo + 1))} disabled={fim}>Próxima célula →</Btn>
+      <Btn onClick={() => setK(total)}>Mostrar tudo</Btn>
+      <Btn onClick={() => setK(0)}>↺</Btn>
+      {fim && <div className="text-sm p-3 rounded mt-2 bg-emerald-50 text-emerald-900 fadein">Melhor valor: <b>d[{n}][{cap}] = {d[n][cap]}</b>. Itens levados (reconstrução: sobe de d[{n}][{cap}] e, sempre que o valor muda em relação à linha de cima, o item entrou): <b>{escolhidos.length ? escolhidos.reverse().map(i => "item " + i + " (p=" + pp[i - 1] + ", v=" + vv[i - 1] + ")").join(", ") : "nenhum"}</b>.</div>}
+      <p className="text-xs text-neutral-600 mt-2">Amarelo = célula calculada; azul = as duas de cima que ela consulta. Tempo $O(n @cdot W)$ e, com a matriz, espaço $O(n @cdot W)$.</p>
+    </Box>
+  );
+}
+
+function LeituraVetor() {
+  const [dir, setDir] = useState("dec");
+  const [k, setK] = useState(0);
+  const W = 6, pi = 2, vi = 3;
+  const passos = useMemo(() => {
+    const d = Array(W + 1).fill(0);
+    const novos = new Set();
+    const out = [{ d: [...d], w: null, le: null, leNovo: false }];
+    const ws = dir === "cres" ? Array.from({ length: W - pi + 1 }, (_, i) => pi + i) : Array.from({ length: W - pi + 1 }, (_, i) => W - i);
+    for (const w of ws) {
+      const le = w - pi, leNovo = novos.has(le);
+      const cand = d[le] + vi;
+      d[w] = Math.max(d[w], cand); novos.add(w);
+      out.push({ d: [...d], w, le, leNovo, cand });
+    }
+    return out;
+  }, [dir]);
+  const kk = Math.min(k, passos.length - 1);
+  const st = passos[kk];
+  return (
+    <Box>
+      <p className="text-sm mb-2">Um único item (peso {pi}, valor {vi}) e capacidade {W}. O vetor começa todo zero (nenhum item processado). Como o item só pode entrar <b>uma vez</b>, o melhor valor para qualquer capacidade ≥ {pi} é {vi}.</p>
+      <div className="mb-2">
+        <Btn on={dir === "cres"} onClick={() => { setDir("cres"); setK(0); }}>w crescente (versão A)</Btn>
+        <Btn on={dir === "dec"} onClick={() => { setDir("dec"); setK(0); }}>w decrescente (versão B)</Btn>
+      </div>
+      <div className="flex mb-2">
+        {st.d.map((x, w) => {
+          let cls = "bg-neutral-50 border-neutral-300";
+          if (st.w === w) cls = "bg-amber-300 border-amber-600";
+          else if (st.le === w) cls = st.leNovo ? "bg-red-300 border-red-600" : "bg-sky-200 border-sky-600";
+          return <div key={w} className={"w-14 border-2 rounded m-0.5 text-center py-1 text-sm " + cls}><div className="text-[10px] text-neutral-500">d[{w}]</div><b>{x}</b></div>;
+        })}
+      </div>
+      <p className="text-sm p-3 rounded bg-neutral-100 mb-2">
+        {st.w === null ? "Estado inicial: todo zero." : "w = " + st.w + ": d[" + st.w + "] = max(d[" + st.w + "], d[" + st.le + "] + " + vi + ") = max(" + (kk > 0 ? passos[kk - 1].d[st.w] : 0) + ", " + (st.cand) + "). " + (st.leNovo ? "O d[" + st.le + "] lido (vermelho) JÁ foi atualizado por este mesmo item: o item está sendo usado de novo." : "O d[" + st.le + "] lido (azul) ainda é da rodada anterior: o item é usado uma vez.")}
+      </p>
+      <Btn onClick={() => setK(Math.max(0, kk - 1))} disabled={kk === 0}>← Voltar</Btn>
+      <Btn onClick={() => setK(Math.min(passos.length - 1, kk + 1))} disabled={kk >= passos.length - 1}>Próximo w →</Btn>
+      <Btn onClick={() => setK(passos.length - 1)}>Terminar</Btn>
+      <Btn onClick={() => setK(0)}>↺</Btn>
+      {kk === passos.length - 1 && <div className={"text-sm p-3 rounded mt-2 fadein " + (st.d[W] === vi ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900")}>d[{W}] = {st.d[W]}. {st.d[W] === vi ? "Correto: o item entrou uma vez só (mochila 0/1)." : "Errado para 0/1: o item (peso 2) entrou " + (st.d[W] / vi) + " vezes. Isso é a mochila ilimitada."}</div>}
+    </Box>
+  );
+}
+
+function GulosoMochila() {
+  const p = [10, 20, 30], v = [60, 100, 120], W = 50;
+  const ord = [0, 1, 2].sort((a, b) => v[b] / p[b] - v[a] / p[a]);
+  let cap = W, valor = 0; const pegos = [];
+  for (const i of ord) if (p[i] <= cap) { cap -= p[i]; valor += v[i]; pegos.push(i + 1); }
+  let melhor = 0, comb = [];
+  for (let m = 0; m < 8; m++) { let pe = 0, va = 0; for (let i = 0; i < 3; i++) if (m >> i & 1) { pe += p[i]; va += v[i]; } if (pe <= W && va > melhor) { melhor = va; comb = [0, 1, 2].filter(i => m >> i & 1).map(i => i + 1); } }
+  return (
+    <Box>
+      <p className="text-sm mb-2">Itens (peso, valor): 1 = (10, 60), 2 = (20, 100), 3 = (30, 120). Capacidade W = 50. Razão valor/peso: 6, 5 e 4.</p>
+      <div className="grid md:grid-cols-2 gap-3 text-sm">
+        <div className="border-2 border-red-300 bg-red-50 rounded p-3"><b>Guloso (maior valor por peso)</b><br />pega os itens {pegos.join(" e ")}: valor <b>{valor}</b>. O item 3 não cabe mais.</div>
+        <div className="border-2 border-emerald-300 bg-emerald-50 rounded p-3"><b>Ótimo (PD)</b><br />pega os itens {comb.join(" e ")}: valor <b>{melhor}</b>.</div>
+      </div>
+      <p className="text-xs text-neutral-600 mt-2">O guloso não pode voltar atrás; a PD considera levar ou não levar cada item para cada capacidade. A mochila 0/1 não tem propriedade gulosa.</p>
+    </Box>
+  );
+}
+
 function mochila(p, v, W, modo) {
   const d = Array(W + 1).fill(0);
   const hist = [[...d]];
@@ -275,6 +412,13 @@ for i = 1 to n                     for i = 1 to n
                d[w−p[i]] + v[i])                  d[w−p[i]] + v[i])`}</Code>
         <p className="text-sm">A única diferença: A percorre w de forma <b>crescente</b>, B de forma <b>decrescente</b>.</p>
       </div>) },
+    { title: "A matriz da mochila (a versão sem compactar)", body: (
+      <div>
+        <p className="mb-2 text-sm">O estado tem dois índices: i (itens considerados) e w (capacidade). A decisão em cada célula é <b>levar ou não</b> o item i.</p>
+        <Callout t="formula">$d[i][w] = @max( d[i-1][w] , d[i-1][w - p_‹i›] + v_‹i› )$, e se $p_‹i› @gt w$ o item não cabe: $d[i][w] = d[i-1][w]$.</Callout>
+        <Mochila2D />
+        <Callout t="def">passo 4 de Cormen, reconstruir a solução: parta de d[n][W]. Se d[i][w] é diferente de d[i−1][w], o item i foi levado: desconte o peso e suba uma linha. Senão, só suba.</Callout>
+      </div>) },
     { title: "O que d[w − p[i]] representa", body: (
       <div>
         <table className="w-full text-sm border border-neutral-300 mb-2">
@@ -286,7 +430,19 @@ for i = 1 to n                     for i = 1 to n
         </table>
         <Callout t="def">para usar o item i uma só vez, d[w] deve combinar v[i] com a melhor solução <b>sem</b> o item i. Só B garante isso.</Callout>
       </div>) },
-    { title: "Simule e compare", body: (<div><Mochila /></div>) },
+    { title: "Simule e compare", body: (<div><Mochila /></div>) },    { title: "Veja a leitura do vetor: quem foi atualizado?", body: (
+      <div>
+        <p className="mb-2 text-sm">Na versão com vetor único, a linha i−1 e a linha i dividem o mesmo vetor. A direção do laço decide se, ao ler d[w − p], você vê a linha <b>antiga</b> (azul) ou a linha <b>nova</b> (vermelho).</p>
+        <LeituraVetor />
+        <Callout t="pegadinha">é exatamente a pergunta da atividade 4: "em termos de quais subproblemas d[w − p[i]] representa quando é lido". Decrescente: itens 1..i−1. Crescente: itens 1..i.</Callout>
+      </div>) },
+
+    { title: "Por que não dá para resolver com guloso", body: (
+      <div>
+        <p className="mb-2 text-sm">Tentação: pegar sempre o item de maior valor por peso. Na mochila 0/1 isso falha, porque o item não pode ser dividido.</p>
+        <GulosoMochila />
+        <Callout t="conexao">sem propriedade gulosa, é preciso considerar levar e não levar cada item: é isso que a tabela faz, e por isso a PD acha o ótimo. Compare com o guloso das palestras, que funciona porque tem a propriedade gulosa.</Callout>
+      </div>) },
     { title: "E a versão errada resolve algo?", body: (
       <div>
         <p className="mb-2">Sim. A versão A resolve a <b>mochila ilimitada</b> (unbounded knapsack): cada item pode ser usado quantas vezes quiser. Na entrada p = [1, 3, 4], v = [15, 20, 30], W = 4, ela devolve 60 = 4 × 15.</p>

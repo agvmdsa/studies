@@ -9,6 +9,15 @@ Arquivos em `provas-anteriores/`. Versão interativa, com resposta para cada que
 - **Q4 (2 pts):** quatro afirmações V/F de 0,5 cada.
 - Na AV2 a Q1 vira dissertativa sobre um **pseudocódigo** dado pelo professor, mas o estilo "explique a causa e proponha a correção" deve continuar. Treino: `aulas-html/treino-dissertativo-1.html` a `4.html`.
 
+## Como o professor monta a dissertativa (análise das duas provas)
+Padrão que se repete nas duas Q1:
+1. **Cenário real** (backend Java, aplicação web) em que algo funcionava e passou a degradar ou a dar resultado inesperado.
+2. **Um elemento concreto** que causa o problema: um trecho de código (`hashCode` que retorna 1) ou uma propriedade da estrutura (o filtro de Bloom tem memória fixa).
+3. **A pergunta pede três coisas:** (a) a explicação da causa; (b) a complexidade **esperada x observada** (no HashSet) ou o que fazer para recuperar o desempenho (no Bloom); (c) a correção.
+4. A resposta boa liga a causa a uma **propriedade** da estrutura (colisões viram lista; falsos positivos crescem com o preenchimento) e dá números.
+
+Na AV2 ele disse que dará um **pseudocódigo** e a questão será dissertativa sobre ele. A previsão é o mesmo padrão, com um algoritmo de busca exaustiva, guloso ou PD no lugar da estrutura de dados. Treino: `aulas-html/pseudocodigo-dissertativo-1.html` a `4.html`.
+
 ## AV1, versão com filtro de Bloom (fotos)
 Arquivos: `av1-versao-bloom-pagina-1.jpeg`, `-2.jpeg`, `-3.jpeg`.
 

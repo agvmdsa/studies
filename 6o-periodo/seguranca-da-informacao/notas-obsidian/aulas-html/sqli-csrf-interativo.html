@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Injection &amp; CSRF — material interativo</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6559; --paper:#fdfbf7; --rule:#d8d2c4;
+    --amarelo:#fff3a3; --vermelho:#ffb3b3; --verde:#b3f0b3; --azul:#b3d9ff; --cinza:#e3e3e3;
+    --red:#8a1f11; --red-dark:#5c1309; --green-ink:#1f6d2a; --blue-ink:#1565c0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:980px; margin:0 auto; padding:24px 18px 90px;}
+  h1{font-size:1.55rem; margin:0 0 4px;}
+  h2{font-size:1.2rem; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
+  h2:first-of-type{border-top:none; padding-top:0; margin-top:18px;}
+  h3{font-size:1.02rem; margin:18px 0 8px;}
+  .sub{color:var(--muted); font-size:.92rem; margin:0 0 18px; line-height:1.5;}
+  p{line-height:1.55; font-size:.94rem;}
+  code{background:#efe9d8; padding:1px 5px; border-radius:4px; font-family:ui-monospace,Menlo,monospace; font-size:.86em;}
+  .mono-block{background:#1b1b1b; color:#e8e8e8; border-radius:8px; padding:12px 14px; font-family:ui-monospace,Menlo,monospace; font-size:.82rem; line-height:1.6; overflow-x:auto; white-space:pre;}
+  .mono-block .hl{background:#ffd84d; color:#1b1b1b; border-radius:3px; padding:0 2px;}
+  .mono-block .cut{opacity:.4; text-decoration:line-through;}
+  .mono-block .leak{background:var(--verde); color:#1b1b1b; border-radius:3px; padding:0 2px; font-weight:700;}
+
+  /* ---- tabs ---- */
+  .tabbar{display:flex; gap:8px; margin-bottom:6px; border-bottom:2px solid var(--rule); position:sticky; top:0; background:var(--paper); z-index:5; padding-top:4px;}
+  .tab-btn{appearance:none; border:none; background:none; font-size:.98rem; font-weight:700; padding:10px 18px; cursor:pointer; color:var(--muted); border-bottom:3px solid transparent; margin-bottom:-2px;}
+  .tab-btn.active{color:var(--ink); border-bottom-color:var(--red);}
+  .tab-btn:hover{color:var(--ink);}
+  .topic{display:none;}
+  .topic.active{display:block;}
+
+  /* ---- cartões coloridos (mesma paleta das notas: amarelo=definição, vermelho=pegadinha, verde=exemplo real, azul=citação, cinza=atenção) ---- */
+  .card{border-left:4px solid; border-radius:6px; padding:10px 14px; margin:12px 0; font-size:.9rem; line-height:1.5;}
+  .card.def{border-color:#8a6d00; background:var(--amarelo);}
+  .card.pegadinha{border-color:var(--red); background:var(--vermelho);}
+  .card.exemplo{border-color:var(--green-ink); background:var(--verde);}
+  .card.quote{border-color:var(--blue-ink); background:var(--azul); font-style:italic;}
+  .card.atencao{border-color:#6b6459; background:var(--cinza);}
+  .card .tag{display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; font-weight:800; margin-bottom:4px; font-style:normal; opacity:.75;}
+
+  /* ---- chips clicáveis ---- */
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
+  .chip{border:1px solid var(--rule); background:#fff; border-radius:999px; padding:6px 14px; font-size:.82rem; cursor:pointer; font-weight:600;}
+  .chip.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .chip.target{background:var(--amarelo); border-color:#8a6d00;}
+  .chip-detail{font-size:.85rem; color:var(--muted); margin-top:6px; min-height:1.4em;}
+
+  /* ---- diagrama de fluxo (3 caixas + setas) ---- */
+  .flow{display:flex; align-items:center; justify-content:center; gap:4px; margin:14px 0 6px; flex-wrap:wrap;}
+  .flow-box{border:2px solid var(--rule); border-radius:10px; padding:10px 14px; min-width:120px; text-align:center; font-size:.8rem; font-weight:700; background:#fff; transition:all .2s;}
+  .flow-box .ic{font-size:1.4rem; display:block; margin-bottom:2px;}
+  .flow-box.active{border-color:var(--red); background:#fff6f0; box-shadow:0 0 0 3px rgba(138,31,17,.12);}
+  .flow-arrow{font-size:1.2rem; color:var(--rule); min-width:34px; text-align:center; transition:color .2s;}
+  .flow-arrow.active{color:var(--red); font-weight:900;}
+  .flow-note{text-align:center; font-size:.78rem; color:var(--muted); margin-top:2px; min-height:1.6em;}
+  .cookie-chip{display:inline-block; background:#fff; border:1px solid #c9a227; border-radius:6px; padding:1px 6px; font-size:.7rem; font-weight:700; color:#8a6d00;}
+
+  /* ---- stepper genérico ---- */
+  .stepper-panel{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:18px 20px; margin:14px 0;}
+  .step-tag{font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 2px;}
+  .step-title{font-size:1.05rem; font-weight:700; margin:0 0 10px;}
+  .stepper-ctrl{display:flex; align-items:center; justify-content:space-between; margin-top:16px;}
+  .dots{display:flex; gap:4px; flex-wrap:wrap; max-width:360px;}
+  .dot{width:8px; height:8px; border-radius:50%; background:#ddd;}
+  .dot.on{background:var(--red);}
+  button.nav{background:#e8e4d8; border:none; padding:8px 15px; border-radius:6px; font-weight:700; font-size:.82rem; cursor:pointer; color:#333;}
+  button.nav.primary{background:var(--red); color:#fff;}
+  button.nav:disabled{opacity:.35; cursor:not-allowed;}
+  button.nav:not(:disabled):hover{filter:brightness(.95);}
+
+  /* ---- toggle de payload (bypass de login / dados ocultos) ---- */
+  .toggle-row{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0;}
+  .toggle-btn{border:1px solid var(--rule); background:#fff; border-radius:6px; padding:8px 12px; font-size:.82rem; cursor:pointer; font-family:ui-monospace,Menlo,monospace;}
+  .toggle-btn.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .result-box{border-radius:8px; padding:10px 14px; margin-top:10px; font-size:.88rem; font-weight:700;}
+  .result-box.denied{background:var(--cinza); color:#444;}
+  .result-box.granted{background:var(--vermelho); color:var(--red-dark);}
+
+  /* ---- tabela produtos (UNION demo) ---- */
+  .prod-table{width:100%; border-collapse:collapse; font-size:.8rem; margin:8px 0;}
+  .prod-table th, .prod-table td{border:1px solid var(--rule); padding:5px 8px; text-align:left;}
+  .prod-table th{background:#efe9d8;}
+  .prod-table tr.leak td{background:var(--verde); font-weight:700;}
+
+  /* ---- comparação lado a lado ---- */
+  .compare{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0;}
+  @media (max-width:640px){ .compare{grid-template-columns:1fr;} }
+  .compare > div{border-radius:10px; padding:14px; font-size:.86rem; line-height:1.5;}
+  .compare .a{background:#eef4ff; border:1px solid var(--blue-ink);}
+  .compare .b{background:#fff4ee; border:1px solid #c9622c;}
+  .compare h4{margin:0 0 6px; font-size:.95rem;}
+
+  /* ---- flip cards (pegadinhas) ---- */
+  .flip-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  @media (max-width:640px){ .flip-grid{grid-template-columns:1fr;} }
+  .flip-card{border:1px solid var(--rule); border-radius:10px; padding:14px; background:#fff; cursor:pointer; font-size:.86rem; min-height:92px;}
+  .flip-card .q{font-weight:700; margin:0 0 6px;}
+  .flip-card .a{display:none; line-height:1.45;}
+  .flip-card .a .verdict{display:inline-block; font-weight:800; padding:1px 8px; border-radius:5px; margin-bottom:6px; font-size:.78rem;}
+  .flip-card.open .a{display:block;}
+  .flip-card.open .q{display:none;}
+  .flip-card .verdict.falso{background:var(--vermelho); color:var(--red-dark);}
+  .flip-card .verdict.verdadeiro{background:var(--verde); color:var(--green-ink);}
+  .flip-card .verdict.depende{background:var(--cinza); color:#444;}
+  .flip-hint{font-size:.72rem; color:var(--muted); font-style:italic;}
+
+  /* ---- lista de X ---- */
+  .bad-list{list-style:none; padding:0; margin:10px 0;}
+  .bad-list li{padding:6px 0 6px 28px; position:relative; font-size:.88rem; border-bottom:1px dashed var(--rule);}
+  .bad-list li::before{content:"✗"; position:absolute; left:0; color:var(--red); font-weight:900;}
+  .bad-list li:last-child{border-bottom:none;}
+
+  footer{margin-top:40px; padding-top:14px; border-top:1px solid var(--rule); font-size:.78rem; color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SQL Injection &amp; CSRF</h1>
+  <p class="sub">Material de apoio interativo para <code>01 SQL Injection</code> e <code>02 CSRF</code>. Clique nos botões, chips e cartões — tudo aqui tem alguma interação. A prova é conceitual: o que importa é o mecanismo e a pegadinha, não decorar sintaxe.</p>
+
+  <div class="tabbar">
+    <button class="tab-btn active" data-topic="sqli">💉 SQL Injection</button>
+    <button class="tab-btn" data-topic="csrf">🎭 CSRF</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SQL INJECTION =========================================================-->
+  <!-- ===================================================================== -->
+  <div class="topic active" id="topic-sqli">
+
+    <h2>O que é</h2>
+    <div class="card def"><span class="tag">Definição</span>SQL Injection consiste na possibilidade de injetar comandos SQL numa consulta executada contra um banco de dados relacional, a partir de uma aplicação web. Está normalmente associado à concatenação direta de parâmetros numa consulta, em vez de tratá-los como dado.</div>
+
+    <h3>Onde isso se encaixa</h3>
+    <p>SQLi é o exemplo clássico de <b>injeção do lado do servidor</b> — o atacante manipula a geração de um código que o <i>servidor</i> executa (diferente do XSS, que é do lado do cliente). Clique nos chips abaixo para ver outras variantes da mesma família:</p>
+    <div class="chip-row" id="chipRow"></div>
+    <div class="chip-detail" id="chipDetail">Clique em um chip para ver a descrição.</div>
+
+    <h2>Como uma aplicação fala com um banco de dados</h2>
+    <p>Antes da falha em si, vale fixar o caminho que um dado percorre. Avance o passo a passo:</p>
+    <div class="stepper-panel">
+      <p class="step-tag" id="dbTag"></p>
+      <h3 class="step-title" id="dbTitle" style="margin-top:0;"></h3>
+      <div id="dbBody"></div>
+      <div class="stepper-ctrl">
+        <button class="nav" id="dbPrev">← Anterior</button>
+        <div class="dots" id="dbDots"></div>
+        <button class="nav primary" id="dbNext">Próximo →</button>
+      </div>
+    </div>
+    <div class="card atencao"><span class="tag">Ponto central</span>Existem dois canais em série — cliente↔aplicação e aplicação↔banco — e a falha mora na fronteira: o que a aplicação recebe do primeiro canal como <i>dado</i> vira, sem tratamento, parte do <i>comando</i> enviado no segundo canal.</div>
+
+    <h2>Bypass de login — experimente</h2>
+    <p>Consulta de autenticação montada por concatenação. Clique numa entrada e veja a consulta resultante:</p>
+    <div class="toggle-row" id="loginToggle">
+      <button class="toggle-btn on" data-k="normal">usuário: wiener / senha: bluecheese</button>
+      <button class="toggle-btn" data-k="payload">usuário: administrator'-- / senha: (qualquer)</button>
+    </div>
+    <div class="mono-block" id="loginQuery"></div>
+    <div class="result-box" id="loginResult"></div>
+
+    <h2>Extraindo dados ocultos</h2>
+    <p>Uma listagem que só mostra produtos lançados (<code>released = 1</code>). Teste os valores da categoria:</p>
+    <div class="toggle-row" id="hideToggle">
+      <button class="toggle-btn on" data-k="normal">categoria: Gifts</button>
+      <button class="toggle-btn" data-k="comment">categoria: Gifts'--</button>
+      <button class="toggle-btn" data-k="orall">categoria: Gifts' OR 1=1--</button>
+    </div>
+    <div class="mono-block" id="hideQuery"></div>
+    <table class="prod-table" id="hideTable"></table>
+    <div class="card pegadinha"><span class="tag">Atenção</span>Se a mesma entrada alimentar mais de uma consulta na mesma requisição, um <code>OR 1=1</code> que parecia inofensivo num SELECT pode atingir um UPDATE ou DELETE na mesma cadeia — causando perda de dado por acidente, não só leitura indevida.</div>
+
+    <h2>SQL Injection não se limita ao SELECT</h2>
+    <div class="card pegadinha"><span class="tag">Pegadinha provável</span>Pode ocorrer em <b>INSERT</b> (nos valores inseridos), em <b>UPDATE</b> (valores ou WHERE), e dentro de um SELECT, no nome de tabela/coluna ou numa cláusula <b>ORDER BY</b>. "SQL Injection pode afetar operações além de SELECT" → <b>verdadeiro</b> (AV1 2026.1, Q1).</div>
+
+    <h2>UNION-based: lendo dados de outra tabela</h2>
+    <p>Quando a resposta devolve o resultado da consulta, dá pra colar uma segunda consulta com <code>UNION</code>. Três passos obrigatórios:</p>
+    <div class="stepper-panel">
+      <p class="step-tag" id="unionTag"></p>
+      <h3 class="step-title" id="unionTitle" style="margin-top:0;"></h3>
+      <div id="unionBody"></div>
+      <div class="stepper-ctrl">
+        <button class="nav" id="unionPrev">← Anterior</button>
+        <div class="dots" id="unionDots"></div>
+        <button class="nav primary" id="unionNext">Próximo →</button>
+      </div>
+    </div>
+
+    <h2>Error-based: quando o erro do banco vaza dado</h2>
+    <p>Se a aplicação expõe a mensagem de erro do banco, dá pra forçar um erro cujo texto carrega o dado:</p>
+    <div class="mono-block">Entrada: <span class="hl">id=1'</span>
+
+ERROR: invalid input syntax for type integer: "<span class="leak">admin:5f4dcc3b5aa765d61d8327deb882cf99</span>"</div>
+    <div class="card exemplo"><span class="tag">Mecanismo</span>Forçar a conversão de um texto pra um tipo incompatível (ex.: texto → inteiro) faz o banco ecoar, na mensagem de erro, o valor que não coube na conversão — inclusive um valor vindo de uma subconsulta montada pelo atacante.</div>
+
+    <h2>Blind SQL Injection: sem erro nem resultado visível</h2>
+    <p>A aplicação não mostra nem o resultado, nem o erro — a informação é inferida bit a bit. Veja a demonstração (boolean-based, depois time-based):</p>
+    <div class="stepper-panel">
+      <p class="step-tag" id="blindTag"></p>
+      <h3 class="step-title" id="blindTitle" style="margin-top:0;"></h3>
+      <div id="blindBody"></div>
+      <div class="stepper-ctrl">
+        <button class="nav" id="blindPrev">← Anterior</button>
+        <div class="dots" id="blindDots"></div>
+        <button class="nav primary" id="blindNext">Próximo →</button>
+      </div>
+    </div>
+    <div class="card atencao"><span class="tag">Fora de escopo de prova, só pra registrar</span>Existe ainda uma terceira família, <b>out-of-band</b>, usada quando nem resposta, nem erro, nem tempo variam — a extração usa um canal de rede separado (tipicamente DNS).</div>
+
+    <h2>Como corrigir: Prepared Statements</h2>
+    <div class="compare">
+      <div class="a">
+        <h4>❌ Concatenação</h4>
+        <div class="mono-block" style="background:#2a1a16;">"SELECT * FROM users WHERE user='" <span class="hl">+ entrada</span> + "'"</div>
+        <p style="font-size:.82rem; margin:8px 0 0;">O dado vira texto do próprio comando. O banco não distingue "código" de "dado".</p>
+      </div>
+      <div class="b">
+        <h4>✅ Prepared Statement</h4>
+        <div class="mono-block" style="background:#17261b;">"SELECT * FROM users WHERE user = ?"<br>executar(<span class="hl">entrada</span>)</div>
+        <p style="font-size:.82rem; margin:8px 0 0;">A estrutura já foi compilada antes do dado chegar. O dado só pode ser valor, nunca comando.</p>
+      </div>
+    </div>
+    <div class="card pegadinha"><span class="tag">Limite</span>Prepared statements só protegem onde o dado é um <i>valor</i>. Se a entrada decide qual <b>coluna/tabela</b> usar (ex.: num ORDER BY), isso não é parametrizável — a defesa ali é uma <b>allowlist</b> fechada, nunca a string do usuário repassada direto.</div>
+
+    <h2>Pegadinhas — não confunda</h2>
+    <div class="flip-grid" id="sqliFlip"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CSRF ================================================================= -->
+  <!-- ===================================================================== -->
+  <div class="topic" id="topic-csrf">
+
+    <h2>O que é</h2>
+    <div class="card def"><span class="tag">Definição</span>CSRF (Cross-Site Request Forgery) é um ataque em que um adversário faz o navegador de uma vítima autenticada executar uma requisição sem o consentimento dela, aproveitando-se da confiança que a aplicação deposita naquele navegador.</div>
+    <div class="card pegadinha"><span class="tag">Causa raiz, por contraste</span>No CSRF é o <b>servidor</b> que confia cegamente no <b>navegador</b> — diferente do XSS, onde o problema é o navegador executar código que não devia.</div>
+
+    <h2>Mecanismo, passo a passo</h2>
+    <div class="stepper-panel">
+      <p class="step-tag" id="csrfTag"></p>
+      <h3 class="step-title" id="csrfTitle" style="margin-top:0;"></h3>
+      <div id="csrfBody"></div>
+      <div class="stepper-ctrl">
+        <button class="nav" id="csrfPrev">← Anterior</button>
+        <div class="dots" id="csrfDots"></div>
+        <button class="nav primary" id="csrfNext">Próximo →</button>
+      </div>
+    </div>
+    <div class="card pegadinha"><span class="tag">O atacante não vê a resposta</span>A Same-Origin Policy impede o JavaScript de <code>evil.com</code> de ler o conteúdo vindo de <code>theffz.net</code>. O CSRF clássico é <b>cego</b> por construção: dispara a ação, não confirma nem lê o resultado.</div>
+
+    <h2>GET vs. POST</h2>
+    <div class="compare">
+      <div class="a">
+        <h4>GET</h4>
+        <p style="font-size:.85rem;">Basta uma tag de carregamento automático (<code>&lt;img src="..."&gt;</code>). Não exige interação nem JavaScript.</p>
+      </div>
+      <div class="b">
+        <h4>POST</h4>
+        <p style="font-size:.85rem;">Exige montar um formulário oculto e disparar o envio via JavaScript assim que a página carrega.</p>
+      </div>
+    </div>
+    <div class="card atencao"><span class="tag">Atenção</span>Navegadores modernos usam <code>SameSite=Lax</code> por padrão, o que já bloqueia o envio automático do cookie em POST cross-site — mitigando boa parte do CSRF via POST mesmo sem defesa adicional da aplicação. Ainda assim, algumas variações de CSRF via GET em navegação de nível superior continuam possíveis mesmo com Lax.</div>
+
+    <h2>Como corrigir: token anti-CSRF</h2>
+    <div class="stepper-panel">
+      <p class="step-tag" id="tokTag"></p>
+      <h3 class="step-title" id="tokTitle" style="margin-top:0;"></h3>
+      <div id="tokBody"></div>
+      <div class="stepper-ctrl">
+        <button class="nav" id="tokPrev">← Anterior</button>
+        <div class="dots" id="tokDots"></div>
+        <button class="nav primary" id="tokNext">Próximo →</button>
+      </div>
+    </div>
+
+    <h3>Per-session × per-page</h3>
+    <div class="compare">
+      <div class="a">
+        <h4>Per-session</h4>
+        <p style="font-size:.85rem;">Um único token vale pela sessão inteira. Mais simples — mas se vazar uma vez, serve pra repetir o ataque até a sessão expirar.</p>
+      </div>
+      <div class="b">
+        <h4>Per-page / per-request</h4>
+        <p style="font-size:.85rem;">Token novo a cada carregamento de formulário. Mais robusto: reduz a janela de reaproveitamento de um token vazado.</p>
+      </div>
+    </div>
+
+    <h2>CSRF × CORS — não confunda</h2>
+    <div class="compare">
+      <div class="a">
+        <h4>🔒 CSRF</h4>
+        <p style="font-size:.85rem;">É sobre impedir a <b>execução</b> de uma ação sem consentimento. O ataque nem precisa ler nada — só dispara.</p>
+      </div>
+      <div class="b">
+        <h4>👁️ CORS</h4>
+        <p style="font-size:.85rem;">É uma política do navegador sobre permitir ou não a <b>leitura</b> de dados entre origens diferentes.</p>
+      </div>
+    </div>
+    <div class="card pegadinha"><span class="tag">Pegadinha comum</span>Uma aplicação pode ter CORS corretamente restrito e ainda ser vulnerável a CSRF (a ação é disparada sem ler nada). E, inversamente, um CORS mal configurado pode ser o que permite ao JavaScript do atacante ler um token anti-CSRF e quebrar essa defesa — foi a pergunta que o próprio slide levanta.</div>
+
+    <h2>Defesas que parecem funcionar, mas não funcionam</h2>
+    <ul class="bad-list">
+      <li>Criar um cookie chamado "anti-CSRF" — o ataque já usa exatamente os cookies legítimos da vítima.</li>
+      <li>Exigir múltiplos passos pra concluir a ação — não impede repetir cada passo via script.</li>
+      <li>Validar o token só em requisições POST — a mesma ação via GET continua vulnerável.</li>
+      <li>Token não amarrado à sessão do usuário — o atacante usa o próprio token válido pra forjar ação na conta de outra pessoa.</li>
+      <li>Token reutilizável ou previsível — anula a vantagem de ser um segredo de uso único.</li>
+    </ul>
+
+    <h2>Relação com XSS</h2>
+    <div class="card pegadinha"><span class="tag">Se há XSS, o token cai</span>O script injetado roda dentro da própria origem legítima, lê o token direto do DOM (mesmo que seja per-page) e monta a requisição completa via <code>fetch()</code>, já com o token certo. A premissa do token — "o atacante não consegue ler a página" — deixa de valer assim que existe XSS. Ver a nota <code>07 XSS</code> pra comparação completa.</div>
+
+    <h2>Pegadinhas — não confunda</h2>
+    <div class="flip-grid" id="csrfFlip"></div>
+  </div>
+
+  <footer>Material de apoio opcional, complementar às notas <code>01 SQL Injection.md</code> e <code>02 CSRF.md</code>. Não substitui as notas — serve pra visualizar o mecanismo.</footer>
+</div>
+
+<script>
+// ===================================================================
+// helpers
+// ===================================================================
+function el(id){ return document.getElementById(id); }
+
+function flowDiagram(boxes, activeIdx, note){
+  // boxes: [{ic, label}], activeIdx: index of the box to highlight (or -1), arrows highlighted up to activeIdx
+  var html = '<div class="flow">';
+  boxes.forEach(function(b, i){
+    if(i > 0){
+      var arrowOn = (i <= activeIdx);
+      html += '<div class="flow-arrow' + (arrowOn ? ' active' : '') + '">→</div>';
+    }
+    var on = (i === activeIdx);
+    html += '<div class="flow-box' + (on ? ' active' : '') + '"><span class="ic">' + b.ic + '</span>' + b.label + '</div>';
+  });
+  html += '</div>';
+  if(note){ html += '<div class="flow-note">' + note + '</div>'; }
+  return html;
+}
+
+function makeStepper(cfg){
+  // cfg: {tagId, titleId, bodyId, prevId, nextId, dotsId, steps:[{tag,title,body}]}
+  var idx = 0;
+  var dotsEl = el(cfg.dotsId);
+  cfg.steps.forEach(function(_, i){
+    var d = document.createElement('span');
+    d.className = 'dot';
+    dotsEl.appendChild(d);
+  });
+  function render(){
+    var s = cfg.steps[idx];
+    el(cfg.tagId).textContent = 'Passo ' + (idx+1) + ' de ' + cfg.steps.length;
+    el(cfg.titleId).textContent = s.title;
+    el(cfg.bodyId).innerHTML = s.body;
+    var dots = dotsEl.children;
+    for(var i=0;i<dots.length;i++){ dots[i].className = 'dot' + (i===idx ? ' on' : ''); }
+    el(cfg.prevId).disabled = (idx === 0);
+    el(cfg.nextId).disabled = (idx === cfg.steps.length - 1);
+  }
+  el(cfg.prevId).addEventListener('click', function(){ if(idx>0){ idx--; render(); } });
+  el(cfg.nextId).addEventListener('click', function(){ if(idx < cfg.steps.length-1){ idx++; render(); } });
+  render();
+}
+
+// ===================================================================
+// tabs
+// ===================================================================
+document.querySelectorAll('.tab-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+    document.querySelectorAll('.topic').forEach(function(t){ t.classList.remove('active'); });
+    btn.classList.add('active');
+    el('topic-' + btn.dataset.topic).classList.add('active');
+    window.scrollTo({top:0, behavior:'instant'});
+  });
+});
+
+// ===================================================================
+// SQLi — chips de taxonomia
+// ===================================================================
+var INJECTIONS = [
+  {k:'SQL', d:'Injeção de SQL — o foco desta página: manipular a consulta executada no banco relacional.', target:true},
+  {k:'Template', d:'Injeção de template — dado do usuário é interpretado pela engine de templates do servidor (ex.: Jinja2, Freemarker).'},
+  {k:'GraphQL', d:'Injeção de GraphQL — manipular a query/mutação enviada a uma API GraphQL.'},
+  {k:'XPath', d:'Injeção de XPath — manipular uma expressão usada pra navegar/buscar num documento XML.'},
+  {k:'Comando de SO', d:'Injeção de comando de sistema operacional — dado do usuário chega a uma chamada de shell.'},
+  {k:'SMTP', d:'Injeção de SMTP — manipular cabeçalhos/comandos de um servidor de e-mail.'},
+  {k:'XML', d:'Injeção de XML — manipular a estrutura de um documento XML processado pelo servidor (relacionado à XXE).'},
+  {k:'LDAP', d:'Injeção de LDAP — manipular uma consulta a um diretório LDAP (ex.: autenticação corporativa).'},
+  {k:'NoSQL', d:'Injeção de NoSQL — equivalente ao SQLi para bancos não-relacionais (ex.: MongoDB), sintaxe diferente, mesma causa raiz.'}
+];
+var chipRow = el('chipRow');
+INJECTIONS.forEach(function(it, i){
+  var c = document.createElement('div');
+  c.className = 'chip' + (it.target ? ' target' : '');
+  c.textContent = it.k;
+  c.addEventListener('click', function(){
+    document.querySelectorAll('#chipRow .chip').forEach(function(x){ x.classList.remove('on'); });
+    c.classList.add('on');
+    el('chipDetail').textContent = it.d;
+  });
+  chipRow.appendChild(c);
+});
+
+// ===================================================================
+// SQLi — stepper: como a app fala com o banco
+// ===================================================================
+makeStepper({
+  tagId:'dbTag', titleId:'dbTitle', bodyId:'dbBody', prevId:'dbPrev', nextId:'dbNext', dotsId:'dbDots',
+  steps:[
+    {title:'O cliente manda a requisição', body: flowDiagram([{ic:'🧑‍💻',label:'Navegador'},{ic:'🖥️',label:'Aplicação'},{ic:'🗄️',label:'Banco de dados'}], 0, 'POST /login HTTP/1.1 — login=teste&amp;senha=123456')},
+    {title:'A aplicação abre conexão com o banco', body: flowDiagram([{ic:'🧑‍💻',label:'Navegador'},{ic:'🖥️',label:'Aplicação'},{ic:'🗄️',label:'Banco de dados'}], 1, 'Conexão TCP num protocolo específico do SGBD (ex.: porta 3306 do MySQL)')},
+    {title:'A aplicação envia o comando SQL', body: flowDiagram([{ic:'🧑‍💻',label:'Navegador'},{ic:'🖥️',label:'Aplicação'},{ic:'🗄️',label:'Banco de dados'}], 1, '<span class="cookie-chip" style="background:var(--amarelo);">SELECT ... WHERE login=\'teste\' AND senha=\'123456\'</span> — aqui é onde o dado vira comando, se não houver tratamento')},
+    {title:'O banco executa e devolve o resultado', body: flowDiagram([{ic:'🧑‍💻',label:'Navegador'},{ic:'🖥️',label:'Aplicação'},{ic:'🗄️',label:'Banco de dados'}], 2, 'Result Set volta pela mesma conexão')},
+    {title:'A aplicação monta a resposta HTTP', body: flowDiagram([{ic:'🧑‍💻',label:'Navegador'},{ic:'🖥️',label:'Aplicação'},{ic:'🗄️',label:'Banco de dados'}], 1, 'HTTP/1.1 200 OK — Set-Cookie: SESSION=... — &lt;html&gt;Bem-vindo, teste!&lt;/html&gt;')}
+  ]
+});
+
+// ===================================================================
+// SQLi — toggle: bypass de login
+// ===================================================================
+var LOGIN_DATA = {
+  normal: {
+    q: 'SELECT * FROM users WHERE username = <span class="hl">\'wiener\'</span> AND password = <span class="hl">\'bluecheese\'</span>',
+    ok: false, msg: '🔒 Acesso negado — usuário/senha não combinam com nenhum registro.'
+  },
+  payload: {
+    q: 'SELECT * FROM users WHERE username = <span class="hl">\'administrator\'</span><span class="cut">\'--\' AND password = \'\'</span>',
+    ok: true, msg: '✅ Autenticado como administrator — a aspa fechou a string e "--" comentou o resto; a senha nunca foi checada.'
+  }
+};
+function renderLogin(k){
+  var d = LOGIN_DATA[k];
+  el('loginQuery').innerHTML = d.q;
+  var box = el('loginResult');
+  box.textContent = d.msg;
+  box.className = 'result-box ' + (d.ok ? 'granted' : 'denied');
+}
+document.querySelectorAll('#loginToggle .toggle-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#loginToggle .toggle-btn').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    renderLogin(b.dataset.k);
+  });
+});
+renderLogin('normal');
+
+// ===================================================================
+// SQLi — toggle: extraindo dados ocultos
+// ===================================================================
+var ALL_PRODUCTS = [
+  {name:'Caneca CESAR', released:1}, {name:'Camiseta turma 2026.2', released:1},
+  {name:'Adesivo "Little Bobby Tables"', released:0}, {name:'Edição especial (não lançada)', released:0}
+];
+var HIDE_DATA = {
+  normal: {q:'SELECT * FROM products WHERE category = <span class="hl">\'Gifts\'</span> AND released = 1', filter:function(p){return p.released===1;}},
+  comment: {q:'SELECT * FROM products WHERE category = <span class="hl">\'Gifts\'</span><span class="cut">\'--\' AND released = 1</span>', filter:function(p){return true;}},
+  orall: {q:'SELECT * FROM products WHERE category = <span class="hl">\'Gifts\' OR 1=1</span><span class="cut">--\' AND released = 1</span>', filter:function(p){return true;}}
+};
+function renderHide(k){
+  var d = HIDE_DATA[k];
+  el('hideQuery').innerHTML = d.q;
+  var rows = ALL_PRODUCTS.filter(d.filter);
+  var html = '<tr><th>Produto</th><th>Status</th></tr>';
+  rows.forEach(function(p){
+    var leaked = (p.released===0);
+    html += '<tr' + (leaked ? ' class="leak"' : '') + '><td>' + p.name + '</td><td>' + (leaked ? '⚠️ não lançado — vazou' : 'lançado') + '</td></tr>';
+  });
+  el('hideTable').innerHTML = html;
+}
+document.querySelectorAll('#hideToggle .toggle-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#hideToggle .toggle-btn').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    renderHide(b.dataset.k);
+  });
+});
+renderHide('normal');
+
+// ===================================================================
+// SQLi — stepper: UNION-based
+// ===================================================================
+makeStepper({
+  tagId:'unionTag', titleId:'unionTitle', bodyId:'unionBody', prevId:'unionPrev', nextId:'unionNext', dotsId:'unionDots',
+  steps:[
+    {title:'1. Descobrir o número de colunas', body:
+      '<p>Incrementa-se um <code>ORDER BY</code> até a consulta falhar — o último número que não deu erro é o total de colunas.</p>' +
+      '<div class="mono-block">ORDER BY 1  → ok\nORDER BY 2  → ok\nORDER BY 3  → ok\nORDER BY 4  → <span class="hl">erro</span>\n\n<span class="leak">conclusão: a consulta tem 3 colunas</span></div>'
+    },
+    {title:'2. Achar a coluna que aceita texto', body:
+      '<p>Com o número de colunas em mãos, testa-se um <code>UNION SELECT</code> com <code>NULL</code> em todas as posições (NULL é aceito por qualquer tipo) e depois troca-se uma posição de cada vez por uma string de teste.</p>' +
+      '<div class="mono-block">UNION SELECT NULL, NULL, NULL         → ok (mas não ajuda ainda)\nUNION SELECT \'x\', NULL, NULL          → erro de tipo\nUNION SELECT NULL, <span class="hl">\'x\'</span>, NULL          → ok\n\n<span class="leak">conclusão: a 2ª coluna aceita texto</span></div>'
+    },
+    {title:'3. Extrair dado de outra tabela', body:
+      '<p>Com colunas e tipo mapeados, a segunda consulta do UNION busca da tabela desejada e devolve o resultado na posição de texto já identificada.</p>' +
+      '<div class="mono-block">UNION SELECT NULL, <span class="hl">username || \':\' || password</span>, NULL FROM users --</div>' +
+      '<table class="prod-table"><tr><th>id</th><th>nome</th><th>categoria</th></tr>' +
+      '<tr><td>1</td><td>Caneca CESAR</td><td>Gifts</td></tr>' +
+      '<tr class="leak"><td>—</td><td>admin:7jnsztugzvy594aif5te</td><td>—</td></tr></table>' +
+      '<p style="font-size:.82rem; color:var(--muted);">A linha extra "vazou" junto com os produtos — é o UNION colando o resultado de uma tabela diferente (<code>users</code>) na mesma resposta.</p>'
+    }
+  ]
+});
+
+// ===================================================================
+// SQLi — stepper: Blind
+// ===================================================================
+makeStepper({
+  tagId:'blindTag', titleId:'blindTitle', bodyId:'blindBody', prevId:'blindPrev', nextId:'blindNext', dotsId:'blindDots',
+  steps:[
+    {title:'Boolean-based — a resposta muda, mas não mostra o dado', body:
+      '<p>A aplicação mostra "Welcome back" só se a condição injetada for verdadeira. Isso já basta pra extrair dado, um bit de cada vez:</p>' +
+      '<div class="mono-block">cookie: ...AND SUBSTRING(password,1,1) &gt; \'m\'   → <span class="leak">"Welcome back" aparece</span> (verdadeiro)\ncookie: ...AND SUBSTRING(password,1,1) &gt; \'t\'   → não aparece (falso)\ncookie: ...AND SUBSTRING(password,1,1) =  \'s\'   → <span class="leak">"Welcome back" aparece</span> (achou!)</div>' +
+      '<p style="font-size:.82rem; color:var(--muted);">Uma busca binária (perguntar "é maior que o meio do intervalo?") reduz bastante o número de tentativas, em vez de testar letra por letra do alfabeto inteiro.</p>'
+    },
+    {title:'Time-based — nem a resposta muda, só o tempo', body:
+      '<p>Usada quando nem resultado, nem erro, nem comportamento mudam. A condição decide se uma função de atraso roda:</p>' +
+      '<div class="mono-block">condição falsa → resposta em ~0.1s\ncondição <span class="hl">verdadeira</span> → resposta demora ~3s (um "dormir" condicional rodou)</div>' +
+      '<p style="font-size:.82rem; color:var(--muted);">Mede-se quanto tempo a resposta demorou pra inferir se a condição era verdadeira — caractere por caractere, do mesmo jeito que no boolean-based.</p>'
+    }
+  ]
+});
+
+// ===================================================================
+// SQLi — flip cards (pegadinhas)
+// ===================================================================
+var SQLI_FLIPS = [
+  {q:'SQL Injection só afeta consultas SELECT?', v:'falso', a:'Pode ocorrer em INSERT (valores), UPDATE (valores ou WHERE), e até no nome de tabela/coluna ou num ORDER BY dentro de um SELECT.'},
+  {q:'Um parâmetro numérico é imune a SQLi?', v:'falso', a:'Se for concatenado sem aspas, é igualmente injetável — ex.: id=1 OR 1=1.'},
+  {q:'SQLi exige que o banco esteja acessível direto da internet?', v:'falso', a:'A exploração passa pela aplicação, que já tem acesso ao banco — não precisa de acesso direto externo.'},
+  {q:'UNION-based funciona em Blind SQL Injection?', v:'falso', a:'Não — UNION depende de a aplicação mostrar o resultado da consulta. Em Blind, usa-se boolean-based, time-based ou out-of-band.'},
+  {q:'Prepared statements eliminam SQLi sozinhas, sempre?', v:'depende', a:'Eliminam onde o dado é um valor. Onde o dado decide um identificador (tabela/coluna), não parametriza — precisa de allowlist.'},
+  {q:'Autenticação robusta protege contra SQLi?', v:'falso', a:'Uma aplicação pode ter autenticação robusta e ainda assim ter a consulta construída por concatenação — são camadas independentes (AV1 2026.1, Q1).'}
+];
+function buildFlips(containerId, items){
+  var c = el(containerId);
+  items.forEach(function(it){
+    var card = document.createElement('div');
+    card.className = 'flip-card';
+    card.innerHTML = '<p class="q">' + it.q + '<br><span class="flip-hint">(clique pra ver a resposta)</span></p>' +
+      '<div class="a"><span class="verdict ' + it.v + '">' + it.v.toUpperCase() + '</span><br>' + it.a + '</div>';
+    card.addEventListener('click', function(){ card.classList.toggle('open'); });
+    c.appendChild(card);
+  });
+}
+buildFlips('sqliFlip', SQLI_FLIPS);
+
+// ===================================================================
+// CSRF — stepper: mecanismo
+// ===================================================================
+makeStepper({
+  tagId:'csrfTag', titleId:'csrfTitle', bodyId:'csrfBody', prevId:'csrfPrev', nextId:'csrfNext', dotsId:'csrfDots',
+  steps:[
+    {title:'A vítima está autenticada no alvo', body: flowDiagram([{ic:'🙂',label:'Vítima'},{ic:'🏦',label:'theffz.net'},{ic:'😈',label:'evil.com'}], 1, 'O navegador já guarda <span class="cookie-chip">SESSID=AF43B2...</span> pra theffz.net')},
+    {title:'A vítima acessa o site do atacante', body: flowDiagram([{ic:'🙂',label:'Vítima'},{ic:'🏦',label:'theffz.net'},{ic:'😈',label:'evil.com'}], 2, 'Outra aba, outro link, qualquer pretexto — o cookie de theffz.net continua guardado no navegador')},
+    {title:'A página maliciosa dispara um formulário oculto', body: '<div class="mono-block">&lt;form action="https://theffz.net/transferir" method="POST"&gt;\n  &lt;input type="hidden" name="dest" value="atacante"&gt;\n  &lt;input type="hidden" name="valor" value="1000"&gt;\n&lt;/form&gt;\n&lt;script&gt;document.forms[0].submit()&lt;/script&gt;</div><p style="font-size:.82rem; color:var(--muted);">Autossubmete assim que a página de evil.com carrega — a vítima não precisa clicar em nada.</p>'},
+    {title:'O navegador anexa o cookie pelo DESTINO, não pela origem', body: flowDiagram([{ic:'🙂',label:'Vítima'},{ic:'🏦',label:'theffz.net'},{ic:'😈',label:'evil.com'}], 1, '<span class="cookie-chip">SESSID=AF43B2...</span> vai junto — porque o destino da requisição é theffz.net, não importa que a página que a disparou veio de evil.com') + '<div class="card pegadinha" style="margin-top:10px;"><span class="tag">O ponto central do ataque</span>É esse comportamento padrão do navegador que o CSRF explora.</div>'},
+    {title:'O servidor executa a ação — e o atacante não vê a resposta', body: flowDiagram([{ic:'🙂',label:'Vítima'},{ic:'🏦',label:'theffz.net'},{ic:'😈',label:'evil.com'}], 1, 'HTTP/1.1 200 OK — "Transferência realizada com sucesso!" — mas essa resposta volta pra aba da vítima, não pra evil.com')}
+  ]
+});
+
+// ===================================================================
+// CSRF — stepper: token anti-CSRF
+// ===================================================================
+makeStepper({
+  tagId:'tokTag', titleId:'tokTitle', bodyId:'tokBody', prevId:'tokPrev', nextId:'tokNext', dotsId:'tokDots',
+  steps:[
+    {title:'A aplicação gera um token e embute no formulário', body:
+      '<div class="mono-block">&lt;form action="transferir.php" method="POST"&gt;\n  &lt;input type="hidden" name="anti-csrf" value="<span class="hl">A242FC94...</span>"&gt;\n  ...\n&lt;/form&gt;</div>' +
+      '<p style="font-size:.82rem; color:var(--muted);">O token é um valor imprevisível, gerado por theffz.net ao servir a página legítima.</p>'
+    },
+    {title:'O atacante não consegue ler esse token', body:
+      '<div class="card pegadinha" style="margin:0;"><span class="tag">Bloqueado pela Same-Origin Policy</span>O formulário forjado em evil.com não tem como <i>ler</i> a página legítima de theffz.net pra descobrir o valor do token — só pode copiar um HTML que ele já conhece, sem o valor certo.</div>'
+    },
+    {title:'A aplicação confere o token recebido', body:
+      '<div class="mono-block">GET /transferir?...&amp;anti-csrf=<span class="hl">A242FC94...</span>\n\nServidor confere: token bate com o esperado pra esta sessão? \n  <span class="leak">SIM → executa a ação</span>\n  NÃO (ou ausente) → rejeita</div>'
+    }
+  ]
+});
+
+// ===================================================================
+// CSRF — flip cards (pegadinhas)
+// ===================================================================
+var CSRF_FLIPS = [
+  {q:'HttpOnly impede completamente ataques de CSRF?', v:'falso', a:'HttpOnly impede leitura do cookie via JavaScript (protege contra roubo via XSS) — não impede o navegador de anexar o cookie automaticamente numa requisição cross-site.'},
+  {q:'CSRF depende de credenciais roubadas?', v:'falso', a:'Não — usa exatamente a sessão já autenticada e legítima da vítima. Nenhuma credencial precisa ser roubada.'},
+  {q:'CSRF só ocorre em aplicações sem HTTPS?', v:'falso', a:'HTTPS protege a confidencialidade do tráfego, não impede que o navegador monte e envie a requisição forjada.'},
+  {q:'O atacante consegue ler a resposta da requisição forjada?', v:'falso', a:'Não no CSRF clássico — a Same-Origin Policy bloqueia a leitura. O ataque é cego: dispara, mas não confirma.'},
+  {q:'SameSite=Lax (padrão atual) resolve CSRF sozinho, sempre?', v:'depende', a:'Mitiga boa parte do CSRF via POST cross-site, mas algumas variações via GET em navegação de nível superior ainda passam — e nem todo navegador/configuração respeita SameSite.'},
+  {q:'CSRF e CORS resolvem o mesmo problema?', v:'falso', a:'CSRF é sobre impedir execução sem consentimento; CORS é sobre permitir ou não leitura entre origens. Uma app pode ter um e não o outro.'}
+];
+buildFlips('csrfFlip', CSRF_FLIPS);
+</script>
+</body>
+</html>

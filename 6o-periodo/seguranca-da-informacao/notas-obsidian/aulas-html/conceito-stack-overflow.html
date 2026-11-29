@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack Overflow, Shellcode e ret2libc — material interativo</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6559; --paper:#fdfbf7; --rule:#d8d2c4;
+    --amarelo:#fff3a3; --vermelho:#ffb3b3; --verde:#b3f0b3; --azul:#b3d9ff; --cinza:#e3e3e3;
+    --red:#8a1f11; --red-dark:#5c1309; --green-ink:#1f6d2a; --blue-ink:#1565c0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:980px; margin:0 auto; padding:24px 18px 90px;}
+  h1{font-size:1.55rem; margin:0 0 4px;}
+  h2{font-size:1.2rem; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
+  h2:first-of-type{border-top:none; padding-top:0; margin-top:18px;}
+  h3{font-size:1.02rem; margin:18px 0 8px;}
+  .sub{color:var(--muted); font-size:.92rem; margin:0 0 18px; line-height:1.5;}
+  p{line-height:1.55; font-size:.94rem;}
+  code{background:#efe9d8; padding:1px 5px; border-radius:4px; font-family:ui-monospace,Menlo,monospace; font-size:.86em;}
+  .mono-block{background:#1b1b1b; color:#e8e8e8; border-radius:8px; padding:12px 14px; font-family:ui-monospace,Menlo,monospace; font-size:.82rem; line-height:1.6; overflow-x:auto; white-space:pre-wrap;}
+  .mono-block .hl{background:#ffd84d; color:#1b1b1b; border-radius:3px; padding:0 2px;}
+
+  /* ---- cartões coloridos (mesma paleta das notas: amarelo=definição, vermelho=pegadinha, verde=exemplo real, azul=citação, cinza=atenção) ---- */
+  .card{border-left:4px solid; border-radius:6px; padding:10px 14px; margin:12px 0; font-size:.9rem; line-height:1.5;}
+  .card.def{border-color:#8a6d00; background:var(--amarelo);}
+  .card.pegadinha{border-color:var(--red); background:var(--vermelho);}
+  .card.exemplo{border-color:var(--green-ink); background:var(--verde);}
+  .card.quote{border-color:var(--blue-ink); background:var(--azul);}
+  .card.atencao{border-color:#6b6459; background:var(--cinza);}
+  .card .tag{display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; font-weight:800; margin-bottom:4px; font-style:normal; opacity:.75;}
+
+  /* ---- diagrama de fluxo (caixas + setas) ---- */
+  .flow{display:flex; align-items:center; justify-content:center; gap:4px; margin:14px 0 6px; flex-wrap:wrap;}
+  .flow-box{border:2px solid var(--rule); border-radius:10px; padding:10px 14px; min-width:120px; text-align:center; font-size:.8rem; font-weight:700; background:#fff; transition:all .2s;}
+  .flow-box .ic{font-size:1.4rem; display:block; margin-bottom:2px;}
+  .flow-box.active{border-color:var(--red); background:#fff6f0; box-shadow:0 0 0 3px rgba(138,31,17,.12);}
+  .flow-arrow{font-size:1.2rem; color:var(--rule); min-width:34px; text-align:center; transition:color .2s;}
+  .flow-arrow.active{color:var(--red); font-weight:900;}
+  .flow-note{text-align:center; font-size:.78rem; color:var(--muted); margin-top:2px; min-height:1.6em;}
+
+  /* ---- stepper genérico ---- */
+  .stepper-panel{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:18px 20px; margin:14px 0;}
+  .step-tag{font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 2px;}
+  .step-title{font-size:1.05rem; font-weight:700; margin:0 0 10px;}
+  .stepper-ctrl{display:flex; align-items:center; justify-content:space-between; margin-top:16px;}
+  .dots{display:flex; gap:4px; flex-wrap:wrap; max-width:360px;}
+  .dot{width:8px; height:8px; border-radius:50%; background:#ddd;}
+  .dot.on{background:var(--red);}
+  button.nav{background:#e8e4d8; border:none; padding:8px 15px; border-radius:6px; font-weight:700; font-size:.82rem; cursor:pointer; color:#333;}
+  button.nav.primary{background:var(--red); color:#fff;}
+  button.nav:disabled{opacity:.35; cursor:not-allowed;}
+  button.nav:not(:disabled):hover{filter:brightness(.95);}
+
+  /* ---- toggles ---- */
+  .toggle-row{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0;}
+  .toggle-btn{border:1px solid var(--rule); background:#fff; border-radius:6px; padding:8px 12px; font-size:.82rem; cursor:pointer; font-family:ui-monospace,Menlo,monospace;}
+  .toggle-btn.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .result-box{border-radius:8px; padding:10px 14px; margin-top:10px; font-size:.88rem; font-weight:700;}
+  .result-box.denied{background:var(--cinza); color:#444;}
+  .result-box.granted{background:var(--verde); color:var(--green-ink);}
+
+  /* ---- comparação lado a lado ---- */
+  .compare{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0;}
+  @media (max-width:640px){ .compare{grid-template-columns:1fr;} }
+  .compare > div{border-radius:10px; padding:14px; font-size:.86rem; line-height:1.5;}
+  .compare .a{background:#eef4ff; border:1px solid var(--blue-ink);}
+  .compare .b{background:#fff4ee; border:1px solid #c9622c;}
+  .compare h4{margin:0 0 6px; font-size:.95rem;}
+
+  /* ---- flip cards (pegadinhas) ---- */
+  .flip-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  @media (max-width:640px){ .flip-grid{grid-template-columns:1fr;} }
+  .flip-card{border:1px solid var(--rule); border-radius:10px; padding:14px; background:#fff; cursor:pointer; font-size:.86rem; min-height:92px;}
+  .flip-card .q{font-weight:700; margin:0 0 6px;}
+  .flip-card .a{display:none; line-height:1.45;}
+  .flip-card .a .verdict{display:inline-block; font-weight:800; padding:1px 8px; border-radius:5px; margin-bottom:6px; font-size:.78rem;}
+  .flip-card.open .a{display:block;}
+  .flip-card.open .q{display:none;}
+  .flip-card .verdict.falso{background:var(--vermelho); color:var(--red-dark);}
+  .flip-card .verdict.verdadeiro{background:var(--verde); color:var(--green-ink);}
+  .flip-card .verdict.depende{background:var(--cinza); color:#444;}
+  .flip-hint{font-size:.72rem; color:var(--muted); font-style:italic;}
+
+  footer{margin-top:40px; padding-top:14px; border-top:1px solid var(--rule); font-size:.78rem; color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Stack Overflow, Shellcode e ret2libc</h1>
+  <p class="sub">Material de apoio interativo para <code>04 Stack Overflow, Shellcode e ret2libc</code>. A prova é conceitual: o que cai é compreensão de mecanismo e pegadinha no absoluto ("sempre", "nunca", "basta", "elimina") — não comando de depurador, endereço em hexadecimal nem bytes de payload. Clique nos botões e cartões: tudo aqui tem alguma interação.</p>
+
+  <h2>Stack-based buffer overflow</h2>
+  <div class="card def"><span class="tag">Definição</span>Um stack-based buffer overflow é uma vulnerabilidade que ocorre quando um programa tenta armazenar mais dados em um buffer do que ele foi projetado para acomodar. Se o programa não verifica a quantidade de dados armazenada, o atacante consegue sobrescrever dados adjacentes do programa — em especial o endereço de retorno da função, que controla o fluxo de execução. Em C, quem deveria fazer essa checagem é o programador, porque a linguagem não é memory safe.</div>
+  <div class="card atencao"><span class="tag">Cuidado com a direção</span>Há duas direções ao mesmo tempo, fáceis de confundir: a pilha cresce para endereços <b>menores</b> quando alguém empilha, mas o buffer enche para endereços <b>maiores</b> quando alguém escreve nele.</div>
+
+  <h3>Mecanismo, passo a passo</h3>
+  <p>O exemplo da aula usa um preenchimento repetido com a letra "A", só para ser fácil de reconhecer o que foi sobrescrito (sem endereço específico — o ponto é a ordem em que as coisas são atingidas):</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="mecTag"></p>
+    <h3 class="step-title" id="mecTitle" style="margin-top:0;"></h3>
+    <div id="mecBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="mecPrev">← Anterior</button>
+      <div class="dots" id="mecDots"></div>
+      <button class="nav primary" id="mecNext">Próximo →</button>
+    </div>
+  </div>
+
+  <h2>Stack overflow (esgotamento) não é stack-based buffer overflow</h2>
+  <p>Os dois nomes têm "stack" e "overflow" — a prova usa isso como armadilha.</p>
+  <div class="compare">
+    <div class="a">
+      <h4>Stack-based buffer overflow</h4>
+      <p style="font-size:.85rem;">O assunto desta nota: escrever mais dados do que cabe num buffer da pilha, corrompendo o que está adjacente — como o endereço de retorno.</p>
+    </div>
+    <div class="b">
+      <h4>Stack overflow (esgotamento)</h4>
+      <p style="font-size:.85rem;">Chamar funções sem parar — tipicamente recursão sem condição de parada — até não haver mais espaço na pilha para um novo frame. O sistema não consegue alocar espaço e o programa cai.</p>
+    </div>
+  </div>
+  <div class="card pegadinha"><span class="tag">Pegadinha</span>A diferença é de causa e efeito: um é escrita fora do limite de um buffer; o outro é consumo de todo o espaço disponível porque nenhuma chamada retornou. <b>Recursão infinita não é buffer overflow.</b></div>
+
+  <h2>Shellcode</h2>
+  <div class="card def"><span class="tag">Definição</span>Um shellcode é um fragmento de código de baixo nível, escrito em linguagem assembly, projetado tipicamente para ser injetado em um programa a fim de explorar uma vulnerabilidade e fornecer acesso privilegiado a um sistema. O nome vem do objetivo principal: dar acesso a um shell, a interface de linha de comando do sistema operacional.</div>
+  <p>O fluxo para construir um shellcode tem duas etapas conceituais: escrever um programa em assembly que faz o que se deseja, e extrair os opcodes desse programa — os bytes de código de máquina. Com o shellcode em mãos, ele precisa ser colocado na memória do programa vulnerável; o lugar de injeção é a pilha — o mesmo buffer que está sendo transbordado.</p>
+  <div class="card pegadinha"><span class="tag">Pegadinha</span>Shellcode não é uma sequência de comandos bash (nem é executado tradicionalmente em Python): é uma sequência de <b>opcodes</b>, código de máquina executado diretamente pela CPU depois que o EIP é desviado até ele.</div>
+
+  <h2>NOP sled</h2>
+  <div class="card def"><span class="tag">Definição</span>NOP é uma instrução de processador que não faz nada: ela só avança para a próxima instrução. A posição da pilha varia de uma execução para outra, então o atacante raramente acerta de primeira o endereço exato do começo do shellcode — o NOP sled ("escorregador de NOP") resolve isso.</div>
+  <div class="compare">
+    <div class="a">
+      <h4>Sem NOP sled</h4>
+      <p style="font-size:.85rem;">O retorno precisa cair exatamente no primeiro byte do shellcode. Qualquer imprecisão de endereço costuma terminar em segmentation fault.</p>
+    </div>
+    <div class="b">
+      <h4>Com NOP sled</h4>
+      <p style="font-size:.85rem;">Uma sequência longa de NOPs antecede o shellcode. Se o retorno cair em qualquer ponto dessa sequência — não precisa ser o primeiro nem o último — a execução "escorrega" instrução por instrução até alcançar o shellcode de qualquer forma.</p>
+    </div>
+  </div>
+  <p style="font-size:.88rem;">É esse efeito de tolerância à imprecisão que dá nome à técnica: em vez de precisar acertar um único endereço exato, o atacante acerta uma faixa inteira de endereços. Se o retorno cair antes do início do sled ou depois do fim dele, o resultado costuma ser o mesmo tipo de falha de um endereço aleatório qualquer: segmentation fault, ou, se o byte por coincidência parecer uma instrução válida, um erro de instrução ilegal.</p>
+
+  <h2>Três mitigações: o que fazem e como são contornadas</h2>
+  <p>A prova gosta de testar as duas metades de cada mitigação — o mecanismo de defesa e o jeito como ele é contornado. Avance o passo a passo:</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="mitTag"></p>
+    <h3 class="step-title" id="mitTitle" style="margin-top:0;"></h3>
+    <div id="mitBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="mitPrev">← Anterior</button>
+      <div class="dots" id="mitDots"></div>
+      <button class="nav primary" id="mitNext">Próximo →</button>
+    </div>
+  </div>
+
+  <h2>ret2libc</h2>
+  <div class="card def"><span class="tag">Definição</span>A ideia do ret2libc (return-to-libc) é explorar funções já presentes em bibliotecas compartilhadas, como a libc, para executar operações maliciosas sem precisar injetar código novo. O atacante aproveita funções legítimas, não escreve as próprias instruções.</div>
+  <p>Uma das funções usadas é a <code>system()</code>: ao redirecionar o fluxo para ela, o atacante controla quais comandos serão executados — o comando é passado como parâmetro pela pilha (uma referência a uma string). Como o código executado já existe no processo, não depende de a pilha ser executável. O princípio geral: o atacante só controla os valores que ficam na pilha, e é a partir deles que determina para onde o programa retorna — nunca precisa escrever instrução nenhuma, só escolher endereços e parâmetros. Dá para encadear: depois de rodar a função desejada, o fluxo pode ser direcionado para outra função da libc, por exemplo uma que apenas encerra o programa de forma limpa.</p>
+  <div class="compare">
+    <div class="a">
+      <h4>🧬 Shellcode</h4>
+      <p style="font-size:.85rem;">O atacante <b>injeta</b> código na pilha. Precisa que a pilha seja executável.</p>
+    </div>
+    <div class="b">
+      <h4>♻️ ret2libc</h4>
+      <p style="font-size:.85rem;">O atacante <b>reutiliza</b> código que já está no processo (libc), sem injetar nada.</p>
+    </div>
+  </div>
+
+  <h3>Qual técnica o cenário permite? Experimente</h3>
+  <p>Uma forma prática de decidir qual técnica um enunciado está pedindo, a partir do racional por trás de AV2 2023.2 Q2 — não é uma regra tirada de gabarito, é a lógica que o próprio enunciado impõe. Alterne as condições do alvo:</p>
+  <div class="toggle-row" id="toggleLibc">
+    <button class="toggle-btn on" data-v="sim">libc instalada: sim</button>
+    <button class="toggle-btn" data-v="nao">libc instalada: não</button>
+  </div>
+  <div class="toggle-row" id="togglePilha">
+    <button class="toggle-btn on" data-v="sim">pilha executável (sem NX): sim</button>
+    <button class="toggle-btn" data-v="nao">pilha executável: não (NX/DEP ativo)</button>
+  </div>
+  <div class="toggle-row" id="toggleAslr">
+    <button class="toggle-btn on" data-v="sim">ASLR ativo: sim</button>
+    <button class="toggle-btn" data-v="nao">ASLR ativo: não</button>
+  </div>
+  <div class="result-box" id="decisionResult"></div>
+
+  <h2>ROP e gadgets</h2>
+  <div class="card def"><span class="tag">Definição</span>Return-Oriented Programming (ROP) é uma generalização do ret2libc: em vez de retornar só para uma função inteira da libc, a técnica encadeia retornos para pequenos trechos de instruções já existentes em qualquer parte do programa ou das bibliotecas carregadas — esses trechinhos são chamados de <b>gadgets</b>. Encadeando gadgets suficientes, é possível montar, em teoria, qualquer computação ("Turing completo"), sem nunca injetar uma instrução nova.</div>
+  <div class="card pegadinha"><span class="tag">Pegadinha</span>O ret2libc sozinho fica limitado às funções que já existem na biblioteca; para algo que a libc não oferece pronto, o ROP é o caminho mais geral.</div>
+
+  <h2>Como corrigir e mitigar</h2>
+  <p>A ideia geral é garantir que os dados copiados cabem no buffer alocado. Compare as duas formas de escrever no destino:</p>
+  <div class="toggle-row" id="corrToggle">
+    <button class="toggle-btn on" data-k="inseguro">❌ sem limite (gets / strcpy)</button>
+    <button class="toggle-btn" data-k="seguro">✅ com limite (fgets / snprintf / strncat)</button>
+  </div>
+  <div class="mono-block" id="corrCode"></div>
+  <p id="corrNote" style="font-size:.86rem; color:var(--muted);"></p>
+
+  <div class="card pegadinha"><span class="tag">Pegadinha</span>Evitar uma função perigosa como <code>gets()</code> não basta: qualquer manipulação incorreta do tamanho de um buffer causa o problema (gabarito AV2 2024.2, Q3-A).</div>
+  <div class="card atencao"><span class="tag">Nuance da aula</span>Não é que <code>strcpy()</code> seja proibida — ela pode ser usada quando há garantia de que o dado cabe no destino. O problema é usá-la <b>sem</b> essa garantia. A recomendação central é não escrever no buffer mais do que ele comporta; trocar por uma função que recebe o tamanho do destino (<code>fgets()</code>, <code>strncat()</code>, <code>snprintf()</code>) impõe esse limite de forma automática. Essas versões com limite têm um custo pequeno de desempenho, que só costuma importar em código com exigência de performance muito alta.</div>
+  <div class="card atencao"><span class="tag">Armadilha concreta (AV2 2024.1, dissertativa)</span>Um trecho usa <code>snprintf(buffer, sizeof(buffer), ...)</code> corretamente e, logo depois, usa <code>sprintf(mydata, buffer)</code> para copiar esse resultado — sem limite nenhum na segunda chamada, e com o controle sobre o <i>formato</i>, não só sobre o tamanho (a vulnerabilidade principal desse trecho é format string, tratada em <code>06 Format String</code>). Ter usado uma função segura num passo não protege o passo seguinte: o risco não é o tamanho do dado copiado, é o papel que esse dado assume na chamada seguinte.</div>
+  <div class="card pegadinha"><span class="tag">Pegadinha</span>Proteções dificultam a exploração, mas nenhuma delas sozinha — nem todas juntas — garante que o overflow deixou de ser explorável.</div>
+
+  <h2>Impacto: escalonamento de privilégio</h2>
+  <div class="card exemplo"><span class="tag">Exemplo da aula</span>Se um programa vulnerável roda com permissões elevadas (o bit SUID do Linux, usando o binário <code>ping</code> como exemplo — ele manipula pacotes de rede de baixo nível e por isso roda com privilégio alto mesmo quando qualquer usuário o executa), explorar um bug de corrupção de memória nesse programa dá ao atacante o mesmo nível de privilégio que o programa tinha. É o mesmo raciocínio do controle do EIP, só que o ganho concreto é privilégio no sistema, não só desviar o fluxo.</div>
+
+  <h2>Pegadinhas — não confunda</h2>
+  <div class="flip-grid" id="stackFlip"></div>
+
+  <h2>Onde isso já caiu</h2>
+  <p style="font-size:.86rem; color:var(--muted);">Enunciados reais de AV2, resumidos.</p>
+  <div class="card quote"><span class="tag">AV2 2025.2, Q4 (escolha única)</span>Correta: o ret2libc contorna o DEP porque usa código já existente na libc, enquanto o shellcode falha em ambientes com NX quando está na pilha. As alternativas erradas invertiam a lógica ou trocavam as definições de shellcode e ret2libc entre si.</div>
+  <div class="card quote"><span class="tag">AV2 2025.2, Q8 (V/F)</span>"ASLR torna o ret2libc completamente inviável" → <b>Falso</b>, pode ser contornado com vazamento de memória. "Com shellcode na pilha, o canário não impede a execução" → <b>Falso</b>, o canário impede o retorno quando há transbordamento linear.</div>
+  <div class="card quote"><span class="tag">AV2 2024.2, Q5 (V/F)</span>"ASLR, Stack Canary e pilha não executável juntos são suficientes para prevenir a exploração" → <b>Falso</b>. "Só tornar aleatória a posição de memória (ASLR) basta" → <b>Falso</b>: o ASLR sozinho cai com um vazamento de endereço.</div>
+  <div class="card quote"><span class="tag">AV2 2024.2, Q4 (V/F, shellcode)</span>"É um script bash" → <b>Falso</b>. "Pode ser mitigado por 'compilação estática de canários'" → <b>Falso</b>: não é uma técnica reconhecida; quem impede a execução do shellcode é o DEP/NX.</div>
+  <div class="card quote"><span class="tag">AV2 2023.2, Q2 (dissertativa)</span>Exploit parcialmente escrito, alvo sem ASLR, sem canário e sem libc instalada — pergunta qual técnica usar. Sem libc, não há o que reaproveitar: só sobra o shellcode (leitura do autor da nota, não gabarito oficial).</div>
+
+  <footer>Material de apoio opcional, complementar à nota <code>04 Stack Overflow, Shellcode e ret2libc.md</code>. Não substitui a nota — serve pra visualizar o mecanismo e treinar as pegadinhas.</footer>
+</div>
+
+<script>
+// ===================================================================
+// helpers
+// ===================================================================
+function el(id){ return document.getElementById(id); }
+
+function flowDiagram(boxes, activeIdx, note){
+  var html = '<div class="flow">';
+  boxes.forEach(function(b, i){
+    if(i > 0){
+      var arrowOn = (i <= activeIdx);
+      html += '<div class="flow-arrow' + (arrowOn ? ' active' : '') + '">→</div>';
+    }
+    var on = (i === activeIdx);
+    html += '<div class="flow-box' + (on ? ' active' : '') + '"><span class="ic">' + b.ic + '</span>' + b.label + '</div>';
+  });
+  html += '</div>';
+  if(note){ html += '<div class="flow-note">' + note + '</div>'; }
+  return html;
+}
+
+function makeStepper(cfg){
+  var idx = 0;
+  var dotsEl = el(cfg.dotsId);
+  cfg.steps.forEach(function(){
+    var d = document.createElement('span');
+    d.className = 'dot';
+    dotsEl.appendChild(d);
+  });
+  function render(){
+    var s = cfg.steps[idx];
+    el(cfg.tagId).textContent = 'Passo ' + (idx+1) + ' de ' + cfg.steps.length;
+    el(cfg.titleId).textContent = s.title;
+    el(cfg.bodyId).innerHTML = s.body;
+    var dots = dotsEl.children;
+    for(var i=0;i<dots.length;i++){ dots[i].className = 'dot' + (i===idx ? ' on' : ''); }
+    el(cfg.prevId).disabled = (idx === 0);
+    el(cfg.nextId).disabled = (idx === cfg.steps.length - 1);
+  }
+  el(cfg.prevId).addEventListener('click', function(){ if(idx>0){ idx--; render(); } });
+  el(cfg.nextId).addEventListener('click', function(){ if(idx < cfg.steps.length-1){ idx++; render(); } });
+  render();
+}
+
+function buildFlips(containerId, items){
+  var c = el(containerId);
+  items.forEach(function(it){
+    var card = document.createElement('div');
+    card.className = 'flip-card';
+    card.innerHTML = '<p class="q">' + it.q + '<br><span class="flip-hint">(clique pra ver a resposta)</span></p>' +
+      '<div class="a"><span class="verdict ' + it.v + '">' + it.v.toUpperCase() + '</span><br>' + it.a + '</div>';
+    card.addEventListener('click', function(){ card.classList.toggle('open'); });
+    c.appendChild(card);
+  });
+}
+
+// ===================================================================
+// stepper 1 — mecanismo do stack-based buffer overflow
+// ===================================================================
+var MEC_BOXES = [
+  {ic:'📦', label:'Buffer (dados locais)'},
+  {ic:'📍', label:'EBP salvo'},
+  {ic:'↩️', label:'Endereço de retorno'}
+];
+makeStepper({
+  tagId:'mecTag', titleId:'mecTitle', bodyId:'mecBody', prevId:'mecPrev', nextId:'mecNext', dotsId:'mecDots',
+  steps:[
+    {title:'Escrita normal dentro do buffer', body:
+      flowDiagram(MEC_BOXES, -1, 'Enquanto os dados cabem no espaço reservado, nada é sobrescrito.') +
+      '<p>O buffer vive dentro do stack frame da função, e a escrita nele avança de endereços menores para endereços maiores.</p>'
+    },
+    {title:'O excesso ultrapassa o buffer e atinge o EBP salvo', body:
+      flowDiagram(MEC_BOXES, 1, 'Os primeiros bytes a mais caem sobre o EBP salvo — o valor do EBP do chamador, guardado no prólogo.') +
+      '<p>No exemplo da aula, quatro bytes a mais de <span class="hl" style="background:var(--amarelo); color:#000; border-radius:3px; padding:0 3px;">"AAAA"</span> já bastam pra sobrescrever o EBP salvo.</p>'
+    },
+    {title:'Mais bytes atingem o endereço de retorno', body:
+      flowDiagram(MEC_BOXES, 2, 'Mais alguns bytes e a escrita atinge o endereço de retorno.') +
+      '<p>Mais quatro bytes de <span class="hl" style="background:var(--amarelo); color:#000; border-radius:3px; padding:0 3px;">"AAAA"</span> sobrescrevem o endereço de retorno, que passa a valer o padrão de bytes correspondente a essas letras.</p>'
+    },
+    {title:'No epílogo, o RET usa o valor corrompido', body:
+      '<p>Quando a função termina, o epílogo restaura o EBP e o RET lê o endereço de retorno — que agora é um valor escolhido pelo atacante. Com "AAAA", o valor resultante normalmente não corresponde a nenhum endereço mapeado, e o programa recebe um SIGSEGV (segmentation fault): o espaço de endereços é enorme e a chance de cair num lugar com instrução válida é muito pequena.</p>' +
+      '<div class="card quote"><span class="tag">O ponto central</span>"eu sou capaz de escolher pra onde o programa retorna e por consequência eu sou capaz de controlar o EIP" — essa é a conclusão da demonstração. O ponto não é o crash, é o que ele prova.</div>'
+    },
+    {title:'O que isso prova', body:
+      '<div class="card pegadinha"><span class="tag">Pegadinha</span>O programa não precisa ter sido feito para isso: basta que ele não verifique o tamanho do dado, e o adversário passa a escolher o valor do EIP.</div>' +
+      '<p>Quem controla o EIP escolhe qual código roda a seguir — o que fazer com esse controle (shellcode ou reaproveitar código existente) é o assunto das próximas seções.</p>'
+    }
+  ]
+});
+
+// ===================================================================
+// stepper 2 — as três mitigações: o que fazem + como são contornadas
+// ===================================================================
+makeStepper({
+  tagId:'mitTag', titleId:'mitTitle', bodyId:'mitBody', prevId:'mitPrev', nextId:'mitNext', dotsId:'mitDots',
+  steps:[
+    {title:'NX/DEP — marca a pilha como não executável', body:
+      '<p><b>O que faz:</b> em cooperação entre compilador, sistema operacional e processador, marca certas páginas de memória (como a da pilha) como não executáveis. Se o fluxo for desviado para dentro de uma página assim, o processador recusa executar o que está lá e gera uma exceção.</p>' +
+      '<p><b>Como é contornada:</b> reaproveitando código que já existe no processo (ret2libc) ou no programa/bibliotecas (ROP), em vez de injetar instruções novas numa página não executável.</p>' +
+      '<div class="card pegadinha"><span class="tag">Pegadinha</span>O NX/DEP não impede o atacante de desviar o EIP para onde quiser — ele só impede executar instruções a partir de uma página marcada como não executável. O bug continua existindo e continua explorável, só que por outra técnica.</div>'
+    },
+    {title:'Canário — detecta a corrupção antes do RET', body:
+      '<p><b>O que faz:</b> o compilador coloca, no prólogo da função, um valor entre as variáveis locais e o endereço de retorno salvo. No epílogo, antes do RET, instruções conferem se esse valor continua intacto; se foi alterado, o programa é interrompido e um alerta de corrupção da pilha é emitido, antes mesmo de tentar usar o endereço de retorno corrompido.</p>' +
+      '<p><b>Como é contornado:</b> se o atacante descobrir o valor do canário por outro meio (por exemplo, um vazamento de memória), ele reescreve o mesmo valor original antes de sobrescrever o endereço de retorno, e a checagem no epílogo passa normalmente.</p>' +
+      '<div class="card exemplo"><span class="tag">Analogia da aula</span>Como o canário usado em minas de carvão: tem capacidade pulmonar menor que a de uma pessoa, então morre antes de um vazamento de gás afetar os mineiros — aviso antecipado. Na pilha, o "canário morre" (é corrompido) antes que o dano real (o desvio do fluxo) aconteça — porque num transbordamento linear, pra atingir o retorno o atacante é obrigado a passar por cima do canário primeiro.</div>'
+    },
+    {title:'ASLR — randomiza a posição na memória', body:
+      '<p><b>O que faz:</b> torna aleatória, a cada execução, a posição onde o programa e as bibliotecas carregadas (como a libc) ficam na memória. O que muda de execução para execução é só a posição base; a ordem interna da biblioteca — a distância relativa entre as funções dentro dela — continua sempre a mesma.</p>' +
+      '<p><b>Como é contornado:</b> um vazamento de um único endereço dentro da biblioteca permite calcular o deslocamento (offset) entre esse endereço e a base, e recalcular a posição de qualquer outra função que precise.</p>' +
+      '<div class="card pegadinha"><span class="tag">Pegadinha</span>ASLR dificulta o ret2libc e o ROP, mas não os torna impossíveis: um vazamento de memória anula a proteção. Em sistemas de 32 bits, o espaço de endereços é pequeno o bastante pra a aleatoriedade ser contornável; em 64 bits, sem um vazamento, resta pouco além de força bruta.</div>'
+    }
+  ]
+});
+
+// ===================================================================
+// toggle — qual técnica o cenário permite
+// ===================================================================
+var decisionState = {libc:'sim', pilha:'sim', aslr:'sim'};
+function wireToggleGroup(id, key){
+  var group = el(id);
+  group.querySelectorAll('.toggle-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      group.querySelectorAll('.toggle-btn').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      decisionState[key] = b.dataset.v;
+      renderDecision();
+    });
+  });
+}
+function renderDecision(){
+  var rotas = [];
+  if(decisionState.pilha === 'sim'){ rotas.push('shellcode (a pilha executável permite injetar e rodar código lá)'); }
+  if(decisionState.libc === 'sim'){ rotas.push('ret2libc / ROP (há código de biblioteca já carregado pra reaproveitar)'); }
+  var box = el('decisionResult');
+  var msg;
+  if(rotas.length === 0){
+    msg = 'Sem pilha executável e sem libc instalada, nenhuma das duas rotas descritas na nota fica disponível nesse recorte — cenário que foge do que o material cobre diretamente.';
+    box.className = 'result-box denied';
+  } else {
+    msg = 'Rota(s) possível(is): ' + rotas.join(' e ') + '.';
+    box.className = 'result-box granted';
+  }
+  msg += (decisionState.aslr === 'sim')
+    ? ' ASLR ativo dificulta qualquer uma das rotas acima, porque os endereços mudam a cada execução.'
+    : ' ASLR ausente não decide sozinho entre as técnicas, mas facilita qualquer uma delas, porque os endereços ficam previsíveis de execução para execução.';
+  box.textContent = msg;
+}
+wireToggleGroup('toggleLibc', 'libc');
+wireToggleGroup('togglePilha', 'pilha');
+wireToggleGroup('toggleAslr', 'aslr');
+renderDecision();
+
+// ===================================================================
+// toggle — correção (antes/depois)
+// ===================================================================
+var CORR_DATA = {
+  inseguro: {
+    code: 'char buffer[64];\ngets(buffer);              /* lê até o Enter, não recebe nem respeita o tamanho do destino */\n\nchar dest[64];\nstrcpy(dest, origem);       /* copia até achar \'\\0\' em origem, sem checar se cabe em dest */',
+    note: 'gets() e strcpy() não recebem o tamanho do destino como parâmetro — se a entrada for maior que o buffer, o excesso é escrito além dele.'
+  },
+  seguro: {
+    code: 'char buffer[64];\nfgets(buffer, sizeof(buffer), stdin);     /* para de ler no limite informado */\n\nchar dest[64];\nsnprintf(dest, sizeof(dest), "%s", origem); /* trunca em vez de estourar */\nstrncat(dest, extra, sizeof(dest) - strlen(dest) - 1);',
+    note: 'fgets(), strncat() e snprintf() recebem o tamanho do destino como parâmetro e nunca escrevem além dele — a checagem de limite é automática, a um custo pequeno de desempenho.'
+  }
+};
+function renderCorr(k){
+  el('corrCode').textContent = CORR_DATA[k].code;
+  el('corrNote').textContent = CORR_DATA[k].note;
+}
+document.querySelectorAll('#corrToggle .toggle-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#corrToggle .toggle-btn').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    renderCorr(b.dataset.k);
+  });
+});
+renderCorr('inseguro');
+
+// ===================================================================
+// flip cards — pegadinhas
+// ===================================================================
+var STACK_FLIPS = [
+  {q:'Evitar gets() já resolve o problema de buffer overflow?', v:'falso', a:'Não. Qualquer manipulação incorreta do tamanho de um buffer causa o problema — trocar uma função perigosa não basta por si só (AV2 2024.2, Q3-A).'},
+  {q:'ASLR, Stack Canary e pilha não executável, juntos, garantem que o overflow deixou de ser explorável?', v:'falso', a:'Não. Mesmo os três juntos não são suficientes para prevenir a exploração (AV2 2024.2, Q5) — cada um tem seu próprio jeito de ser contornado.'},
+  {q:'strcpy() é uma função proibida?', v:'falso', a:'Não. Ela pode ser usada quando há garantia de que o dado cabe no destino; o problema é usá-la sem essa garantia.'},
+  {q:'ASLR é eficaz contra um vazamento de memória (leak)?', v:'falso', a:'Não. Um vazamento de um único endereço anula a proteção, porque revela a base e, por consequência, o offset de qualquer função da biblioteca.'},
+  {q:'Recursão infinita que esgota a pilha é stack-based buffer overflow?', v:'falso', a:'Não. É esgotamento de pilha (stack exhaustion) — causa e efeito diferentes: consumo de todo o espaço, não escrita fora do limite de um buffer.'},
+  {q:'Shellcode é um script em bash ou Python?', v:'falso', a:'Não. É uma sequência de opcodes — código de máquina executado diretamente pela CPU.'},
+  {q:'Com shellcode colocado por transbordamento linear, o canário não afeta nada?', v:'falso', a:'Falso. Num transbordamento linear, pra atingir o endereço de retorno o atacante precisa passar por cima do canário primeiro — o canário impede o retorno nesse caso (AV2 2025.2, Q8).'},
+  {q:'NX/DEP sozinho é suficiente para impedir a execução arbitrária via ret2libc?', v:'falso', a:'Não. O ret2libc usa código legítimo já carregado (a libc); o NX/DEP não impede isso, só impede executar instruções novas numa página marcada como não executável.'},
+  {q:'Em sistemas modernos não é mais possível um buffer overflow, porque as proteções resolvem tudo?', v:'falso', a:'Não. As mitigações dificultam a exploração, mas o bug continua existindo e proteções podem ser contornadas — não é um problema "resolvido".'}
+];
+buildFlips('stackFlip', STACK_FLIPS);
+</script>
+</body>
+</html>

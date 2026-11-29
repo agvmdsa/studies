@@ -44,6 +44,15 @@ A AV2 de 2025.2 é o molde mais próximo do formato desta turma. O padrão dela:
 
 `aulas-html/animacao-stack-overflow-prologo-epilogo.html` mostra o prólogo, o epílogo e o overflow passo a passo. É apoio para enxergar o frame; a prova não cobra endereços nem assembly além do que cada instrução faz.
 
+`aulas-html/sqli-csrf-interativo.html` cobre [[01 SQL Injection]] e [[02 CSRF]] com diagramas de fluxo passo a passo (cliente↔aplicação↔banco, mecanismo do CSRF, defesa por token), toggles de "antes/depois" do payload (bypass de login, UNION, dados ocultos) e cartões de pegadinha clicáveis. Mesma paleta de cor das notas (amarelo=definição, vermelho=pegadinha, verde=exemplo real).
+
+Um HTML por nota cobre o bloco de corrupção de memória, no mesmo estilo (steppers, chips, flip-cards de pegadinha), calibrado pelas provas reais — nenhum entra em debugger, endereço de memória ou construção de payload, porque é isso que a prova testa:
+- `aulas-html/conceito-memory-corruption.html` — [[03 Memory Corruption, Pilha e x86]]
+- `aulas-html/conceito-stack-overflow.html` — [[04 Stack Overflow, Shellcode e ret2libc]]
+- `aulas-html/conceito-integer-overflow.html` — [[05 Integer Overflow e Wraparound]]
+- `aulas-html/conceito-format-string.html` — [[06 Format String]]
+- `aulas-html/conceito-heap-overflow.html` — [[07 Heap Overflow]]
+
 ## Revisão rápida
 
 [[Cheatsheet AV2]] — referência em tabelas (técnicas de SQLi, mitigações de stack/heap, specifiers de format string etc.), complementar ao [[Checklist de revisão AV2]].

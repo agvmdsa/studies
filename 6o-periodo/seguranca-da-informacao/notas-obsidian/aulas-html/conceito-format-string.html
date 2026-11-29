@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Format String — material interativo</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6559; --paper:#fdfbf7; --rule:#d8d2c4;
+    --amarelo:#fff3a3; --vermelho:#ffb3b3; --verde:#b3f0b3; --azul:#b3d9ff; --cinza:#e3e3e3;
+    --red:#8a1f11; --red-dark:#5c1309; --green-ink:#1f6d2a; --blue-ink:#1565c0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:980px; margin:0 auto; padding:24px 18px 90px;}
+  h1{font-size:1.55rem; margin:0 0 4px;}
+  h2{font-size:1.2rem; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
+  h2:first-of-type{border-top:none; padding-top:0; margin-top:18px;}
+  h3{font-size:1.02rem; margin:18px 0 8px;}
+  .sub{color:var(--muted); font-size:.92rem; margin:0 0 18px; line-height:1.5;}
+  p{line-height:1.55; font-size:.94rem;}
+  code{background:#efe9d8; padding:1px 5px; border-radius:4px; font-family:ui-monospace,Menlo,monospace; font-size:.86em;}
+  .mono-block{background:#1b1b1b; color:#e8e8e8; border-radius:8px; padding:12px 14px; font-family:ui-monospace,Menlo,monospace; font-size:.82rem; line-height:1.6; overflow-x:auto; white-space:pre;}
+  .mono-block .hl{background:#ffd84d; color:#1b1b1b; border-radius:3px; padding:0 2px;}
+  .mono-block .cut{opacity:.4; text-decoration:line-through;}
+  .mono-block .leak{background:var(--verde); color:#1b1b1b; border-radius:3px; padding:0 2px; font-weight:700;}
+
+  /* ---- cartões coloridos (mesma paleta das notas: amarelo=definição, vermelho=pegadinha, verde=exemplo real, azul=citação, cinza=atenção) ---- */
+  .card{border-left:4px solid; border-radius:6px; padding:10px 14px; margin:12px 0; font-size:.9rem; line-height:1.5;}
+  .card.def{border-color:#8a6d00; background:var(--amarelo);}
+  .card.pegadinha{border-color:var(--red); background:var(--vermelho);}
+  .card.exemplo{border-color:var(--green-ink); background:var(--verde);}
+  .card.quote{border-color:var(--blue-ink); background:var(--azul); font-style:italic;}
+  .card.atencao{border-color:#6b6459; background:var(--cinza);}
+  .card .tag{display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; font-weight:800; margin-bottom:4px; font-style:normal; opacity:.75;}
+
+  /* ---- lista simples ---- */
+  ul.plain{margin:8px 0; padding-left:22px;}
+  ul.plain li{font-size:.92rem; line-height:1.6;}
+
+  /* ---- chips clicáveis ---- */
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
+  .chip{border:1px solid var(--rule); background:#fff; border-radius:999px; padding:6px 14px; font-size:.86rem; cursor:pointer; font-weight:700; font-family:ui-monospace,Menlo,monospace;}
+  .chip.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .chip.danger{border-color:var(--red);}
+  .chip-detail{font-size:.88rem; color:var(--ink); margin-top:10px; min-height:1.4em;}
+
+  /* ---- stack / argumentos: diagrama interativo ---- */
+  .stackrow{display:flex; align-items:flex-end; justify-content:center; gap:8px; margin:14px 0 6px; flex-wrap:wrap;}
+  .stackbox{border:2px solid var(--rule); border-radius:8px; padding:8px 10px; min-width:96px; text-align:center; font-size:.74rem; font-weight:700; background:#fff; transition:all .2s; line-height:1.3;}
+  .stackbox .ic{font-size:1.2rem; display:block; margin-bottom:2px;}
+  .stackbox.ok{border-color:var(--green-ink); background:#eafaea;}
+  .stackbox.done{opacity:.55;}
+  .stackbox.active{border-color:var(--red); background:#fff6f0; box-shadow:0 0 0 3px rgba(138,31,17,.14);}
+  .stackbox.crash{border-color:var(--red); background:var(--vermelho); color:var(--red-dark);}
+  .stackbox.pending{opacity:.45; border-style:dashed;}
+  .stack-note{text-align:center; font-size:.82rem; color:var(--muted); margin-top:8px; min-height:2.4em;}
+
+  /* ---- stepper genérico ---- */
+  .stepper-panel{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:18px 20px; margin:14px 0;}
+  .step-tag{font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 2px;}
+  .step-title{font-size:1.05rem; font-weight:700; margin:0 0 10px;}
+  .stepper-ctrl{display:flex; align-items:center; justify-content:space-between; margin-top:16px;}
+  .dots{display:flex; gap:4px; flex-wrap:wrap; max-width:360px;}
+  .dot{width:8px; height:8px; border-radius:50%; background:#ddd;}
+  .dot.on{background:var(--red);}
+  button.nav{background:#e8e4d8; border:none; padding:8px 15px; border-radius:6px; font-weight:700; font-size:.82rem; cursor:pointer; color:#333;}
+  button.nav.primary{background:var(--red); color:#fff;}
+  button.nav:disabled{opacity:.35; cursor:not-allowed;}
+  button.nav:not(:disabled):hover{filter:brightness(.95);}
+
+  /* ---- toggle antes/depois ---- */
+  .toggle-row{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0;}
+  .toggle-btn{border:1px solid var(--rule); background:#fff; border-radius:6px; padding:8px 12px; font-size:.82rem; cursor:pointer; font-family:ui-monospace,Menlo,monospace;}
+  .toggle-btn.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .result-box{border-radius:8px; padding:10px 14px; margin-top:10px; font-size:.88rem; font-weight:700;}
+  .result-box.denied{background:var(--cinza); color:#444;}
+  .result-box.granted{background:var(--vermelho); color:var(--red-dark);}
+  .role-label{display:inline-block; font-size:.68rem; text-transform:uppercase; letter-spacing:.04em; font-weight:800; padding:1px 7px; border-radius:5px; margin-top:8px;}
+  .role-label.cmd{background:var(--vermelho); color:var(--red-dark);}
+  .role-label.data{background:var(--verde); color:var(--green-ink);}
+
+  /* ---- flip cards (pegadinhas) ---- */
+  .flip-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  @media (max-width:640px){ .flip-grid{grid-template-columns:1fr;} }
+  .flip-card{border:1px solid var(--rule); border-radius:10px; padding:14px; background:#fff; cursor:pointer; font-size:.86rem; min-height:92px;}
+  .flip-card .q{font-weight:700; margin:0 0 6px;}
+  .flip-card .a{display:none; line-height:1.45;}
+  .flip-card .a .verdict{display:inline-block; font-weight:800; padding:1px 8px; border-radius:5px; margin-bottom:6px; font-size:.78rem;}
+  .flip-card.open .a{display:block;}
+  .flip-card.open .q{display:none;}
+  .flip-card .verdict.falso{background:var(--vermelho); color:var(--red-dark);}
+  .flip-card .verdict.verdadeiro{background:var(--verde); color:var(--green-ink);}
+  .flip-card .verdict.depende{background:var(--cinza); color:#444;}
+  .flip-hint{font-size:.72rem; color:var(--muted); font-style:italic;}
+
+  footer{margin-top:40px; padding-top:14px; border-top:1px solid var(--rule); font-size:.78rem; color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Format String</h1>
+  <p class="sub">Material de apoio interativo para <code>06 Format String.md</code>. A prova do professor sobre este assunto é conceitual — objetivas V/F e dissertativas no formato "impacto → mecanismo", com pegadinha em palavras absolutas ("sempre", "nunca", "só leitura", "exclusivo"). Por isso este material não entra em endereço de memória, debugger nem construção de payload byte a byte: o foco é o mecanismo. Clique nos botões, chips e cartões — tudo aqui tem alguma interação.</p>
+
+  <h2>O que é uma Format String Vulnerability</h2>
+  <div class="card def"><span class="tag">Definição</span>Ocorre quando um programa usa dado fornecido pelo usuário como a própria "string formatável" (format string) de uma função de saída formatada, em vez de passar esse dado como um argumento a ser impresso. O dado deixa de ser só conteúdo e passa a ser a instrução que diz à função <i>como</i> imprimir.</div>
+  <p>É mais uma classe de corrupção de memória, e repete uma ideia recorrente na disciplina: a falha nasce quando o sistema não distingue dado de código — só que aqui quem interpreta o dado como código é a própria função de saída formatada. As consequências possíveis, segundo o slide:</p>
+  <ul class="plain">
+    <li>Execução arbitrária de comandos.</li>
+    <li>Sobrescrita de memória.</li>
+    <li>Vazamento de dados em memória.</li>
+    <li>Subversão de mecanismos anti-corrupção de memória (canário, ASLR).</li>
+    <li>Crash do programa.</li>
+  </ul>
+
+  <h2>A raiz do problema: função variádica</h2>
+  <p><code>printf</code> e companhia são implementadas em C como <b>funções variádicas</b> — funções que recebem um número indefinido de argumentos. Isso resolve um problema real (não dá pra saber em tempo de compilação quantos argumentos uma chamada vai precisar), mas cria outro: como a função, em tempo de execução, sabe <i>quantos</i> argumentos foram passados e de <i>que tipo</i> eles são?</p>
+  <div class="card def"><span class="tag">Como ela resolve isso</span>Uma função variádica espera que os parâmetros estejam disponíveis na pilha e os acessa por um <b>argument pointer</b> (em C, via <code>va_list</code>/<code>va_arg</code>), que avança uma posição a cada leitura. Quem chama precisa informar, direta ou indiretamente, a quantidade e o tipo dos argumentos — numa função de média isso vem de um parâmetro fixo (<code>count</code>); na <code>printf</code> não existe esse <code>count</code>.</div>
+  <div class="card pegadinha"><span class="tag">O ponto central</span>Como a <code>printf</code> sabe quantos argumentos ler, sem receber um <code>count</code>? A quantidade vem da <b>contagem de especificadores de conversão</b> (os <code>%</code>) na própria format string, e o tipo vem do conversion specifier de cada um. Se quem escreve a format string é o adversário, é <b>ele</b> quem decide quantos valores a função vai tentar ler da pilha — e de que tipo.</div>
+  <p>Se a chamada "promete" mais especificadores do que realmente há argumentos disponíveis, nada trava na hora: a função lê o que estiver naquela posição da memória, que ninguém colocou ali como argumento. Avance a simulação abaixo — é exatamente o cenário <code>printf(argv[1])</code> com <code>argv[1]</code> cheio de <code>%s</code> e nenhum argumento extra fornecido:</p>
+
+  <div class="stepper-panel">
+    <p class="step-tag" id="varTag"></p>
+    <h3 class="step-title" id="varTitle" style="margin-top:0;"></h3>
+    <div id="varBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="varPrev">← Anterior</button>
+      <div class="dots" id="varDots"></div>
+      <button class="nav primary" id="varNext">Próximo →</button>
+    </div>
+  </div>
+  <div class="card atencao"><span class="tag">Por que isso crasha</span>A causa não é um bug dentro do <code>printf</code>: é a ausência dos parâmetros que a chamada prometeu via especificadores. Eventualmente a leitura sequencial cai numa região de memória não mapeada, e o resultado é um <i>segmentation fault</i>.</div>
+
+  <h2>O papel do dado: antes e depois</h2>
+  <p>A fala que organiza o resto do tema: <b>se o adversário controla apenas os argumentos seguintes, está tudo certo; se ele controla o primeiro argumento — a própria format string — "a casa caiu"</b>. Alterne entre as duas chamadas:</p>
+  <div class="toggle-row" id="baToggle">
+    <button class="toggle-btn" data-k="perigoso">printf(dado_do_usuario)</button>
+    <button class="toggle-btn on" data-k="seguro">printf("%s", dado_do_usuario)</button>
+  </div>
+  <div class="mono-block" id="baCode"></div>
+  <div class="result-box" id="baResult"></div>
+  <div class="card pegadinha"><span class="tag">O compilador não salva isso</span>Numa string literal sem especificador, o compilador costuma trocar <code>printf("texto")</code> por <code>puts</code>, mais eficiente — sinal de que ali não há format string de verdade. Já <code>printf(dado_do_usuario)</code> não pode virar <code>puts</code>: o conteúdo da variável só existe em tempo de execução, o compilador não tem como saber o que ela contém nem se há especificadores dentro dela.</div>
+
+  <h2>O que cada especificador faz</h2>
+  <p>Cada especificação de conversão tem a forma <code>%[flags][width][.precision][length-modifier]conversion-specifier</code>. O único campo obrigatório é o <b>conversion specifier</b> — é ele que diz o tipo do argumento e quantos bytes tirar da memória. Três specifiers importam para a prova:</p>
+  <div class="chip-row" id="specChipRow"></div>
+  <div class="chip-detail" id="specChipDetail">Clique num especificador para ver o que ele faz.</div>
+  <div class="card atencao"><span class="tag">O único que escreve</span><code>%n</code> é o único dos três que não <i>exibe</i> nada — ele <b>grava</b>. O atacante não escreve o valor diretamente nele: ajusta a <b>contagem de caracteres impressos</b> antes do <code>%n</code> usando modificadores de <b>width</b> (que forçam um mínimo de caracteres, completando com espaços) para que o número gravado seja o que ele quer.</div>
+
+  <h2>Cadeia de impacto: do vazamento à subversão de proteções</h2>
+  <p>Ler com <code>%s</code> é pouco útil para o adversário — o valor lido é tratado como ponteiro e a leitura tende a quebrar o programa. A leitura controlada é feita com <code>%x</code>: exibe o valor da pilha em hexadecimal sem seguir ponteiro, e por isso vaza em vez de derrubar. A partir daí, o vazamento vira uma ponte para outras coisas:</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="impTag"></p>
+    <h3 class="step-title" id="impTitle" style="margin-top:0;"></h3>
+    <div id="impBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="impPrev">← Anterior</button>
+      <div class="dots" id="impDots"></div>
+      <button class="nav primary" id="impNext">Próximo →</button>
+    </div>
+  </div>
+
+  <h2>Como corrigir</h2>
+  <div class="card def"><span class="tag">Defesa</span>Garantir que funções como <code>printf</code> recebam sempre uma format string <b>literal</b> e nunca dado fornecido pelo usuário — o padrão correto é <code>printf("%s", dado)</code>, nunca <code>printf(dado)</code>.</div>
+  <div class="card pegadinha"><span class="tag">Formato de segunda ordem</span>A entrada do usuário não precisa ir direto a uma função de saída formatada para ser perigosa. Em <code>sprintf(buffer, "...%.400s", userData)</code> seguido de <code>sprintf(outbuf, buffer)</code>, o <code>buffer</code> foi montado com texto do usuário e depois usado como <b>primeiro parâmetro</b> (format string) da chamada seguinte. O dado chegou à format string por um buffer intermediário — o <code>%.400s</code> da primeira chamada não protege nada disso, só limita o tamanho do <code>buffer</code>.</div>
+  <div class="mono-block">void test() {
+  char userData[20];
+  char outbuf[60];
+  char buffer[40];
+  fgets(userData, sizeof(userData), stdin);
+  sprintf(buffer, "ERR Wrong command: %.400s", userData);
+  <span class="hl">sprintf(outbuf, buffer);</span>  <span class="cut">// buffer virou format string aqui</span>
+  printf("%s\n", buffer);           // este já está certo: literal + argumento
+}</div>
+
+  <h2>Pegadinhas — não confunda</h2>
+  <div class="flip-grid" id="fsFlip"></div>
+
+  <h2>Onde isso já caiu</h2>
+  <div class="card quote"><span class="tag">AV2 2025.2, Q9 (objetiva)</span>Gabarito: a vulnerabilidade permite manipular o fluxo de execução ao sobrescrever endereços na memória usando especificadores como <code>%n</code>. As alternativas falsas erravam exatamente nos absolutos: "exclusivo de linguagens interpretadas, não afeta C" (o problema é típico de C); "limitada à impressão incorreta, sem leitura ou escrita" (permite leitura <i>e</i> escrita); "só quando o atacante controla argumentos adicionais, nunca o primeiro parâmetro" (é o contrário); "ASLR impede completamente qualquer vazamento" (o próprio leak contorna o ASLR).</div>
+  <div class="card quote"><span class="tag">AV2 2025.2, Q10 (V/F)</span>"Limitada à leitura arbitrária, não permite escrita" → <b>Falso</b> (permite via <code>%n</code>). "O atacante controla totalmente os valores escritos via <code>%n</code>" → <b>Verdadeiro</b> (o controle vem dos modificadores de width). "Defesa comum: <code>printf</code> sempre com format string literal, nunca dado do usuário" → <b>Verdadeiro</b>. "É possível explorar mesmo sem argumentos adicionais, se a string do adversário for o primeiro parâmetro" → <b>Verdadeiro</b>. "ASLR elimina a possibilidade de exploração, pois impede qualquer leitura de endereços válidos" → <b>Falso</b> (o leak pode ler ponteiros da pilha e revelar o deslocamento).</div>
+  <div class="card exemplo"><span class="tag">AV2 2024.1, Q1 — exemplo real encadeado</span>Código da prova: a vulnerabilidade principal é format string, em cadeia. Em <code>sprintf(mydata, buffer)</code>, o segundo argumento não é dado a copiar — é a própria format string, e <code>buffer</code> carrega "Hello, " seguido de <code>argv[1]</code> (controlado pelo atacante). Se <code>argv[1]</code> tiver especificadores, essa chamada já é explorável ali mesmo. Depois, <code>printf(mydata)</code> repete o mesmo erro com o que o <code>sprintf</code> acabou de produzir.
+  <div class="mono-block" style="margin-top:10px; font-style:normal;">char buffer[50];
+char mydata[50];
+snprintf(buffer, sizeof(buffer), "Hello, %s!\n", argv[1]);
+<span class="hl">sprintf(mydata, buffer);</span>   // buffer vira format string
+<span class="hl">printf(mydata);</span>            // de novo, sem literal</div>
+  O <code>snprintf</code> da linha anterior não protege nada disso — ele só limita o tamanho de <code>buffer</code>; o problema é o <i>papel</i> que <code>buffer</code> assume na chamada seguinte, não o tamanho dele.</div>
+  <div class="card quote"><span class="tag">AV2 2023.2 Q4 e AV2 2024.1 Q4 (dissertativas)</span>Enunciado igual nas duas provas: descrever os possíveis impactos da exploração de uma format string vulnerability e como cada impacto é atingido. A estrutura esperada é sempre <b>impacto → mecanismo</b>: vazamento de dados → especificadores que leem a pilha (<code>%x</code>); sobrescrita de memória → <code>%n</code>; subversão de canário/ASLR → o vazamento como ponte para contornar a proteção.</div>
+  <div class="card atencao"><span class="tag">Padrão das alternativas falsas</span>Nas provas, as alternativas erradas sobre format string, ASLR ou leitura/escrita quase sempre vêm com uma palavra absoluta: "exclusivo", "limitada a", "nunca", "impede completamente", "elimina", "sempre", "só". Quando aparecer um desses termos, desconfie.</div>
+
+  <footer>Material de apoio opcional, complementar à nota <code>06 Format String.md</code>. Não substitui a nota — serve pra visualizar o mecanismo. Conteúdo além da gravação de 03/11 (escrita arbitrária completa com <code>%n</code>, demos ao vivo) fica fora deste material, igual já está marcado na nota-fonte.</footer>
+</div>
+
+<script>
+// ===================================================================
+// helpers
+// ===================================================================
+function el(id){ return document.getElementById(id); }
+
+function makeStepper(cfg){
+  // cfg: {tagId, titleId, bodyId, prevId, nextId, dotsId, steps:[{tag,title,body}]}
+  var idx = 0;
+  var dotsEl = el(cfg.dotsId);
+  cfg.steps.forEach(function(_, i){
+    var d = document.createElement('span');
+    d.className = 'dot';
+    dotsEl.appendChild(d);
+  });
+  function render(){
+    var s = cfg.steps[idx];
+    el(cfg.tagId).textContent = 'Passo ' + (idx+1) + ' de ' + cfg.steps.length;
+    el(cfg.titleId).textContent = s.title;
+    el(cfg.bodyId).innerHTML = s.body;
+    var dots = dotsEl.children;
+    for(var i=0;i<dots.length;i++){ dots[i].className = 'dot' + (i===idx ? ' on' : ''); }
+    el(cfg.prevId).disabled = (idx === 0);
+    el(cfg.nextId).disabled = (idx === cfg.steps.length - 1);
+  }
+  el(cfg.prevId).addEventListener('click', function(){ if(idx>0){ idx--; render(); } });
+  el(cfg.nextId).addEventListener('click', function(){ if(idx < cfg.steps.length-1){ idx++; render(); } });
+  render();
+}
+
+// ===================================================================
+// diagrama de pilha: printf("%s%s%s%s%s") sem argumentos extras
+// ===================================================================
+var STACK_SLOTS = [
+  {ic:'❔', label:'"lixo" nº1', note:'Bytes que já estavam naquela posição da pilha antes da chamada — ninguém os colocou ali como argumento, mas o %s manda ler mesmo assim.'},
+  {ic:'❔', label:'"lixo" nº2', note:'Mais um valor residual da pilha, de uma chamada de função anterior. O argument pointer simplesmente avança e lê o que encontra.'},
+  {ic:'📍', label:'ponteiro de frame salvo', note:'Um valor que até parece um endereço válido — porque é um ponteiro de verdade, usado internamente pelo programa. Mas não foi passado como argumento do printf.'},
+  {ic:'↩️', label:'endereço de retorno', note:'A leitura sequencial chega até aqui também: o endereço para onde a função deveria voltar ao terminar. Tratado como "mais um %s" para ler.'},
+  {ic:'💥', label:'fora da pilha', note:'A leitura ultrapassa a área válida da pilha e cai numa região de memória não mapeada.'}
+];
+
+function stackRow(activeIdx){
+  var html = '<div class="stackrow">';
+  STACK_SLOTS.forEach(function(s, i){
+    var cls = 'stackbox';
+    if(activeIdx < 0){ cls += ' pending'; }
+    else if(i < activeIdx){ cls += ' done'; }
+    else if(i === activeIdx){ cls += (s.ic === '💥') ? ' crash' : ' active'; }
+    else { cls += ' pending'; }
+    html += '<div class="' + cls + '"><span class="ic">' + s.ic + '</span>' + s.label + '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+var varSteps = [
+  {title:'A chamada: printf(argv[1]), com argv[1] = "%s%s%s%s%s"', body:
+    stackRow(-1) +
+    '<div class="stack-note">Cinco especificadores <code>%s</code> na format string, controlada pelo atacante. Nenhum argumento extra foi passado na chamada — mas a printf não sabe disso, ela só conta os <code>%</code>.</div>'
+  }
+];
+STACK_SLOTS.forEach(function(s, i){
+  varSteps.push({
+    title: 'Especificador nº ' + (i+1) + ' é processado',
+    body: stackRow(i) + '<div class="stack-note"><b>' + s.label + '.</b> ' + s.note + '</div>'
+  });
+});
+varSteps.push({
+  title: 'Resultado',
+  body: stackRow(STACK_SLOTS.length - 1) +
+    '<div class="card atencao" style="margin-top:12px;"><span class="tag">Segmentation fault</span>A causa não é um erro dentro do printf — é a ausência dos parâmetros que os cinco <code>%s</code> prometeram. Se em vez de <code>%s</code> a entrada usasse <code>%x</code>, cada uma dessas posições seria apenas <i>exibida</i> em hexadecimal — sem seguir ponteiro, sem crash, e com vazamento de dado da pilha.</div>'
+});
+
+makeStepper({
+  tagId:'varTag', titleId:'varTitle', bodyId:'varBody', prevId:'varPrev', nextId:'varNext', dotsId:'varDots',
+  steps: varSteps
+});
+
+// ===================================================================
+// toggle antes/depois
+// ===================================================================
+var BA_DATA = {
+  perigoso: {
+    code: 'printf(<span class="hl">dado_do_usuario</span>);',
+    role: '<span class="role-label cmd">papel: format string (1º argumento)</span>',
+    ok: true,
+    msg: '🔓 PERIGOSO — "a casa caiu". dado_do_usuario é interpretado como instrução: se tiver %x, vaza pilha; se tiver %n, escreve na memória; se tiver mais %s do que argumentos existentes, derruba o programa.'
+  },
+  seguro: {
+    code: 'printf(<span class="hl">"%s"</span>, dado_do_usuario);',
+    role: '<span class="role-label data">papel: argumento (valor a imprimir)</span>',
+    ok: false,
+    msg: '🔒 Seguro — a format string é a string literal "%s", que o programador escreveu. dado_do_usuario só é consumido como valor; nunca é interpretado como instrução, não importa o que ele contenha.'
+  }
+};
+function renderBA(k){
+  var d = BA_DATA[k];
+  el('baCode').innerHTML = d.code + '<br>' + d.role;
+  var box = el('baResult');
+  box.textContent = d.msg;
+  box.className = 'result-box ' + (d.ok ? 'granted' : 'denied');
+}
+document.querySelectorAll('#baToggle .toggle-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#baToggle .toggle-btn').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    renderBA(b.dataset.k);
+  });
+});
+renderBA('seguro');
+
+// ===================================================================
+// chips: especificadores
+// ===================================================================
+var SPECIFIERS = [
+  {k:'%s', danger:false, d:'O argumento é um ponteiro para o primeiro elemento de um array de caracteres; os caracteres são escritos na saída até o caractere nulo que termina a string. Se não houver argumento real naquela posição, a função ainda assim trata o que estiver na pilha como se fosse esse ponteiro e tenta segui-lo — o que costuma levar a uma região não mapeada e a um segmentation fault.'},
+  {k:'%x', danger:true, d:'(junto com %o, %u, %X) O argumento é um inteiro sem sinal, escrito em notação hexadecimal. Diferença crucial em relação ao %s: ele não segue ponteiro, só exibe o valor bruto que estava na pilha. Por isso é a leitura controlada preferida do adversário — vaza dado da memória em vez de derrubar o programa.'},
+  {k:'%n', danger:true, d:'O número de caracteres já escritos na saída até aquele ponto é armazenado no inteiro cujo endereço é dado como argumento. Nenhuma conversão é exibida — mas um argumento é consumido. É o único dos três que ESCREVE em memória, em vez de ler/exibir. O valor gravado é controlado indiretamente, ajustando com modificadores de width quantos caracteres são impressos antes do %n.'}
+];
+var specRow = el('specChipRow');
+SPECIFIERS.forEach(function(it){
+  var c = document.createElement('div');
+  c.className = 'chip' + (it.danger ? ' danger' : '');
+  c.textContent = it.k;
+  c.addEventListener('click', function(){
+    document.querySelectorAll('#specChipRow .chip').forEach(function(x){ x.classList.remove('on'); });
+    c.classList.add('on');
+    el('specChipDetail').innerHTML = '<b>' + it.k + '</b> — ' + it.d;
+  });
+  specRow.appendChild(c);
+});
+
+// ===================================================================
+// stepper: cadeia de impacto
+// ===================================================================
+makeStepper({
+  tagId:'impTag', titleId:'impTitle', bodyId:'impBody', prevId:'impPrev', nextId:'impNext', dotsId:'impDots',
+  steps:[
+    {title:'1. Vazamento de dado (leak)', body:
+      '<p><code>%x</code> e afins exibem valores da pilha sem seguir ponteiros. A demonstração clássica: o atacante começa a entrada com uma sequência de letras A e encadeia vários <code>%x</code>; reconhece na saída o valor correspondente às próprias letras A — prova de que a entrada do usuário está na pilha, ao lado de outros valores.</p>' +
+      '<div class="card exemplo" style="margin:10px 0 0;"><span class="tag">Alvo remoto</span>Se o alvo for um serviço de rede que recebe a entrada e a interpreta como format string, basta isso para o serviço devolver trechos da própria memória do servidor — sessão de usuário, senha, certificado.</div>'
+    },
+    {title:'2. Pode revelar o canário', body:
+      '<p>Num overflow protegido por canário, o valor do canário fica na pilha. Com uma format string, é muito provável conseguir lê-lo. Cenário típico: o programa pede entrada duas vezes — na primeira o atacante usa a format string para vazar o canário; na segunda, faz o overflow reescrevendo o canário com o <b>mesmo valor</b> vazado.</p>' +
+      '<div class="card pegadinha" style="margin:10px 0 0;"><span class="tag">Por que isso funciona</span>A verificação do canário não detecta o smash, porque o valor na pilha continua sendo o esperado — só que agora é um valor que o atacante conhece e escolheu reescrever.</div>'
+    },
+    {title:'3. Pode revelar o offset de ASLR', body:
+      '<p>O ASLR desloca o programa na memória, mas as distâncias relativas internas continuam as mesmas (senão o programa não saberia para onde saltar). Ao vazar um endereço, o atacante compara com o endereço que esperaria sem ASLR — a diferença é o deslocamento (offset).</p>' +
+      '<div class="card pegadinha" style="margin:10px 0 0;"><span class="tag">ASLR não resolve o problema</span>Somando ou subtraindo esse deslocamento aos demais endereços de interesse (por exemplo, da libc), o atacante chega ao lugar certo mesmo com ASLR ativo. O ASLR não impede a exploração: o próprio leak é a ponte para contorná-lo.</div>'
+    },
+    {title:'4. Escrita e execução (o que a aula seguinte detalha)', body:
+      '<p>Além de ler, a format string também escreve: <code>%n</code> grava na memória a contagem de caracteres impressos até ali. Isso abre caminho para sobrescrever endereços e manipular o fluxo de execução — em certos cenários, viabilizando execução de código arbitrário, inclusive num programa sem nenhuma função tradicionalmente considerada perigosa (a própria <code>printf</code> não entra nessa lista).</p>' +
+      '<div class="card atencao" style="margin:10px 0 0;"><span class="tag">Fora do escopo detalhado aqui</span>A mecânica completa de como controlar o valor escrito pelo %n (combinando width e múltiplas escritas) é conteúdo de aula que não está coberto nesta nota — o que importa para a prova é saber que a escrita existe e por que ela é possível.</div>'
+    }
+  ]
+});
+
+// ===================================================================
+// flip cards — pegadinhas
+// ===================================================================
+var FS_FLIPS = [
+  {q:'Format string vulnerability é exclusiva de linguagens interpretadas como Python, não afeta C?', v:'falso', a:'É o contrário: o problema é típico de C, justamente por causa de como as funções de saída formatada são implementadas ali — como funções variádicas.'},
+  {q:'A vulnerabilidade é limitada à leitura de memória; não permite escrita?', v:'falso', a:'%n escreve na memória a contagem de caracteres já impressos — é o único especificador que grava, em vez de só exibir.'},
+  {q:'Só é explorável quando o atacante controla os argumentos adicionais, nunca o primeiro parâmetro (a format string)?', v:'falso', a:'É exatamente o oposto: o problema nasce quando o atacante controla o PRIMEIRO argumento (a format string). Controlar só os argumentos seguintes é seguro — "a casa caiu" é justamente a fala sobre o primeiro argumento.'},
+  {q:'ASLR impede completamente qualquer vazamento de memória via format string?', v:'falso', a:'O próprio vazamento (ex.: via %x) pode revelar um endereço, de onde se calcula o deslocamento do ASLR. O leak é a ponte para contornar essa proteção, não algo que o ASLR bloqueia.'},
+  {q:'printf("texto sem especificador") já é, por definição, uma format string vulnerability?', v:'falso', a:'Sem nenhum especificador de conversão, não há, de fato, format string explorável — o compilador costuma trocar essa chamada por puts, que nem formata nada.'},
+  {q:'O atacante escreve diretamente o valor que quer no endereço alvo via %n?', v:'falso', a:'Ele não escreve o valor diretamente: ajusta a contagem de caracteres impressos antes do %n (com modificadores de largura/width) para que o número gravado seja o que ele quer.'}
+];
+function buildFlips(containerId, items){
+  var c = el(containerId);
+  items.forEach(function(it){
+    var card = document.createElement('div');
+    card.className = 'flip-card';
+    card.innerHTML = '<p class="q">' + it.q + '<br><span class="flip-hint">(clique pra ver a resposta)</span></p>' +
+      '<div class="a"><span class="verdict ' + it.v + '">' + it.v.toUpperCase() + '</span><br>' + it.a + '</div>';
+    card.addEventListener('click', function(){ card.classList.toggle('open'); });
+    c.appendChild(card);
+  });
+}
+buildFlips('fsFlip', FS_FLIPS);
+</script>
+</body>
+</html>

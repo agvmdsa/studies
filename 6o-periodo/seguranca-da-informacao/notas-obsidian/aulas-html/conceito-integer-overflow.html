@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integer Overflow e Wraparound — material interativo</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6559; --paper:#fdfbf7; --rule:#d8d2c4;
+    --amarelo:#fff3a3; --vermelho:#ffb3b3; --verde:#b3f0b3; --azul:#b3d9ff; --cinza:#e3e3e3;
+    --red:#8a1f11; --red-dark:#5c1309; --green-ink:#1f6d2a; --blue-ink:#1565c0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:980px; margin:0 auto; padding:24px 18px 90px;}
+  h1{font-size:1.55rem; margin:0 0 4px;}
+  h2{font-size:1.2rem; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
+  h2:first-of-type{border-top:none; padding-top:0; margin-top:18px;}
+  h3{font-size:1.02rem; margin:18px 0 8px;}
+  .sub{color:var(--muted); font-size:.92rem; margin:0 0 18px; line-height:1.5;}
+  p{line-height:1.55; font-size:.94rem;}
+  code{background:#efe9d8; padding:1px 5px; border-radius:4px; font-family:ui-monospace,Menlo,monospace; font-size:.86em;}
+  .mono-block{background:#1b1b1b; color:#e8e8e8; border-radius:8px; padding:12px 14px; font-family:ui-monospace,Menlo,monospace; font-size:.82rem; line-height:1.6; overflow-x:auto; white-space:pre;}
+  .mono-block .hl{background:#ffd84d; color:#1b1b1b; border-radius:3px; padding:0 2px;}
+  .mono-block .cut{opacity:.4; text-decoration:line-through;}
+  .mono-block .leak{background:var(--verde); color:#1b1b1b; border-radius:3px; padding:0 2px; font-weight:700;}
+
+  /* ---- cartões coloridos (mesma paleta das notas: amarelo=definição, vermelho=pegadinha, verde=exemplo real, azul=citação, cinza=atenção) ---- */
+  .card{border-left:4px solid; border-radius:6px; padding:10px 14px; margin:12px 0; font-size:.9rem; line-height:1.5;}
+  .card.def{border-color:#8a6d00; background:var(--amarelo);}
+  .card.pegadinha{border-color:var(--red); background:var(--vermelho);}
+  .card.exemplo{border-color:var(--green-ink); background:var(--verde);}
+  .card.quote{border-color:var(--blue-ink); background:var(--azul); font-style:italic;}
+  .card.atencao{border-color:#6b6459; background:var(--cinza);}
+  .card .tag{display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; font-weight:800; margin-bottom:4px; font-style:normal; opacity:.75;}
+
+  /* ---- chips clicáveis ---- */
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
+  .chip{border:1px solid var(--rule); background:#fff; border-radius:999px; padding:7px 16px; font-size:.84rem; cursor:pointer; font-weight:700;}
+  .chip.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .chip.c-bem{border-color:var(--green-ink);}
+  .chip.c-bem.on{background:var(--green-ink); border-color:var(--green-ink);}
+  .chip.c-impl{border-color:var(--blue-ink);}
+  .chip.c-impl.on{background:var(--blue-ink); border-color:var(--blue-ink);}
+  .chip.c-undef{border-color:var(--red);}
+  .chip.c-undef.on{background:var(--red); border-color:var(--red);}
+  .chip-detail{font-size:.9rem; color:var(--ink); margin-top:10px; min-height:1.4em; border:1px solid var(--rule); border-radius:8px; padding:12px 14px; background:#fff; line-height:1.55;}
+
+  /* ---- stepper genérico ---- */
+  .stepper-panel{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:18px 20px; margin:14px 0;}
+  .step-tag{font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 2px;}
+  .step-title{font-size:1.05rem; font-weight:700; margin:0 0 10px;}
+  .stepper-ctrl{display:flex; align-items:center; justify-content:space-between; margin-top:16px;}
+  .dots{display:flex; gap:4px; flex-wrap:wrap; max-width:360px;}
+  .dot{width:8px; height:8px; border-radius:50%; background:#ddd;}
+  .dot.on{background:var(--red);}
+  button.nav{background:#e8e4d8; border:none; padding:8px 15px; border-radius:6px; font-weight:700; font-size:.82rem; cursor:pointer; color:#333;}
+  button.nav.primary{background:var(--red); color:#fff;}
+  button.nav:disabled{opacity:.35; cursor:not-allowed;}
+  button.nav:not(:disabled):hover{filter:brightness(.95);}
+
+  /* ---- simulador de wraparound ---- */
+  .sim-panel{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:20px; margin:14px 0; text-align:center;}
+  .sim-value{font-family:ui-monospace,Menlo,monospace; font-size:2.6rem; font-weight:800; margin:6px 0; transition:color .15s, transform .15s;}
+  .sim-value.wrapped{color:var(--red); transform:scale(1.15);}
+  .sim-bits{font-family:ui-monospace,Menlo,monospace; font-size:1rem; color:var(--muted); letter-spacing:.12em; margin-bottom:10px;}
+  .sim-ctrl{display:flex; align-items:center; justify-content:center; gap:14px; margin-top:10px;}
+  .sim-btn{background:var(--ink); color:#fff; border:none; border-radius:8px; padding:10px 22px; font-size:1.1rem; font-weight:800; cursor:pointer;}
+  .sim-btn:hover{filter:brightness(1.15);}
+  .sim-msg{min-height:1.4em; font-size:.88rem; font-weight:700; margin-top:10px; color:var(--muted);}
+  .sim-msg.wrap-up{color:var(--red);}
+  .sim-msg.wrap-down{color:var(--blue-ink);}
+
+  /* ---- comparação lado a lado ---- */
+  .compare{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0;}
+  @media (max-width:640px){ .compare{grid-template-columns:1fr;} }
+  .compare > div{border-radius:10px; padding:14px; font-size:.86rem; line-height:1.5;}
+  .compare .a{background:#eef4ff; border:1px solid var(--blue-ink);}
+  .compare .b{background:#fff4ee; border:1px solid #c9622c;}
+  .compare h4{margin:0 0 6px; font-size:.95rem;}
+
+  /* ---- flip cards (pegadinhas) ---- */
+  .flip-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  @media (max-width:640px){ .flip-grid{grid-template-columns:1fr;} }
+  .flip-card{border:1px solid var(--rule); border-radius:10px; padding:14px; background:#fff; cursor:pointer; font-size:.86rem; min-height:92px;}
+  .flip-card .q{font-weight:700; margin:0 0 6px;}
+  .flip-card .a{display:none; line-height:1.45;}
+  .flip-card .a .verdict{display:inline-block; font-weight:800; padding:1px 8px; border-radius:5px; margin-bottom:6px; font-size:.78rem;}
+  .flip-card.open .a{display:block;}
+  .flip-card.open .q{display:none;}
+  .flip-card .verdict.falso{background:var(--vermelho); color:var(--red-dark);}
+  .flip-card .verdict.verdadeiro{background:var(--verde); color:var(--green-ink);}
+  .flip-card .verdict.depende{background:var(--cinza); color:#444;}
+  .flip-hint{font-size:.72rem; color:var(--muted); font-style:italic;}
+
+  footer{margin-top:40px; padding-top:14px; border-top:1px solid var(--rule); font-size:.78rem; color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Integer Overflow e Wraparound</h1>
+  <p class="sub">Material de apoio interativo para <code>05 Integer Overflow e Wraparound.md</code>. A prova é 100% conceitual: V/F e múltipla escolha testando a REGRA (wraparound bem definido em unsigned, undefined behavior em signed, promoção acontece na operação) e a pegadinha no absoluto ("sempre", "nunca", "basta"). Clique nos chips, botões e cartões — tudo aqui tem interação.</p>
+
+  <h2>A frase que resume a aula inteira</h2>
+  <div class="card quote"><span class="tag">Abertura do deck</span>"255 + 1 = 0." — antes de falar em vulnerabilidade, o professor monta o vocabulário certo: o que é overflow de verdade e o que é só wraparound, porque é essa diferença que a prova cobra.</div>
+
+  <h2>Os três comportamentos do C</h2>
+  <p>Antes de falar de overflow, a norma ISO do C define três categorias de comportamento. Clique em cada uma:</p>
+  <div class="chip-row" id="behChips">
+    <button class="chip c-bem" data-k="bem">Bem definido</button>
+    <button class="chip c-impl" data-k="impl">Definido pela implementação</button>
+    <button class="chip c-undef" data-k="undef">Indefinido</button>
+  </div>
+  <div class="chip-detail" id="behDetail">Clique em uma categoria para ver a definição e o exemplo da nota.</div>
+
+  <h2>A pegadinha do char</h2>
+  <div class="card pegadinha"><span class="tag">Pegadinha provável de V/F</span>O <code>char</code> sem modificador <b>não</b> é signed por definição do padrão — se ele tem sinal ou não é <i>implementation-defined</i>. A maioria dos compiladores usa com sinal, inclusive o GCC em x86, mas isso é escolha do compilador, não garantia da norma. "char é sempre signed" é pegadinha provável.</div>
+
+  <h2>Overflow ou wraparound?</h2>
+  <p>A pergunta dos slides: o que acontece se somarmos 1 ao maior valor representável de um tipo? A resposta é "depende" — e o que decide é o tipo ser unsigned ou signed.</p>
+  <div class="compare">
+    <div class="a">
+      <h4>🔵 Unsigned → wraparound</h4>
+      <p>Computações com operandos unsigned <b>nunca geram overflow</b>: o resultado que não cabe é reduzido módulo o número uma unidade maior que o máximo do tipo (2<sup>n</sup>). É comportamento <b>bem definido</b> — todo compilador é obrigado a implementar.</p>
+      <p><b>Exemplo:</b> 255 + 255 = 510; 510 módulo 256 = <b>254</b>.</p>
+    </div>
+    <div class="b">
+      <h4>🟠 Signed → overflow / underflow</h4>
+      <p>Overflow é passar do máximo; underflow é passar do mínimo. Em signed, os dois são <b>undefined behavior</b>: a norma não diz o que acontece, e o compilador pode assumir que nunca ocorrem.</p>
+      <p>Muitos compiladores fazem um wraparound silencioso por baixo dos panos — mas isso não é garantia do padrão, é só o que aconteceu naquele compilador.</p>
+    </div>
+  </div>
+  <div class="card atencao"><span class="tag">Armadilha de percepção</span>Bem definido não significa inofensivo: o wraparound de unsigned pode gerar comportamento inesperado mesmo sendo 100% especificado. E o fato de o overflow de signed "funcionar" (dar um resultado silencioso) no seu compilador não é garantia do padrão — é só o que aconteceu ali.</div>
+
+  <div class="card exemplo"><span class="tag">Caso real contado na aula</span>Num avião, um palestrante usou a porta USB do sistema de entretenimento para controlar a vida do boneco de um jogo, chegou a 127, apertou mais uma vez, e a iluminação da cabine apagou e o entretenimento caiu. Que a vida fosse um <code>char</code> com sinal que estourou é dedução do professor ("será que ele utilizou um char?"), não fato confirmado. O estrago ficou limitado porque o controle de voo está em rede fisicamente separada da de iluminação/entretenimento.</div>
+
+  <h2>Simule você mesmo: wraparound de unsigned char</h2>
+  <p><code>unsigned char</code> tem 8 bits, faixa de 0 a 255. Use os botões para incrementar/decrementar e veja o que acontece ao cruzar os limites — começando perto do topo, em 253:</p>
+  <div class="sim-panel">
+    <div class="sim-bits" id="simBits"></div>
+    <div class="sim-value" id="simValue">253</div>
+    <div class="sim-ctrl">
+      <button class="sim-btn" id="simDown">− 1</button>
+      <button class="sim-btn" id="simUp">+ 1</button>
+    </div>
+    <div class="sim-msg" id="simMsg">unsigned char — faixa 0 a 255</div>
+  </div>
+  <div class="card atencao"><span class="tag">Por que não existe um simulador assim para signed char</span>Este simulador só faz sentido para <code>unsigned</code> porque o wraparound unsigned é aritmética modular garantida pela norma — sempre 256 (2<sup>8</sup>) para um char de 8 bits. Para <code>signed char</code>, passar de 127 ou de −128 é <b>undefined behavior</b>: não há um resultado único e garantido para simular, só o que um compilador específico faz naquele momento.</div>
+
+  <h2>Quais operações podem estourar</h2>
+  <p>Não são só o incremento e o decremento. A tabela do slide (uma coluna "Wrap", outra "Overflow") mostra que a categoria inteira de operação aritmética está sujeita ao problema:</p>
+  <div class="compare">
+    <div class="a">
+      <h4>Podem estourar</h4>
+      <p>Soma, subtração, multiplicação, deslocamento à esquerda e as formas compostas (<code>+=</code>, <code>-=</code>, <code>*=</code>, <code>&lt;&lt;=</code>), além de <code>++</code>, <code>--</code> e o menos unário. Divisão e resto (e <code>/=</code>, <code>%=</code>) aparecem como overflow, mas não como wrap.</p>
+    </div>
+    <div class="b">
+      <h4>Não estouram</h4>
+      <p>Comparações, operadores lógicos, atribuição simples, deslocamento à direita e os operadores bit a bit (<code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code>).</p>
+    </div>
+  </div>
+  <div class="card pegadinha"><span class="tag">Não é para decorar operador por operador</span>O ponto é saber que a categoria "operação aritmética" inteira está sujeita ao problema — não só o incremento.</div>
+
+  <h2>Promoção de inteiros</h2>
+  <div class="card def"><span class="tag">Definição</span>A promoção de inteiros é um mecanismo automático do C que converte tipos inteiros menores (<code>char</code> e <code>short</code>, com ou sem sinal) para <code>int</code> ou <code>unsigned int</code> <b>antes de a operação acontecer</b> — não na atribuição. A promoção não muda o tipo declarado da variável: só muda como o valor é tratado dentro da expressão.</div>
+  <p>Veja os exemplos da aula, passo a passo — todos com variáveis <code>signed char</code> ou <code>unsigned char</code>:</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="promTag"></p>
+    <h3 class="step-title" id="promTitle" style="margin-top:0;"></h3>
+    <div id="promBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="promPrev">← Anterior</button>
+      <div class="dots" id="promDots"></div>
+      <button class="nav primary" id="promNext">Próximo →</button>
+    </div>
+  </div>
+  <div class="card pegadinha"><span class="tag">Pegadinha de V/F (2025.2, item C — falso)</span>Dizer que "numa multiplicação entre dois <code>short</code> o resultado fica sempre em <code>short</code>, pois a promoção integral não se aplica a operadores binários" é falso. Tipos menores que <code>int</code> são promovidos antes de qualquer operação, inclusive binária.</div>
+
+  <h2>Conversões aritméticas usuais: o caso −1 vs 1</h2>
+  <div class="card def"><span class="tag">Definição</span>São as regras que o C usa para achar um tipo comum entre operandos de tipos diferentes numa expressão, quando ambos já são <code>int</code> ou maiores (a promoção só leva small ints até <code>int</code>; daqui pra cima quem decide são essas regras). A ideia central: a conversão vale só durante a operação — a variável empresta o valor e não muda de tipo.</div>
+  <div class="stepper-panel">
+    <p class="step-tag" id="convTag"></p>
+    <h3 class="step-title" id="convTitle" style="margin-top:0;"></h3>
+    <div id="convBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="convPrev">← Anterior</button>
+      <div class="dots" id="convDots"></div>
+      <button class="nav primary" id="convNext">Próximo →</button>
+    </div>
+  </div>
+
+  <h2>Checar depois não adianta</h2>
+  <p>O exemplo final do deck: checar errado é o mesmo que não checar.</p>
+  <div class="compare">
+    <div class="a" style="background:#fff4ee; border-color:var(--red);">
+      <h4>❌ Checagem depois de somar</h4>
+      <div class="mono-block" style="background:#2a1a16;">unsigned int r = size + i;
+if (<span class="hl">r &gt; UINT_MAX</span>) {
+  // nunca entra aqui
+}</div>
+      <p style="font-size:.82rem; margin:8px 0 0;">A soma de unsigned já foi reduzida módulo <b>antes</b> da comparação. O resultado nunca passa do máximo do tipo — o teste não detecta nada.</p>
+    </div>
+    <div class="b" style="background:#eef4ff; border-color:var(--blue-ink);">
+      <h4>✅ Checagem antes de somar</h4>
+      <div class="mono-block" style="background:#17261b;">if (<span class="hl">i &gt; UINT_MAX - size</span>) {
+  // detecta de verdade
+}
+r = size + i;</div>
+      <p style="font-size:.82rem; margin:8px 0 0;">A checagem acontece antes da operação que pode estourar, sem depender do resultado dela.</p>
+    </div>
+  </div>
+  <div class="card pegadinha"><span class="tag">Regra prática</span>A checagem tem que acontecer antes da operação e não pode depender do resultado da própria operação que pode estourar.</div>
+
+  <h2>Pegadinhas — não confunda</h2>
+  <div class="flip-grid" id="iofFlip"></div>
+
+  <h2>Onde isso já caiu</h2>
+  <div class="card quote"><span class="tag">AV2 2025.2, Q5 (V/F), item B — verdadeiro</span>"Inteiros unsigned nunca sofrem overflow": verdadeiro (aritmética modular; o que ocorre é wraparound).</div>
+  <div class="card quote"><span class="tag">AV2 2025.2, Q5 (V/F), item D — verdadeiro</span>Overflow em signed é comportamento indefinido, enquanto o "overflow" em unsigned é comportamento definido com wraparound.</div>
+  <div class="card quote"><span class="tag">AV2 2025.2, Q5 (V/F), item E — verdadeiro</span><code>++</code> e <code>--</code> em tipos signed podem causar undefined behavior se o resultado exceder o intervalo representável.</div>
+  <div class="card quote"><span class="tag">AV2 2024.1, Q02 (dissertativa, sem gabarito oficial)</span>Código <code>unsigned int adicao(int a, int b) { return a + b; }</code>, chamado com <code>adicao(11, 12)</code>. A soma em <code>int</code> (signed) pode estourar — overflow de signed, undefined behavior, não wraparound garantido — e o resultado só é convertido para <code>unsigned int</code> no retorno. Correção: tipar <code>a</code> e <code>b</code> como unsigned, consistente com o retorno, e checar o limite antes de somar.</div>
+  <div class="card quote"><span class="tag">AV2 2024.1, Q01 — checagem real que nunca dispara</span><code>unsigned int lengthInput = strlen(argv[1]); if (lengthInput + 50 &gt; UINT_MAX) { ... }</code>. Como <code>lengthInput</code> é unsigned, a soma já é calculada em aritmética modular antes da comparação — a condição é sempre falsa, para qualquer tamanho de entrada. É o mesmo erro do exemplo do deck acima.</div>
+  <div class="card atencao"><span class="tag">Padrões já registrados em gabaritos de AV2 anteriores</span>Wraparound de unsigned é aritmética modular bem definida e nunca é "overflow" no sentido de undefined behavior; overflow de signed é undefined behavior e o compilador pode assumir que ele não ocorre; a promoção de inteiros (char e short promovidos a int) já foi cobrada em V/F com alternativa falsa dizendo que a promoção não acontece; o bug explorável pode estar na lógica que usa o valor depois do overflow (um índice, um loop), não necessariamente na alocação.</div>
+
+  <footer>Material de apoio opcional, complementar à nota <code>05 Integer Overflow e Wraparound.md</code>. Não substitui a nota — serve pra visualizar o mecanismo.</footer>
+</div>
+
+<script>
+// ===================================================================
+// helpers
+// ===================================================================
+function el(id){ return document.getElementById(id); }
+
+function makeStepper(cfg){
+  // cfg: {tagId, titleId, bodyId, prevId, nextId, dotsId, steps:[{tag,title,body}]}
+  var idx = 0;
+  var dotsEl = el(cfg.dotsId);
+  cfg.steps.forEach(function(_, i){
+    var d = document.createElement('span');
+    d.className = 'dot';
+    dotsEl.appendChild(d);
+  });
+  function render(){
+    var s = cfg.steps[idx];
+    el(cfg.tagId).textContent = 'Passo ' + (idx+1) + ' de ' + cfg.steps.length;
+    el(cfg.titleId).textContent = s.title;
+    el(cfg.bodyId).innerHTML = s.body;
+    var dots = dotsEl.children;
+    for(var i=0;i<dots.length;i++){ dots[i].className = 'dot' + (i===idx ? ' on' : ''); }
+    el(cfg.prevId).disabled = (idx === 0);
+    el(cfg.nextId).disabled = (idx === cfg.steps.length - 1);
+  }
+  el(cfg.prevId).addEventListener('click', function(){ if(idx>0){ idx--; render(); } });
+  el(cfg.nextId).addEventListener('click', function(){ if(idx < cfg.steps.length-1){ idx++; render(); } });
+  render();
+}
+
+function buildFlips(containerId, items){
+  var c = el(containerId);
+  items.forEach(function(it){
+    var card = document.createElement('div');
+    card.className = 'flip-card';
+    card.innerHTML = '<p class="q">' + it.q + '<br><span class="flip-hint">(clique pra ver a resposta)</span></p>' +
+      '<div class="a"><span class="verdict ' + it.v + '">' + it.v.toUpperCase() + '</span><br>' + it.a + '</div>';
+    card.addEventListener('click', function(){ card.classList.toggle('open'); });
+    c.appendChild(card);
+  });
+}
+
+// ===================================================================
+// os três comportamentos — chips
+// ===================================================================
+var BEHAVIORS = {
+  bem: {
+    label: '✅ Bem definido (well-defined)',
+    d: 'A implementação é <b>obrigada</b> a seguir. Exemplo dado na nota: <code>short</code>, <code>int</code>, <code>long</code> e <code>long long</code> sem modificador são tratados como signed — isso vale para qualquer compilador conforme. O wraparound de unsigned também entra aqui: todo compilador é obrigado a implementá-lo.'
+  },
+  impl: {
+    label: '🔵 Definido pela implementação',
+    d: 'A norma exige que o implementador <b>escolha</b>, mas deixa a escolha com ele. Exemplo: <code>char</code> sem modificador — se é signed ou unsigned é decisão do compilador. A maioria escolhe signed (inclusive GCC em x86), mas isso não é garantido pela norma.'
+  },
+  undef: {
+    label: '🔴 Indefinido (undefined)',
+    d: 'A norma <b>não diz o que fazer</b>, e o compilador pode fazer o que quiser — o professor resumiu como "lavo minhas mãos". Exemplo central do tema: overflow e underflow em inteiros signed.'
+  }
+};
+document.querySelectorAll('#behChips .chip').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('#behChips .chip').forEach(function(x){ x.classList.remove('on'); });
+    btn.classList.add('on');
+    var b = BEHAVIORS[btn.dataset.k];
+    el('behDetail').innerHTML = '<b>' + b.label + '</b><br>' + b.d;
+  });
+});
+
+// ===================================================================
+// simulador de wraparound — unsigned char (0-255)
+// ===================================================================
+(function(){
+  var value = 253;
+  function bits(v){
+    var s = v.toString(2);
+    while(s.length < 8){ s = '0' + s; }
+    return s;
+  }
+  function render(wrapDir){
+    el('simValue').textContent = value;
+    el('simBits').textContent = bits(value);
+    var vEl = el('simValue');
+    var msgEl = el('simMsg');
+    vEl.className = 'sim-value' + (wrapDir ? ' wrapped' : '');
+    if(wrapDir === 'up'){
+      msgEl.textContent = '255 + 1 = 0 — estourou o topo e deu a volta pro início (módulo 256)';
+      msgEl.className = 'sim-msg wrap-up';
+    } else if(wrapDir === 'down'){
+      msgEl.textContent = '0 − 1 = 255 — passou do início e deu a volta pro topo (módulo 256)';
+      msgEl.className = 'sim-msg wrap-down';
+    } else {
+      msgEl.textContent = 'unsigned char — faixa 0 a 255';
+      msgEl.className = 'sim-msg';
+    }
+    if(wrapDir){
+      setTimeout(function(){ vEl.classList.remove('wrapped'); }, 450);
+    }
+  }
+  el('simUp').addEventListener('click', function(){
+    if(value === 255){ value = 0; render('up'); }
+    else { value = value + 1; render(null); }
+  });
+  el('simDown').addEventListener('click', function(){
+    if(value === 0){ value = 255; render('down'); }
+    else { value = value - 1; render(null); }
+  });
+  render(null);
+})();
+
+// ===================================================================
+// stepper — promoção de inteiros (exemplos da aula, signed/unsigned char)
+// ===================================================================
+makeStepper({
+  tagId:'promTag', titleId:'promTitle', bodyId:'promBody', prevId:'promPrev', nextId:'promNext', dotsId:'promDots',
+  steps:[
+    {title:'1. Direto na expressão — sem overflow', body:
+      '<p><code>signed char c1 = 100, c2 = 3, c3 = 4;</code> e a expressão <code>c1 * c2 / c3</code> inteira.</p>' +
+      '<div class="mono-block">c1 * c2 / c3\n  → operandos promovidos a <span class="hl">int</span> antes da conta\n  → 100 * 3 = 300  (300 não cabe num char, mas cabe num int)\n  → 300 / 4 = <span class="leak">75</span>  (75 cabe de volta num char)</div>' +
+      '<div class="card exemplo" style="margin:10px 0 0;"><span class="tag">Sem overflow</span>A conta inteira (multiplicação e divisão) acontece em <code>int</code>, por causa da promoção. O resultado, 75, cabe num char — não há overflow nenhum aqui.</div>'
+    },
+    {title:'2. Guardando o intermediário num char — overflow na atribuição', body:
+      '<p>Mesmos valores, mas agora <code>c1 * c2</code> é guardado numa variável <code>char</code> intermediária antes de dividir por <code>c3</code>.</p>' +
+      '<div class="mono-block">signed char inter = c1 * c2;  // 300 não cabe num char → overflow <span class="hl">na atribuição</span>\n  → na máquina da aula, inter virou <span class="leak">44</span> (não é garantido — é só o que apareceu naquele compilador)\ninter / c3  →  44 / 4 = <span class="leak">11</span>  (resultado final errado)</div>' +
+      '<div class="card pegadinha" style="margin:10px 0 0;"><span class="tag">O overflow não foi na operação</span>A multiplicação em si foi feita em int, sem estourar. O overflow (signed, undefined behavior) aconteceu ao <b>guardar</b> 300 numa variável char — 44 é só o que esse compilador produziu, nunca uma garantia do padrão.</div>'
+    },
+    {title:'3. Quebrando a expressão em duas contas — wraparound silencioso', body:
+      '<p><code>signed char a = 30, b = 40, c = 10;</code>. Direto, <code>a * b / c</code> dá 120. Mas se <code>a * b</code> for guardado num char intermediário antes de dividir:</p>' +
+      '<div class="mono-block">a * b / c  (tudo numa expressão só)\n  → 30 * 40 = 1200 (em int) ; 1200 / 10 = <span class="leak">120</span>  (correto)\n\nsigned char inter = a * b;  // 1200 não cabe num char → overflow na atribuição\n  → na máquina da aula, inter virou <span class="leak">−80</span>\ninter / c  →  −80 / 10 = <span class="leak">−8</span>  (errado)</div>' +
+      '<div class="card pegadinha" style="margin:10px 0 0;"><span class="tag">Lição do professor</span>Quem desmembra uma expressão achando que o resultado vai ser igual cai em bug: a precisão da operação deixa de ser coerente com o tipo da variável intermediária. Em outro compilador, −80 não é garantido — é overflow de signed, undefined behavior.</div>'
+    },
+    {title:'4. Dois unsigned char — wraparound bem definido na atribuição', body:
+      '<p><code>unsigned char a = 255, b = 255;</code>. A expressão <code>a + b</code> é promovida a int, mas o resultado guardado num <code>unsigned char c</code> sofre wraparound.</p>' +
+      '<div class="mono-block">a + b  (na expressão, promovido a int)  →  <span class="leak">510</span>\nunsigned char c = a + b;  →  510 módulo 256  →  <span class="leak">254</span>  (wraparound, bem definido)\n\n"c &gt; 300"        →  <span class="hl">falso</span>  (c vale 254; 255 é o máximo de unsigned char)\n"a + b &gt; 300"    →  <span class="hl">verdadeiro</span>  (a expressão foi tratada como int, vale 510)</div>' +
+      '<div class="card def" style="margin:10px 0 0;"><span class="tag">O ponto</span>Isso é wraparound na atribuição, não overflow — é comportamento bem definido pela norma. E mostra como a promoção pode confundir: a expressão e a variável guardam valores diferentes para a "mesma" conta.</div>'
+    }
+  ]
+});
+
+// ===================================================================
+// stepper — conversões aritméticas usuais: -1 (int) vs 1 (unsigned int)
+// ===================================================================
+makeStepper({
+  tagId:'convTag', titleId:'convTitle', bodyId:'convBody', prevId:'convPrev', nextId:'convNext', dotsId:'convDots',
+  steps:[
+    {title:'1. A comparação contraintuitiva', body:
+      '<div class="mono-block">int x = -1;\nunsigned int y = 1;\n\nif (<span class="hl">x &lt; y</span>) {\n  // a intuição diz: -1 é menor que 1, deveria entrar aqui\n}</div>' +
+      '<p>A intuição matemática diz que −1 é menor que 1. Mas em C, <code>x</code> e <code>y</code> têm tipos diferentes (um signed, um unsigned) — e antes de comparar, o C precisa achar um tipo comum.</p>'
+    },
+    {title:'2. Aplicando a regra 3 das conversões usuais', body:
+      '<p><code>int</code> e <code>unsigned int</code> têm o <b>mesmo rank</b> (signed e unsigned do mesmo tipo-base sempre têm o mesmo rank). Pela regra: se o unsigned tem rank maior ou igual ao do signed, <b>o signed é convertido para unsigned</b>.</p>' +
+      '<div class="card def" style="margin:0;"><span class="tag">Regra aplicada</span>Como o rank é igual (maior-ou-igual é satisfeito), <code>x</code> (o <code>int</code> −1) é convertido para <code>unsigned int</code> antes da comparação. A variável <code>x</code> não muda de tipo — só o valor usado nessa operação é convertido.</div>'
+    },
+    {title:'3. O que −1 vira ao ser convertido para unsigned', body:
+      '<p>Em complemento de 2, −1 é a sequência de bits toda em 1. Interpretada como unsigned (sistema puramente binário, sem bit de sinal), essa mesma sequência de bits é o <b>maior valor representável do tipo</b>: 2<sup>n</sup> − 1 (n = bits do tipo).</p>' +
+      '<div class="mono-block">-1 em complemento de 2      →  todos os bits em 1\ninterpretado como unsigned  →  2^n − 1  (o maior valor unsigned possível)</div>' +
+      '<div class="card pegadinha" style="margin:10px 0 0;"><span class="tag">Pegadinha</span>Um número "pequeno e negativo" vira, pela conversão, o maior número positivo que o tipo consegue representar.</div>'
+    },
+    {title:'4. A comparação dá o oposto da intuição — e a correção', body:
+      '<div class="mono-block">x &lt; y\n  → x convertido para unsigned vira o maior valor do tipo\n  → "maior valor" &lt; 1  →  <span class="hl">falso</span>\n\n// correção: cast explícito\nif ((int)y &gt; x) { ... }   // converte y pra int antes de comparar</div>' +
+      '<div class="card atencao" style="margin:10px 0 0;"><span class="tag">Limite da correção</span>O cast explícito não checa nada — presume que quem escreveu sabe que o valor cabe no tipo de destino. Se não couber, há perda de informação. Alternativas: usar um tipo maior (gasta mais memória) ou controlar a faixa de entrada.</div>'
+    }
+  ]
+});
+
+// ===================================================================
+// flip cards (pegadinhas)
+// ===================================================================
+var IOF_FLIPS = [
+  {q:'Inteiros unsigned podem sofrer overflow?', v:'falso', a:'Unsigned nunca sofre overflow: o que ocorre é wraparound, aritmética modular bem definida pela norma (AV2 2025.2, Q5 item B — verdadeiro afirmar que "nunca sofrem overflow").'},
+  {q:'A promoção de inteiros muda o tipo declarado da variável?', v:'falso', a:'A promoção só muda como o valor é tratado dentro da expressão. Na atribuição, o tipo declarado da variável é preservado — C tem tipagem estática.'},
+  {q:'Basta checar overflow comparando o resultado com o limite do tipo depois de somar?', v:'falso', a:'Se os operandos são unsigned, o wraparound já aconteceu antes da comparação — um teste como "size + i > UINT_MAX" nunca dispara. A checagem tem que vir antes da operação (ex.: "i > UINT_MAX - size").'},
+  {q:'O tipo char sem modificador é sempre signed?', v:'falso', a:'A norma deixa a escolha pra implementação (implementation-defined). Na maioria dos compiladores, incluindo GCC em x86, é signed — mas não é garantido pelo padrão.'},
+  {q:'Numa multiplicação entre dois short, o resultado fica sempre em short, porque a promoção não se aplica a operadores binários?', v:'falso', a:'Falso (AV2 2025.2, Q5 item C). Tipos menores que int são promovidos antes de qualquer operação, inclusive binária — a conta é feita em int.'},
+  {q:'++ e -- em tipos signed podem causar undefined behavior?', v:'verdadeiro', a:'Verdadeiro (AV2 2025.2, Q5 item E), se o resultado exceder o intervalo representável do tipo — incremento/decremento também estão na lista de operações que podem estourar.'}
+];
+buildFlips('iofFlip', IOF_FLIPS);
+</script>
+</body>
+</html>

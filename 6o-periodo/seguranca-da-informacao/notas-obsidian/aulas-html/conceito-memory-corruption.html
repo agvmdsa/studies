@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Corruption, Pilha e x86 — material interativo</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6559; --paper:#fdfbf7; --rule:#d8d2c4;
+    --amarelo:#fff3a3; --vermelho:#ffb3b3; --verde:#b3f0b3; --azul:#b3d9ff; --cinza:#e3e3e3;
+    --red:#8a1f11; --red-dark:#5c1309; --green-ink:#1f6d2a; --blue-ink:#1565c0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:980px; margin:0 auto; padding:24px 18px 90px;}
+  h1{font-size:1.55rem; margin:0 0 4px;}
+  h2{font-size:1.2rem; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
+  h2:first-of-type{border-top:none; padding-top:0; margin-top:18px;}
+  h3{font-size:1.02rem; margin:18px 0 8px;}
+  .sub{color:var(--muted); font-size:.92rem; margin:0 0 18px; line-height:1.5;}
+  p{line-height:1.55; font-size:.94rem;}
+  code{background:#efe9d8; padding:1px 5px; border-radius:4px; font-family:ui-monospace,Menlo,monospace; font-size:.86em;}
+  .mono-block{background:#1b1b1b; color:#e8e8e8; border-radius:8px; padding:12px 14px; font-family:ui-monospace,Menlo,monospace; font-size:.82rem; line-height:1.6; overflow-x:auto; white-space:pre;}
+  .mono-block .hl{background:#ffd84d; color:#1b1b1b; border-radius:3px; padding:0 2px;}
+
+  /* ---- cartões coloridos (mesma paleta das notas: amarelo=definição, vermelho=pegadinha, verde=exemplo real, azul=citação, cinza=atenção) ---- */
+  .card{border-left:4px solid; border-radius:6px; padding:10px 14px; margin:12px 0; font-size:.9rem; line-height:1.5;}
+  .card.def{border-color:#8a6d00; background:var(--amarelo);}
+  .card.pegadinha{border-color:var(--red); background:var(--vermelho);}
+  .card.exemplo{border-color:var(--green-ink); background:var(--verde);}
+  .card.quote{border-color:var(--blue-ink); background:var(--azul); font-style:italic;}
+  .card.atencao{border-color:#6b6459; background:var(--cinza);}
+  .card .tag{display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; font-weight:800; margin-bottom:4px; font-style:normal; opacity:.75;}
+
+  /* ---- chips clicáveis (taxonomia) ---- */
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
+  .chip{border:1px solid var(--rule); background:#fff; border-radius:999px; padding:6px 14px; font-size:.82rem; cursor:pointer; font-weight:600;}
+  .chip.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .chip-detail{font-size:.85rem; color:var(--muted); margin-top:6px; min-height:1.4em;}
+
+  /* ---- diagrama de fluxo (caixas + setas) ---- */
+  .flow{display:flex; align-items:center; justify-content:center; gap:4px; margin:14px 0 6px; flex-wrap:wrap;}
+  .flow-box{border:2px solid var(--rule); border-radius:10px; padding:10px 12px; min-width:92px; text-align:center; font-size:.76rem; font-weight:700; background:#fff; transition:all .2s;}
+  .flow-box .ic{font-size:1.3rem; display:block; margin-bottom:2px;}
+  .flow-box.active{border-color:var(--red); background:#fff6f0; box-shadow:0 0 0 3px rgba(138,31,17,.12);}
+  .flow-arrow{font-size:1.1rem; color:var(--rule); min-width:22px; text-align:center; transition:color .2s;}
+  .flow-arrow.active{color:var(--red); font-weight:900;}
+  .flow-note{text-align:center; font-size:.78rem; color:var(--muted); margin-top:2px; min-height:1.6em;}
+
+  /* ---- stepper genérico ---- */
+  .stepper-panel{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:18px 20px; margin:14px 0;}
+  .step-tag{font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 2px;}
+  .step-title{font-size:1.05rem; font-weight:700; margin:0 0 10px;}
+  .stepper-ctrl{display:flex; align-items:center; justify-content:space-between; margin-top:16px;}
+  .dots{display:flex; gap:4px; flex-wrap:wrap; max-width:360px;}
+  .dot{width:8px; height:8px; border-radius:50%; background:#ddd;}
+  .dot.on{background:var(--red);}
+  button.nav{background:#e8e4d8; border:none; padding:8px 15px; border-radius:6px; font-weight:700; font-size:.82rem; cursor:pointer; color:#333;}
+  button.nav.primary{background:var(--red); color:#fff;}
+  button.nav:disabled{opacity:.35; cursor:not-allowed;}
+  button.nav:not(:disabled):hover{filter:brightness(.95);}
+
+  /* ---- diagrama de layout de memória (caixas clicáveis, empilhadas) ---- */
+  .memlayout{display:flex; flex-direction:column; gap:6px; margin:14px 0 4px; max-width:460px;}
+  .mem-edge{font-size:.72rem; color:var(--muted); text-align:center; font-style:italic;}
+  .mem-box{border:2px solid var(--rule); border-radius:8px; padding:10px 14px; background:#fff; cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:.88rem; transition:all .15s;}
+  .mem-box:hover{border-color:#b9a; }
+  .mem-box.on{border-color:var(--red); background:#fff6f0; box-shadow:0 0 0 3px rgba(138,31,17,.12);}
+  .mem-box .sz{font-size:.72rem; font-weight:600; color:var(--muted);}
+  .mem-detail{border:1px solid var(--rule); background:#fff; border-radius:8px; padding:12px 14px; margin-top:8px; font-size:.87rem; line-height:1.5; min-height:3.2em; max-width:460px;}
+
+  /* ---- grid de cartões pequenos (registradores / instruções) ---- */
+  .mini-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0;}
+  @media (max-width:640px){ .mini-grid{grid-template-columns:1fr 1fr;} }
+  .mini-card{border:1px solid var(--rule); border-radius:8px; padding:10px 12px; background:#fff; font-size:.84rem;}
+  .mini-card b{display:block; font-family:ui-monospace,Menlo,monospace; font-size:.95rem; margin-bottom:3px;}
+
+  /* ---- comparação lado a lado ---- */
+  .compare{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0;}
+  @media (max-width:640px){ .compare{grid-template-columns:1fr;} }
+  .compare > div{border-radius:10px; padding:14px; font-size:.86rem; line-height:1.5;}
+  .compare .a{background:#eef4ff; border:1px solid var(--blue-ink);}
+  .compare .b{background:#fff4ee; border:1px solid #c9622c;}
+  .compare h4{margin:0 0 6px; font-size:.95rem;}
+
+  /* ---- flip cards (pegadinhas) ---- */
+  .flip-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  @media (max-width:640px){ .flip-grid{grid-template-columns:1fr;} }
+  .flip-card{border:1px solid var(--rule); border-radius:10px; padding:14px; background:#fff; cursor:pointer; font-size:.86rem; min-height:92px;}
+  .flip-card .q{font-weight:700; margin:0 0 6px;}
+  .flip-card .a{display:none; line-height:1.45;}
+  .flip-card .a .verdict{display:inline-block; font-weight:800; padding:1px 8px; border-radius:5px; margin-bottom:6px; font-size:.78rem;}
+  .flip-card.open .a{display:block;}
+  .flip-card.open .q{display:none;}
+  .flip-card .verdict.falso{background:var(--vermelho); color:var(--red-dark);}
+  .flip-card .verdict.verdadeiro{background:var(--verde); color:var(--green-ink);}
+  .flip-card .verdict.depende{background:var(--cinza); color:#444;}
+  .flip-hint{font-size:.72rem; color:var(--muted); font-style:italic;}
+
+  /* ---- lista de X ---- */
+  .bad-list{list-style:none; padding:0; margin:10px 0;}
+  .bad-list li{padding:6px 0 6px 28px; position:relative; font-size:.88rem; border-bottom:1px dashed var(--rule);}
+  .bad-list li::before{content:"✗"; position:absolute; left:0; color:var(--red); font-weight:900;}
+  .bad-list li:last-child{border-bottom:none;}
+
+  footer{margin-top:40px; padding-top:14px; border-top:1px solid var(--rule); font-size:.78rem; color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Memory Corruption, Pilha e x86</h1>
+  <p class="sub">Material de apoio interativo para <code>03 Memory Corruption, Pilha e x86</code>. A prova é 100% conceitual: V/F e múltipla escolha testando o mecanismo e a pegadinha em absolutos ("sempre", "basta", "elimina", "exclusivamente"). Por isso este material não entra em comandos de debugger, endereço de memória específico ou construção de payload — isso fica para o estudo prático. Quem quiser ver o prólogo/epílogo linha a linha em assembly com endereços tem a animação complementar em <code>animacao-stack-overflow-prologo-epilogo.html</code>, nesta mesma pasta.</p>
+
+  <h2>O que é Memory Corruption</h2>
+  <div class="card def"><span class="tag">Definição</span>Vulnerabilidades de corrupção de memória são falhas de segurança em software que permitem a um adversário modificar ou corromper a memória de um programa de computador de maneira não intencional. O programa roda normalmente, mas algo na memória dele é alterado de um jeito que ele nunca esperou.</div>
+
+  <p>É uma classe de vulnerabilidades, não uma falha única. Clique para ver os exemplos que o slide cita:</p>
+  <div class="chip-row" id="classRow"></div>
+  <div class="chip-detail" id="classDetail">Clique em um item para ver a descrição.</div>
+
+  <div class="card pegadinha"><span class="tag">O erro está no código, não na linguagem</span>Todas essas falhas envolvem a exploração de erros de programação: o programa recebe dados sem fazer as verificações adequadas ou manipula a memória de maneira incorreta.</div>
+
+  <div class="card pegadinha"><span class="tag">Pegadinha central</span>Corromper memória <b>não exige</b> desviar o fluxo de execução nem sobrescrever o endereço de retorno. Basta que o dado corrompido seja outra coisa que o programa usa para decidir algo — uma variável de controle como uma flag de permissão, ou um ponteiro para outra estrutura vizinha. O programa continua seguindo a sequência normal de instruções, mas toma uma decisão diferente porque o dado que ele lê mudou. (Gabarito AV2 2025.2 Q1-C e Q6.)</div>
+
+  <h3>Por que isso pesa em C e C++</h3>
+  <p>São linguagens de alto desempenho que não fazem uma série de checagens automáticas, deixando essa responsabilidade para o programador.</p>
+  <div class="card exemplo"><span class="tag">Exemplo real — servidor web</span>Um servidor web recebe a requisição HTTP, trata cada cabeçalho e repassa à aplicação. Esse tipo de software precisa de desempenho e costuma ser escrito em C ou C++. Se a requisição trouxer algo inesperado, a aplicação trata de forma errada, e no extremo o adversário executa um comando na máquina que roda o servidor.</div>
+  <div class="card exemplo"><span class="tag">Exemplo real — leitor de PDF</span>Um leitor de PDF também é escrito em C ou C++. Um PDF malicioso, ao ser aberto, manipula a memória da máquina da vítima e, em última instância, executa código.</div>
+  <p>A linguagem, portanto, não é "ruim". Ela cobra experiência de quem programa — o programa em C faz exatamente o que o código mandou, mesmo quando isso não é o que o programador queria.</p>
+
+  <h2>Por que não acontece do mesmo jeito em toda linguagem</h2>
+  <div class="card def"><span class="tag">Definição</span>Memory safety é propriedade do <b>modelo</b> da linguagem — as checagens que a especificação manda o compilador ou interpretador fazer — não uma otimização opcional do compilador.</div>
+  <div class="compare">
+    <div class="a">
+      <h4>Quem controla o tamanho do buffer</h4>
+      <p style="font-size:.85rem;">Em C, o programador. O compilador não vai salvar quem escreve C, porque C não é memory safe — se fosse, ele salvaria.</p>
+    </div>
+    <div class="b">
+      <h4>Linguagens memory safe</h4>
+      <p style="font-size:.85rem;">Em Java, Go, Python e Ruby, quem controla é o compilador ou o interpretador.</p>
+    </div>
+  </div>
+  <div class="card quote"><span class="tag">Go e Rust</span>São memory safe por padrão (checagem feita pelo compilador, por especificação da linguagem), mas ambas permitem declarar blocos <code>unsafe</code>, nos quais a garantia é desligada de propósito, tipicamente por desempenho. Fora do bloco, a garantia continua valendo.</div>
+  <div class="card pegadinha"><span class="tag">O critério não é "interpretada ou não"</span>O que decide se uma linguagem está sujeita a essa classe de falha não é ela ser interpretada ou compilada — é se o modelo dela faz checagem de memória. Dizer que memory corruption "ocorre em qualquer linguagem não interpretada" é falso; linguagens interpretadas costumam ter proteções nativas justamente porque gerenciam a memória automaticamente, não porque são interpretadas. (Gabarito AV2 2024.2 Q2-E.)</div>
+  <div class="card atencao"><span class="tag">Detalhe à parte</span>O array de tamanho fixo em C só tem tamanho fixo porque a sintaxe da linguagem o trata como estático — isso não tem relação com memory safety. Escrever 11 posições num array de 10 não dá erro na hora: o valor é gravado e corrompe o que estiver ao lado.</div>
+
+  <h2>O que é Buffer Overflow</h2>
+  <div class="card def"><span class="tag">Definição</span>Um buffer overflow ocorre quando um dado copiado para uma região de memória excede o espaço originalmente reservado para tal. A analogia da aula é o copo: se cabe uma quantidade de água e você coloca mais, transborda. Se você reserva uma área e escreve nela mais do que cabe, algo ao lado vai ser atingido, seja ou não explorável depois.</div>
+  <p>Buffer overflow é a forma mais comum de bug de corrupção de memória, e sua variante mais comum é o <b>Stack-Based Buffer Overflow</b> (Stack Overflow) — desmontado na próxima nota. Antes, é preciso entender onde a pilha vive e como ela funciona.</p>
+
+  <h2>Isolamento entre programas</h2>
+  <div class="card def"><span class="tag">Definição</span>Páginas de memória fazem o programa agir como se pudesse endereçar toda a memória física do computador, mesmo dividindo essa memória com vários outros programas. Isso produz isolamento lógico: o programa A não consegue ler diretamente os dados que estão na memória do programa B. Quem implementa é a MMU (Memory Management Unit), um componente de hardware da CPU; o sistema operacional interpreta e gerencia.</div>
+  <div class="card exemplo"><span class="tag">Exemplo real</span>Antigamente a memória era de acesso físico direto, e um programa podia ler a memória de outro. Hoje o Firefox não lê os dados do Chrome nem da calculadora.</div>
+
+  <h2>Layout de memória (x86, 32 bits)</h2>
+  <p>Num Linux x86 de 32 bits, o espaço de endereçamento vai do endereço mais baixo ao mais alto, totalizando 4 GB endereçáveis. Clique em cada segmento, do endereço mais alto para o mais baixo:</p>
+  <p class="mem-edge">↑ endereço mais alto</p>
+  <div class="memlayout" id="memLayout"></div>
+  <p class="mem-edge">↓ endereço mais baixo</p>
+  <div class="mem-detail" id="memDetail">Clique num segmento para ver a descrição.</div>
+  <div class="card pegadinha"><span class="tag">Atenção</span>"Heap", aqui, é o nome de uma região de memória. Não tem relação com a estrutura de dados heap (a árvore). A pilha cresce para endereços mais baixos e não fragmenta, porque só se coloca e tira do topo; a heap tende a crescer para endereços mais altos e sofre fragmentação.</div>
+
+  <h2>A pilha (Stack)</h2>
+  <div class="card def"><span class="tag">Definição</span>A pilha é uma estrutura de dados LIFO (o último a entrar é o primeiro a sair). Cresce "decrescendo" — ao empilhar, o endereço do topo diminui. Armazena variáveis locais, parâmetros de função e o endereço de retorno.</div>
+  <div class="card pegadinha"><span class="tag">Pegadinha sobre parâmetros</span>Parâmetros costumam ir pela pilha, mas também podem ir por registrador — não é a pilha o único caminho. Registradores são em número limitado, então um compilador pode escolher passar parâmetros de forma arbitrária, em especial com funções variádicas. A pilha é "hiperconveniente" para isso, não obrigatória.</div>
+  <p>Quando uma função termina, o programa precisa saber para onde voltar, e essa informação fica salva na pilha. É por isso também que a variável local só existe durante a execução da função: o espaço dela na pilha deixa de ter referência quando a função retorna.</p>
+
+  <h2>Registradores: EIP, ESP e EBP</h2>
+  <p>Três registradores de propósito específico bastam para acompanhar a pilha. Sem entender como funciona uma chamada de função com eles, o bug de stack overflow vira só receita decorada de tutorial.</p>
+  <div class="mini-grid">
+    <div class="mini-card"><b>EIP</b>Extended Instruction Pointer. Aponta para o endereço de memória da próxima instrução a ser executada (no segmento Text).</div>
+    <div class="mini-card"><b>ESP</b>Extended Stack Pointer. Aponta para o topo da pilha.</div>
+    <div class="mini-card"><b>EBP</b>Extended Base Pointer. Aponta para a base do stack frame da função em execução — existe para viabilizar uma função chamando outra, que chama outra.</div>
+  </div>
+  <div class="card pegadinha"><span class="tag">Pegadinha clássica</span>Registradores são parte da CPU. <b>Nenhum</b> registrador fica na memória RAM, nem na pilha. A CPU tem um estado, formado pelos valores desses registradores, e executa o programa com base no que está na memória e nesse estado. Dizer que o ESP, por exemplo, "está na pilha" é falso.</div>
+
+  <h2>Instruções: PUSH, POP, CALL, RET e LEAVE</h2>
+  <p>As instruções necessárias para entender uma chamada de função. Em 32 bits a pilha opera em múltiplos de 4 bytes (uma DWORD).</p>
+  <div class="mini-grid">
+    <div class="mini-card"><b>PUSH</b>Coloca o valor no topo da pilha e subtrai 4 do ESP. Como a pilha cresce para baixo, empilhar diminui o ESP.</div>
+    <div class="mini-card"><b>POP</b>Tira o valor do topo, grava no local indicado e soma 4 ao ESP.</div>
+    <div class="mini-card"><b>CALL</b>Faz duas coisas na mesma instrução: salva na pilha o endereço da instrução seguinte e muda o EIP para o endereço da função chamada.</div>
+    <div class="mini-card"><b>RET</b>Altera o EIP com o valor que está no topo da pilha — o endereço que o CALL deixou lá.</div>
+    <div class="mini-card"><b>LEAVE</b>Duas operações em uma: ESP passa a valer o que está no EBP (descarta o frame) e EBP recebe o valor do topo da pilha. É o inverso do início do prólogo.</div>
+  </div>
+  <div class="card pegadinha"><span class="tag">O ponto nevrálgico</span>CALL faz <b>duas</b> coisas na mesma instrução: salva o endereço de retorno <i>e</i> muda o EIP. O JMP só desvia o EIP e não salva nada — quem salva o endereço de retorno é o CALL, nunca o JMP. Esse endereço de retorno é o ponto nevrálgico de toda a exploração de stack overflow.</div>
+
+  <h2>Anatomia de uma chamada de função</h2>
+  <p>Visão conceitual de ponta a ponta — sem endereços hexadecimais, só o mecanismo. Avance o passo a passo:</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="callTag"></p>
+    <h3 class="step-title" id="callTitle" style="margin-top:0;"></h3>
+    <div id="callBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="callPrev">← Anterior</button>
+      <div class="dots" id="callDots"></div>
+      <button class="nav primary" id="callNext">Próximo →</button>
+    </div>
+  </div>
+
+  <h2>Stack frame, prólogo e epílogo</h2>
+  <div class="card def"><span class="tag">Definição</span>Stack frame é o espaço da pilha reservado para a execução de uma chamada de função, enquanto ela está em execução. Uma função que chama outra faz a pilha ficar com dois frames empilhados. O tamanho do frame é calculado de forma estática pelo compilador, a partir das variáveis locais declaradas, e arredondado para um múltiplo de 4.</div>
+  <div class="card pegadinha"><span class="tag">Não são opcionais</span>Prólogo e epílogo não são opcionais nem uma escolha de estilo: eles precisam existir para que uma chamada de função em assembly funcione. Quando o fluxo volta do RET, a pilha precisa estar no mesmo estado em que estava antes da chamada — se estiver diferente, o programa quebra.</div>
+  <div class="card pegadinha"><span class="tag">Prólogo e epílogo mexem só na pilha</span>Prólogo e epílogo mexem na pilha, <b>nunca</b> na heap. O prólogo aloca o frame; o epílogo é quem o desfaz (não é o prólogo que desaloca). O prólogo é a primeira parte da função chamada, executado <b>depois</b> do CALL — não vem antes dele.</div>
+  <p>Cada CALL cria um frame novo, inclusive em recursão — por isso a mesma função tem variáveis locais diferentes a cada chamada. E ao voltar de uma função, o conteúdo antigo do frame não é apagado: liberar ou desalocar memória só muda a marcação de quais posições estão em uso, não limpa o conteúdo. O que sobra num frame novo pode ser lixo de chamadas anteriores.</p>
+
+  <h2>Corrupção de memória sem desviar o fluxo</h2>
+  <p>Uma forma de visualizar o mecanismo (não é uma animação do professor, é só pra fixar a ideia já descrita acima): duas variáveis vizinhas na memória, uma delas de controle.</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="logicTag"></p>
+    <h3 class="step-title" id="logicTitle" style="margin-top:0;"></h3>
+    <div id="logicBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="logicPrev">← Anterior</button>
+      <div class="dots" id="logicDots"></div>
+      <button class="nav primary" id="logicNext">Próximo →</button>
+    </div>
+  </div>
+  <div class="card atencao"><span class="tag">E as mitigações?</span>ASLR, DEP e canários combinados elevam o custo de um ataque, mas <b>não garantem</b> que o atacante não derive nenhuma primitiva de leitura, escrita ou fluxo — um vazamento de memória pode neutralizá-los. "Garantem invulnerabilidade" é o tipo de absoluto que a prova marca como falso.</div>
+
+  <h2>Pegadinhas — não confunda</h2>
+  <div class="flip-grid" id="mcFlip"></div>
+
+  <h2>Onde isso já caiu</h2>
+  <p class="sub" style="margin-top:-4px;">Afirmações reais de AV2 anteriores. O padrão é afirmação geral com pegadinha em absolutos como "sempre", "exclusivamente" e "nunca".</p>
+
+  <h3>Prólogo e epílogo (AV2 2024.2, V/F)</h3>
+  <div class="card quote">"O epílogo restaura o estado da pilha, de modo que o stack frame seja ignorado depois" → <b>verdadeiro</b>.</div>
+  <div class="card quote">"O prólogo é executado imediatamente antes do CALL" → <b>falso</b>. É a primeira parte da função chamada, depois do CALL.</div>
+
+  <h3>Corrupção de memória, definição (AV2 2024.2, V/F)</h3>
+  <div class="card quote">"Só é explorável a partir de uma máquina com acesso ao terminal" → <b>falso</b>. Pode ser explorada remotamente, por exemplo por rede contra um serviço vulnerável.</div>
+  <div class="card quote">"Pode ocorrer em qualquer linguagem não interpretada" → <b>falso</b>. O critério é a linguagem não ser memory safe, não ela ser compilada.</div>
+
+  <h3>Isolamento, stack frame e linguagens (AV2 2025.1, V/F)</h3>
+  <div class="card quote">"Java, Python, JavaScript e Ruby têm gerenciamento automático de memória e checagens que evitam a corrupção <b>direta</b> de memória" → <b>verdadeiro</b> no gabarito. Repare na palavra "direta": não significa imunidade a toda falha, só que o mecanismo desta nota (escrever fora dos limites de um buffer e atingir dado vizinho) não se aplica a elas do mesmo jeito.</div>
+  <div class="card quote">"Por C não ser memory safe, é impossível escrever em C um programa não vulnerável" → <b>falso</b>. Boas práticas, como evitar funções inseguras e usar <code>strncpy</code> em vez de <code>strcpy</code>, permitem escrever código seguro.</div>
+
+  <h3>Primitivas e mitigações (AV2 2025.2, V/F)</h3>
+  <div class="card quote">"Dá para influenciar decisões lógicas do programa corrompendo estruturas usadas em validações, sem desviar o fluxo de controle" → <b>verdadeiro</b>. Exemplo do gabarito: alterar uma variável de controle como <code>is_admin</code>.</div>
+  <div class="card quote">"ASLR, DEP e canários combinados garantem que o atacante não derive nenhuma primitiva de leitura, escrita ou fluxo" → <b>falso</b>. Elevam o custo, mas não garantem invulnerabilidade.</div>
+
+  <h3>Stack frame e controle de fluxo (AV2 2025.2, escolha única; gabarito D)</h3>
+  <div class="card quote">Correta: "A instrução CALL empilha o endereço de retorno (o da próxima instrução) e transfere o controle para o endereço da função chamada." Erradas: CALL gravar EAX na pilha; o prólogo "ajustar o EIP"; o epílogo restaurar o EIP a partir de EAX; o RET recuperar o EBP.</div>
+
+  <h3>Primitivas lógicas (AV2 2025.2, escolha única; gabarito B)</h3>
+  <div class="card quote">Correta: "Um estado interno inconsistente, resultado de corrupção de memória, pode permitir que o atacante influencie decisões lógicas do programa mesmo sem alterar explicitamente o fluxo de controle, desde que estruturas usadas para validação sejam comprometidas." Errada, sobre Rust: a garantia de memory safety vem do modelo da linguagem e só é desligada localmente em blocos <code>unsafe</code>.</div>
+
+  <footer>Material de apoio opcional, complementar à nota <code>03 Memory Corruption, Pilha e x86.md</code>. Não substitui a nota — serve pra visualizar o mecanismo. Para o detalhamento de prólogo/epílogo em assembly com endereços, ver <code>animacao-stack-overflow-prologo-epilogo.html</code>, nesta pasta.</footer>
+</div>
+
+<script>
+// ===================================================================
+// helpers
+// ===================================================================
+function el(id){ return document.getElementById(id); }
+
+function flowDiagram(boxes, activeIdx, note){
+  // boxes: [{ic, label}], activeIdx: index of the box to highlight (or -1), arrows highlighted up to activeIdx
+  var html = '<div class="flow">';
+  boxes.forEach(function(b, i){
+    if(i > 0){
+      var arrowOn = (i <= activeIdx);
+      html += '<div class="flow-arrow' + (arrowOn ? ' active' : '') + '">→</div>';
+    }
+    var on = (i === activeIdx);
+    html += '<div class="flow-box' + (on ? ' active' : '') + '"><span class="ic">' + b.ic + '</span>' + b.label + '</div>';
+  });
+  html += '</div>';
+  if(note){ html += '<div class="flow-note">' + note + '</div>'; }
+  return html;
+}
+
+function makeStepper(cfg){
+  // cfg: {tagId, titleId, bodyId, prevId, nextId, dotsId, steps:[{tag,title,body}]}
+  var idx = 0;
+  var dotsEl = el(cfg.dotsId);
+  cfg.steps.forEach(function(_, i){
+    var d = document.createElement('span');
+    d.className = 'dot';
+    dotsEl.appendChild(d);
+  });
+  function render(){
+    var s = cfg.steps[idx];
+    el(cfg.tagId).textContent = 'Passo ' + (idx+1) + ' de ' + cfg.steps.length;
+    el(cfg.titleId).textContent = s.title;
+    el(cfg.bodyId).innerHTML = s.body;
+    var dots = dotsEl.children;
+    for(var i=0;i<dots.length;i++){ dots[i].className = 'dot' + (i===idx ? ' on' : ''); }
+    el(cfg.prevId).disabled = (idx === 0);
+    el(cfg.nextId).disabled = (idx === cfg.steps.length - 1);
+  }
+  el(cfg.prevId).addEventListener('click', function(){ if(idx>0){ idx--; render(); } });
+  el(cfg.nextId).addEventListener('click', function(){ if(idx < cfg.steps.length-1){ idx++; render(); } });
+  render();
+}
+
+function buildFlips(containerId, items){
+  var c = el(containerId);
+  items.forEach(function(it){
+    var card = document.createElement('div');
+    card.className = 'flip-card';
+    card.innerHTML = '<p class="q">' + it.q + '<br><span class="flip-hint">(clique pra ver a resposta)</span></p>' +
+      '<div class="a"><span class="verdict ' + it.v + '">' + it.v.toUpperCase() + '</span><br>' + it.a + '</div>';
+    card.addEventListener('click', function(){ card.classList.toggle('open'); });
+    c.appendChild(card);
+  });
+}
+
+// ===================================================================
+// classes de memory corruption — chips
+// ===================================================================
+var CLASSES = [
+  {k:'Stack buffer overflow', d:'O dado escrito numa variável local excede o espaço reservado na pilha e atinge o que está ao lado — o foco desta nota e da próxima.'},
+  {k:'Use-after-free', d:'O programa continua usando um ponteiro para memória que já foi liberada (free/delete), que pode ter sido realocada para outra coisa.'},
+  {k:'Integer overflow', d:'Uma operação aritmética estoura o limite do tipo inteiro usado, produzindo um valor diferente do esperado — que pode, por exemplo, virar um tamanho de buffer errado.'},
+  {k:'Format string', d:'Uma string de formatação controlada pelo atacante (ex. em printf) é usada sem os argumentos esperados, permitindo ler ou escrever memória arbitrária.'}
+];
+var classRow = el('classRow');
+CLASSES.forEach(function(it){
+  var c = document.createElement('div');
+  c.className = 'chip';
+  c.textContent = it.k;
+  c.addEventListener('click', function(){
+    document.querySelectorAll('#classRow .chip').forEach(function(x){ x.classList.remove('on'); });
+    c.classList.add('on');
+    el('classDetail').textContent = it.d;
+  });
+  classRow.appendChild(c);
+});
+
+// ===================================================================
+// layout de memória — caixas clicáveis
+// ===================================================================
+var SEGMENTS = [
+  {k:'Kernel', sz:'1 GB', d:'Reservado ao kernel do sistema operacional. O kernel é só um programa, mas roda com privilégio mais alto — daí a divisão entre User Land (onde roda o seu programa) e Kernel Land. Para fazer algo que exige privilégio, como ler da rede ou de um arquivo, o programa chama o kernel por meio de uma system call, que gera uma interrupção.'},
+  {k:'Stack (pilha)', sz:'', d:'Guarda variáveis locais (no escopo da função), parâmetros de função e o endereço de retorno. Cresce para endereços mais baixos e não fragmenta, porque só se coloca e tira do topo.'},
+  {k:'Heap', sz:'', d:'Região para alocação dinâmica de memória, tradicionalmente por malloc/new e liberada por free/delete. Tende a crescer para endereços mais altos e sofre fragmentação: ao liberar um pedaço no meio, surge um buraco que pode ser reutilizado depois. É só o nome da região — não tem relação com a estrutura de dados heap (árvore).'},
+  {k:'BSS', sz:'', d:'Variáveis estáticas ainda não inicializadas.'},
+  {k:'Data', sz:'', d:'Variáveis estáticas explicitamente inicializadas.'},
+  {k:'Text', sz:'', d:'O código do programa em execução. Ao executar um programa, o sistema o carrega do disco para a memória e coloca as instruções no segmento Text. O EIP aponta para dentro deste segmento.'}
+];
+var memWrap = el('memLayout');
+SEGMENTS.forEach(function(seg, i){
+  var b = document.createElement('div');
+  b.className = 'mem-box';
+  b.innerHTML = '<span>' + seg.k + '</span>' + (seg.sz ? '<span class="sz">' + seg.sz + '</span>' : '');
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#memLayout .mem-box').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    el('memDetail').textContent = seg.k + ' — ' + seg.d;
+  });
+  memWrap.appendChild(b);
+});
+
+// ===================================================================
+// stepper 1 — anatomia de uma chamada de função
+// ===================================================================
+var CALL_BOXES = [
+  {ic:'📦', label:'Preparar args'},
+  {ic:'📞', label:'CALL'},
+  {ic:'🏗️', label:'Prólogo'},
+  {ic:'⚙️', label:'Execução'},
+  {ic:'🧹', label:'Epílogo'},
+  {ic:'↩️', label:'RET'}
+];
+makeStepper({
+  tagId:'callTag', titleId:'callTitle', bodyId:'callBody', prevId:'callPrev', nextId:'callNext', dotsId:'callDots',
+  steps:[
+    {title:'Antes do CALL: os argumentos são preparados', body: flowDiagram(CALL_BOXES, 0,
+      'Parâmetros costumam ir pela pilha (PUSH), mas também podem ir por registrador — não é a pilha o único caminho. Quem decide é o compilador.')},
+    {title:'CALL: duas coisas na mesma instrução', body: flowDiagram(CALL_BOXES, 1,
+      'CALL salva na pilha o endereço da instrução seguinte (o endereço de retorno) e muda o EIP para o endereço da função chamada.') +
+      '<div class="card pegadinha" style="margin-top:10px;"><span class="tag">Não confundir com JMP</span>JMP só desvia o EIP e não salva nada. Quem salva o endereço de retorno é sempre o CALL.</div>'},
+    {title:'Prólogo: a função chamada prepara seu frame', body: flowDiagram(CALL_BOXES, 2,
+      'Três passos, nesta ordem: (1) salvar na pilha o EBP do chamador, (2) fazer o EBP apontar para a base do novo frame, (3) subtrair do ESP o espaço necessário para as variáveis locais — calculado de forma estática pelo compilador.')},
+    {title:'A função executa usando seu próprio frame', body: flowDiagram(CALL_BOXES, 3,
+      'As variáveis locais vivem nesse espaço reservado. Se o programa escrever mais do que o espaço reservado para uma delas, atinge o que estiver ao lado — é aqui que nasce o stack overflow, aprofundado na próxima nota.')},
+    {title:'Epílogo: desfaz o frame', body: flowDiagram(CALL_BOXES, 4,
+      'ESP passa a valer o que está no EBP (descarta o espaço do frame) e EBP recebe o valor do topo da pilha (o EBP salvo do chamador). LEAVE faz essas duas operações em uma instrução só — é o inverso do início do prólogo.')},
+    {title:'RET: devolve o fluxo ao chamador', body: flowDiagram(CALL_BOXES, 5,
+      'RET altera o EIP com o valor agora no topo da pilha — o endereço de retorno que o CALL deixou lá. A pilha volta ao mesmo estado de antes da chamada; se não voltasse, o programa quebraria.')}
+  ]
+});
+
+// ===================================================================
+// stepper 2 — corrupção lógica sem desviar o fluxo (is_admin)
+// ===================================================================
+var LOGIC_BOXES = [
+  {ic:'📝', label:'Buffer de entrada'},
+  {ic:'🚩', label:'Flag is_admin'},
+  {ic:'🔀', label:'Decisão do programa'}
+];
+makeStepper({
+  tagId:'logicTag', titleId:'logicTitle', bodyId:'logicBody', prevId:'logicPrev', nextId:'logicNext', dotsId:'logicDots',
+  steps:[
+    {title:'Duas variáveis vizinhas na memória', body: flowDiagram(LOGIC_BOXES, -1,
+      'Um buffer de entrada (ex.: nome de usuário) e, logo ao lado na memória, uma flag de controle como is_admin — só por estarem declaradas próximas, sem relação lógica nenhuma entre elas.')},
+    {title:'O programa não checa o tamanho do dado copiado', body: flowDiagram(LOGIC_BOXES, 0,
+      'O dado de entrada é copiado para o buffer sem limitar ao tamanho reservado — o erro clássico de programação (não da linguagem) descrito no início desta nota.')},
+    {title:'O excesso escrito avança sobre a flag vizinha', body: flowDiagram(LOGIC_BOXES, 1,
+      'O valor que deveria caber só no buffer continua sendo escrito e sobrescreve os bytes de is_admin, mudando seu valor sem que nenhuma instrução tenha sido pulada.')},
+    {title:'O programa segue o fluxo normal, mas decide diferente', body: flowDiagram(LOGIC_BOXES, 2,
+      'Nenhum endereço de retorno foi tocado, nenhum salto foi forçado. Na próxima checagem ("if is_admin"), o programa segue o caminho privilegiado porque o dado que ele lê para decidir foi corrompido.') +
+      '<div class="card exemplo" style="margin-top:10px;"><span class="tag">Gabarito AV2 2025.2 (Q1-C e Q6)</span>Corrupção de memória pode mudar a lógica do programa sem alterar nenhuma instrução nem desviar o fluxo de controle — desde que a estrutura usada para validação seja comprometida.</div>'}
+  ]
+});
+
+// ===================================================================
+// flip cards — pegadinhas
+// ===================================================================
+var MC_FLIPS = [
+  {q:'Um registrador (ex.: ESP) fica guardado na pilha?', v:'falso', a:'Registradores são parte da CPU, nunca ficam na RAM nem na pilha. A CPU tem um estado formado pelos valores deles e executa o programa com base nesse estado.'},
+  {q:'Corromper memória exige desviar o fluxo de execução?', v:'falso', a:'Basta que o dado corrompido seja usado pelo programa para decidir algo — ex.: sobrescrever uma variável como is_admin muda a lógica sem desviar fluxo.'},
+  {q:'Parâmetros de função sempre vão pela pilha?', v:'falso', a:'Costumam ir pela pilha, mas também podem ir por registrador — o compilador decide, principalmente com registradores sobrando ou funções variádicas.'},
+  {q:'ASLR + DEP + canário juntos garantem invulnerabilidade?', v:'falso', a:'Elevam o custo do ataque, mas não garantem que o atacante não consiga nenhuma primitiva de leitura, escrita ou fluxo — um vazamento de memória pode neutralizá-los.'},
+  {q:'O prólogo é executado imediatamente antes do CALL?', v:'falso', a:'O prólogo é a primeira parte da função chamada, executado depois do CALL — nunca antes.'},
+  {q:'O prólogo desaloca o stack frame?', v:'falso', a:'O prólogo aloca o frame (salva EBP do chamador, aponta novo EBP, reserva espaço no ESP). Quem desaloca é o epílogo.'},
+  {q:'Memory corruption só ocorre em linguagem não interpretada?', v:'falso', a:'O critério é se o modelo da linguagem faz checagem de memória (memory safety), não se ela é interpretada ou compilada.'},
+  {q:'Por C não ser memory safe, é impossível escrever um programa em C sem essa falha?', v:'falso', a:'Boas práticas, como evitar funções inseguras e usar strncpy em vez de strcpy, permitem escrever código seguro — a linguagem não é segura por padrão, mas isso não condena todo programa.'},
+  {q:'JMP salva o endereço de retorno, igual o CALL?', v:'falso', a:'JMP só desvia o EIP e não salva nada. Quem salva o endereço de retorno é sempre o CALL.'},
+  {q:'"Heap" na nota é a estrutura de dados árvore?', v:'falso', a:'É só o nome da região de memória usada para alocação dinâmica. Não tem relação com a estrutura de dados heap.'}
+];
+buildFlips('mcFlip', MC_FLIPS);
+</script>
+</body>
+</html>

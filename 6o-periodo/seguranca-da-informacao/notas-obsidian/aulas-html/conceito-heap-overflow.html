@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heap Overflow — material interativo</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6559; --paper:#fdfbf7; --rule:#d8d2c4;
+    --amarelo:#fff3a3; --vermelho:#ffb3b3; --verde:#b3f0b3; --azul:#b3d9ff; --cinza:#e3e3e3;
+    --red:#8a1f11; --red-dark:#5c1309; --green-ink:#1f6d2a; --blue-ink:#1565c0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:980px; margin:0 auto; padding:24px 18px 90px;}
+  h1{font-size:1.55rem; margin:0 0 4px;}
+  h2{font-size:1.2rem; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
+  h2:first-of-type{border-top:none; padding-top:0; margin-top:18px;}
+  h3{font-size:1.02rem; margin:18px 0 8px;}
+  .sub{color:var(--muted); font-size:.92rem; margin:0 0 18px; line-height:1.5;}
+  p{line-height:1.55; font-size:.94rem;}
+  code{background:#efe9d8; padding:1px 5px; border-radius:4px; font-family:ui-monospace,Menlo,monospace; font-size:.86em;}
+  .mono-block{background:#1b1b1b; color:#e8e8e8; border-radius:8px; padding:12px 14px; font-family:ui-monospace,Menlo,monospace; font-size:.82rem; line-height:1.6; overflow-x:auto; white-space:pre;}
+  .mono-block .hl{background:#ffd84d; color:#1b1b1b; border-radius:3px; padding:0 2px;}
+  .mono-block .cut{opacity:.4; text-decoration:line-through;}
+  .mono-block .leak{background:var(--verde); color:#1b1b1b; border-radius:3px; padding:0 2px; font-weight:700;}
+
+  /* ---- cartões coloridos (mesma paleta das notas: amarelo=definição, vermelho=pegadinha, verde=exemplo real, azul=citação, cinza=atenção) ---- */
+  .card{border-left:4px solid; border-radius:6px; padding:10px 14px; margin:12px 0; font-size:.9rem; line-height:1.5;}
+  .card.def{border-color:#8a6d00; background:var(--amarelo);}
+  .card.pegadinha{border-color:var(--red); background:var(--vermelho);}
+  .card.exemplo{border-color:var(--green-ink); background:var(--verde);}
+  .card.quote{border-color:var(--blue-ink); background:var(--azul); font-style:italic;}
+  .card.atencao{border-color:#6b6459; background:var(--cinza);}
+  .card .tag{display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; font-weight:800; margin-bottom:4px; font-style:normal; opacity:.75;}
+
+  /* ---- chips clicáveis ---- */
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
+  .chip{border:1px solid var(--rule); background:#fff; border-radius:999px; padding:6px 14px; font-size:.82rem; cursor:pointer; font-weight:600;}
+  .chip.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .chip-detail{font-size:.85rem; color:var(--muted); margin-top:6px; min-height:1.4em;}
+
+  /* ---- diagrama de fluxo (caixas + setas) ---- */
+  .flow{display:flex; align-items:center; justify-content:center; gap:4px; margin:14px 0 6px; flex-wrap:wrap;}
+  .flow-box{border:2px solid var(--rule); border-radius:10px; padding:10px 14px; min-width:110px; text-align:center; font-size:.78rem; font-weight:700; background:#fff; transition:all .2s;}
+  .flow-box .ic{font-size:1.4rem; display:block; margin-bottom:2px;}
+  .flow-box.active{border-color:var(--red); background:#fff6f0; box-shadow:0 0 0 3px rgba(138,31,17,.12);}
+  .flow-arrow{font-size:1.2rem; color:var(--rule); min-width:30px; text-align:center; transition:color .2s;}
+  .flow-arrow.active{color:var(--red); font-weight:900;}
+  .flow-note{text-align:center; font-size:.78rem; color:var(--muted); margin-top:2px; min-height:1.6em;}
+
+  /* ---- stepper genérico ---- */
+  .stepper-panel{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:18px 20px; margin:14px 0;}
+  .step-tag{font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 2px;}
+  .step-title{font-size:1.05rem; font-weight:700; margin:0 0 10px;}
+  .stepper-ctrl{display:flex; align-items:center; justify-content:space-between; margin-top:16px;}
+  .dots{display:flex; gap:4px; flex-wrap:wrap; max-width:360px;}
+  .dot{width:8px; height:8px; border-radius:50%; background:#ddd;}
+  .dot.on{background:var(--red);}
+  button.nav{background:#e8e4d8; border:none; padding:8px 15px; border-radius:6px; font-weight:700; font-size:.82rem; cursor:pointer; color:#333;}
+  button.nav.primary{background:var(--red); color:#fff;}
+  button.nav:disabled{opacity:.35; cursor:not-allowed;}
+  button.nav:not(:disabled):hover{filter:brightness(.95);}
+
+  /* ---- toggle genérico ---- */
+  .toggle-row{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0;}
+  .toggle-btn{border:1px solid var(--rule); background:#fff; border-radius:6px; padding:8px 12px; font-size:.82rem; cursor:pointer; font-family:ui-monospace,Menlo,monospace;}
+  .toggle-btn.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+  /* ---- bloco de memória (malloc/calloc/realloc/free) ---- */
+  .mem-demo{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:16px 18px; margin:10px 0;}
+  .mem-row{margin:10px 0;}
+  .mem-row .mem-caption{font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:800; margin-bottom:5px;}
+  .mem-cells{display:flex; gap:3px; flex-wrap:wrap;}
+  .mem-cell{min-width:44px; height:40px; border-radius:5px; display:flex; align-items:center; justify-content:center; font-family:ui-monospace,Menlo,monospace; font-size:.74rem; font-weight:700; border:1px solid rgba(0,0,0,.15); color:#333;}
+  .mem-cell.lixo{background:#e3e3e3; color:#777;}
+  .mem-cell.zero{background:var(--verde); color:var(--green-ink);}
+  .mem-cell.dado{background:var(--azul); color:var(--blue-ink);}
+  .mem-cell.novo{background:#e3e3e3; color:#777; border-style:dashed;}
+  .mem-cell.livre{background:var(--vermelho); color:var(--red-dark); border-style:dashed;}
+  .mem-note{font-size:.84rem; color:var(--muted); margin-top:8px;}
+
+  /* ---- comparação lado a lado ---- */
+  .compare{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0;}
+  @media (max-width:640px){ .compare{grid-template-columns:1fr;} }
+  .compare > div{border-radius:10px; padding:14px; font-size:.86rem; line-height:1.5;}
+  .compare .a{background:#eef4ff; border:1px solid var(--blue-ink);}
+  .compare .b{background:#fff4ee; border:1px solid #c9622c;}
+  .compare h4{margin:0 0 6px; font-size:.95rem;}
+
+  /* ---- flip cards (pegadinhas) ---- */
+  .flip-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  @media (max-width:640px){ .flip-grid{grid-template-columns:1fr;} }
+  .flip-card{border:1px solid var(--rule); border-radius:10px; padding:14px; background:#fff; cursor:pointer; font-size:.86rem; min-height:92px;}
+  .flip-card .q{font-weight:700; margin:0 0 6px;}
+  .flip-card .a{display:none; line-height:1.45;}
+  .flip-card .a .verdict{display:inline-block; font-weight:800; padding:1px 8px; border-radius:5px; margin-bottom:6px; font-size:.78rem;}
+  .flip-card.open .a{display:block;}
+  .flip-card.open .q{display:none;}
+  .flip-card .verdict.falso{background:var(--vermelho); color:var(--red-dark);}
+  .flip-card .verdict.verdadeiro{background:var(--verde); color:var(--green-ink);}
+  .flip-card .verdict.depende{background:var(--cinza); color:#444;}
+  .flip-hint{font-size:.72rem; color:var(--muted); font-style:italic;}
+
+  footer{margin-top:40px; padding-top:14px; border-top:1px solid var(--rule); font-size:.78rem; color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧱 Heap Overflow</h1>
+  <p class="sub">Material de apoio interativo para <code>07 Heap Overflow.md</code>. Clique nos botões, chips e cartões — tudo aqui tem alguma interação. A prova é conceitual (V/F com pegadinha no absoluto): o foco é entender <i>por quê</i> o heap tem várias primitivas de exploração, não decorar endereço de memória, tamanho de chunk ou sintaxe de debugger.</p>
+
+  <div class="card atencao"><span class="tag">Honestidade sobre a fonte</span>Esta nota mistura lastro de aula (17/11, segunda aula de heap desta turma) com conteúdo que só aparece no slide. Use-after-free, double free e vtable hijack têm <b>definição de slide, sem confirmação de que foram dados em aula para esta turma</b>. Isso está marcado em cada seção correspondente — não é um detalhe menor para a calibração de prova.</div>
+
+  <!-- ===================================================================== -->
+  <h2>O que é Heap Overflow</h2>
+  <div class="card def"><span class="tag">Definição</span>Heap overflow é um erro de programação que ocorre quando um programa escreve mais dados em um bloco de memória alocado dinamicamente (um <i>chunk</i>) do que o espaço reservado para ele — o transbordamento pode sobrescrever áreas adjacentes da heap ou os metadados do próprio alocador.</div>
+
+  <p>Na aula, o professor faz questão de separar isso de uma coisa parecida <i>de nome</i>:</p>
+  <div class="compare">
+    <div class="a">
+      <h4>🧨 Heap overflow (o bug)</h4>
+      <p style="font-size:.85rem;">Escrever além do espaço reservado para <b>um chunk específico</b>. É um erro de programação, localizado, que corrompe o que está logo depois daquele bloco.</p>
+    </div>
+    <div class="b">
+      <h4>📦 Heap esgotado (não é isso)</h4>
+      <p style="font-size:.85rem;">O heap <b>inteiro</b> fica sem espaço livre e o sistema operacional recusa uma nova alocação (ex.: <code>malloc</code> retorna <code>NULL</code>). Não há escrita fora de limite nenhuma aqui.</p>
+    </div>
+  </div>
+  <div class="card pegadinha"><span class="tag">Pegadinha</span>São dois problemas diferentes. "Heap overflow" não é sinônimo de "o heap ficou sem memória" — uma pergunta de prova pode tentar essa confusão de propósito.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Por que existem tantas primitivas de exploração</h2>
+  <p>A pilha tem um alvo clássico e único: o endereço de retorno. A heap guarda tanto <b>objetos do programa</b> quanto os <b>metadados dos próprios gerenciadores de memória</b> (listas, bins, chunks) — corromper essas estruturas abre caminhos de ataque diferentes. O slide nomeia cinco "primitivas":</p>
+
+  <div class="compare" style="grid-template-columns:repeat(2,1fr);">
+    <div class="a" style="background:#fff; border-color:var(--rule);"><h4>✍️ Arbitrary write</h4><p style="font-size:.84rem;">Forçar a escrita em um endereço escolhido pelo atacante.</p></div>
+    <div class="a" style="background:#fff; border-color:var(--rule);"><h4>👉 Pointer overwrite</h4><p style="font-size:.84rem;">Sobrescrever o ponteiro de um objeto vizinho.</p></div>
+    <div class="a" style="background:#fff; border-color:var(--rule);"><h4>🧩 Vtable hijack</h4><p style="font-size:.84rem;">Sobrescrever um ponteiro de tabela virtual pra desviar a execução — específico de linguagens com despacho de método virtual, como C++.</p></div>
+    <div class="a" style="background:#fff; border-color:var(--rule);"><h4>♻️ Use-after-free</h4><p style="font-size:.84rem;">Usar um ponteiro que ainda aponta pra uma região já liberada — ver seção própria mais abaixo.</p></div>
+  </div>
+  <div class="compare" style="grid-template-columns:1fr;">
+    <div class="a" style="background:#fff; border-color:var(--rule);"><h4>🔁 Double free</h4><p style="font-size:.84rem;">Liberar o mesmo bloco mais de uma vez — também pode corromper metadados e viabilizar escrita arbitrária.</p></div>
+  </div>
+
+  <div class="card atencao"><span class="tag">Lastro real x nível de slide</span>Essas cinco primitivas vêm do slide. A transcrição de 17/11 cobriu em detalhe <b>arbitrary write / pointer overwrite</b> e <b>GOT overwrite</b>; <b>vtable hijack</b> e <b>double free</b> ainda não têm confirmação de que foram explicados em aula desta turma.</div>
+  <div class="card pegadinha"><span class="tag">O que vale pra prova</span>O ponto central <b>não é decorar os cinco nomes</b> — é entender por que o heap tem mais de um jeito de ser explorado, enquanto a pilha tem um alvo fixo (o endereço de retorno).</div>
+
+  <!-- ===================================================================== -->
+  <h2>"Heap" — a região, não a estrutura de dados</h2>
+  <div class="card pegadinha"><span class="tag">Não confunda</span>"Heap" aqui é só o nome dado à <b>região de memória</b> usada para alocação dinâmica — não confundir com a <b>estrutura de dados heap</b> (usada, por exemplo, na implementação de filas de prioridade). São dois conceitos homônimos, sem relação direta.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Heap allocators: por que não existe um único comportamento</h2>
+  <p>O gerenciamento da região heap é feito por um <b>heap allocator</b>. Existem várias implementações diferentes, cada uma com suas próprias estruturas internas, políticas de alinhamento e técnicas de mitigação. Clique em cada uma:</p>
+  <div class="chip-row" id="allocChipRow"></div>
+  <div class="chip-detail" id="allocChipDetail">Clique em um alocador para ver a descrição.</div>
+
+  <div class="card pegadinha"><span class="tag">Pegadinha</span>É exatamente essa variedade de implementações que torna a exploração de heap mais desafiadora do que a de pilha: <b>não existe um único layout de metadado válido para qualquer programa</b> — depende de qual alocador está em uso. Para a prova, importa essa ideia geral, não memorizar característica de cada alocador.</div>
+  <p style="font-size:.86rem; color:var(--muted);">A especificação do C não define a entidade "heap allocator" — ela só exige que a libc forneça quatro funções: <code>malloc</code>, <code>calloc</code>, <code>realloc</code> e <code>free</code>.</p>
+
+  <!-- ===================================================================== -->
+  <h2>malloc, calloc, realloc e free</h2>
+  <div class="card def"><span class="tag">malloc(size)</span>Aloca um bloco de <code>size</code> bytes <b>sem inicializar</b> o conteúdo — a área alocada contém "lixo" de memória, valores residuais que já estavam ali.</div>
+  <div class="card def"><span class="tag">calloc(nmemb, size)</span>Aloca memória para múltiplos elementos e <b>inicializa todos os bytes com zero</b> — a opção certa quando o programa precisa garantir que os dados comecem zerados.</div>
+  <div class="card def"><span class="tag">realloc(ptr, size)</span>Redimensiona um bloco já alocado para um novo tamanho, <b>preservando o conteúdo existente</b> (até o menor dos dois tamanhos) — o bloco pode mudar de endereço, por isso a convenção é sempre reatribuir o retorno à mesma variável.</div>
+  <div class="card def"><span class="tag">free(ptr)</span>"Desaloca" a região, mas <b>não apaga o conteúdo da memória</b> — só ajusta, nos metadados do alocador, uma marcação de que aquela região já pode ser reutilizada.</div>
+  <div class="card atencao"><span class="tag">Por que isso importa</span>O dado continua fisicamente presente até algo escrever por cima. É esse detalhe que sustenta tanto o "lixo residual" do <code>malloc</code> quanto o mecanismo de use-after-free, mais abaixo.</div>
+
+  <p>Veja o efeito de cada função num bloco de memória — clique numa operação:</p>
+  <div class="toggle-row" id="memToggle">
+    <button class="toggle-btn on" data-k="malloc">malloc(5)</button>
+    <button class="toggle-btn" data-k="calloc">calloc(5,1)</button>
+    <button class="toggle-btn" data-k="realloc">realloc(ptr,6)</button>
+    <button class="toggle-btn" data-k="free">free(ptr)</button>
+  </div>
+  <div class="mem-demo" id="memDemo"></div>
+
+  <!-- ===================================================================== -->
+  <h2>O que pode ser corrompido: dado de uso x metadado do alocador</h2>
+  <p>Na aula, o professor distingue dois tipos de coisa que podem estar logo depois do chunk transbordado:</p>
+  <div class="compare">
+    <div class="a"><h4>📄 Dado de uso</h4><p style="font-size:.85rem;">Valores e estruturas do próprio programa — outra variável, outro ponteiro, outro objeto alocado em seguida.</p></div>
+    <div class="b"><h4>⚙️ Metadado de controle</h4><p style="font-size:.85rem;">Informação que o alocador usa pra administrar os blocos: tamanho do chunk, se está livre ou ocupado, ligação com os vizinhos.</p></div>
+  </div>
+  <div class="card exemplo"><span class="tag">Depende do alocador</span>Se existe metadado junto do chunk, corromper logo depois dele também corrompe esse metadado — mas isso depende de como o alocador foi implementado. A maioria mantém o metadado junto do bloco, mas um alocador pode manter esse controle em outro lugar, fora do chunk; nesse caso o overflow não atinge o metadado. Não é regra fixa da linguagem, é escolha de implementação — a mesma ideia da seção anterior.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Contraste com stack overflow</h2>
+  <div class="compare">
+    <div class="a">
+      <h4>📚 Pilha (stack)</h4>
+      <p style="font-size:.85rem;">Tem um alvo clássico: o <b>endereço de retorno</b>, sempre na mesma posição relativa ao buffer. Um alvo único e previsível.</p>
+    </div>
+    <div class="b">
+      <h4>🧱 Heap</h4>
+      <p style="font-size:.85rem;">Não existe esse alvo único. O que fica comprometido depende inteiramente de como <i>aquele programa específico</i> organiza suas estruturas — qual variável foi alocada antes, qual depois, o que está guardado em cada uma.</p>
+    </div>
+  </div>
+  <div class="card pegadinha"><span class="tag">Por isso</span>Não existe uma "receita única" de heap overflow: cada programa pede uma leitura própria de quais dados ficam vizinhos uns dos outros, e quais premissas precisam valer pra exploração funcionar.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Corromper não é o mesmo que quebrar na hora</h2>
+  <div class="card quote">Uma corrupção no heap pode não gerar nenhum erro imediato. O professor usa o exemplo de um ponteiro corrompido: nada acontece até o programa efetivamente <b>usar</b> (seguir) aquele ponteiro — numa chamada de <code>free</code> futura, ou ao ler o valor pra onde ele aponta. Enquanto isso não ocorre, o programa continua rodando normalmente, mesmo já corrompido.</div>
+
+  <p style="font-size:.86rem; color:var(--muted);">A causa raiz é a mesma do stack overflow: uma função de cópia (família <code>strcpy</code>) que não checa se o que está sendo copiado cabe no destino. A diferença é só <i>onde</i> o buffer transbordado foi alocado. Um heap overflow também pode corromper um dado adjacente (como um ponteiro) sem desviar o fluxo de execução diretamente — mesma ideia de corrupção de dado sem controle de fluxo que aparece em Memory Corruption.</p>
+
+  <!-- ===================================================================== -->
+  <h2>Ligação dinâmica x estática</h2>
+  <p>Pré-requisito pra entender GOT e PLT:</p>
+  <div class="compare">
+    <div class="a">
+      <h4>🔗 Ligação dinâmica</h4>
+      <p style="font-size:.85rem;">As referências a funções de bibliotecas externas só são resolvidas em <b>tempo de execução</b>, por um linker dinâmico. A biblioteca (<i>shared object</i> no Linux, DLL no Windows) fica compartilhada entre vários programas, e pode ser atualizada sem recompilar quem a usa.</p>
+    </div>
+    <div class="b">
+      <h4>📦 Ligação estática</h4>
+      <p style="font-size:.85rem;">O código da biblioteca é copiado pra dentro do próprio binário em <b>tempo de compilação</b>. O binário fica maior, e atualizar a biblioteca exige recompilar o programa.</p>
+    </div>
+  </div>
+  <div class="card exemplo"><span class="tag">Exemplo citado na aula</span>O professor cita <b>Go</b> como exemplo de linguagem que faz ligação estática de quase tudo, justamente pra evitar que o programa dependa de bibliotecas instaladas separadamente no sistema. A libc no Linux, por padrão, é ligada de forma dinâmica.</div>
+
+  <!-- ===================================================================== -->
+  <h2>GOT e PLT, em conceito</h2>
+  <p>Isso existe porque, com ligação dinâmica, o endereço real de uma função de biblioteca só é conhecido durante a execução — nunca em tempo de compilação. Avance o passo a passo:</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="gotTag"></p>
+    <h3 class="step-title" id="gotTitle" style="margin-top:0;"></h3>
+    <div id="gotBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="gotPrev">← Anterior</button>
+      <div class="dots" id="gotDots"></div>
+      <button class="nav primary" id="gotNext">Próximo →</button>
+    </div>
+  </div>
+  <div class="card atencao"><span class="tag">A confirmar</span>Na aula, o professor liga GOT/PLT ao ASLR, mas o trecho em que explica a conexão saiu confuso no áudio — a formulação exata não ficou clara na transcrição, embora o slide confirme que a relação existe. O mesmo vale pra Partial RELRO x Full RELRO: o slide só nomeia as duas modalidades, sem detalhar a diferença nem se há lastro de aula.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Use-After-Free</h2>
+  <div class="card atencao"><span class="tag">Nível de slide, sem confirmação de aula</span>Esta seção inteira vem do slide 0x0C (slides 49–53). Não há, até agora, nenhuma transcrição confirmando que o professor já deu use-after-free em aula para esta turma — trate como "no nível do slide" até chegar confirmação.</div>
+  <div class="card def"><span class="tag">Definição</span>Use-after-free (UAF) é uma das vulnerabilidades mais exploradas em heap exploitation. Sua causa raiz é um programa usar uma referência (ponteiro) que aponta para uma região de memória que já foi desalocada (via <code>free</code> ou <code>delete</code>).</div>
+  <p>O mecanismo, passo a passo:</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="uafTag"></p>
+    <h3 class="step-title" id="uafTitle" style="margin-top:0;"></h3>
+    <div id="uafBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="uafPrev">← Anterior</button>
+      <div class="dots" id="uafDots"></div>
+      <button class="nav primary" id="uafNext">Próximo →</button>
+    </div>
+  </div>
+  <div class="card exemplo"><span class="tag">Generalização do vtable hijack</span>O exemplo do slide usa um objeto com um campo que é ponteiro de função: liberar o objeto original sem invalidar o ponteiro, aproveitar essa falta de invalidação pra alocar um novo objeto com um ponteiro de função diferente (escolhido pelo atacante) na mesma região, e então acionar o ponteiro antigo — que efetivamente dispara a função do atacante. É a mesma lógica do vtable hijack, generalizada para qualquer ponteiro de função guardado numa estrutura.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Pegadinhas — não confunda</h2>
+  <div class="flip-grid" id="heapFlip"></div>
+
+  <!-- ===================================================================== -->
+  <h2>Onde isso já caiu</h2>
+  <p style="font-size:.86rem; color:var(--muted);">Único registro disponível, do gabarito de AV2 2025.2 — ainda não há prova com heap desta turma.</p>
+
+  <h3>AV2 2025.2, Q2 (V/F, Heap Overflow e Use After Free)</h3>
+  <div class="card quote">"Heap overflow só atinge dados dentro do próprio heap, nunca variáveis globais/estáticas" → <b>Falso</b>: pode atingir variáveis globais ou estáticas adjacentes, dependendo do layout de memória.</div>
+  <div class="card quote">"Heap overflow não permite alterar dados de estruturas já alocadas em endereços superiores adjacentes" → <b>Falso</b>: permite, sim.</div>
+  <div class="card quote">"Corromper metadados do alocador pode subverter o comportamento de alocar/liberar memória e permitir escrita arbitrária" → <b>Verdadeiro</b>.</div>
+  <div class="card quote">"ASLR e hardening de heap eliminam a exploração de heap overflow" → <b>Falso</b>: reduzem a confiabilidade do ataque, mas não eliminam a classe de bug.</div>
+  <div class="card quote">"O erro pode estar na manipulação lógica subsequente (índices, laços), mesmo com a alocação original pedindo um tamanho seguro" → <b>Verdadeiro</b>.</div>
+
+  <h3>AV2 2025.2, Q7 (escolha única, Use After Free — gabarito C)</h3>
+  <div class="card quote">Tema: o ciclo de vida de um objeto alocado dinamicamente. O gabarito define UAF como usar um ponteiro para uma região de memória já liberada; se o atacante conseguir controlar o que ocupa essa memória depois de realocada, pode desviar o fluxo de execução do programa — exatamente o mecanismo da seção "Use-After-Free" acima, agora com lastro de slide.</div>
+
+  <div class="card atencao"><span class="tag">O que ainda falta</span>A primeira aula de heap desta turma (onde o professor deve ter apresentado o programa de exemplo pela primeira vez) não está entre as gravações recebidas — pode haver contexto introdutório, anedotas ou ênfases de prova que não estão nesta nota. Use-after-free, double free e vtable hijack têm definição de slide, mas nenhuma confirmação de aula.</div>
+
+  <footer>Material de apoio opcional, complementar à nota <code>07 Heap Overflow.md</code>. Não substitui a nota — serve pra visualizar o mecanismo.</footer>
+</div>
+
+<script>
+// ===================================================================
+// helpers
+// ===================================================================
+function el(id){ return document.getElementById(id); }
+
+function flowDiagram(boxes, activeIdx, note){
+  // boxes: [{ic, label}], activeIdx: index of the box to highlight (or -1), arrows highlighted up to activeIdx
+  var html = '<div class="flow">';
+  boxes.forEach(function(b, i){
+    if(i > 0){
+      var arrowOn = (activeIdx >= 0 && i <= activeIdx);
+      html += '<div class="flow-arrow' + (arrowOn ? ' active' : '') + '">→</div>';
+    }
+    var on = (i === activeIdx);
+    html += '<div class="flow-box' + (on ? ' active' : '') + '"><span class="ic">' + b.ic + '</span>' + b.label + '</div>';
+  });
+  html += '</div>';
+  if(note){ html += '<div class="flow-note">' + note + '</div>'; }
+  return html;
+}
+
+function makeStepper(cfg){
+  // cfg: {tagId, titleId, bodyId, prevId, nextId, dotsId, steps:[{tag,title,body}]}
+  var idx = 0;
+  var dotsEl = el(cfg.dotsId);
+  cfg.steps.forEach(function(_, i){
+    var d = document.createElement('span');
+    d.className = 'dot';
+    dotsEl.appendChild(d);
+  });
+  function render(){
+    var s = cfg.steps[idx];
+    el(cfg.tagId).textContent = 'Passo ' + (idx+1) + ' de ' + cfg.steps.length;
+    el(cfg.titleId).textContent = s.title;
+    el(cfg.bodyId).innerHTML = s.body;
+    var dots = dotsEl.children;
+    for(var i=0;i<dots.length;i++){ dots[i].className = 'dot' + (i===idx ? ' on' : ''); }
+    el(cfg.prevId).disabled = (idx === 0);
+    el(cfg.nextId).disabled = (idx === cfg.steps.length - 1);
+  }
+  el(cfg.prevId).addEventListener('click', function(){ if(idx>0){ idx--; render(); } });
+  el(cfg.nextId).addEventListener('click', function(){ if(idx < cfg.steps.length-1){ idx++; render(); } });
+  render();
+}
+
+function buildFlips(containerId, items){
+  var c = el(containerId);
+  items.forEach(function(it){
+    var card = document.createElement('div');
+    card.className = 'flip-card';
+    card.innerHTML = '<p class="q">' + it.q + '<br><span class="flip-hint">(clique pra ver a resposta)</span></p>' +
+      '<div class="a"><span class="verdict ' + it.v + '">' + it.v.toUpperCase() + '</span><br>' + it.a + '</div>';
+    card.addEventListener('click', function(){ card.classList.toggle('open'); });
+    c.appendChild(card);
+  });
+}
+
+// ===================================================================
+// allocadores — chips
+// ===================================================================
+var ALLOCATORS = [
+  {k:'dlmalloc', d:'"Doug Lea\'s Malloc" — implementação histórica, base de várias implementações posteriores.'},
+  {k:'ptmalloc', d:'Derivado do dlmalloc, padrão em várias distribuições Linux.'},
+  {k:'jemalloc', d:'Focado em reduzir fragmentação em aplicações multithread.'},
+  {k:'tcmalloc', d:'Do Google, voltado a alto desempenho.'},
+  {k:'scudo', d:'Versão "hardenizada", padrão no Android e no Fuchsia.'}
+];
+var allocRow = el('allocChipRow');
+ALLOCATORS.forEach(function(it){
+  var c = document.createElement('div');
+  c.className = 'chip';
+  c.textContent = it.k;
+  c.addEventListener('click', function(){
+    document.querySelectorAll('#allocChipRow .chip').forEach(function(x){ x.classList.remove('on'); });
+    c.classList.add('on');
+    el('allocChipDetail').textContent = it.d;
+  });
+  allocRow.appendChild(c);
+});
+
+// ===================================================================
+// malloc/calloc/realloc/free — bloco de memória antes/depois
+// ===================================================================
+function memCell(cls, label){ return '<div class="mem-cell ' + cls + '">' + label + '</div>'; }
+function memRow(caption, cellsHtml){
+  return '<div class="mem-row"><div class="mem-caption">' + caption + '</div><div class="mem-cells">' + cellsHtml + '</div></div>';
+}
+var MEM_OPS = {
+  malloc: {
+    before: memRow('Antes — região ainda não pertence ao programa', ['3F','A2','00','FF','7B'].map(function(v){ return memCell('lixo', v); }).join('')),
+    after: memRow('Depois de malloc(5) — bloco alocado, conteúdo não inicializado', ['3F','A2','00','FF','7B'].map(function(v){ return memCell('lixo', v); }).join('')),
+    note: 'Os valores não mudam: malloc só reserva o espaço, não zera nada. O que aparece ali é "lixo residual" — o que já estava fisicamente naquela memória antes.'
+  },
+  calloc: {
+    before: memRow('Antes — região ainda não pertence ao programa', ['3F','A2','00','FF','7B'].map(function(v){ return memCell('lixo', v); }).join('')),
+    after: memRow('Depois de calloc(5,1) — bloco alocado e zerado', ['00','00','00','00','00'].map(function(v){ return memCell('zero', v); }).join('')),
+    note: 'calloc garante zero em todos os bytes. É a opção certa quando o programa depende de um estado inicial conhecido.'
+  },
+  realloc: {
+    before: memRow('Antes — bloco de 3 inteiros', ['10','20','30'].map(function(v){ return memCell('dado', v); }).join('')),
+    after: memRow('Depois de realloc(ptr,6) — redimensionado para 6 inteiros', ['10','20','30'].map(function(v){ return memCell('dado', v); }).join('') + ['??','??','??'].map(function(v){ return memCell('novo', v); }).join('')),
+    note: 'Os 3 valores originais são preservados (o menor dos dois tamanhos); o espaço novo não vem inicializado — é lixo, igual ao do malloc. O bloco pode ter mudado de endereço, por isso sempre reatribuir o retorno: ptr = realloc(ptr, novoTamanho).'
+  },
+  free: {
+    before: memRow('Antes de free(ptr) — bloco ocupado', ['10','20','30'].map(function(v){ return memCell('dado', v); }).join('')),
+    after: memRow('Depois de free(ptr) — marcado como livre, conteúdo intacto', ['10','20','30'].map(function(v){ return memCell('livre', v); }).join('')),
+    note: 'free não apaga nada: só atualiza o metadado do alocador dizendo que a região pode ser reaproveitada. O dado "10 20 30" continua fisicamente ali até outra alocação escrever por cima — é essa brecha que sustenta o use-after-free.'
+  }
+};
+function renderMem(k){
+  var d = MEM_OPS[k];
+  el('memDemo').innerHTML = d.before + d.after + '<div class="mem-note">' + d.note + '</div>';
+}
+document.querySelectorAll('#memToggle .toggle-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#memToggle .toggle-btn').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    renderMem(b.dataset.k);
+  });
+});
+renderMem('malloc');
+
+// ===================================================================
+// GOT/PLT — stepper
+// ===================================================================
+var GOT_BOXES = [{ic:'🖥️',label:'Programa'},{ic:'🧭',label:'PLT'},{ic:'📋',label:'GOT'},{ic:'📚',label:'libc (função real)'}];
+makeStepper({
+  tagId:'gotTag', titleId:'gotTitle', bodyId:'gotBody', prevId:'gotPrev', nextId:'gotNext', dotsId:'gotDots',
+  steps:[
+    {title:'O problema: o endereço real só existe em runtime', body:
+      flowDiagram(GOT_BOXES, -1, 'Com ligação dinâmica, o endereço de uma função de biblioteca não é conhecido em tempo de compilação — só quando o programa já está rodando.') +
+      '<p style="font-size:.86rem;">É pra resolver isso que existe uma camada de indireção entre o programa e a função real.</p>'
+    },
+    {title:'O programa chama a entrada da PLT', body:
+      flowDiagram(GOT_BOXES, 1, 'PLT (Procedure Linkage Table): pequenos trechos de código no segmento executável que intermedeiam a chamada à função externa.')
+    },
+    {title:'Primeira chamada: lazy binding aciona o linker dinâmico', body:
+      flowDiagram(GOT_BOXES, 3, 'Na primeira chamada, a PLT aciona o linker dinâmico, que localiza o endereço real da função em libc e grava esse endereço na GOT.') +
+      '<p style="font-size:.86rem;">GOT (Global Offset Table): tabela no segmento de dados que armazena os endereços reais de símbolos externos.</p>'
+    },
+    {title:'Chamadas seguintes: a PLT já pula direto', body:
+      flowDiagram(GOT_BOXES, 2, 'Com o endereço já salvo na GOT, a PLT consulta a GOT e salta direto pra lá — sem acionar o linker dinâmico de novo.')
+    },
+    {title:'Por que essa indireção existe', body:
+      '<p style="font-size:.86rem;">É essa camada — e não um endereço fixo decidido em compilação — que permite ao programa acessar um símbolo sem conhecer de antemão seu endereço real, que pode variar entre execuções por causa de mecanismos como o <b>ASLR</b>. A cada execução, só o conteúdo da GOT muda, não o código do programa — é o que permite ASLR e ligação dinâmica conviverem.</p>'
+    },
+    {title:'RELRO: resolver tudo antes do main', body:
+      '<div class="card def" style="margin:0 0 10px;"><span class="tag">RELRO (Relocation Read-Only)</span>Mecanismo de segurança em ELF que protege estruturas de relocação dinâmica — especialmente a GOT — contra escrita. Depois que o linker termina as relocações, certas regiões passam a ser somente leitura.</span></div>' +
+      '<p style="font-size:.86rem;">A ideia central (sem usar os nomes Partial/Full): resolver todos os símbolos <b>antes do main começar a rodar</b>, em vez de sob demanda como no lazy binding, e então marcar a GOT como somente leitura. Isso elimina a necessidade do lazy binding, porque não há mais nada pra resolver depois.</p>'
+    }
+  ]
+});
+
+// ===================================================================
+// Use-After-Free — stepper
+// ===================================================================
+makeStepper({
+  tagId:'uafTag', titleId:'uafTitle', bodyId:'uafBody', prevId:'uafPrev', nextId:'uafNext', dotsId:'uafDots',
+  steps:[
+    {title:'1. Aloca', body:
+      '<div class="mono-block">int *ptr = <span class="hl">malloc</span>(sizeof(int));\n*ptr = 42;</div>' +
+      '<p style="font-size:.86rem;">ptr aponta pra uma região X, que contém o dado original (42).</p>'
+    },
+    {title:'2. Libera — mas o conteúdo continua lá', body:
+      '<div class="mono-block"><span class="hl">free</span>(ptr);\n// ptr continua apontando pra X</div>' +
+      '<p style="font-size:.86rem;">free(ptr) marca X como livre nos metadados do alocador — mas <b>não apaga o conteúdo</b>. O valor 42 continua fisicamente em X.</p>'
+    },
+    {title:'3. Uma alocação seguinte reocupa a mesma região', body:
+      '<div class="mono-block">int *outro = malloc(sizeof(int));\n<span class="leak">// o alocador devolve o mesmo endereço X</span>\n*outro = 1337; // controlado pelo atacante</div>' +
+      '<p style="font-size:.86rem;">Outra parte do programa — ou o próprio atacante — aloca de novo e recebe exatamente o endereço X, agora com um dado diferente.</p>'
+    },
+    {title:'4. O ponteiro antigo ficou "pendurado" (dangling)', body:
+      '<p style="font-size:.86rem;">ptr nunca foi invalidado. Ele ainda guarda o endereço X — só que X agora pertence a <code>outro</code>, com um dado diferente.</p>'
+    },
+    {title:'5. Usar o ponteiro antigo acessa o dado novo', body:
+      '<div class="mono-block">printf("%d", <span class="hl">*ptr</span>); <span class="leak">// imprime 1337, não 42</span></div>' +
+      '<p style="font-size:.86rem;">O programa pensa que está lendo o dado original através de ptr, mas na prática está acessando o que <code>outro</code> escreveu. No exemplo do slide, esse campo é um ponteiro de função — e usar ptr dispara a função escolhida pelo atacante (a mesma lógica do vtable hijack).</p>'
+    },
+    {title:'6. A correção', body:
+      '<div class="mono-block">free(ptr);\n<span class="hl">ptr = NULL;</span> // logo em seguida</div>' +
+      '<div class="card exemplo" style="margin-top:10px;"><span class="tag">Por que resolve</span>Um uso indevido posterior tentaria seguir um ponteiro nulo — um erro imediato e seguro de identificar — em vez de acessar, silenciosamente, uma região já reaproveitada por outra coisa.</div>'
+    }
+  ]
+});
+
+// ===================================================================
+// flip cards (pegadinhas)
+// ===================================================================
+var HEAP_FLIPS = [
+  {q:'Heap overflow exige que o heap fique sem espaço livre (esgotado)?', v:'falso', a:'São dois problemas diferentes: heap overflow é escrever além de um chunk específico; heap esgotado é a região inteira estar cheia, sem relação com o bug de overflow.'},
+  {q:'Heap overflow só atinge dados dentro do próprio heap, nunca variáveis globais/estáticas?', v:'falso', a:'Pode atingir variáveis globais ou estáticas adjacentes, dependendo do layout de memória do programa (AV2 2025.2, Q2).'},
+  {q:'Heap overflow não permite alterar dados de estruturas já alocadas em endereços superiores adjacentes?', v:'falso', a:'Permite, sim — é exatamente esse tipo de vizinhança que o atacante explora (AV2 2025.2, Q2).'},
+  {q:'Existe um único layout de metadado válido para qualquer programa/alocador?', v:'falso', a:'Não — depende de qual alocador está em uso (dlmalloc, ptmalloc, jemalloc, tcmalloc, scudo...), cada um com estrutura interna própria.'},
+  {q:'ASLR e hardening de heap eliminam a exploração de heap overflow?', v:'falso', a:'Reduzem a confiabilidade do ataque, mas não eliminam a classe de bug (AV2 2025.2, Q2).'},
+  {q:'Se a alocação original pediu um tamanho seguro, o programa está livre de heap overflow?', v:'falso', a:'Não necessariamente — o erro pode estar na manipulação lógica subsequente (índices, laços), mesmo com a alocação original correta (AV2 2025.2, Q2).'},
+  {q:'Corromper metadados do alocador pode permitir escrita arbitrária?', v:'verdadeiro', a:'Sim — subverter o comportamento de alocar/liberar memória é um dos caminhos pra escrita arbitrária (AV2 2025.2, Q2).'}
+];
+buildFlips('heapFlip', HEAP_FLIPS);
+</script>
+</body>
+</html>

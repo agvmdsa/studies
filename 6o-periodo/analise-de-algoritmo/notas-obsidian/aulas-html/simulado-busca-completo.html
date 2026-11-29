@@ -154,17 +154,24 @@ function Btn({ onClick, children, on, disabled }) {
 
 function Quiz({ q, opts, ok, why, onAnswer }) {
   const [sel, setSel] = useState(null);
+  const [visto, setVisto] = useState(false);
+  const feito = sel !== null || visto;
   const escolher = (i) => {
-    if (sel !== null) return;
+    if (feito) return;
     setSel(i);
     if (onAnswer) onAnswer(i === ok);
+  };
+  const verGab = () => {
+    if (feito) return;
+    setVisto(true);
+    if (onAnswer) onAnswer(false);
   };
   return (
     <div className="my-4">
       <p className="font-semibold mb-2">{q}</p>
       {opts.map((o, i) => {
         let cls = "bg-white border-neutral-300 hover:bg-neutral-100";
-        if (sel !== null && i === ok) cls = "bg-emerald-100 border-emerald-500";
+        if (feito && i === ok) cls = "bg-emerald-100 border-emerald-500";
         else if (sel === i) cls = "bg-red-100 border-red-500";
         return (
           <button key={i} onClick={() => escolher(i)}
@@ -173,9 +180,10 @@ function Quiz({ q, opts, ok, why, onAnswer }) {
           </button>
         );
       })}
-      {sel !== null && (
-        <div className={"text-sm p-3 rounded mt-2 fadein " + (sel === ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900")}>
-          <b>{sel === ok ? "Certo. " : "Errado. "}</b>{why}
+      {!feito && <button onClick={verGab} className="text-xs underline text-neutral-600 hover:text-neutral-900 mt-1">Mostrar gabarito desta questão</button>}
+      {feito && (
+        <div className={"text-sm p-3 rounded mt-2 fadein " + (visto ? "bg-blue-50 text-blue-900" : (sel === ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900"))}>
+          <b>{visto ? "Gabarito (não conta como acerto): " : (sel === ok ? "Certo. " : "Errado. ")}</b>{why}
         </div>
       )}
     </div>
@@ -843,12 +851,17 @@ function SimuladoG() {
   const [resp, setResp] = useState({});
   const [fim, setFim] = useState(false);
   const [rub, setRub] = useState({});
+  const [gab, setGab] = useState({});
+  const [visto, setVisto] = useState({});
+  const rev = (i) => fim || !!gab[i];
+  const tg = (i) => { if (!gab[i] && !respondida(Q[i], i)) setVisto(v => ({ ...v, [i]: true })); setGab(g => ({ ...g, [i]: !g[i] })); };
   const setR = (i, v) => setResp(r => ({ ...r, [i]: v }));
   const Q = DATA.questoes;
   const total = Q.reduce((s, q) => s + q.pts, 0);
 
   const ganho = (q, i) => {
     const r = resp[i];
+    if (visto[i] && q.tipo !== "dis") return 0;
     if (q.tipo === "mc") return r === q.ok ? q.pts : 0;
     if (q.tipo === "combo") return r === q.certa ? q.pts : 0;
     if (q.tipo === "num") return numOk(r, q.resp) ? q.pts : 0;
@@ -881,9 +894,9 @@ function SimuladoG() {
         {q.opts.map((o, j) => {
           let cls = "bg-white border-neutral-300 hover:bg-neutral-100";
           if (r === j) cls = "bg-indigo-100 border-indigo-600";
-          if (fim && j === q.ok) cls = "bg-emerald-200 border-emerald-600";
-          if (fim && r === j && j !== q.ok) cls = "bg-red-200 border-red-600";
-          return <button key={j} disabled={fim} onClick={() => setR(i, j)} className={"block w-full text-left border rounded px-3 py-2 mb-1.5 text-sm " + cls}>( {r === j ? "X" : " "} ) {"ABCDE"[j]}) {o}</button>;
+          if (rev(i) && j === q.ok) cls = "bg-emerald-200 border-emerald-600";
+          if (rev(i) && r === j && j !== q.ok) cls = "bg-red-200 border-red-600";
+          return <button key={j} disabled={rev(i)} onClick={() => setR(i, j)} className={"block w-full text-left border rounded px-3 py-2 mb-1.5 text-sm " + cls}>( {r === j ? "X" : " "} ) {"ABCDE"[j]}) {o}</button>;
         })}
       </div>
     );
@@ -891,7 +904,7 @@ function SimuladoG() {
       <div>
         <ol className="list-decimal ml-6 text-sm mb-3">{q.itens.map((t, j) => <li key={j}>{t}</li>)}</ol>
         <p className="text-sm mb-2">A resposta correta é:</p>
-        <Letras opts={q.opts} valor={r} set={(l) => setR(i, l)} travado={fim} certa={q.certa} />
+        <Letras opts={q.opts} valor={r} set={(l) => setR(i, l)} travado={rev(i)} certa={q.certa} />
       </div>
     );
     if (q.tipo === "vf") return (
@@ -904,9 +917,9 @@ function SimuladoG() {
               {[true, false].map(b => {
                 let cls = "bg-white border-neutral-300";
                 if (cur === b) cls = "bg-indigo-100 border-indigo-600";
-                if (fim && q.gab[j] === b) cls = "bg-emerald-200 border-emerald-600";
-                if (fim && cur === b && q.gab[j] !== b) cls = "bg-red-200 border-red-600";
-                return <button key={String(b)} disabled={fim} onClick={() => { const n = (r || q.itens.map(() => null)).slice(); n[j] = b; setR(i, n); }} className={"px-4 py-1 border rounded font-bold mr-2 " + cls}>( {cur === b ? "X" : " "} ) {b ? "V" : "F"}</button>;
+                if (rev(i) && q.gab[j] === b) cls = "bg-emerald-200 border-emerald-600";
+                if (rev(i) && cur === b && q.gab[j] !== b) cls = "bg-red-200 border-red-600";
+                return <button key={String(b)} disabled={rev(i)} onClick={() => { const n = (r || q.itens.map(() => null)).slice(); n[j] = b; setR(i, n); }} className={"px-4 py-1 border rounded font-bold mr-2 " + cls}>( {cur === b ? "X" : " "} ) {b ? "V" : "F"}</button>;
               })}
             </div>
           );
@@ -915,15 +928,15 @@ function SimuladoG() {
     );
     if (q.tipo === "num") return (
       <div>
-        <input value={r === undefined ? "" : r} disabled={fim} onChange={e => setR(i, e.target.value)} placeholder="resposta" className={"border rounded px-3 py-1.5 text-sm w-48 " + (fim ? (numOk(r, q.resp) ? "bg-emerald-100 border-emerald-500" : "bg-red-100 border-red-500") : "")} />
-        {fim && <span className="text-sm ml-3">Resposta: <b>{String(q.resp).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</b></span>}
+        <input value={r === undefined ? "" : r} disabled={rev(i)} onChange={e => setR(i, e.target.value)} placeholder="resposta" className={"border rounded px-3 py-1.5 text-sm w-48 " + (rev(i) ? (numOk(r, q.resp) ? "bg-emerald-100 border-emerald-500" : "bg-red-100 border-red-500") : "")} />
+        {rev(i) && <span className="text-sm ml-3">Resposta: <b>{String(q.resp).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</b></span>}
       </div>
     );
     if (q.tipo === "dis") return (
       <div>
         <ol className="list-decimal ml-6 text-sm mb-3">{q.perguntas.map((t, j) => <li key={j}>{t}</li>)}</ol>
         <textarea rows="5" placeholder="Escreva sua resposta (ou no papel). A resposta modelo aparece após corrigir." className="w-full border border-neutral-300 rounded p-2 text-sm"></textarea>
-        {fim && (
+        {rev(i) && (
           <div className="fadein">
             <div className="bg-emerald-50 border border-emerald-300 rounded p-3 my-2 text-sm">
               <p className="font-bold mb-1">Resposta modelo</p>
@@ -962,7 +975,8 @@ function SimuladoG() {
           {q.code && <Code>{q.code}</Code>}
           {q.fig && <Code>{q.fig}</Code>}
           {corpo(q, i)}
-          {fim && <div className="fadein">{explica(q)}<p className="text-xs mt-1 font-bold">Pontos: {f1(ganho(q, i))} de {f1(q.pts)}</p></div>}
+          {!fim && <div className="mt-2"><Btn onClick={() => tg(i)}>{gab[i] ? "Esconder gabarito" : "Mostrar gabarito desta questão"}</Btn>{gab[i] && visto[i] && q.tipo !== "dis" && <span className="text-xs ml-2 text-neutral-600">(gabarito visto antes de responder: esta questão não pontua)</span>}</div>}
+          {rev(i) && <div className="fadein">{explica(q)}{fim && <p className="text-xs mt-1 font-bold">Pontos: {f1(ganho(q, i))} de {f1(q.pts)}</p>}</div>}
         </Box>
       ))}
       {!fim && <button onClick={() => { setFim(true); window.scrollTo(0, 0); }} className="px-5 py-2.5 rounded bg-indigo-700 text-white font-bold hover:bg-indigo-800">Corrigir</button>}
@@ -970,7 +984,7 @@ function SimuladoG() {
         <div className="fadein">
           <Callout t="def">nota: <b>{f1(nota)}</b> de {f1(total)} ({Math.round(100 * nota / total)}%). {nota / total >= 0.8 ? "Excelente." : (nota / total >= 0.6 ? "Bom. Revise as questões erradas." : "Releia as lições deste assunto e refaça.")}</Callout>
           <Callout t="conexao">{DATA.revisar}</Callout>
-          <button onClick={() => { setFim(false); setResp({}); setRub({}); window.scrollTo(0, 0); }} className="px-4 py-2 rounded bg-neutral-200 font-semibold hover:bg-neutral-300">Refazer</button>
+          <button onClick={() => { setFim(false); setResp({}); setRub({}); setGab({}); setVisto({}); window.scrollTo(0, 0); }} className="px-4 py-2 rounded bg-neutral-200 font-semibold hover:bg-neutral-300">Refazer</button>
         </div>
       )}
     </div>

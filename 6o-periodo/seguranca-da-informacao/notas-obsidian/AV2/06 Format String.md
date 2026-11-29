@@ -166,7 +166,7 @@ void test() {
 }
 ```
 
-<mark style="background: #d9d9d9;">Leitura desta nota, a confirmar com a transcrição: a linha problemática é sprintf(outbuf, buffer). O buffer foi montado com texto vindo do usuário (userData) e depois é passado como primeiro parâmetro, ou seja, como format string. A entrada do usuário não foi passada direto a uma função de saída formatada, mas chegou lá por um buffer intermediário.</mark> Já o `printf("%s\n", buffer)` da última linha usa uma string literal e passa o dado como argumento, que é o padrão correto. A gravação de 03/11 termina antes desse slide, então a leitura continua sem confirmação da aula.
+<mark style="background: #d9d9d9;">Leitura desta nota, a confirmar com a transcrição: a linha problemática é sprintf(outbuf, buffer). O buffer foi montado com texto vindo do usuário (userData) e depois é passado como primeiro parâmetro, ou seja, como format string. A entrada do usuário não foi passada direto a uma função de saída formatada, mas chegou lá por um buffer intermediário.</mark> Já o `printf("%s\n", buffer)` da última linha usa uma string literal e passa o dado como argumento, que é o padrão correto. A gravação de 03/11 termina antes desse slide, então a leitura continua sem confirmação da aula — mas o mesmo padrão (dado do usuário chegando à format string por um buffer intermediário) aparece confirmado, com código real, na AV2 2024.1 Q1 (ver "Onde isso já caiu").
 
 ## Como corrigir
 
@@ -199,7 +199,25 @@ O `hello.c` do slide 24 é a forma correta em exemplo: literal na primeira posi�
 
 **AV2 2024.1, Q3 (enunciado, sem gabarito disponível).** Pede os passos para escrever um exploit contra um alvo com ASLR, DEP e Stack Canary, partindo de um exploit que já tem um vazamento de memória e uma entrada não tratada. É o mesmo raciocínio dos slides 47 e 48 (o leak como ponte para subverter as proteções).
 
+**AV2 2024.1, Q1 (dissertativa, obrigatória, sem gabarito oficial — código lido diretamente da prova, não é inferência).** É uma questão que mistura três vulnerabilidades no mesmo trecho; esta nota cobre a principal. O código:
+
+```c
+char buffer[50];
+char mydata[50];
+unsigned int lengthInput = strlen(argv[1]);
+
+if (lengthInput + 50 > UINT_MAX) { printf("fail..."); return 1; }
+
+snprintf(buffer, sizeof(buffer), "Hello, %s!\n", argv[1]);
+sprintf(mydata, buffer);
+printf(mydata);
+```
+
+<mark style="background: #ffb3b3;">A vulnerabilidade principal é format string, em cadeia: na linha sprintf(mydata, buffer), o segundo argumento de sprintf não é um dado a copiar, é a própria format string — e buffer carrega "Hello, " seguido de argv[1] (controlado pelo atacante). Se argv[1] tiver especificadores como %x ou %n, essa chamada já é explorável ali mesmo, sem nenhum argumento variádico disponível para consumir. Depois, printf(mydata) repete o mesmo erro com o que sprintf acabou de produzir, de novo sem format string literal.</mark> O `snprintf` da linha anterior não protege nada disso — ele só limita o tamanho de `buffer`, e o problema é o *papel* que `buffer` assume na chamada seguinte, não o tamanho dele. É o mesmo padrão do exemplo do slide 49 acima, agora confirmado com uma prova real em vez de leitura só do slide.
+
+As outras duas vulnerabilidades do mesmo trecho, tratadas nas notas correspondentes: o teste `lengthInput + 50 > UINT_MAX` é uma checagem de overflow inútil (ver [[05 Integer Overflow e Wraparound]]), e o formato escrito por `sprintf(mydata, buffer)` pode, a depender dos especificadores de largura em `argv[1]`, escrever mais do que os 50 bytes de `mydata` comporta — um overflow que nasce do format string, não de uma função de cópia sem limite (ver [[04 Stack Overflow, Shellcode e ret2libc]]).
+
 **Padrão das alternativas falsas na AV2 2025.2:** todas são absolutos ("exclusivo", "limitada a", "nunca", "impede completamente", "elimina"). Quando a afirmação sobre format string, ASLR ou leitura/escrita vier com uma dessas palavras, desconfie.
 
 ---
-**Próxima:** <mark style="background: #d9d9d9;">(Heap Overflow — ainda não estudado em aula)</mark>
+**Próxima:** [[07 Heap Overflow]]

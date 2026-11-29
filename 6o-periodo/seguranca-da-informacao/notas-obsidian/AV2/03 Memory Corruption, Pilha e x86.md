@@ -1,4 +1,4 @@
-**Anterior:** [[00 Índice AV2]]
+**Anterior:** [[02 CSRF]]
 
 # Memory Corruption, Pilha e x86
 

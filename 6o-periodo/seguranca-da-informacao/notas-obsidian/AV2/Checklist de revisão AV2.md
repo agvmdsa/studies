@@ -2,6 +2,29 @@
 
 Marque o que já revisou. Cada item é algo que preciso explicar de cabeça: o que é, por que existe, qual a pegadinha de prova. Detalhe em cada nota. Itens marcados com (prova) vêm das AV2 anteriores e ainda precisam de confirmação em aula.
 
+## [[01 SQL Injection]]
+- [ ] Definição: dado do usuário concatenado numa consulta SQL, sem tratamento
+- [ ] Taxonomia: injeção do lado do servidor (SQL, template, GraphQL, XPath, comando de SO, SMTP, XML, LDAP, NoSQL)
+- [ ] Mecanismo de subversão de login: aspa fecha a string, `--` comenta o resto (ex.: `administrator'--`)
+- [ ] Pegadinha: não é exclusivo de SELECT — afeta INSERT, UPDATE, DELETE também
+- [ ] Pegadinha: parâmetro numérico sem aspas é igualmente injetável
+- [ ] UNION-based: mesmo número de colunas e tipos compatíveis; descobrir colunas (ORDER BY ou NULL), achar coluna de texto, extrair de outra tabela
+- [ ] Error-based: aproveitar mensagem de erro verbosa do banco pra vazar dado
+- [ ] Blind: boolean-based (diferença de resposta) e time-based (diferença de tempo), ambos com extração caractere a caractere
+- [ ] Correção: prepared statements (estrutura compilada separada do dado); allowlist quando o dado define identificador (tabela/coluna), não valor
+- [ ] Pegadinha (prova): SQLi não exige acesso direto ao banco pela internet — passa pela aplicação
+
+## [[02 CSRF]]
+- [ ] Definição: servidor confia no navegador autenticado; ação disparada sem consentimento da vítima
+- [ ] Mecanismo: cookie é anexado pelo domínio de destino da requisição, não pela origem de quem a disparou
+- [ ] Pegadinha: CSRF clássico é cego — a Same-Origin Policy impede o atacante de ler a resposta
+- [ ] GET (zero interação) × POST (precisa de auto-submit via JS); SameSite=Lax (padrão atual) já mitiga boa parte do CSRF via POST
+- [ ] Correção: token anti-CSRF (per-session × per-page); funciona porque o atacante não consegue ler a página pra descobrir o token
+- [ ] CSRF ≠ CORS: CSRF é sobre impedir execução, CORS é sobre permitir leitura entre origens
+- [ ] Pegadinha: HttpOnly não protege contra CSRF (protege contra leitura via JS/XSS, não contra o navegador anexar o cookie)
+- [ ] Defesas que não funcionam: cookie "anti-CSRF", múltiplos passos, token só em POST, token não amarrado à sessão, token reutilizável
+- [ ] Pegadinha (prova): se há XSS, a defesa de token cai (o script lê o token direto do DOM) — ver [[07 XSS]]
+
 ## [[03 Memory Corruption, Pilha e x86]]
 - [ ] Definição de memory corruption e que é uma classe de falhas
     - [ ] Stack-based buffer overflow, use-after-free, integer overflow, format string
@@ -87,19 +110,21 @@ Marque o que já revisou. Cada item é algo que preciso explicar de cabeça: o q
 
 ## [[07 Heap Overflow]]
 - [ ] Heap overflow ≠ esgotar o heap (faltar memória)
+- [ ] Por que o heap tem várias primitivas de exploração (arbitrary write, pointer overwrite, vtable hijack, UAF, double free), ao contrário do alvo único da pilha
+- [ ] "Heap" é só o nome da região de memória; não confundir com a estrutura de dados heap
+- [ ] Existem vários heap allocators (ptmalloc, jemalloc, tcmalloc, scudo...) — não há um layout de metadado universal
+- [ ] malloc (não inicializa), calloc (inicializa com zero), realloc (redimensiona preservando dados), free (não apaga o conteúdo, só marca a região como livre)
 - [ ] O que pode ser corrompido: dado de uso e, dependendo do alocador, metadados de controle
 - [ ] Contraste com a pilha: não há alvo único como o endereço de retorno
 - [ ] Corrupção pode não quebrar o programa na hora (efeito só aparece quando o dado for usado)
 - [ ] Mesma causa raiz do stack overflow: falta de checagem de tamanho ao copiar
 - [ ] Ligação dinâmica × estática, em alto nível
 - [ ] GOT/PLT: camada indireta porque o endereço real só existe em tempo de execução
-- [ ] RELRO: resolve tudo antes do `main` e torna a tabela só leitura
-- [ ] Pendente: use-after-free não foi coberto em aula (gabarito de 2025.2 cobra; aguardando confirmação do professor)
-
-## Pendentes (aguardando slides ou transcrição)
-- [ ] Use-after-free
-- [ ] SQL Injection
-- [ ] CSRF
+    - [ ] Pegadinha: essa indireção é o que permite ASLR e ligação dinâmica coexistirem sem quebrar as chamadas
+- [ ] RELRO: resolve tudo antes do `main` e torna a tabela só leitura (Partial × Full, sem detalhe confirmado)
+- [ ] Use-after-free: usar um ponteiro para memória já liberada; `free` não apaga o dado, então uma alocação seguinte pode reocupar o mesmo endereço
+    - [ ] Correção: `ptr = NULL` logo depois de `free(ptr)`
+    - [ ] Pendente: UAF, double free e vtable hijack têm só lastro de slide, nenhuma confirmação de aula desta turma
 
 ---
 Índice: [[00 Índice AV2]]

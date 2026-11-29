@@ -56,3 +56,7 @@ Quatro questões de 2 pontos (três dissertativas sobre pseudocódigo e um V/F) 
 - `prova-modelo-2.html`
 - `prova-modelo-3.html`
 - `prova-modelo-4.html`
+
+## Provas anteriores e treino dissertativo
+- `prova-anterior-av1.html`: duas versões da AV1 (filtro de Bloom e HashSet) com a resposta de cada questão. Arquivos em `provas-anteriores/`. Resumo em [[Provas anteriores]].
+- `treino-dissertativo-1.html` a `treino-dissertativo-4.html`: cenários em que algo foi mal implementado ou ficou lento (busca exaustiva, gulosos e PD); você explica a causa e propõe a correção, com resposta modelo e rubrica. 22 questões no total.

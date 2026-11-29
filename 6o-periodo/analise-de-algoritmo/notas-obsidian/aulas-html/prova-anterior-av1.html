@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Provas anteriores (AV1)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+  @keyframes pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+  .pop { animation: pop .3s ease-out; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .shake { animation: shake .25s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-56 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-1">Análise de Algoritmos</p><p class="text-xs text-neutral-600 mb-3">AV2 · Busca, Gulosos e PD</p>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Início</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mapa da AV2</a>
+  <a href="comparacao-tecnicas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Comparação: bruta x guloso x PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Busca Exaustiva</p>
+  <a href="conceito-busca-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é busca exaustiva</a>
+  <a href="conceito-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (2ⁿ)</a>
+  <a href="conceito-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (n!)</a>
+  <a href="conceito-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking: N rainhas</a>
+  <a href="conceito-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda da árvore</a>
+  <a href="conceito-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 16 — Algoritmos Gulosos</p>
+  <a href="conceito-guloso-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é um guloso</a>
+  <a href="conceito-guloso-funcao-objetivo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Função de objetivo (palestras)</a>
+  <a href="conceito-guloso-troca.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova por troca</a>
+  <a href="conceito-guloso-caminhao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Caminhão elétrico (atividade 2)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 17 — Programação Dinâmica</p>
+  <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
+  <a href="conceito-pd-pilha-recursao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Recursão, pilha e PD (visual)</a>
+  <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
+  <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
+  <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados de Busca Exaustiva</p>
+  <a href="simulado-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (GEN)</a>
+  <a href="simulado-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (PERM)</a>
+  <a href="simulado-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking (N rainhas)</a>
+  <a href="simulado-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda</a>
+  <a href="simulado-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <a href="simulado-busca-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (todos os conceitos)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados grandes · AV2</p>
+  <a href="simulado-guloso.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Algoritmos Gulosos</a>
+  <a href="simulado-pd.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Programação Dinâmica</a>
+  <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo: Busca + Guloso + PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Provas anteriores</p>
+  <a href="prova-anterior-av1.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">AV1 (duas versões, com respostas)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino dissertativo (cenários)</p>
+  <a href="treino-dissertativo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 1</a>
+  <a href="treino-dissertativo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 2</a>
+  <a href="treino-dissertativo-3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 3</a>
+  <a href="treino-dissertativo-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Prova modelo (6 questões, 10 pts)</p>
+  <a href="prova-modelo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 1</a>
+  <a href="prova-modelo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 2</a>
+  <a href="prova-modelo-3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 3</a>
+  <a href="prova-modelo-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino e prova</p>
+  <a href="dissertativa-pseudocodigo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativa sobre pseudocódigo</a>
+  <a href="treino-vf-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: V/F da AV2</a>
+  <a href="simulado-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado AV2 (do professor)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado B (mochila, guloso)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado C (troco, backtracking)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado D (palestras)</a>
+  <a href="simulado-av2-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado E (subconjuntos, Fibonacci)</a>
+  <a href="cheatsheet-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet AV2</a>
+</nav>
+
+<div class="ml-56">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState, useMemo, useEffect } = React;
+
+function Tx({ s }) {
+  const partes = s.split(/(\$[^$]+\$)/);
+  return (
+    <React.Fragment>
+      {partes.map((p, i) => {
+        if (p.length > 1 && p[0] === "$" && p[p.length - 1] === "$") {
+          const tex = p.slice(1, -1).replace(/‹/g, "{").replace(/›/g, "}").replace(/@(\w+)/g, "\\$1");
+          return <span key={i} dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { throwOnError: false }) }} />;
+        }
+        return p;
+      })}
+    </React.Fragment>
+  );
+}
+if (!React.__mathPatch) {
+  const _ce = React.createElement;
+  React.createElement = function (type, props, ...children) {
+    const novos = children.map(ch => (typeof ch === "string" && ch.indexOf("$") >= 0) ? _ce(Tx, { s: ch }) : ch);
+    return _ce(type, props, ...novos);
+  };
+  React.__mathPatch = true;
+}
+
+const CORES = {
+  formula:   { c: "border-amber-500 bg-amber-50",    r: "Fórmula" },
+  pegadinha: { c: "border-red-500 bg-red-50",        r: "Pegadinha" },
+  def:       { c: "border-emerald-500 bg-emerald-50", r: "Definição" },
+  conexao:   { c: "border-blue-500 bg-blue-50",      r: "Conexão" },
+};
+
+function Callout({ t, children }) {
+  const m = CORES[t];
+  return (
+    <div className={"border-l-4 p-3 rounded text-sm my-3 " + m.c}>
+      <b>{m.r}:</b> {children}
+    </div>
+  );
+}
+
+function Code({ children }) {
+  return <pre className="bg-neutral-900 text-neutral-100 text-xs rounded-lg p-3 my-3 overflow-x-auto leading-relaxed">{children}</pre>;
+}
+
+function Box({ children, className }) {
+  return <div className={"border border-neutral-300 rounded-lg bg-neutral-50 p-4 my-3 " + (className || "")}>{children}</div>;
+}
+
+function Btn({ onClick, children, on, disabled }) {
+  return (
+    <button onClick={onClick} disabled={disabled}
+      className={"px-3 py-1.5 rounded text-sm font-semibold mr-2 mb-1 disabled:opacity-40 " + (on ? "bg-indigo-700 text-white" : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300")}>
+      {children}
+    </button>
+  );
+}
+
+function Quiz({ q, opts, ok, why, onAnswer }) {
+  const [sel, setSel] = useState(null);
+  const escolher = (i) => {
+    if (sel !== null) return;
+    setSel(i);
+    if (onAnswer) onAnswer(i === ok);
+  };
+  return (
+    <div className="my-4">
+      <p className="font-semibold mb-2">{q}</p>
+      {opts.map((o, i) => {
+        let cls = "bg-white border-neutral-300 hover:bg-neutral-100";
+        if (sel !== null && i === ok) cls = "bg-emerald-100 border-emerald-500";
+        else if (sel === i) cls = "bg-red-100 border-red-500";
+        return (
+          <button key={i} onClick={() => escolher(i)}
+            className={"block w-full text-left border rounded px-3 py-2 mb-1.5 text-sm " + cls}>
+            {o}
+          </button>
+        );
+      })}
+      {sel !== null && (
+        <div className={"text-sm p-3 rounded mt-2 fadein " + (sel === ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900")}>
+          <b>{sel === ok ? "Certo. " : "Errado. "}</b>{why}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300">← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button onClick={() => setStep(s => Math.min(total - 1, s + 1))} disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800">Próximo →</button>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+  if (PAGE.custom) {
+    const Custom = PAGE.custom;
+    return <Custom />;
+  }
+  const steps = PAGE.steps;
+  return (
+    <div className="max-w-7xl mx-auto px-8 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{PAGE.title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{PAGE.sub}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+
+function fmt(n) {
+  if (typeof n === "bigint") return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return Math.round(n).toLocaleString("pt-BR");
+}
+
+
+const IMG = "../provas-anteriores/";
+const INS = `Procedimento INSERTION-sort (A, n)
+1. Para i = 2 a n:
+   a. Iguale chave a A[i] e j a i − 1.
+   b. Enquanto j > 0 e A[j] > chave, faça o seguinte:
+        • Iguale A[j + 1] a A[j].
+        • Decremente j (isto é, iguale j a j − 1).
+   c. Iguale A[j + 1] a chave.`;
+const CNT = `Procedimento COUNTING-sort (A, n, k)
+1. Crie um arranjo C de tamanho k e um arranjo B de tamanho n.
+2. Para i = 1 a n:
+   a. Incremente C[A[i]]            # computa ocorrências
+3. Para i = 1 a k:
+   a. Iguale C[i] a C[i] + C[i − 1] # ocorrências cumulativas
+4. Para i = n até 1, decrementando:
+   a. Iguale B[C[A[i]]] a A[i].
+   b. Decremente C[A[i]]
+5. Devolva B.`;
+const TRAV = `PROCEDIMENTO T1(x)               PROCEDIMENTO T2(x)
+  se x ≠ NIL                       se x ≠ NIL
+    imprima x.chave                  T2(x.esq)
+    T1(x.esq)                        T2(x.dir)
+    T1(x.dir)                        imprima x.chave
+
+PROCEDIMENTO T3(x)
+  Q ← ∅ ; ENFILEIRAR(Q, T.raiz)
+  enquanto Q ≠ ∅ faça
+    x ← DESENFILEIRAR(Q) ; imprima x.chave
+    se x.esq ≠ NIL: ENFILEIRAR(Q, x.esq)
+    se x.dir ≠ NIL: ENFILEIRAR(Q, x.dir)`;
+
+const PROVAS = [
+  { id: "bloom", nome: "AV1 · versão com filtro de Bloom (fotos)", imgs: ["av1-versao-bloom-pagina-1.jpeg", "av1-versao-bloom-pagina-2.jpeg", "av1-versao-bloom-pagina-3.jpeg"],
+    itens: [
+      { t: "Questão 1 · 3 pontos · dissertativa", enun: "Uma aplicação web foi implementada usando filtro de Bloom para acelerar a verificação se um nome de usuário já está usado no cadastro. Nas semanas seguintes à implantação, o retorno para um usuário de que um nome já estava em uso ou não era imediato, levando poucos milissegundos. Mas, com o passar do tempo, a resposta passou a levar um tempo consideravelmente alto, sugerindo que uma estrutura de dados menos eficiente estava sendo também consultada. Qual a explicação para a degradação e o que precisaria ser feito para que o filtro de Bloom voltasse a apresentar o desempenho esperado?",
+        resp: ["O filtro tem memória fixa (m bits). A cada nome inserido mais bits viram 1, então a taxa de falsos positivos sobe com o tempo.", "Um 'provavelmente existe' não é definitivo: a aplicação precisa confirmar na estrutura lenta (por exemplo, o banco de dados). Com o vetor quase todo em 1, quase toda consulta cai nessa confirmação, e a resposta fica lenta.", "Correção: reconstruir o filtro com mais bits (m maior) e um número de funções hash k adequado ao número atual de nomes, reinserindo todos; a taxa de falsos positivos volta a ser baixa.", "O filtro nunca dá falso negativo: 'certamente não existe' é sempre confiável. Só os 'provavelmente existe' degradam."] },
+      { t: "Questão 2 · 1,5 ponto · V/F com combinação", code: INS, enun: "Com relação ao Insertion-Sort, julgue V ou F: (1) O melhor caso ocorre quando o laço interno faz zero iteração toda vez; para isso, o teste A[j] > chave deve resultar verdadeiro na primeira vez para cada valor de i. (2) O pior caso ocorre quando o laço interno faz o número máximo de iterações toda vez; essa situação ocorre quando o vetor A já se encontra ordenado em ordem crescente. (3) O Insertion-Sort tem complexidade de espaço $O(n)$. (4) O Insertion-Sort tem complexidade de tempo $O(@log n)$. Opções: A) V F V F · B) V V V V · C) V V F F · D) F F F F · E) F V F V",
+        resp: ["Resposta: D) F F F F.", "(1) Falso: para o laço interno não executar, o teste A[j] > chave deve ser FALSO já na primeira vez.", "(2) Falso: o pior caso é o vetor em ordem decrescente; já ordenado crescente é o melhor caso.", "(3) Falso: o espaço é $O(1)$ (ordena no próprio vetor).", "(4) Falso: o tempo é $O(n^‹2›)$ no pior caso e $O(n)$ no melhor."] },
+      { t: "Questão 3 · 1,5 ponto · V/F com figura (trie)", enun: "Dada a árvore de prefixo (trie) da foto, onde nós azuis são nós comuns e nós verdes, terminais: (1) com a entrada CAS e sem limite para as sugestões, os elementos retornados seriam CASA e CASARÃO; (2) quando a entrada é CAS, 13 nós são avaliados no total; (3) quando a entrada é E, nenhum elemento é sugerido. Opções: A) V F V · B) V V V · C) V V F · D) F F F · E) F V V",
+        resp: ["Não consegui confirmar esta questão: a foto não mostra a árvore inteira, então os itens 1 e 2 dependem de nós que não aparecem.", "O item 3 depende de existir ou não um ramo que comece com E. Na foto, os itens 1 e 3 estão marcados V à caneta.", "Para estudar: numa trie, a sugestão para um prefixo é a lista de palavras terminais da subárvore daquele prefixo; os nós avaliados são os do caminho do prefixo mais os da subárvore."] },
+      { t: "Questão 4 · 2 pontos · V/F item a item", enun: "Com relação às heaps, responda V ou F (0,5 ponto cada): (1) operações de inserção na heap são proporcionais à altura da árvore e têm complexidade de tempo $O(n @log n)$; (2) a consulta do menor elemento em uma heap mínima pode ter complexidade $O(@log n)$ em alguns casos extremos; (3) a remoção do menor elemento em uma heap de mínimo tem custo $O(1)$; (4) em uma heap mínima, o elemento pai é sempre menor que os elementos filhos e o elemento da esquerda é menor que seu irmão da direita.",
+        resp: ["(1) Falso: uma inserção é $O(@log n)$, proporcional à altura. $O(n @log n)$ seria o custo de n inserções (a redação é ambígua; na foto este item aparece marcado V).", "(2) Falso: consultar o mínimo é $O(1)$, é só ler a raiz, sempre.", "(3) Falso: remover o mínimo é $O(@log n)$, porque o último elemento sobe para a raiz e precisa descer (reajuste).", "(4) Falso: em heap mínima o pai é menor ou igual aos filhos, e não há nenhuma ordem entre os irmãos."] },
+    ] },
+  { id: "hash", nome: "AV1 · versão com HashSet (PDF)", pdf: "av1-versao-hashset.pdf",
+    itens: [
+      { t: "Questão 1 · 3 pontos · dissertativa", enun: "Em um backend Java, um desenvolvedor optou por um HashSet para evitar entradas duplicadas de uma classe CPF. Um desenvolvedor desatento implementou o método hashCode da classe CPF retornando sempre 1 (public int hashCode() { return 1; }). Sabendo que o HashSet do Java é uma especialização de uma tabela de espalhamento sem valores associados, descreva o impacto esperado na inserção e consulta de elementos e qual seria a complexidade de tempo esperada e a observada.",
+        resp: ["Todas as chaves têm o mesmo hash e colidem no mesmo balde, que vira uma lista com todos os n elementos.", "Esperado: $O(1)$ em média para inserção e consulta (com um bom hash).", "Observado: $O(n)$ para inserção (é preciso percorrer o balde para checar duplicata) e para consulta. Com n elementos, n inserções custam $O(n^‹2›)$ no total.", "Moral: a complexidade esperada da tabela depende de uma boa função de hash, que espalha as chaves."] },
+      { t: "Questão 2 · 1,5 ponto · V/F com combinação", code: CNT, enun: "Com relação ao Counting-Sort, julgue V ou F: (1) a complexidade total de tempo é $O(n+k)$; (2) a complexidade total de espaço é $O(k)$; (3) o Counting-Sort não é uma ordenação estável. Opções: A) V F V · B) V V V · C) V V F · D) F F F · E) V F F",
+        resp: ["Resposta: E) V F F.", "(1) Verdadeiro: dois laços de n e dois de k: $O(n+k)$.", "(2) Falso: além de C (tamanho k), há o arranjo B (tamanho n): $O(n+k)$.", "(3) Falso: é estável, porque o último passo percorre o vetor de trás para frente."] },
+      { t: "Questão 3 · 1,5 ponto · V/F com combinação", code: TRAV, enun: "Com os pseudocódigos de travessia em árvores, responda V ou F: (1) T1 representa a travessia em ordem; (2) T2 representa a travessia pré-ordem; (3) T3 representa a travessia em nível. Opções: A) V F V · B) F F V · C) V V F · D) F F F · E) V F F",
+        resp: ["Resposta: B) F F V.", "(1) Falso: T1 imprime a raiz antes das subárvores: é pré-ordem.", "(2) Falso: T2 imprime a raiz depois das subárvores: é pós-ordem.", "(3) Verdadeiro: T3 usa uma fila, percorrendo por níveis."] },
+      { t: "Questão 4 · 2 pontos · V/F item a item", enun: "Com relação aos algoritmos de busca em strings (0,5 ponto cada): (1) o algoritmo ingênuo tem complexidade de tempo $O(n)$; (2) o KMP preprocessa o padrão para construir uma tabela de salto eficiente; (3) o Boyer-Moore utiliza, de forma semelhante ao KMP, uma única tabela pré-computada; (4) o KMP casa o padrão da direita para a esquerda, de forma a evitar comparações desnecessárias.",
+        resp: ["(1) Falso: o ingênuo é $O(n @cdot m)$ no pior caso.", "(2) Verdadeiro: a tabela do maior prefixo que também é sufixo.", "(3) Falso: o Boyer-Moore usa duas tabelas (caractere ruim e sufixo bom).", "(4) Falso: o KMP compara da esquerda para a direita; o Boyer-Moore é que compara da direita para a esquerda."] },
+    ] },
+];
+
+function Provas() {
+  const [aba, setAba] = useState(0);
+  const [aberta, setAberta] = useState({});
+  const P = PROVAS[aba];
+  return (
+    <div className="max-w-7xl mx-auto px-8 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">Provas anteriores</h1>
+      <p className="text-sm text-neutral-600 mb-3">Duas versões da AV1 do mesmo professor, com a resposta de cada questão. Clique em "Ver resposta" depois de tentar.</p>
+      <Callout t="conexao">o que se aprende com o formato: a Q1 (3 pontos) é um <b>cenário</b> em que algo foi mal implementado ou degradou, e você explica a causa e o que fazer. Depois vêm V/F com letra (pseudocódigo ou figura) e quatro V/F de 0,5. Na AV2 a Q1 vira dissertativa sobre um pseudocódigo, mas o estilo "explique a causa e proponha a correção" deve continuar. Treino em <a href="treino-dissertativo-1.html" className="underline">Treino dissertativo</a>.</Callout>
+      <div className="mb-3">{PROVAS.map((p, i) => <Btn key={p.id} on={aba === i} onClick={() => setAba(i)}>{p.nome}</Btn>)}</div>
+      {P.imgs && (
+        <Box>
+          <p className="text-sm font-bold mb-2">Fotos da prova (clique para abrir em tamanho real)</p>
+          <div className="flex flex-wrap gap-3">{P.imgs.map(f => <a key={f} href={IMG + f} target="_blank"><img src={IMG + f} className="h-48 border rounded" /></a>)}</div>
+        </Box>
+      )}
+      {P.pdf && <Box><p className="text-sm">Arquivo da prova: <a className="underline text-indigo-700" href={IMG + P.pdf} target="_blank">{P.pdf}</a></p></Box>}
+      {P.itens.map((q, i) => {
+        const k = aba + "-" + i;
+        return (
+          <Box key={k}>
+            <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">{q.t}</p>
+            {q.code && <Code>{q.code}</Code>}
+            <p className="text-sm mb-2">{q.enun}</p>
+            <Btn on={!!aberta[k]} onClick={() => setAberta({ ...aberta, [k]: !aberta[k] })}>{aberta[k] ? "Esconder resposta" : "Ver resposta"}</Btn>
+            {aberta[k] && (
+              <div className="bg-emerald-50 border border-emerald-300 rounded p-3 mt-2 text-sm fadein">
+                <ul className="list-disc ml-5">{q.resp.map((r, j) => <li key={j} className="mb-1">{r}</li>)}</ul>
+              </div>
+            )}
+          </Box>
+        );
+      })}
+    </div>
+  );
+}
+const PAGE = { custom: Provas };
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

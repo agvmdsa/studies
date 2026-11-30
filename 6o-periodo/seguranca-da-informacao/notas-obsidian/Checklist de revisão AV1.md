@@ -2,6 +2,21 @@
 
 Checklist conceitual pra marcar o que já revisei de cada aula. Cada item é o que preciso saber explicar de cabeça (o que é, como funciona, por que existe, qual pegadinha de prova). Detalhe completo em cada nota linkada.
 
+## Apoio visual (opcional)
+
+Um HTML por nota, no mesmo estilo interativo usado no bloco de AV2 (steppers, diagramas de fluxo, comparações lado a lado, chips clicáveis, flip-cards de pegadinha):
+- `aulas-html/conceito-motivacao-panorama.html` — [[01 Motivação e panorama]]
+- `aulas-html/conceito-protocolo-http.html` — [[02 Protocolo HTTP]]
+- `aulas-html/conceito-criptografia-https.html` — [[03 Criptografia e HTTPS]]
+- `aulas-html/conceito-gerenciamento-sessao.html` — [[04 Gerenciamento de sessão]]
+- `aulas-html/conceito-autenticacao.html` — [[05 Autenticação]]
+- `aulas-html/conceito-controle-acesso.html` — [[06 Controle de acesso]]
+- `aulas-html/conceito-xss.html` — [[07 XSS]]
+
+`aulas-html/checklist-av1.html` — os mesmos itens desta nota, com caixa de marcação de verdade e progresso salvo no navegador (por item e por nota).
+
+Esses 8 arquivos têm uma barra lateral própria do bloco AV1, separada da barra do bloco AV2 — mas cada bloco tem um elo de ida e volta pro outro ("➡️ Ir para AV2" / "➡️ Ir para AV1"), pra não precisar voltar pro índice pra trocar de prova.
+
 ## [[01 Motivação e panorama]]
 - [ ] O que é "seguro" — sempre relativo a uma ameaça, nunca absoluto
     - [ ] Definição do curso: garantias racionais contra eventos específicos

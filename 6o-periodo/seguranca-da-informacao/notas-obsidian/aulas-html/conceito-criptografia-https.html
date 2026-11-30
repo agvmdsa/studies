@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Criptografia e HTTPS — material interativo</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6559; --paper:#fdfbf7; --rule:#d8d2c4;
+    --amarelo:#fff3a3; --vermelho:#ffb3b3; --verde:#b3f0b3; --azul:#b3d9ff; --cinza:#e3e3e3;
+    --red:#8a1f11; --red-dark:#5c1309; --green-ink:#1f6d2a; --blue-ink:#1565c0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:1400px; margin:0 auto; padding:26px 40px 90px;}
+  h1{font-size:1.55rem; margin:0 0 4px;}
+  h2{font-size:1.2rem; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
+  h2:first-of-type{border-top:none; padding-top:0; margin-top:18px;}
+  h3{font-size:1.02rem; margin:18px 0 8px;}
+  .sub{color:var(--muted); font-size:.92rem; margin:0 0 18px; line-height:1.5;}
+  p{line-height:1.55; font-size:.94rem;}
+  code{background:#efe9d8; padding:1px 5px; border-radius:4px; font-family:ui-monospace,Menlo,monospace; font-size:.86em;}
+  .mono-block{background:#1b1b1b; color:#e8e8e8; border-radius:8px; padding:12px 14px; font-family:ui-monospace,Menlo,monospace; font-size:.82rem; line-height:1.6; overflow-x:auto; white-space:pre-wrap; word-break:break-word;}
+  .mono-block .hl{background:#ffd84d; color:#1b1b1b; border-radius:3px; padding:0 2px;}
+
+  /* ---- cartões coloridos (mesma paleta das notas: amarelo=definição, vermelho=pegadinha, verde=exemplo real, azul=citação, cinza=atenção) ---- */
+  .card{border-left:4px solid; border-radius:6px; padding:10px 14px; margin:12px 0; font-size:.9rem; line-height:1.5;}
+  .card.def{border-color:#8a6d00; background:var(--amarelo);}
+  .card.pegadinha{border-color:var(--red); background:var(--vermelho);}
+  .card.exemplo{border-color:var(--green-ink); background:var(--verde);}
+  .card.quote{border-color:var(--blue-ink); background:var(--azul); font-style:italic;}
+  .card.atencao{border-color:#6b6459; background:var(--cinza);}
+  .card .tag{display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; font-weight:800; margin-bottom:4px; font-style:normal; opacity:.75;}
+
+  /* ---- chips clicáveis ---- */
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
+  .chip{border:1px solid var(--rule); background:#fff; border-radius:999px; padding:6px 14px; font-size:.82rem; cursor:pointer; font-weight:600;}
+  .chip.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .chip-detail{font-size:.85rem; color:var(--muted); margin-top:6px; min-height:1.4em;}
+
+  /* ---- diagrama de fluxo (caixas + setas) ---- */
+  .flow{display:flex; align-items:center; justify-content:center; gap:4px; margin:14px 0 6px; flex-wrap:wrap;}
+  .flow-box{border:2px solid var(--rule); border-radius:10px; padding:10px 14px; min-width:110px; text-align:center; font-size:.78rem; font-weight:700; background:#fff; transition:all .2s;}
+  .flow-box .ic{font-size:1.4rem; display:block; margin-bottom:2px;}
+  .flow-box.active{border-color:var(--red); background:#fff6f0; box-shadow:0 0 0 3px rgba(138,31,17,.12);}
+  .flow-arrow{font-size:1.2rem; color:var(--rule); min-width:30px; text-align:center; transition:color .2s;}
+  .flow-arrow.active{color:var(--red); font-weight:900;}
+  .flow-note{text-align:center; font-size:.78rem; color:var(--muted); margin-top:2px; min-height:1.6em;}
+
+  /* ---- stepper genérico ---- */
+  .stepper-panel{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:18px 20px; margin:14px 0;}
+  .step-tag{font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 2px;}
+  .step-title{font-size:1.05rem; font-weight:700; margin:0 0 10px;}
+  .stepper-ctrl{display:flex; align-items:center; justify-content:space-between; margin-top:16px;}
+  .dots{display:flex; gap:4px; flex-wrap:wrap; max-width:360px;}
+  .dot{width:8px; height:8px; border-radius:50%; background:#ddd;}
+  .dot.on{background:var(--red);}
+  button.nav{background:#e8e4d8; border:none; padding:8px 15px; border-radius:6px; font-weight:700; font-size:.82rem; cursor:pointer; color:#333;}
+  button.nav.primary{background:var(--red); color:#fff;}
+  button.nav:disabled{opacity:.35; cursor:not-allowed;}
+  button.nav:not(:disabled):hover{filter:brightness(.95);}
+
+  /* ---- toggle genérico ---- */
+  .toggle-row{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0;}
+  .toggle-btn{border:1px solid var(--rule); background:#fff; border-radius:6px; padding:8px 12px; font-size:.82rem; cursor:pointer; font-family:ui-monospace,Menlo,monospace;}
+  .toggle-btn.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+  /* ---- comparação lado a lado ---- */
+  .compare{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0;}
+  @media (max-width:640px){ .compare{grid-template-columns:1fr;} }
+  .compare > div{border-radius:10px; padding:14px; font-size:.86rem; line-height:1.5;}
+  .compare .a{background:#eef4ff; border:1px solid var(--blue-ink);}
+  .compare .b{background:#fff4ee; border:1px solid #c9622c;}
+  .compare h4{margin:0 0 6px; font-size:.95rem;}
+
+  /* ---- bloco de "memória"/blocos (reaproveitado p/ ECB x CBC) ---- */
+  .mem-demo{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:16px 18px; margin:10px 0;}
+  .mem-row{margin:10px 0;}
+  .mem-row .mem-caption{font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:800; margin-bottom:5px;}
+  .mem-cells{display:flex; gap:3px; flex-wrap:wrap;}
+  .mem-cell{min-width:52px; height:40px; border-radius:5px; display:flex; align-items:center; justify-content:center; font-family:ui-monospace,Menlo,monospace; font-size:.74rem; font-weight:700; border:1px solid rgba(0,0,0,.15); color:#1b1b1b;}
+  .mem-note{font-size:.84rem; color:var(--muted); margin-top:8px;}
+
+  /* ---- swatches de tinta (Diffie-Hellman) ---- */
+  .paint-cols{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:10px 0;}
+  @media (max-width:640px){ .paint-cols{grid-template-columns:1fr;} }
+  .paint-col{text-align:center;}
+  .paint-col .who{font-weight:800; font-size:.82rem; margin-bottom:8px;}
+  .paint-row{display:flex; gap:10px; justify-content:center; align-items:center; flex-wrap:wrap; margin:6px 0;}
+  .paint-swatch{width:58px; height:58px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:.66rem; font-weight:800; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.45); border:2px solid rgba(0,0,0,.15); text-align:center; line-height:1.1; padding:2px;}
+  .paint-ghost{opacity:.18;}
+  .paint-eye{text-align:center; font-size:1.3rem; margin:4px 0;}
+  .paint-eye-note{text-align:center; font-size:.76rem; color:var(--muted); margin-bottom:8px;}
+
+  /* ---- mensagem TLS (quem fala com quem) ---- */
+  .tls-msg{display:flex; align-items:center; gap:8px; font-size:.84rem; font-weight:700; margin-bottom:6px;}
+  .tls-msg .who{background:#efe9d8; border-radius:6px; padding:3px 10px;}
+  .tls-msg .arrow{color:var(--red); font-weight:900;}
+  .tls-name{display:inline-block; background:var(--ink); color:#fff; font-family:ui-monospace,Menlo,monospace; font-size:.78rem; padding:3px 10px; border-radius:5px; margin-bottom:8px;}
+
+  /* ---- barras de frequência ---- */
+  .freq-row{display:flex; align-items:center; gap:8px; margin:4px 0; font-size:.78rem;}
+  .freq-letter{width:18px; font-weight:800; font-family:ui-monospace,Menlo,monospace;}
+  .freq-bar-wrap{flex:1; background:#efe9d8; border-radius:4px; height:14px; overflow:hidden;}
+  .freq-bar{height:100%; background:var(--blue-ink); border-radius:4px;}
+  .freq-val{width:38px; text-align:right; color:var(--muted); font-size:.74rem;}
+
+  /* ---- flip cards (pegadinhas) ---- */
+  .flip-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  @media (max-width:640px){ .flip-grid{grid-template-columns:1fr;} }
+  .flip-card{border:1px solid var(--rule); border-radius:10px; padding:14px; background:#fff; cursor:pointer; font-size:.86rem; min-height:92px;}
+  .flip-card .q{font-weight:700; margin:0 0 6px;}
+  .flip-card .a{display:none; line-height:1.45;}
+  .flip-card .a .verdict{display:inline-block; font-weight:800; padding:1px 8px; border-radius:5px; margin-bottom:6px; font-size:.78rem;}
+  .flip-card.open .a{display:block;}
+  .flip-card.open .q{display:none;}
+  .flip-card .verdict.falso{background:var(--vermelho); color:var(--red-dark);}
+  .flip-card .verdict.verdadeiro{background:var(--verde); color:var(--green-ink);}
+  .flip-card .verdict.depende{background:var(--cinza); color:#444;}
+  .flip-hint{font-size:.72rem; color:var(--muted); font-style:italic;}
+
+  footer{margin-top:40px; padding-top:14px; border-top:1px solid var(--rule); font-size:.78rem; color:var(--muted);}
+
+  /* ---- layout com sidebar + largura ampliada ---- */
+  html{font-size:19px;}
+  body{display:flex; align-items:flex-start;}
+  .sidebar{width:230px; flex:0 0 230px; background:#fff; border-right:1px solid var(--rule); min-height:100vh; position:sticky; top:0; padding:22px 14px; overflow-y:auto; max-height:100vh;}
+  .sidebar .side-title{font-size:.62rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:800; margin:0 0 12px; padding:0 8px;}
+  .sidebar .side-group{margin-bottom:18px;}
+  .sidebar .side-group:last-child{margin-bottom:0;}
+  .sidebar a{display:block; padding:9px 10px; border-radius:7px; color:var(--ink); text-decoration:none; font-size:.82rem; font-weight:700; margin-bottom:3px; border:1px solid transparent;}
+  .sidebar a:hover{background:#f1ede1;}
+  .sidebar a.current{background:var(--amarelo); border-color:#8a6d00;}
+  .content{flex:1; min-width:0;}
+  @media (max-width:860px){
+    body{flex-direction:column;}
+    .sidebar{width:100%; flex:none; position:static; min-height:0; max-height:none; border-right:none; border-bottom:1px solid var(--rule); display:flex; flex-wrap:wrap; gap:4px; padding:10px 14px;}
+    .sidebar .side-title{display:none;}
+    .sidebar .side-group{display:contents;}
+    .sidebar a{margin-bottom:0; padding:6px 10px; font-size:.74rem;}
+  }
+</style>
+</head>
+<body>
+<nav class="sidebar">
+  <p class="side-title">AV1 — revisão rápida</p>
+  <div class="side-group">
+    <a href="checklist-av1.html">✅ Checklist</a>
+  </div>
+  <div class="side-group">
+    <p class="side-title">Conteúdo interativo</p>
+    <a href="conceito-motivacao-panorama.html">🎯 Motivação e panorama</a>
+    <a href="conceito-protocolo-http.html">🌐 Protocolo HTTP</a>
+    <a href="conceito-criptografia-https.html" class="current">🔒 Criptografia e HTTPS</a>
+    <a href="conceito-gerenciamento-sessao.html">🍪 Gerenciamento de sessão</a>
+    <a href="conceito-autenticacao.html">🔑 Autenticação</a>
+    <a href="conceito-controle-acesso.html">🚪 Controle de acesso</a>
+    <a href="conceito-xss.html">💥 XSS</a>
+  </div>
+  <div class="side-group">
+    <a href="checklist-av2.html">➡️ Ir para AV2</a>
+  </div>
+</nav>
+<div class="content">
+<div class="wrap">
+  <h1>🔒 Criptografia e HTTPS</h1>
+  <p class="sub">Material de apoio interativo para <code>03 Criptografia e HTTPS.md</code>. A prova é conceitual — nunca pede exponenciação modular, Euclides estendido ou conta de verdade. O foco é entender <i>por quê</i> cada peça existe e separar bem conceitos que se parecem (DH ≠ cifrar; assinatura ≠ confidencialidade; certificado sozinho ≠ autenticação).</p>
+
+  <!-- ===================================================================== -->
+  <h2>O que criptografia promete entregar</h2>
+  <p>Criptografia (do grego "escrita escondida") é a parte da criptologia que constrói técnicas de comunicação segura na presença de um adversário. Ela entrega quatro garantias distintas — a prova gosta de testar se você separa bem as quatro:</p>
+  <div class="compare" style="grid-template-columns:repeat(2,1fr);">
+    <div class="a" style="background:#fff; border-color:var(--rule);"><h4>🔒 Confidencialidade</h4><p style="font-size:.84rem;">Só o destinatário entende o conteúdo.</p></div>
+    <div class="a" style="background:#fff; border-color:var(--rule);"><h4>🧩 Integridade</h4><p style="font-size:.84rem;">Qualquer modificação no meio do caminho é detectável.</p></div>
+    <div class="a" style="background:#fff; border-color:var(--rule);"><h4>✍️ Não-repúdio</h4><p style="font-size:.84rem;">Quem enviou não pode depois negar que enviou.</p></div>
+    <div class="a" style="background:#fff; border-color:var(--rule);"><h4>🪪 Autenticação</h4><p style="font-size:.84rem;">Emissor e/ou receptor conseguem checar a identidade um do outro.</p></div>
+  </div>
+  <div class="card atencao"><span class="tag">Guarde essa lista</span>A assinatura digital, mais adiante nesta nota, entrega três das quatro de uma vez (integridade, autenticação, não-repúdio) — mas <b>não</b> entrega confidencialidade por si só.</div>
+  <p style="font-size:.86rem; color:var(--muted);">Três palavras que se parecem mas não são sinônimos: <b>criptologia</b> é o campo inteiro; <b>criptografia</b> é o lado de construir esquemas de cifragem; <b>criptoanálise</b> é o lado de quebrá-los.</p>
+
+  <!-- ===================================================================== -->
+  <h2>Criptografia simétrica: a mesma chave cifra e decifra</h2>
+  <div class="card def"><span class="tag">Definição</span>A forma mais antiga de criptografia — e a única que existiu até a década de 1970 — usa uma <b>única chave secreta</b> tanto para cifrar quanto para decifrar.</div>
+  <p>O modelo tem cinco peças, válidas de qualquer cifra desse tipo, da mais rudimentar ao AES. Clique em cada uma:</p>
+  <div class="chip-row" id="piecesChipRow"></div>
+  <div class="chip-detail" id="piecesChipDetail">Clique numa peça pra ver a descrição.</div>
+
+  <!-- ===================================================================== -->
+  <h3>Cifra de César — força bruta vs. análise de frequência</h3>
+  <p>O exemplo mais simples possível: cada letra desloca-se um número fixo de posições no alfabeto. Teste você mesmo:</p>
+  <div class="stepper-panel" style="padding:16px 18px;">
+    <p style="margin:0 0 8px; font-size:.86rem; font-weight:700;">Cifrar / decifrar</p>
+    <div class="toggle-row" id="caesarMode">
+      <button class="toggle-btn on" data-k="cifrar">Cifrar</button>
+      <button class="toggle-btn" data-k="decifrar">Decifrar</button>
+    </div>
+    <input type="text" id="caesarText" value="ATAQUE AO AMANHECER" style="width:100%; padding:8px 10px; border:1px solid var(--rule); border-radius:6px; font-family:ui-monospace,Menlo,monospace; font-size:.9rem; margin:8px 0;">
+    <label style="font-size:.8rem; color:var(--muted);">Deslocamento: <b id="caesarShiftVal">3</b></label>
+    <input type="range" id="caesarShift" min="0" max="25" value="3" style="width:100%;">
+    <div class="mono-block" id="caesarOutput" style="margin-top:10px;"></div>
+  </div>
+  <div class="card exemplo"><span class="tag">Força bruta — por que é trivial</span>Com só 26 deslocamentos possíveis, testar todos leva milissegundos, sem nenhum conhecimento de criptoanálise. Experimente: abaixo está um texto cifrado com um deslocamento fixo (desconhecido) — clique nos 26 chips e ache em segundos qual deles devolve um texto legível.</div>
+  <p style="font-size:.84rem; color:var(--muted);">Texto cifrado de exemplo: <code id="bruteCipherDisplay"></code></p>
+  <div class="chip-row" id="bruteChipRow"></div>
+  <div class="chip-detail" id="bruteChipDetail">Clique num deslocamento pra ver a tentativa de decifragem.</div>
+
+  <div class="card pegadinha"><span class="tag">E se a cifra for uma substituição qualquer, não um deslocamento fixo?</span>Generalize para uma substituição arbitrária das 26 letras e o espaço de chaves explode para um número astronômico — força bruta deixa de ser viável. <b>Mesmo assim a cifra continua quebrada</b>, porque a substituição preserva a distribuição estatística das letras do idioma.</div>
+  <p>Em português, "A" e "E" aparecem muito mais que "K" ou "Z" — então a letra cifrada mais frequente do texto quase certamente corresponde a uma dessas. Essa técnica é a <b>análise de frequência</b>, documentada por Al-Kindi já no século IX:</p>
+  <div id="freqChart"></div>
+  <div class="card def"><span class="tag">A lição que fica</span><b>Tamanho do espaço de chaves e resistência à criptoanálise são propriedades independentes</b>: uma cifra pode ter um número gigantesco de chaves possíveis e ainda assim vazar estrutura do texto plano.</div>
+
+  <!-- ===================================================================== -->
+  <h3>Princípio de Kerckhoffs (1883)</h3>
+  <div class="card quote">"O método de cifragem não precisa ser secreto, e deve poder cair em mãos do inimigo sem inconveniente."</div>
+  <p>Esse é o divisor de águas entre criptografia de brinquedo e criptografia de engenharia: <b>a segurança deve residir inteiramente na chave, nunca no sigilo do algoritmo</b>. AES, RSA, SHA-256 são todos especificações públicas, revisadas por milhares de criptoanalistas — o que protege seus dados é o valor secreto da chave, não a obscuridade do desenho.</p>
+  <div class="card pegadinha"><span class="tag">Pegadinha clássica</span>"Se o atacante não sabe que uso cifra de César, ele não consegue quebrar" — <b>falso</b>. Kerckhoffs assume o pior caso, atacante conhecendo o algoritmo por completo, e mesmo assim César cai em milissegundos. Ocultar o algoritmo no máximo atrasa um atacante casual.</div>
+
+  <!-- ===================================================================== -->
+  <h3>Fluxo vs. bloco</h3>
+  <div class="compare">
+    <div class="a">
+      <h4>🌊 Cifras de fluxo</h4>
+      <p style="font-size:.85rem;">RC4, ChaCha20. Processam bit a bit/byte a byte contra um <i>keystream</i> pseudoaleatório, combinado via XOR — rápidas, baixa latência, ideais para tempo real. Reusar o mesmo keystream com a mesma chave é catastrófico.</p>
+    </div>
+    <div class="b">
+      <h4>🧱 Cifras de bloco</h4>
+      <p style="font-size:.85rem;">AES, DES. Dividem a mensagem em blocos de tamanho fixo (64/128 bits) e cifram cada bloco — mais lentas, exigem padding. TLS usa majoritariamente AES-GCM (bloco).</p>
+    </div>
+  </div>
+  <div class="card pegadinha"><span class="tag">Sobre cifras de fluxo</span>Manter a seed do gerador em segredo <b>não é suficiente</b> pra tornar o keystream seguro — o requisito real é "o gerador é imprevisível mesmo observando parte da saída" (a diferença entre um CSPRNG e um PRNG comum).</div>
+
+  <p>Cifras de bloco só sabem cifrar um bloco isolado; o <b>modo de operação</b> decide como estender isso a uma mensagem inteira. Compare ECB e CBC num "bloco de imagem" com padrão repetido:</p>
+  <div class="toggle-row" id="modeToggle">
+    <button class="toggle-btn on" data-k="ecb">ECB</button>
+    <button class="toggle-btn" data-k="cbc">CBC</button>
+  </div>
+  <div class="mem-demo" id="modeDemo"></div>
+  <div class="card pegadinha"><span class="tag">Regra prática</span>Nunca use ECB. A demonstração clássica é cifrar a imagem do pinguim do Tux em ECB — o contorno continua visível no resultado, porque blocos de texto plano idênticos produzem blocos cifrados idênticos. CBC corrige encadeando cada bloco com o resultado cifrado do anterior (com um vetor de inicialização realmente imprevisível).</div>
+
+  <!-- ===================================================================== -->
+  <h3>Funções de hash criptográfico</h3>
+  <div class="card def"><span class="tag">Definição</span>Não usam chave alguma. É computacionalmente inviável (a) encontrar uma entrada que produza um hash específico já dado (mão única) ou (b) encontrar duas entradas diferentes com o mesmo hash (livre de colisão). Não existe "decifrar um hash" — ele é unidirecional por definição.</div>
+  <p>Suas quatro aplicações mais citadas:</p>
+  <div class="chip-row" id="hashChipRow"></div>
+  <div class="chip-detail" id="hashChipDetail">Clique numa aplicação pra ver o detalhe.</div>
+
+  <!-- ===================================================================== -->
+  <h2>O problema que a simétrica sozinha nunca resolveu</h2>
+  <p>Até o fim dos anos 1970, para duas partes se comunicarem com segurança usando cifra simétrica, elas precisavam primeiro trocar a chave secreta <i>por um canal já seguro</i>. Problema circular quando as duas nunca se encontraram fisicamente — exatamente o cenário de um navegador falando com um servidor que nunca viu antes.</p>
+  <div class="card atencao"><span class="tag">A formulação certa da pergunta</span>Não é "como <i>transmitir</i> um segredo por um canal inseguro" (se alguém fala em voz alta numa sala cheia, todo mundo escuta). A pergunta certa é <b>como duas partes podem combinar um segredo, com um espião ouvindo toda a conversa, de forma que só as duas cheguem ao mesmo valor final</b>.</div>
+  <div class="card quote">Até os anos 1970, boa parte da comunidade achava isso impossível — houve até tentativas de prova formal de que o problema era insolúvel. Nada do que a criptografia simétrica oferece (nem César, nem Kerckhoffs, nem os modos de bloco) ajuda aqui.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Diffie-Hellman: combinando um segredo em público</h2>
+  <div class="card pegadinha"><span class="tag">A ressalva mais importante desta nota inteira</span><b>DH não cifra dado nenhum.</b> Ele só resolve o problema de duas partes chegarem a um segredo compartilhado, que depois pode virar a chave de uma cifra simétrica.</div>
+  <p>A intuição cabe numa analogia de mistura de tintas — conceitual, sem precisar de número nenhum. Avance o passo a passo:</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="dhTag"></p>
+    <h3 class="step-title" id="dhTitle" style="margin-top:0;"></h3>
+    <div id="dhBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="dhPrev">← Anterior</button>
+      <div class="dots" id="dhDots"></div>
+      <button class="nav primary" id="dhNext">Próximo →</button>
+    </div>
+  </div>
+  <div class="card pegadinha"><span class="tag">Pegadinha de prova, citada explicitamente em aula</span>"O DH é utilizado para cifrar dados usando criptografia assimétrica." <b>Falso.</b> DH não cifra dado nenhum — só permite que duas partes combinem um segredo compartilhado sobre um canal inseguro. Quem cifra/decifra dados de fato é outro algoritmo (RSA). Truque pra não confundir: ao pensar em DH puro, evite o vocabulário "chave pública/privada" — pense em "número privado" e "valor público calculado".</div>
+
+  <!-- ===================================================================== -->
+  <h2>Criptografia assimétrica e RSA: agora sim, cifrando dados de verdade</h2>
+  <p>DH resolveu o problema de combinar um segredo — mas continua sem existir, até aqui, um algoritmo que efetivamente cifre e decifre uma mensagem usando duas chaves diferentes. É esse o papel do RSA (Rivest, Shamir, Adleman, 1977), o primeiro algoritmo capaz de fazer exatamente isso.</p>
+  <p>Cada parte gera duas chaves matematicamente relacionadas: uma pública, distribuída livremente, e uma privada, que nunca sai da posse do dono.</p>
+  <div class="card tip" style="border-color:var(--blue-ink); background:var(--azul);"><span class="tag">Analogia do cadeado aberto</span>A chave pública é um cadeado já aberto que você distribui livremente — cem cópias idênticas, todas destrancáveis só pela chave que você guarda (a privada). Quem quer te mandar uma mensagem fecha a caixa com um dos seus cadeados. A partir daí, <b>nem quem fechou a caixa consegue reabri-la</b>.</div>
+  <div class="card pegadinha"><span class="tag">Erro clássico de aluno, recorrente em turmas anteriores</span>Achar que se cifra com a chave privada do <i>remetente</i>. <b>Errado</b> — a conta é sempre em função do destinatário: cifra-se com a <b>chave pública do destinatário</b>, decifra-se com a <b>chave privada do destinatário</b>. A chave do remetente nunca entra na equação de cifragem (ela aparece em outro contexto: assinatura digital, a seguir).</div>
+  <div class="card def"><span class="tag">O problema difícil</span>RSA usa como base a <b>fatoração de inteiros grandes</b> — dado um número enorme que é produto de dois primos, é inviável recuperar os dois primos originais sem já conhecê-los. É um problema matemático <i>diferente</i> do logaritmo discreto do DH; os dois não são intercambiáveis numa prova.</div>
+  <p style="font-size:.86rem; color:var(--muted);">Cifrar e decifrar são matematicamente a mesma operação (elevar a um expoente, módulo o mesmo número público) — a diferença é só qual dos dois expoentes (público ou privado) você usa. Os dois primos escolhidos precisam ser diferentes entre si; o "tamanho" do RSA (2048, 4096) se refere aos bits do módulo público, não ao tamanho da mensagem.</p>
+
+  <h3>De cifragem a assinatura: um giro de 180°</h3>
+  <p>Sobra uma pergunta: como Bob sabe que a chave pública pra qual ele está cifrando de fato pertence à Alice? Cifrar corretamente não garante nada sobre <i>de quem</i> é a chave — esse problema só é resolvido de verdade com certificados (próxima seção). Antes disso, um passo intermediário: o que acontece se alguém cifra uma mensagem com a <i>própria</i> chave privada, em vez da chave pública do destinatário?</p>
+  <div class="compare">
+    <div class="a">
+      <h4>🔐 RSA para confidencialidade</h4>
+      <p style="font-size:.85rem;">Bob cifra com a <b>chave pública de Alice</b>. Só a chave privada de Alice decifra. Garante: <b>confidencialidade</b> — ninguém além de Alice lê. Não prova quem escreveu.</p>
+    </div>
+    <div class="b">
+      <h4>✍️ RSA como assinatura</h4>
+      <p style="font-size:.85rem;">Alice cifra (assina) com a <b>própria chave privada</b>. Qualquer um com a chave pública dela "decifra" — então não há confidencialidade nenhuma. Garante: <b>prova de autoria</b>, porque só quem possui aquela chave privada poderia ter produzido aquele resultado.</p>
+    </div>
+  </div>
+  <div class="card def"><span class="tag">Como funciona na prática</span>Não se assina a mensagem inteira (caro computacionalmente) — assina-se o <i>hash</i> dela, cifrado com a chave privada do emissor. O receptor recalcula o hash da mensagem recebida e compara com o hash decifrado usando a chave pública do emissor; se baterem: integridade + autenticidade + não-repúdio.</div>
+  <div class="card pegadinha"><span class="tag">Pegadinha</span>Assinatura digital <b>não entrega confidencialidade por si só</b>. Frequentemente as duas coisas são combinadas: cifrar com a pública do destinatário <i>e</i> assinar com a privada do remetente — exatamente o mecanismo por trás da assinatura de um certificado digital.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Simétrica e assimétrica: complementares, não opostas</h2>
+  <p>Se você chegou até aqui perguntando qual das duas é "melhor", a pergunta está mal formulada — elas resolvem problemas diferentes. A assimétrica pressupõe nada compartilhado; a simétrica pressupõe uma chave já compartilhada e nunca diz como ela chegou lá. Não são alternativas concorrentes; são dois estágios de um mesmo pipeline.</p>
+  <div class="card atencao"><span class="tag">Por que não usar só assimétrica pra tudo</span>Não é questão de poder, é questão de custo. AES cifra a velocidades de gigabytes por segundo em hardware comum. RSA exige elevar um número de centenas de dígitos a um expoente gigante, módulo outro número gigante — a regra de bolso da literatura (Stallings, NIST): RSA é tipicamente de <b>100 a 1000 vezes mais lento</b> que AES para a mesma quantidade de dados.</div>
+  <div class="card def"><span class="tag">A solução: criptossistema híbrido</span>Uma fase de handshake assimétrico (DH e/ou RSA) estabelece um segredo compartilhado, pagando o custo computacional alto uma única vez; esse segredo alimenta a derivação de uma chave simétrica; e a partir daí todo o volume real de dados é cifrado com essa chave simétrica, a velocidades de gigabytes por segundo.</div>
+  <div class="card quote">A assimétrica é o carro-forte blindado que transporta a combinação de um cofre, uma única vez, por uma rota vigiada — lento, caro, usado só nesse momento. A simétrica é o cofre em si, que depois disso abre e fecha centenas de vezes por segundo. Ninguém usa o carro-forte pra guardar documentos; ninguém manda o cofre pela rua pra combinar a senha com o banco.</div>
+
+  <p>Três cenários fixam quando usar cada uma — clique:</p>
+  <div class="chip-row" id="scenarioChipRow"></div>
+  <div class="chip-detail" id="scenarioChipDetail">Clique num cenário pra ver qual criptografia ele pede.</div>
+
+  <!-- ===================================================================== -->
+  <h2>TLS: o handshake mostrando isso na prática</h2>
+  <p>HTTP roda diretamente sobre TCP. HTTPS introduz uma camada intermediária: o TCP transporta bytes de <b>TLS</b>, e é dentro desse canal já cifrado e autenticado que a requisição HTTP de fato trafega. Antes de qualquer byte de HTTP trafegar, cliente e servidor precisam resolver três problemas ao mesmo tempo: <b>autenticação</b>, <b>negociação de algoritmos</b> (o <i>cipher suite</i>) e <b>estabelecimento de chave</b>.</p>
+  <p>No fluxo "clássico" (TLS 1.2), a sequência de mensagens vale memorizar porque cada uma resolve um problema específico. Avance:</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="tlsTag"></p>
+    <h3 class="step-title" id="tlsTitle" style="margin-top:0;"></h3>
+    <div id="tlsBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="tlsPrev">← Anterior</button>
+      <div class="dots" id="tlsDots"></div>
+      <button class="nav primary" id="tlsNext">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <h3>Certificados e a cadeia de confiança</h3>
+  <p>A mensagem <code>Certificate</code> resolve o problema de identidade que ficou pendente na assinatura digital: quem garante que a chave pública recebida pertence mesmo a quem eu acho que estou falando? A solução não elimina a necessidade de confiança — ela a delega: existe uma "chave pública inicial" de "alguém conhecido" em quem você já confia de antemão.</p>
+  <div class="card def"><span class="tag">Vocabulário</span>Essa chave pública inicial é o <b>certificado raiz</b>; o "alguém conhecido" é uma <b>Autoridade Certificadora (CA)</b>. A verificação sobe a cadeia: certificado do servidor (leaf) → uma ou mais CAs intermediárias → uma CA raiz já confiável para o cliente, cada elo validado checando a assinatura do elo anterior.</div>
+  <div class="card pegadinha"><span class="tag">Pegadinha: "o certificado, por si só, já autentica o servidor"</span><b>Não.</b> Um certificado é público por definição — nada impede um atacante de simplesmente copiá-lo. É por isso que o handshake não termina na mensagem <code>Certificate</code>: a mensagem seguinte é assinada com a <b>chave privada</b> do servidor, algo que o atacante não possui mesmo tendo o certificado inteiro em mãos. Copiar um certificado é trivial; forjar a assinatura que prova posse da chave privada correspondente é o problema difícil que sustenta toda a garantia.</div>
+  <p>Ao subir a cadeia, o cliente checa: validade temporal, uso permitido da chave, correspondência do domínio pedido e status de revogação.</p>
+  <div class="card exemplo"><span class="tag">Por que o Burp Suite intercepta HTTPS em laboratório</span>Ele apresenta ao navegador um certificado forjado, assinado por uma CA própria — e isso só passa despercebido porque essa CA foi manualmente instalada na lista de confiáveis da máquina de estudo. Um atacante de verdade, sem esse passo, apresentaria um certificado não assinado por nenhuma CA confiável, e o navegador bloquearia a conexão.</div>
+
+  <!-- ===================================================================== -->
+  <h2>HSTS: fechando a última janela</h2>
+  <p>Handshake correto, certificado válido, cifra forte negociada — e mesmo assim existe uma janela em que um atacante no meio do caminho consegue manter a vítima presa em HTTP para sempre, sem que nenhuma garantia acima chegue a entrar em jogo. Avance o passo a passo:</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="hstsTag"></p>
+    <h3 class="step-title" id="hstsTitle" style="margin-top:0;"></h3>
+    <div id="hstsBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="hstsPrev">← Anterior</button>
+      <div class="dots" id="hstsDots"></div>
+      <button class="nav primary" id="hstsNext">Próximo →</button>
+    </div>
+  </div>
+  <div class="card pegadinha"><span class="tag">Armadilha conceitual comum</span>A diretiva <code>preload</code> no próprio cabeçalho HTTP <b>não</b> é parte da RFC e, por si só, <b>não muda nenhum comportamento do navegador</b> — funciona só como sinal para humanos/ferramentas de que o operador pretende submeter o domínio à lista. Sem a submissão de fato (em hstspreload.org), não tem efeito nenhum.</div>
+  <div class="card atencao"><span class="tag">Dois mecanismos abandonados — princípio de engenharia</span><b>Expect-CT</b> foi descontinuado quando Certificate Transparency passou a ser obrigatório por política das CAs. <b>HPKP</b> (<code>Public-Key-Pins</code>) foi removido de todos os navegadores porque um site que perdesse a chave fixada podia se auto-bloquear de forma irrecuperável. Quanto mais rígido e mais dependente de cache no cliente um controle é, maior o risco de virar ferramenta de negação de serviço contra o próprio site. HSTS sobreviveu porque seu modo de falha (recusar HTTP) é exatamente o que se quer por padrão.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Pegadinhas — não confunda</h2>
+  <p>Clique em cada uma pra ver o veredito:</p>
+  <div class="flip-grid" id="cryptoFlip"></div>
+
+  <footer>Material de apoio opcional, complementar à nota <code>03 Criptografia e HTTPS.md</code>. Não substitui a nota — serve pra visualizar o mecanismo.</footer>
+</div>
+</div>
+
+<script>
+// ===================================================================
+// helpers
+// ===================================================================
+function el(id){ return document.getElementById(id); }
+
+function flowDiagram(boxes, activeIdx, note){
+  // boxes: [{ic, label}], activeIdx: index of the box to highlight (or -1), arrows highlighted up to activeIdx
+  var html = '<div class="flow">';
+  boxes.forEach(function(b, i){
+    if(i > 0){
+      var arrowOn = (activeIdx >= 0 && i <= activeIdx);
+      html += '<div class="flow-arrow' + (arrowOn ? ' active' : '') + '">→</div>';
+    }
+    var on = (i === activeIdx);
+    html += '<div class="flow-box' + (on ? ' active' : '') + '"><span class="ic">' + b.ic + '</span>' + b.label + '</div>';
+  });
+  html += '</div>';
+  if(note){ html += '<div class="flow-note">' + note + '</div>'; }
+  return html;
+}
+
+function makeStepper(cfg){
+  // cfg: {tagId, titleId, bodyId, prevId, nextId, dotsId, steps:[{tag,title,body}]}
+  var idx = 0;
+  var dotsEl = el(cfg.dotsId);
+  cfg.steps.forEach(function(_, i){
+    var d = document.createElement('span');
+    d.className = 'dot';
+    dotsEl.appendChild(d);
+  });
+  function render(){
+    var s = cfg.steps[idx];
+    el(cfg.tagId).textContent = 'Passo ' + (idx+1) + ' de ' + cfg.steps.length;
+    el(cfg.titleId).textContent = s.title;
+    el(cfg.bodyId).innerHTML = s.body;
+    var dots = dotsEl.children;
+    for(var i=0;i<dots.length;i++){ dots[i].className = 'dot' + (i===idx ? ' on' : ''); }
+    el(cfg.prevId).disabled = (idx === 0);
+    el(cfg.nextId).disabled = (idx === cfg.steps.length - 1);
+  }
+  el(cfg.prevId).addEventListener('click', function(){ if(idx>0){ idx--; render(); } });
+  el(cfg.nextId).addEventListener('click', function(){ if(idx < cfg.steps.length-1){ idx++; render(); } });
+  render();
+}
+
+function buildFlips(containerId, items){
+  var c = el(containerId);
+  items.forEach(function(it){
+    var card = document.createElement('div');
+    card.className = 'flip-card';
+    card.innerHTML = '<p class="q">' + it.q + '<br><span class="flip-hint">(clique pra ver a resposta)</span></p>' +
+      '<div class="a"><span class="verdict ' + it.v + '">' + it.v.toUpperCase() + '</span><br>' + it.a + '</div>';
+    card.addEventListener('click', function(){ card.classList.toggle('open'); });
+    c.appendChild(card);
+  });
+}
+
+function buildChips(rowId, detailId, items, placeholder){
+  var row = el(rowId);
+  items.forEach(function(it){
+    var c = document.createElement('div');
+    c.className = 'chip';
+    c.textContent = it.k;
+    c.addEventListener('click', function(){
+      row.querySelectorAll('.chip').forEach(function(x){ x.classList.remove('on'); });
+      c.classList.add('on');
+      el(detailId).innerHTML = it.d;
+    });
+    row.appendChild(c);
+  });
+}
+
+// ===================================================================
+// modelo de 5 peças — chips
+// ===================================================================
+buildChips('piecesChipRow', 'piecesChipDetail', [
+  {k:'1. Texto plano', d:'A entrada — a mensagem original, legível.'},
+  {k:'2. Algoritmo de cifragem', d:'O procedimento que transforma texto plano em texto cifrado, usando a chave.'},
+  {k:'3. Chave secreta', d:'O valor que precisa ficar protegido — é nela, e só nela, que a segurança reside (princípio de Kerckhoffs).'},
+  {k:'4. Texto cifrado', d:'A saída — ilegível sem a chave.'},
+  {k:'5. Algoritmo de decifragem', d:'O mesmo algoritmo, de trás para frente, revertendo texto cifrado em texto plano com a mesma chave.'}
+]);
+
+// ===================================================================
+// cifra de César — cifrar/decifrar ao vivo
+// ===================================================================
+function caesarShift(text, shift, encrypt){
+  shift = ((shift % 26) + 26) % 26;
+  if(!encrypt){ shift = (26 - shift) % 26; }
+  var out = '';
+  for(var i=0;i<text.length;i++){
+    var c = text[i].toUpperCase();
+    var code = c.charCodeAt(0);
+    if(code >= 65 && code <= 90){
+      var idx = (code - 65 + shift) % 26;
+      out += String.fromCharCode(65 + idx);
+    } else {
+      out += text[i];
+    }
+  }
+  return out;
+}
+var caesarMode = 'cifrar';
+function renderCaesar(){
+  var text = el('caesarText').value;
+  var shift = parseInt(el('caesarShift').value, 10);
+  el('caesarShiftVal').textContent = shift;
+  var out = caesarShift(text, shift, caesarMode === 'cifrar');
+  el('caesarOutput').textContent = (caesarMode === 'cifrar' ? 'Texto cifrado: ' : 'Texto decifrado: ') + out;
+}
+document.querySelectorAll('#caesarMode .toggle-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#caesarMode .toggle-btn').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    caesarMode = b.dataset.k;
+    renderCaesar();
+  });
+});
+el('caesarText').addEventListener('input', renderCaesar);
+el('caesarShift').addEventListener('input', renderCaesar);
+renderCaesar();
+
+// ---- força bruta: 26 chips tentando decifrar um texto cifrado fixo ----
+var BRUTE_CIPHER = caesarShift('WE ATTACK AT DAWN', 11, true); // deslocamento desconhecido pro aluno
+el('bruteCipherDisplay').textContent = BRUTE_CIPHER;
+(function(){
+  var row = el('bruteChipRow');
+  for(var s=0; s<=25; s++){
+    (function(shift){
+      var c = document.createElement('div');
+      c.className = 'chip';
+      c.textContent = shift;
+      c.addEventListener('click', function(){
+        row.querySelectorAll('.chip').forEach(function(x){ x.classList.remove('on'); });
+        c.classList.add('on');
+        var attempt = caesarShift(BRUTE_CIPHER, shift, false);
+        el('bruteChipDetail').innerHTML = 'Deslocamento ' + shift + ': <code>' + attempt + '</code>' + (shift === 11 ? ' — <b>legível! esse é o deslocamento certo.</b>' : '');
+      });
+      row.appendChild(c);
+    })(s);
+  }
+})();
+
+// ---- gráfico estático de frequência de letras (ilustrativo) ----
+(function(){
+  var FREQ = [
+    {l:'A', v:14.6}, {l:'E', v:12.6}, {l:'O', v:10.7}, {l:'S', v:7.8}, {l:'R', v:6.5},
+    {l:'K', v:0.02}, {l:'Z', v:0.47}, {l:'Y', v:0.01}
+  ];
+  var max = 14.6;
+  var html = '';
+  FREQ.forEach(function(f){
+    var pct = (f.v / max) * 100;
+    html += '<div class="freq-row"><span class="freq-letter">' + f.l + '</span>' +
+      '<div class="freq-bar-wrap"><div class="freq-bar" style="width:' + pct + '%;"></div></div>' +
+      '<span class="freq-val">' + f.v + '%</span></div>';
+  });
+  el('freqChart').innerHTML = html;
+})();
+
+// ===================================================================
+// ECB x CBC — toggle
+// ===================================================================
+function memCell(bg, label){ return '<div class="mem-cell" style="background:' + bg + '; color:#fff;">' + label + '</div>'; }
+function memRow(caption, cellsHtml){
+  return '<div class="mem-row"><div class="mem-caption">' + caption + '</div><div class="mem-cells">' + cellsHtml + '</div></div>';
+}
+var PLAIN_PATTERN = [
+  {c:'#e8c547', l:'A'}, {c:'#5b8def', l:'B'}, {c:'#e8c547', l:'A'},
+  {c:'#5b8def', l:'B'}, {c:'#58b368', l:'C'}, {c:'#e8c547', l:'A'}
+];
+var MODE_DEMO = {
+  ecb: {
+    cipher: [
+      {c:'#c9622c', l:'9F3A'}, {c:'#7b3fbf', l:'B220'}, {c:'#c9622c', l:'9F3A'},
+      {c:'#7b3fbf', l:'B220'}, {c:'#1565c0', l:'7DE1'}, {c:'#c9622c', l:'9F3A'}
+    ],
+    note: 'Mesmo bloco de texto plano (A) + mesma chave = sempre o mesmo bloco cifrado (9F3A). Blocos repetidos no texto plano continuam repetidos no cifrado — o "contorno" da imagem vaza, mesmo sem conhecer o conteúdo real.'
+  },
+  cbc: {
+    cipher: [
+      {c:'#3f9a7a', l:'3F9A'}, {c:'#d9437a', l:'7B2E'}, {c:'#9a7a3f', l:'D910'},
+      {c:'#4477aa', l:'44AC'}, {c:'#aa7744', l:'90FE'}, {c:'#7a3f9a', l:'C7B1'}
+    ],
+    note: 'Cada bloco cifrado depende também do bloco cifrado anterior (encadeamento + IV imprevisível). Mesmo com o texto plano repetindo o padrão A-B-A-B-C-A, o cifrado não mostra padrão nenhum.'
+  }
+};
+function renderModeDemo(k){
+  var plainHtml = PLAIN_PATTERN.map(function(b){ return memCell(b.c, b.l); }).join('');
+  var d = MODE_DEMO[k];
+  var cipherHtml = d.cipher.map(function(b){ return memCell(b.c, b.l); }).join('');
+  el('modeDemo').innerHTML =
+    memRow('Texto plano — padrão repetido (como blocos de uma imagem)', plainHtml) +
+    memRow('Texto cifrado — modo ' + k.toUpperCase(), cipherHtml) +
+    '<div class="mem-note">' + d.note + '</div>';
+}
+document.querySelectorAll('#modeToggle .toggle-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#modeToggle .toggle-btn').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    renderModeDemo(b.dataset.k);
+  });
+});
+renderModeDemo('ecb');
+
+// ===================================================================
+// hash — chips de aplicações
+// ===================================================================
+buildChips('hashChipRow', 'hashChipDetail', [
+  {k:'Autenticação de mensagens', d:'Checar integridade — qualquer alteração no conteúdo muda o hash.'},
+  {k:'Assinaturas digitais', d:'Assina-se o hash da mensagem (não a mensagem inteira) com a chave privada do emissor — mecanismo completo na seção de RSA/assinatura mais abaixo.'},
+  {k:'Derivação de chaves', d:'É o que alimenta a chave de sessão no final do handshake TLS.'},
+  {k:'Armazenamento de senhas', d:'Guardar o resumo (hash), nunca a senha em si.'}
+], 'Clique numa aplicação pra ver o detalhe.');
+
+// ===================================================================
+// Diffie-Hellman — stepper com tintas
+// ===================================================================
+function swatch(bg, label, ghost){
+  return '<div class="paint-swatch' + (ghost ? ' paint-ghost' : '') + '" style="background:' + bg + ';">' + label + '</div>';
+}
+var C_BASE = '#e8c547', C_ALICE = '#c0392b', C_BOB = '#2980b9';
+var C_MIX_A = '#d9792b', C_MIX_B = '#4f9d5a', C_FINAL = '#7a5230';
+var DH_BOXES = [{ic:'🟡',label:'Cor base pública'},{ic:'🎨',label:'Cores privadas'},{ic:'🔀',label:'Troca das misturas'},{ic:'🟤',label:'Mesma cor final'}];
+makeStepper({
+  tagId:'dhTag', titleId:'dhTitle', bodyId:'dhBody', prevId:'dhPrev', nextId:'dhNext', dotsId:'dhDots',
+  steps:[
+    {title:'1. Cor base pública', body:
+      flowDiagram(DH_BOXES, 0, null) +
+      '<div class="paint-eye">👁️ 🕵️</div><div class="paint-eye-note">visível a qualquer observador, incluindo um espião</div>' +
+      '<div class="paint-row">' + swatch(C_BASE, 'base\namarelo') + '</div>' +
+      '<p style="font-size:.86rem;">Alice e Bob concordam publicamente numa cor base.</p>'
+    },
+    {title:'2. Cada um escolhe uma cor secreta', body:
+      flowDiagram(DH_BOXES, 1, null) +
+      '<div class="paint-cols">' +
+        '<div class="paint-col"><div class="who">Alice</div><div class="paint-row">' + swatch(C_ALICE, 'secreta\nvermelho') + '</div></div>' +
+        '<div class="paint-col"><div class="who">Bob</div><div class="paint-row">' + swatch(C_BOB, 'secreta\nazul') + '</div></div>' +
+      '</div>' +
+      '<p style="font-size:.86rem;">Nenhum dos dois revela essa cor — nem ao outro, nem ao espião.</p>'
+    },
+    {title:'3. Cada um mistura sua cor com a base e envia a mistura', body:
+      flowDiagram(DH_BOXES, 2, null) +
+      '<div class="paint-cols">' +
+        '<div class="paint-col"><div class="who">Alice → canal público</div><div class="paint-row">' + swatch(C_MIX_A, 'base+vermelho') + '</div></div>' +
+        '<div class="paint-col"><div class="who">Bob → canal público</div><div class="paint-row">' + swatch(C_MIX_B, 'base+azul') + '</div></div>' +
+      '</div>' +
+      '<p style="font-size:.86rem;">Nunca a cor privada isolada — só a <i>mistura</i> trafega pelo canal público. O espião vê as duas misturas, mas não as cores puras.</p>'
+    },
+    {title:'4. Cada um recebe a mistura do outro e adiciona a própria cor', body:
+      flowDiagram(DH_BOXES, 2, null) +
+      '<div class="paint-cols">' +
+        '<div class="paint-col"><div class="who">Alice recebe base+azul, adiciona vermelho</div><div class="paint-row">' + swatch(C_MIX_B, 'base+azul') + '<span>+</span>' + swatch(C_ALICE, 'vermelho') + '</div></div>' +
+        '<div class="paint-col"><div class="who">Bob recebe base+vermelho, adiciona azul</div><div class="paint-row">' + swatch(C_MIX_A, 'base+vermelho') + '<span>+</span>' + swatch(C_BOB, 'azul') + '</div></div>' +
+      '</div>'
+    },
+    {title:'5. Os dois chegam à mesma cor final', body:
+      flowDiagram(DH_BOXES, 3, null) +
+      '<div class="paint-cols">' +
+        '<div class="paint-col"><div class="who">Alice</div><div class="paint-row">' + swatch(C_FINAL, 'base+vermelho\n+azul') + '</div></div>' +
+        '<div class="paint-col"><div class="who">Bob</div><div class="paint-row">' + swatch(C_FINAL, 'base+azul\n+vermelho') + '</div></div>' +
+      '</div>' +
+      '<p style="font-size:.86rem;">Idêntica, porque misturar é comutativo — a ordem não importa. Um espião que viu as duas misturas trafegando (e a cor base) não consegue <b>desmisturar</b> pra extrair as cores privadas isoladas — essa cor final nunca foi transmitida diretamente.</p>'
+    },
+    {title:'6. Traduzindo para números (sem fazer a conta)', body:
+      flowDiagram(DH_BOXES, 3, 'Essa cor/número final combinado é o segredo compartilhado — ele vira a chave de uma cifra simétrica.') +
+      '<p style="font-size:.86rem;">"Misturar" vira exponenciação modular com um número primo grande — fácil de calcular num sentido. "Desmisturar" vira descobrir o expoente original a partir do resultado: o <b>problema do logaritmo discreto</b>, caríssimo computacionalmente para números grandes — a base de segurança do DH.</p>' +
+      '<div class="card pegadinha" style="margin:10px 0 0;"><span class="tag">Não confunda com RSA</span>É um problema matemático <i>diferente</i> do que sustenta o RSA (fatoração de primos). E, de novo: <b>DH não cifra dados</b> — a cor/número final combinado vira a chave de uma cifra simétrica, que é quem faz o trabalho de cifrar.</div>'
+    }
+  ]
+});
+
+// ===================================================================
+// TLS handshake — stepper
+// ===================================================================
+function tlsMsg(who1, who2, name){
+  return '<div class="tls-msg"><span class="who">' + who1 + '</span><span class="arrow">→</span><span class="who">' + who2 + '</span></div>' +
+    '<div class="tls-name">' + name + '</div>';
+}
+var TLS_BOXES = [
+  {ic:'💬',label:'ClientHello'},
+  {ic:'💬',label:'ServerHello'},
+  {ic:'📜',label:'Certificate'},
+  {ic:'🔑',label:'ServerKeyExchange'},
+  {ic:'🏁',label:'ServerHelloDone'},
+  {ic:'🔑',label:'ClientKeyExchange'},
+  {ic:'🔐',label:'ChangeCipherSpec'},
+  {ic:'✅',label:'Finished'}
+];
+makeStepper({
+  tagId:'tlsTag', titleId:'tlsTitle', bodyId:'tlsBody', prevId:'tlsPrev', nextId:'tlsNext', dotsId:'tlsDots',
+  steps:[
+    {title:'ClientHello', body:
+      flowDiagram(TLS_BOXES, 0, null) +
+      tlsMsg('Cliente', 'Servidor', 'ClientHello') +
+      '<p style="font-size:.86rem;">O cliente envia a versão de TLS que suporta, um número aleatório, e a lista de cifras que suporta (o <i>cipher suite</i>).</p>'
+    },
+    {title:'ServerHello', body:
+      flowDiagram(TLS_BOXES, 1, null) +
+      tlsMsg('Servidor', 'Cliente', 'ServerHello') +
+      '<p style="font-size:.86rem;">O servidor responde com a versão e a cifra escolhidas entre as oferecidas, e seu próprio número aleatório.</p>'
+    },
+    {title:'Certificate', body:
+      flowDiagram(TLS_BOXES, 2, null) +
+      tlsMsg('Servidor', 'Cliente', 'Certificate') +
+      '<p style="font-size:.86rem;">O servidor envia sua cadeia de certificados. Sozinha essa mensagem não autentica nada — ver seção de certificados mais abaixo.</p>'
+    },
+    {title:'ServerKeyExchange', body:
+      flowDiagram(TLS_BOXES, 3, null) +
+      tlsMsg('Servidor', 'Cliente', 'ServerKeyExchange') +
+      '<p style="font-size:.86rem;">Parâmetros de troca de chave efêmera (tipicamente Diffie-Hellman), <b>assinados com a chave privada do servidor</b> — prova de posse daquela chave.</p>'
+    },
+    {title:'ServerHelloDone', body:
+      flowDiagram(TLS_BOXES, 4, null) +
+      tlsMsg('Servidor', 'Cliente', 'ServerHelloDone') +
+      '<p style="font-size:.86rem;">O servidor sinaliza que terminou sua parte da negociação.</p>'
+    },
+    {title:'ClientKeyExchange', body:
+      flowDiagram(TLS_BOXES, 5, null) +
+      tlsMsg('Cliente', 'Servidor', 'ClientKeyExchange') +
+      '<p style="font-size:.86rem;">O cliente contribui com sua parte do segredo — cifrada com a chave pública do servidor, ou via seu próprio valor de DH.</p>'
+    },
+    {title:'ChangeCipherSpec (duas mensagens)', body:
+      flowDiagram(TLS_BOXES, 6, null) +
+      tlsMsg('Cliente ↔ Servidor', 'Cliente ↔ Servidor', 'ChangeCipherSpec') +
+      '<p style="font-size:.86rem;">Cada lado sinaliza: "a partir daqui, tudo cifrado com a cifra simétrica negociada".</p>'
+    },
+    {title:'Finished (duas mensagens) — por que importa', body:
+      flowDiagram(TLS_BOXES, 7, null) +
+      tlsMsg('Cliente ↔ Servidor', 'Cliente ↔ Servidor', 'Finished') +
+      '<p style="font-size:.86rem;">A primeira mensagem já cifrada do handshake — carrega um resumo (hash) de <b>tudo</b> que foi trocado até ali.</p>' +
+      '<div class="card exemplo" style="margin-top:10px;"><span class="tag">Por que é tão importante</span>Se um atacante no meio alterou qualquer mensagem anterior — por exemplo, forçando a escolha de uma cifra fraca (ataque de downgrade) — os resumos calculados pelos dois lados vão divergir e o handshake falha.</div>'
+    },
+    {title:'TLS 1.3: menos idas e voltas, forward secrecy', body:
+      flowDiagram(TLS_BOXES, -1, 'TLS 1.3 reorganiza esse fluxo inteiro: cabe numa única ida e volta.') +
+      '<p style="font-size:.86rem;">O <code>ClientHello</code> já inclui o valor público de Diffie-Hellman efêmero, então o handshake completo cabe numa única ida e volta. A troca de chave estática via RSA foi eliminada — só sobrou DH efêmero.</p>' +
+      '<div class="card def" style="margin-top:10px;"><span class="tag">Forward secrecy</span>Cifrar o segredo diretamente com a chave pública de longo prazo do servidor não garante isso: se essa chave privada vazar no futuro, todo tráfego gravado anteriormente pode ser decifrado retroativamente. Com DH efêmero, cada sessão gera um par de chaves descartado logo depois — comprometer a chave de longo prazo não expõe sessões passadas já encerradas.</div>'
+    }
+  ]
+});
+
+// ===================================================================
+// HSTS — stepper (sem HSTS x com HSTS)
+// ===================================================================
+makeStepper({
+  tagId:'hstsTag', titleId:'hstsTitle', bodyId:'hstsBody', prevId:'hstsPrev', nextId:'hstsNext', dotsId:'hstsDots',
+  steps:[
+    {title:'Pré-requisito: ARP spoofing numa rede local', body:
+      '<p style="font-size:.86rem;">ARP não tem autenticação nem criptografia — qualquer máquina pode anunciar "eu sou o gateway". Um atacante que ganhe essa corrida contra o gateway real passa a receber (e repassar) todo o tráfego de saída da vítima: um <i>man-in-the-middle</i> na camada de enlace.</p>' +
+      '<div class="card atencao" style="margin-top:10px;"><span class="tag">Importante</span>Essa posição, por si só, <b>não</b> permite ler uma sessão HTTPS em curso — TLS continua cifrado e autenticado. O que ela viabiliza é interceptar qualquer coisa que trafegue em <b>HTTP puro</b>.</div>'
+    },
+    {title:'O primeiro request é, por definição, HTTP puro', body:
+      '<p style="font-size:.86rem;">Alguém digita um endereço sem esquema, ou clica num link antigo <code>http://</code> — esse primeiro request trafega em texto plano antes de qualquer redirecionamento para HTTPS acontecer.</p>'
+    },
+    {title:'Sem HSTS: SSL stripping (Moxie Marlinspike, 2009)', body:
+      '<p style="font-size:.86rem;">O atacante intercepta esse primeiro request e nunca deixa o redirecionamento de verdade ocorrer: ele mesmo estabelece a conexão HTTPS legítima com o servidor real, mas devolve pra vítima uma cópia da página inteiramente em HTTP, reescrevendo todo link <code>https://</code> pra <code>http://</code>.</p>' +
+      '<div class="card pegadinha" style="margin-top:10px;"><span class="tag">Resultado</span>A vítima nunca vê o cadeado; o atacante lê e altera tudo em trânsito — e nenhuma garantia de TLS chega a entrar em jogo, porque a vítima nunca negocia TLS com ninguém de fato.</div>'
+    },
+    {title:'Com HSTS (a partir da 2ª visita): o navegador reescreve antes de sair', body:
+      '<p style="font-size:.86rem;">O servidor já disse uma vez, por HTTPS: "nunca mais fale comigo por HTTP puro". O navegador guarda isso associado ao host (<i>Known HSTS Host</i>) e reescreve internamente qualquer tentativa de <code>http://</code> pra <code>https://</code> <b>antes</b> de qualquer pacote saber para a rede — sem depender de um redirecionamento do servidor, que é justamente o elo fraco que o SSL stripping explora.</p>'
+    },
+    {title:'A brecha que sobra: trust-on-first-use', body:
+      '<p style="font-size:.86rem;">HSTS protege a partir da <b>segunda</b> visita. Na primeira vez que um navegador específico fala com um host que nunca viu, não existe ainda nenhuma política em cache — esse primeiríssimo request está exposto ao mesmo ataque de downgrade (a RFC chama isso de "Bootstrap MITM Vulnerability").</p>'
+    },
+    {title:'Fechando de vez: a HSTS preload list', body:
+      '<p style="font-size:.86rem;">Uma lista fixa de domínios, mantida pelo projeto Chromium e embutida diretamente no binário dos principais navegadores (submissão manual em hstspreload.org). Para um domínio na lista, não existe primeira conexão em HTTP — o navegador recusa a tentativa desde a inicialização, sem nunca ter falado com o servidor antes.</p>' +
+      '<div class="card exemplo" style="margin-top:10px;"><span class="tag">Preço de entrar na lista</span>Praticamente todo subdomínio passa a exigir HTTPS válido (senão fica inacessível), e sair da lista leva meses (depende do ciclo de release dos navegadores). Diferente de um erro de certificado comum, um host protegido por HSTS recebe um bloqueio duro, sem botão de "avançar mesmo assim" — intencional: dar essa opção anularia a proteção inteira.</div>'
+    }
+  ]
+});
+
+// ===================================================================
+// cenários simétrica x assimétrica x híbrido — chips
+// ===================================================================
+buildChips('scenarioChipRow', 'scenarioChipDetail', [
+  {k:'Cifrar um backup de 500 GB só pra você mesmo', d:'<b>Só simétrica.</b> Não há segunda parte, não há problema de distribuição de chave — você já tem a senha.'},
+  {k:'Assinar um contrato digital pequeno', d:'<b>Só assimétrica.</b> O volume é irrelevante; o problema é provar autoria, algo que uma chave compartilhada não resolve (ela não diz qual das duas partes assinou).'},
+  {k:'Seu navegador abrindo https://banco.com', d:'<b>As duas, em sequência (híbrido).</b> É o cenário mais comum de todos — exatamente o que o handshake TLS implementa.'}
+], 'Clique num cenário.');
+
+// ===================================================================
+// flip cards — pegadinhas
+// ===================================================================
+var CRYPTO_FLIPS = [
+  {q:'Diffie-Hellman é utilizado para cifrar dados usando criptografia assimétrica?', v:'falso', a:'DH não cifra dado nenhum — só permite que duas partes combinem um segredo compartilhado sobre um canal inseguro. Quem cifra/decifra de fato é outro algoritmo, como o RSA.'},
+  {q:'Se um atacante não sabe que a vítima usa cifra de César, ele não consegue quebrá-la?', v:'falso', a:'Kerckhoffs assume o pior caso: atacante conhecendo o algoritmo por completo. Mesmo assim César cai em milissegundos. Ocultar o algoritmo no máximo atrasa um atacante casual — não é segurança.'},
+  {q:'Um certificado, por si só, já autentica o servidor?', v:'falso', a:'Um certificado é público — qualquer um pode copiá-lo. O que autentica de fato é a mensagem seguinte, assinada com a chave privada do servidor, que o atacante não possui.'},
+  {q:'Pra cifrar uma mensagem com RSA, cifra-se com a chave privada do remetente?', v:'falso', a:'Errado — cifra-se com a chave pública do destinatário, e decifra-se com a chave privada do destinatário. A chave do remetente só entra em cena na assinatura digital.'},
+  {q:'Assinatura digital garante confidencialidade?', v:'falso', a:'Não por si só — cifrar com a própria chave privada prova autoria (qualquer um com a chave pública correspondente "decifra"), não esconde o conteúdo de ninguém.'},
+  {q:'ECB é seguro para cifrar qualquer tipo de dado, inclusive imagens?', v:'falso', a:'Blocos de texto plano idênticos produzem blocos cifrados idênticos — o padrão (contorno de uma imagem, por exemplo) vaza mesmo cifrado. Regra prática: nunca use ECB.'},
+  {q:'A diretiva "preload" dentro do cabeçalho HSTS já coloca o domínio na preload list?', v:'falso', a:'Não — é só um sinal para humanos/ferramentas de que o operador pretende submeter o domínio. Sem a submissão manual de fato em hstspreload.org, não tem efeito nenhum no navegador.'},
+  {q:'HSTS protege a vítima já na primeira visita a um site?', v:'falso', a:'HSTS é trust-on-first-use: só protege a partir da segunda visita. A primeira conexão com um host nunca visto não tem política em cache ainda (a RFC chama isso de "Bootstrap MITM Vulnerability") — só a preload list fecha essa brecha específica.'},
+  {q:'Simétrica e assimétrica são duas soluções concorrentes pro mesmo problema, e uma é simplesmente "melhor"?', v:'falso', a:'Resolvem problemas diferentes e são complementares: a assimétrica resolve estabelecer confiança/segredo sem nada compartilhado; a simétrica faz o trabalho pesado de cifrar volume, rápido, a partir de uma chave já combinada.'},
+  {q:'Funções de hash usam uma chave, só que secreta?', v:'falso', a:'Não usam chave alguma. Hash é unidirecional por definição — não existe "decifrar um hash com a chave X".'},
+  {q:'Um espaço de chaves astronomicamente grande garante que a cifra resista à criptoanálise?', v:'falso', a:'Não — tamanho do espaço de chaves e resistência à criptoanálise são propriedades independentes. Uma substituição alfabética arbitrária tem um espaço gigante de chaves e ainda cai pra análise de frequência.'},
+  {q:'O problema difícil do RSA é o mesmo logaritmo discreto do Diffie-Hellman?', v:'falso', a:'São dois problemas matemáticos diferentes: RSA se apoia na fatoração de inteiros grandes; DH se apoia no logaritmo discreto. Não são intercambiáveis numa prova.'}
+];
+buildFlips('cryptoFlip', CRYPTO_FLIPS);
+</script>
+</body>
+</html>

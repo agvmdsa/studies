@@ -130,6 +130,9 @@
     <a href="conceito-format-string.html">📝 Format String</a>
     <a href="conceito-heap-overflow.html">🧱 Heap Overflow</a>
   </div>
+  <div class="side-group">
+    <a href="checklist-av1.html">➡️ Ir para AV1</a>
+  </div>
 </nav>
 <div class="content">
 <div class="wrap">
@@ -139,7 +142,29 @@
   <h2>A frase que resume a aula inteira</h2>
   <div class="card quote"><span class="tag">Abertura do deck</span>"255 + 1 = 0." — antes de falar em vulnerabilidade, o professor monta o vocabulário certo: o que é overflow de verdade e o que é só wraparound, porque é essa diferença que a prova cobra.</div>
 
+  <h2>Inteiros em C</h2>
+  <div class="card def"><span class="tag">Definição</span>Inteiros em C são tipos de dados que provêm um subconjunto finito do conjunto matemático dos inteiros. O padrão define os tipos por palavra-chave, mas o <b>tamanho</b> de cada um depende da arquitetura: o C11 só garante um mínimo, nunca um valor exato — os limites reais de cada tipo, numa implementação específica, ficam em constantes do cabeçalho <code>limits.h</code>.</div>
+  <div class="compare">
+    <div class="a">
+      <h4>Mínimos garantidos pelo C11</h4>
+      <p style="font-size:.85rem;"><code>char</code> ≥ 8 bits (máx. 255) · <code>short</code> e <code>int</code> ≥ 16 bits · <code>long</code> ≥ 32 bits · <code>long long</code> ≥ 64 bits. A implementação pode <b>aumentar</b> o tamanho, nunca diminuir.</p>
+    </div>
+    <div class="b">
+      <h4>Em x86 32 bits com GCC</h4>
+      <p style="font-size:.85rem;"><code>char</code> = 8 bits, <code>short</code> = 16, <code>int</code> = 32 (o tamanho da palavra do processador, por conveniência). <code>int</code> e <code>long</code> acabam com o mesmo tamanho aqui — permitido pela norma, mas eles continuam com <b>ranks diferentes</b>.</p>
+    </div>
+  </div>
+  <div class="card pegadinha"><span class="tag">Pegadinha</span>A norma admitiria até um compilador com <code>short</code> de 64 bits e <code>int</code> de 16 — por isso um cast explícito <b>não checa</b> se o destino é menor: quem faz o cast presume que conhece a implementação.</div>
+  <p>Para cada tipo sem sinal existe um equivalente com sinal (a exceção é o <code>_Bool</code>, tratado só como sem sinal, valores 0 e 1):</p>
+  <div class="compare">
+    <div class="a"><h4>Unsigned (sem sinal)</h4><p style="font-size:.84rem;"><code>unsigned char</code>, <code>unsigned short int</code>, <code>unsigned int</code>, <code>unsigned long int</code>, <code>unsigned long long int</code> — sistema puramente binário, sem bit de sinal; máximo = 2<sup>n</sup>−1. Pensados para contagem, como os naturais da matemática.</p></div>
+    <div class="b"><h4>Signed (com sinal)</h4><p style="font-size:.84rem;"><code>signed char</code>, <code>signed short</code>, <code>signed int</code>, <code>signed long int</code>, <code>signed long long int</code> — aproximação dos inteiros da matemática. A norma permite 3 representações de negativo; a mais usada em desktop é <b>complemento de 2</b>.</p></div>
+  </div>
+  <div class="card def"><span class="tag">Complemento de 2</span>O bit mais significativo indica o sinal (0 positivo, 1 negativo). Máximo = 2<sup>n−1</sup>−1; mínimo = −2<sup>n−1</sup>. Um negativo se obtém invertendo todos os bits e somando 1 — o que permite usar a <b>mesma</b> unidade de soma do hardware pra subtrair.</div>
+  <div class="card pegadinha"><span class="tag">Por que há um negativo a mais</span>O zero é a sequência de bits toda zerada, e começa com o bit 0 — o mesmo dos positivos. Como o total de combinações é par, sobra um valor negativo sem par positivo (com 8 bits: −128 a 127, não −127 a 127). A norma só <b>garante</b> de −127 a 127 para o <code>char</code> com sinal, porque também admite sinal-e-magnitude e complemento de 1; é o x86, usando complemento de 2, que chega a −128.</div>
+
   <h2>Os três comportamentos do C</h2>
+
   <p>Antes de falar de overflow, a norma ISO do C define três categorias de comportamento. Clique em cada uma:</p>
   <div class="chip-row" id="behChips">
     <button class="chip c-bem" data-k="bem">Bem definido</button>
@@ -211,7 +236,15 @@
   </div>
   <div class="card pegadinha"><span class="tag">Pegadinha de V/F (2025.2, item C — falso)</span>Dizer que "numa multiplicação entre dois <code>short</code> o resultado fica sempre em <code>short</code>, pois a promoção integral não se aplica a operadores binários" é falso. Tipos menores que <code>int</code> são promovidos antes de qualquer operação, inclusive binária.</div>
 
+  <h2>Rank de conversão</h2>
+  <p>O <b>rank</b> (integer conversion rank) é a base formal que o padrão usa para decidir quem vence nas conversões implícitas — é com ele que o compilador responde "esse tipo é menor que <code>int</code>? deve ser promovido? qual tipo domina numa expressão?".</p>
+  <div class="card def"><span class="tag">Hierarquia</span><code>_Bool</code> &lt; <code>char</code> &lt; <code>short</code> &lt; <code>int</code> &lt; <code>long</code> &lt; <code>long long</code> (vale igual pra versões unsigned). Signed e unsigned do mesmo tipo-base têm o <b>mesmo</b> rank. <code>char</code>, <code>signed char</code> e <code>unsigned char</code> também têm o mesmo rank entre si. Dois tipos de mesmo tamanho (ex.: <code>int</code> e <code>long</code> de 32 bits) ainda têm ranks <b>diferentes</b> — tamanho e rank não são a mesma coisa.</div>
+  <div class="card pegadinha"><span class="tag">A regra da promoção, agora formal</span>A promoção só ocorre <b>se e somente se</b> o rank de algum operando for menor que o rank de <code>int</code>.</div>
+  <div class="card atencao"><span class="tag">Não precisa decorar</span>O professor foi direto: não precisa ter as regras de rank "no topo da cabeça" — basta saber que elas existem e, na hora de misturar tipos, consultar os slides. O que a prova cobra é a ideia (rank decide quem promove e quem prevalece), não as sete regras de cor.</div>
+
   <h2>Conversões aritméticas usuais: o caso −1 vs 1</h2>
+  <div class="card def"><span class="tag">As 3 regras</span>1) Se os dois operandos têm o <b>mesmo tipo</b>, nenhuma conversão é necessária. 2) Se os dois são <b>signed</b> ou os dois são <b>unsigned</b>, o de menor rank é convertido para o tipo do de maior rank. 3) Se um é signed e outro é unsigned: se o unsigned tem rank maior-ou-igual, o signed é convertido para unsigned; senão, se o signed representa todos os valores do unsigned, o unsigned vira signed; senão, os dois viram o unsigned correspondente ao signed.</div>
+  <div class="card exemplo"><span class="tag">Caso citado na aula: long com unsigned int</span>Em arquitetura de 32 bits, <code>int</code> e <code>long</code> têm o mesmo tamanho (32 bits) — o <code>long</code> signed <b>não</b> representa todos os valores de <code>unsigned int</code>, então cai na 3ª opção da regra 3: os dois são tratados como <code>unsigned long</code>. Com <code>long long</code> (64 bits) o <code>unsigned int</code> já caberia, e seria convertido para <code>long long</code> em vez disso.</div>
   <div class="card def"><span class="tag">Definição</span>São as regras que o C usa para achar um tipo comum entre operandos de tipos diferentes numa expressão, quando ambos já são <code>int</code> ou maiores (a promoção só leva small ints até <code>int</code>; daqui pra cima quem decide são essas regras). A ideia central: a conversão vale só durante a operação — a variável empresta o valor e não muda de tipo.</div>
   <div class="stepper-panel">
     <p class="step-tag" id="convTag"></p>
@@ -223,6 +256,19 @@
       <button class="nav primary" id="convNext">Próximo →</button>
     </div>
   </div>
+
+  <h2>O que isso viabiliza, e como corrigir</h2>
+  <div class="compare">
+    <div class="a">
+      <h4>⚠️ Consequências</h4>
+      <p style="font-size:.85rem;">Stack-based buffer overflow · Heap-based buffer overflow · Falhas de lógica de negócio · Comportamentos inesperados por manipulação dos dados.</p>
+    </div>
+    <div class="b">
+      <h4>✅ Correções</h4>
+      <p style="font-size:.85rem;">Selecionar os tipos de inteiro apropriados · Checar os ranges · Usar pré-condições e pós-condições.</p>
+    </div>
+  </div>
+  <div class="card atencao"><span class="tag">Por que isso é negligenciado</span>O deck chama integer overflow de fonte crescente e subestimada de vulnerabilidades: checar limites é tedioso, e muita gente acha desnecessário supor que nenhum problema sério de segurança vai sair daí — mesmo quando sabe do risco.</div>
 
   <h2>Checar depois não adianta</h2>
   <p>O exemplo final do deck: checar errado é o mesmo que não checar.</p>
@@ -250,10 +296,12 @@ r = size + i;</div>
   <div class="flip-grid" id="iofFlip"></div>
 
   <h2>Onde isso já caiu</h2>
+  <div class="card quote"><span class="tag">AV2 2025.2, Q5 (V/F), item A — falso</span>"O assunto sequer foi discutido em sala": falso — o gabarito diz apenas que o tema foi discutido (Unidade 2), ou seja, ele é cobrado.</div>
   <div class="card quote"><span class="tag">AV2 2025.2, Q5 (V/F), item B — verdadeiro</span>"Inteiros unsigned nunca sofrem overflow": verdadeiro (aritmética modular; o que ocorre é wraparound).</div>
   <div class="card quote"><span class="tag">AV2 2025.2, Q5 (V/F), item D — verdadeiro</span>Overflow em signed é comportamento indefinido, enquanto o "overflow" em unsigned é comportamento definido com wraparound.</div>
   <div class="card quote"><span class="tag">AV2 2025.2, Q5 (V/F), item E — verdadeiro</span><code>++</code> e <code>--</code> em tipos signed podem causar undefined behavior se o resultado exceder o intervalo representável.</div>
   <div class="card quote"><span class="tag">AV2 2024.1, Q02 (dissertativa, sem gabarito oficial)</span>Código <code>unsigned int adicao(int a, int b) { return a + b; }</code>, chamado com <code>adicao(11, 12)</code>. A soma em <code>int</code> (signed) pode estourar — overflow de signed, undefined behavior, não wraparound garantido — e o resultado só é convertido para <code>unsigned int</code> no retorno. Correção: tipar <code>a</code> e <code>b</code> como unsigned, consistente com o retorno, e checar o limite antes de somar.</div>
+  <div class="card quote"><span class="tag">AV2 2023.2, Q3 (dissertativa, sem gabarito oficial)</span>Função em C/C++ que apenas retorna <code>a + b</code>, com <code>a</code> e <code>b</code> unsigned int; pergunta o nome da vulnerabilidade, por que ocorre em C/C++ e como evitar. Resposta esperada: integer overflow (wraparound em unsigned), que ocorre porque o tipo tem tamanho fixo e a aritmética é modular — evita-se checando os limites antes de somar.</div>
   <div class="card quote"><span class="tag">AV2 2024.1, Q01 — checagem real que nunca dispara</span><code>unsigned int lengthInput = strlen(argv[1]); if (lengthInput + 50 &gt; UINT_MAX) { ... }</code>. Como <code>lengthInput</code> é unsigned, a soma já é calculada em aritmética modular antes da comparação — a condição é sempre falsa, para qualquer tamanho de entrada. É o mesmo erro do exemplo do deck acima.</div>
   <div class="card atencao"><span class="tag">Padrões já registrados em gabaritos de AV2 anteriores</span>Wraparound de unsigned é aritmética modular bem definida e nunca é "overflow" no sentido de undefined behavior; overflow de signed é undefined behavior e o compilador pode assumir que ele não ocorre; a promoção de inteiros (char e short promovidos a int) já foi cobrada em V/F com alternativa falsa dizendo que a promoção não acontece; o bug explorável pode estar na lógica que usa o valor depois do overflow (um índice, um loop), não necessariamente na alocação.</div>
 

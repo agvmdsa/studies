@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protocolo HTTP — material interativo</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6559; --paper:#fdfbf7; --rule:#d8d2c4;
+    --amarelo:#fff3a3; --vermelho:#ffb3b3; --verde:#b3f0b3; --azul:#b3d9ff; --cinza:#e3e3e3;
+    --red:#8a1f11; --red-dark:#5c1309; --green-ink:#1f6d2a; --blue-ink:#1565c0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:1400px; margin:0 auto; padding:26px 40px 90px;}
+  h1{font-size:1.55rem; margin:0 0 4px;}
+  h2{font-size:1.2rem; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
+  h2:first-of-type{border-top:none; padding-top:0; margin-top:18px;}
+  h3{font-size:1.02rem; margin:18px 0 8px;}
+  .sub{color:var(--muted); font-size:.92rem; margin:0 0 18px; line-height:1.5;}
+  p{line-height:1.55; font-size:.94rem;}
+  code{background:#efe9d8; padding:1px 5px; border-radius:4px; font-family:ui-monospace,Menlo,monospace; font-size:.86em;}
+  .mono-block{background:#1b1b1b; color:#e8e8e8; border-radius:8px; padding:12px 14px; font-family:ui-monospace,Menlo,monospace; font-size:.82rem; line-height:1.6; overflow-x:auto; white-space:pre;}
+  .mono-block .hl{background:#ffd84d; color:#1b1b1b; border-radius:3px; padding:0 2px;}
+  .mono-block .cut{opacity:.4; text-decoration:line-through;}
+  .mono-block .leak{background:var(--verde); color:#1b1b1b; border-radius:3px; padding:0 2px; font-weight:700;}
+
+  /* ---- cartões coloridos (mesma paleta das notas: amarelo=definição, vermelho=pegadinha, verde=exemplo real, azul=citação, cinza=atenção) ---- */
+  .card{border-left:4px solid; border-radius:6px; padding:10px 14px; margin:12px 0; font-size:.9rem; line-height:1.5;}
+  .card.def{border-color:#8a6d00; background:var(--amarelo);}
+  .card.pegadinha{border-color:var(--red); background:var(--vermelho);}
+  .card.exemplo{border-color:var(--green-ink); background:var(--verde);}
+  .card.quote{border-color:var(--blue-ink); background:var(--azul); font-style:italic;}
+  .card.atencao{border-color:#6b6459; background:var(--cinza);}
+  .card .tag{display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; font-weight:800; margin-bottom:4px; font-style:normal; opacity:.75;}
+  .inmark{background:var(--vermelho); padding:0 3px; border-radius:3px;}
+
+  /* ---- chips clicáveis ---- */
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
+  .chip{border:1px solid var(--rule); background:#fff; border-radius:999px; padding:6px 14px; font-size:.82rem; cursor:pointer; font-weight:600; font-family:ui-monospace,Menlo,monospace;}
+  .chip.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .chip-detail{font-size:.85rem; color:var(--muted); margin-top:6px; min-height:1.4em; line-height:1.5;}
+
+  /* ---- diagrama de fluxo (caixas + setas) ---- */
+  .flow{display:flex; align-items:center; justify-content:center; gap:4px; margin:14px 0 6px; flex-wrap:wrap;}
+  .flow-box{border:2px solid var(--rule); border-radius:10px; padding:10px 14px; min-width:110px; text-align:center; font-size:.78rem; font-weight:700; background:#fff; transition:all .2s;}
+  .flow-box .ic{font-size:1.4rem; display:block; margin-bottom:2px;}
+  .flow-box.active{border-color:var(--red); background:#fff6f0; box-shadow:0 0 0 3px rgba(138,31,17,.12);}
+  .flow-arrow{font-size:1.2rem; color:var(--rule); min-width:30px; text-align:center; transition:color .2s;}
+  .flow-arrow.active{color:var(--red); font-weight:900;}
+  .flow-note{text-align:center; font-size:.78rem; color:var(--muted); margin-top:2px; min-height:1.6em;}
+
+  /* ---- stepper genérico ---- */
+  .stepper-panel{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:18px 20px; margin:14px 0;}
+  .step-tag{font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 2px;}
+  .step-title{font-size:1.05rem; font-weight:700; margin:0 0 10px;}
+  .stepper-ctrl{display:flex; align-items:center; justify-content:space-between; margin-top:16px;}
+  .dots{display:flex; gap:4px; flex-wrap:wrap; max-width:360px;}
+  .dot{width:8px; height:8px; border-radius:50%; background:#ddd;}
+  .dot.on{background:var(--red);}
+  button.nav{background:#e8e4d8; border:none; padding:8px 15px; border-radius:6px; font-weight:700; font-size:.82rem; cursor:pointer; color:#333;}
+  button.nav.primary{background:var(--red); color:#fff;}
+  button.nav:disabled{opacity:.35; cursor:not-allowed;}
+  button.nav:not(:disabled):hover{filter:brightness(.95);}
+
+  /* ---- toggle genérico ---- */
+  .toggle-row{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0;}
+  .toggle-btn{border:1px solid var(--rule); background:#fff; border-radius:6px; padding:8px 12px; font-size:.82rem; cursor:pointer; font-family:ui-monospace,Menlo,monospace;}
+  .toggle-btn.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .toggle-detail{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:14px 16px; margin:10px 0; font-size:.88rem; line-height:1.55;}
+
+  /* ---- tabela ---- */
+  .tbl{width:100%; border-collapse:collapse; margin:14px 0; font-size:.84rem;}
+  .tbl th, .tbl td{border:1px solid var(--rule); padding:8px 10px; text-align:left; vertical-align:top; line-height:1.45;}
+  .tbl th{background:#efe9d8; font-weight:800; font-size:.74rem; text-transform:uppercase; letter-spacing:.03em;}
+  .tbl tr:nth-child(even){background:#fbf9f3;}
+  .tbl td code{white-space:nowrap;}
+
+  /* ---- comparação lado a lado ---- */
+  .compare{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0;}
+  @media (max-width:640px){ .compare{grid-template-columns:1fr;} }
+  .compare > div{border-radius:10px; padding:14px; font-size:.86rem; line-height:1.5;}
+  .compare .a{background:#eef4ff; border:1px solid var(--blue-ink);}
+  .compare .b{background:#fff4ee; border:1px solid #c9622c;}
+  .compare h4{margin:0 0 6px; font-size:.95rem;}
+
+  /* ---- flip cards (pegadinhas) ---- */
+  .flip-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  @media (max-width:640px){ .flip-grid{grid-template-columns:1fr;} }
+  .flip-card{border:1px solid var(--rule); border-radius:10px; padding:14px; background:#fff; cursor:pointer; font-size:.86rem; min-height:92px;}
+  .flip-card .q{font-weight:700; margin:0 0 6px;}
+  .flip-card .a{display:none; line-height:1.45;}
+  .flip-card .a .verdict{display:inline-block; font-weight:800; padding:1px 8px; border-radius:5px; margin-bottom:6px; font-size:.78rem;}
+  .flip-card.open .a{display:block;}
+  .flip-card.open .q{display:none;}
+  .flip-card .verdict.falso{background:var(--vermelho); color:var(--red-dark);}
+  .flip-card .verdict.verdadeiro{background:var(--verde); color:var(--green-ink);}
+  .flip-card .verdict.depende{background:var(--cinza); color:#444;}
+  .flip-hint{font-size:.72rem; color:var(--muted); font-style:italic;}
+
+  footer{margin-top:40px; padding-top:14px; border-top:1px solid var(--rule); font-size:.78rem; color:var(--muted);}
+
+  /* ---- layout com sidebar + largura ampliada ---- */
+  html{font-size:19px;}
+  body{display:flex; align-items:flex-start;}
+  .sidebar{width:230px; flex:0 0 230px; background:#fff; border-right:1px solid var(--rule); min-height:100vh; position:sticky; top:0; padding:22px 14px; overflow-y:auto; max-height:100vh;}
+  .sidebar .side-title{font-size:.62rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:800; margin:0 0 12px; padding:0 8px;}
+  .sidebar .side-group{margin-bottom:18px;}
+  .sidebar .side-group:last-child{margin-bottom:0;}
+  .sidebar a{display:block; padding:9px 10px; border-radius:7px; color:var(--ink); text-decoration:none; font-size:.82rem; font-weight:700; margin-bottom:3px; border:1px solid transparent;}
+  .sidebar a:hover{background:#f1ede1;}
+  .sidebar a.current{background:var(--amarelo); border-color:#8a6d00;}
+  .content{flex:1; min-width:0;}
+  @media (max-width:860px){
+    body{flex-direction:column;}
+    .sidebar{width:100%; flex:none; position:static; min-height:0; max-height:none; border-right:none; border-bottom:1px solid var(--rule); display:flex; flex-wrap:wrap; gap:4px; padding:10px 14px;}
+    .sidebar .side-title{display:none;}
+    .sidebar .side-group{display:contents;}
+    .sidebar a{margin-bottom:0; padding:6px 10px; font-size:.74rem;}
+  }
+</style>
+</head>
+<body>
+<nav class="sidebar">
+  <p class="side-title">AV1 — revisão rápida</p>
+  <div class="side-group">
+    <a href="checklist-av1.html">✅ Checklist</a>
+  </div>
+  <div class="side-group">
+    <p class="side-title">Conteúdo interativo</p>
+    <a href="conceito-motivacao-panorama.html">🎯 Motivação e panorama</a>
+    <a href="conceito-protocolo-http.html" class="current">🌐 Protocolo HTTP</a>
+    <a href="conceito-criptografia-https.html">🔒 Criptografia e HTTPS</a>
+    <a href="conceito-gerenciamento-sessao.html">🍪 Gerenciamento de sessão</a>
+    <a href="conceito-autenticacao.html">🔑 Autenticação</a>
+    <a href="conceito-controle-acesso.html">🚪 Controle de acesso</a>
+    <a href="conceito-xss.html">💥 XSS</a>
+  </div>
+  <div class="side-group">
+    <a href="checklist-av2.html">➡️ Ir para AV2</a>
+  </div>
+</nav>
+<div class="content">
+<div class="wrap">
+  <h1>🌐 Protocolo HTTP</h1>
+  <p class="sub">Material de apoio interativo para <code>02 Protocolo HTTP.md</code>. Clique nos botões, chips e cartões — tudo aqui tem alguma interação. As cores dos cartões seguem a mesma convenção da nota: <span class="card def" style="display:inline; padding:2px 6px;">amarelo = definição</span> <span class="card pegadinha" style="display:inline; padding:2px 6px;">vermelho = pegadinha</span> <span class="card exemplo" style="display:inline; padding:2px 6px;">verde = exemplo/caso real de aula</span> <span class="card quote" style="display:inline; padding:2px 6px;">azul = citação literal</span> <span class="card atencao" style="display:inline; padding:2px 6px;">cinza = pendente/atenção</span>.</p>
+
+  <!-- ===================================================================== -->
+  <h2>O modelo requisição/resposta, e por que o Burp consegue existir</h2>
+  <p>HTTP é o protocolo de camada de <b>aplicação</b> que sustenta praticamente tudo que a disciplina explora depois: requisição/resposta, rodando sobre TCP (porta 80, ou 443 quando tem TLS por cima). A RFC 2616 descreve isso de forma direta — o cliente manda uma requisição, o servidor devolve uma linha de status seguida de uma mensagem parecida com MIME.</p>
+  <div class="card def"><span class="tag">O ponto mais importante da aula</span>Três coisas desse protocolo sustentam quase toda vulnerabilidade web que vem depois: a semântica exata dos métodos, os headers virando superfície de ataque, e — acima de tudo — o fato de ele <b>não guardar estado nenhum</b>.</div>
+
+  <p>A mesma seção da RFC que define o modelo requisição/resposta também define formalmente três papéis que um intermediário pode assumir. Clique em cada um:</p>
+  <div class="toggle-row" id="roleToggle">
+    <button class="toggle-btn on" data-k="proxy">Proxy</button>
+    <button class="toggle-btn" data-k="gateway">Gateway</button>
+    <button class="toggle-btn" data-k="tunnel">Tunnel</button>
+  </div>
+  <div class="toggle-detail" id="roleDetail"></div>
+
+  <div class="card quote"><span class="tag">Slide oficial da disciplina</span>Seria muito inconveniente estudar segurança de aplicações web sem poder alterar requisições e respostas de um jeito simples.</div>
+  <p>Isso não é curiosidade de RFC — é exatamente o que o Burp Suite faz quando usado como proxy interceptador, e é o motivo de existir o método <code>CONNECT</code>: ele estabelece o túnel que deixa o Burp ver tráfego HTTPS entre o navegador e o servidor real. A topologia é a mesma que se usa na prática:</p>
+  <div id="proxyFlow"></div>
+
+  <div class="card atencao"><span class="tag">Atenção — camada de transporte não é camada de aplicação</span>Desde o HTTP/1.1, conexões persistentes (<i>keep-alive</i>) deixam reaproveitar a mesma conexão TCP pra várias requisições. Isso é otimização de <b>transporte</b>. Não confundir com estado de <b>aplicação</b> — a conexão TCP continuar aberta não significa que o servidor "lembra" quem você é entre requisições. São duas camadas independentes, e é fácil misturar as duas na hora da prova.</div>
+
+  <!-- ===================================================================== -->
+  <h2>A anatomia da mensagem</h2>
+  <p>A gramática é simples de propósito: uma linha de requisição ou de status, seguida de headers, seguida de uma linha em branco, seguida de um corpo opcional. Vale memorizar essa estrutura porque toda técnica de <i>HTTP request smuggling</i> explora justamente ambiguidades nela — mais sobre isso adiante. Avance o passo a passo pra montar a mensagem peça por peça:</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="anatTag"></p>
+    <h3 class="step-title" id="anatTitle" style="margin-top:0;"></h3>
+    <div id="anatBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="anatPrev">← Anterior</button>
+      <div class="dots" id="anatDots"></div>
+      <button class="nav primary" id="anatNext">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <h2>Métodos: safe e idempotente não são só jargão de RFC</h2>
+  <div class="card def"><span class="tag">Safe</span>O método não deveria produzir efeito colateral no servidor além de recuperação de informação.</div>
+  <div class="card def"><span class="tag">Idempotente</span>Repetir a mesma requisição N vezes (N&gt;0) produz o mesmo efeito líquido de uma vez só.</div>
+  <p>Essas duas propriedades são o motivo real pelo qual cada método vira, ou não, um vetor natural de ataque:</p>
+
+  <table class="tbl">
+    <tr><th>Método</th><th>Safe</th><th>Idempotente</th><th>Por que importa</th></tr>
+    <tr><td><code>GET</code></td><td>Sim</td><td>Sim</td><td>Nunca deveria alterar estado. Colocar ação sensível atrás de um GET (o clássico <code>/logout?confirm=1</code>) vira vetor trivial de CSRF, e ainda fica em logs, histórico do navegador e no <code>Referer</code> de terceiros.</td></tr>
+    <tr><td><code>HEAD</code></td><td>Sim</td><td>Sim</td><td>Idêntico ao GET só que sem corpo — é o que scanners usam pra sondar existência e tamanho de um recurso sem baixar o conteúdo.</td></tr>
+    <tr><td><code>POST</code></td><td>Não</td><td>Não</td><td>Muda estado por definição; repetir a mesma POST pode duplicar o efeito (duas compras, por exemplo). Alvo clássico de CSRF justamente porque muda estado.</td></tr>
+    <tr><td><code>PUT</code></td><td>Não</td><td>Sim</td><td>Sobrescrever o mesmo recurso N vezes com o mesmo conteúdo é equivalente a fazer uma vez. Se a aplicação aceita PUT com path controlado pelo cliente, é caminho direto pra upload arbitrário ou path traversal.</td></tr>
+    <tr><td><code>DELETE</code></td><td>Não</td><td>Sim</td><td>Deletar o que já foi deletado não muda o resultado — mesmo risco de path controlado do PUT.</td></tr>
+    <tr><td><code>OPTIONS</code></td><td>Sim</td><td>Sim</td><td>Usado pra descoberta de capacidades: é o método das <i>preflight requests</i> de CORS.</td></tr>
+    <tr><td><code>TRACE</code></td><td>Sim</td><td>Sim</td><td>Ecoa de volta a requisição recebida; historicamente explorado em Cross-Site Tracing (XST) pra ler headers <code>HttpOnly</code> via JavaScript — deveria vir desabilitado em produção.</td></tr>
+    <tr><td><code>CONNECT</code></td><td>Não</td><td>Não</td><td>Estabelece o túnel bruto que proxies HTTP(S), Burp incluso, usam pra intermediar TLS.</td></tr>
+  </table>
+
+  <div class="card pegadinha"><span class="tag">Pegadinha — "safe" não é sinônimo de "sem efeito nenhum"</span>A própria RFC reconhece que um recurso dinâmico pode gerar efeito colateral numa GET (um contador de visitas, por exemplo). A distinção formal é que o <i>usuário</i> não pediu esse efeito e não deve ser responsabilizado por ele — isso não abre exceção pra colocar ações sensíveis atrás de GET, pelo contrário: reforça por que fazer isso é falha grave de design.</div>
+
+  <div class="flip-grid" id="metodosFlip"></div>
+
+  <!-- ===================================================================== -->
+  <h2>Códigos de status: o primeiro sinal, antes de qualquer corpo de resposta</h2>
+  <p>As classes 1xx a 5xx dizem muito antes de você ler uma linha do corpo. 1xx é informacional e raramente relevante pra segurança — o resto vale organizar assim:</p>
+
+  <table class="tbl">
+    <tr><th>Código</th><th>Classe</th><th>Significado</th><th>Por que importa pra segurança</th></tr>
+    <tr><td><code>200 OK</code></td><td>2xx sucesso</td><td>Requisição processada com sucesso</td><td>—</td></tr>
+    <tr><td><code>201 Created</code></td><td>2xx sucesso</td><td>Recurso novo criado</td><td>Deveria vir acompanhado de um header <code>Location</code> apontando pro recurso novo</td></tr>
+    <tr><td><code>301 Moved Permanently</code></td><td>3xx redirecionamento</td><td>Redirecionamento <b>permanente</b></td><td>Historicamente não garante preservar método/corpo no redirecionamento</td></tr>
+    <tr><td><code>302 Found</code></td><td>3xx redirecionamento</td><td>Redirecionamento <b>temporário</b></td><td>Historicamente não garante preservar método/corpo no redirecionamento</td></tr>
+    <tr><td><code>307 Temporary Redirect</code></td><td>3xx redirecionamento</td><td>Redirecionamento <b>temporário</b></td><td>Garante preservar método e corpo — a versão "corrigida" do 302</td></tr>
+    <tr><td><code>308 Permanent Redirect</code></td><td>3xx redirecionamento</td><td>Redirecionamento <b>permanente</b></td><td>Garante preservar método e corpo — a versão "corrigida" do 301</td></tr>
+    <tr><td><code>401 Unauthorized</code></td><td>4xx erro do cliente</td><td>Falha de <b>autenticação</b></td><td>Quem você é não foi validado — <span class="inmark">não confundir com 403</span></td></tr>
+    <tr><td><code>403 Forbidden</code></td><td>4xx erro do cliente</td><td>Falha de <b>autorização</b></td><td>Você foi autenticado, mas não tem permissão — <span class="inmark">confundir os dois é erro comum na implementação de controle de acesso</span></td></tr>
+    <tr><td><code>404 Not Found</code></td><td>4xx erro do cliente</td><td>Recurso não encontrado</td><td>Às vezes devolvido de propósito no lugar de 403, pra evitar enumeração de recursos</td></tr>
+    <tr><td><code>429 Too Many Requests</code></td><td>4xx erro do cliente</td><td>Limite de taxa excedido</td><td>A <b>ausência</b> desse código onde deveria aparecer sinaliza rate limiting ausente ou insuficiente</td></tr>
+    <tr><td><code>500 Internal Server Error</code></td><td>5xx erro do servidor</td><td>Erro não tratado no servidor</td><td>Vazar stack trace em produção já é, por si só, um finding de exposição de informação</td></tr>
+  </table>
+
+  <div class="compare">
+    <div class="a"><h4>401 Unauthorized</h4><p style="font-size:.85rem;">Falha de <b>autenticação</b>: o servidor não sabe quem você é.</p></div>
+    <div class="b"><h4>403 Forbidden</h4><p style="font-size:.85rem;">Falha de <b>autorização</b>: o servidor sabe quem você é, mas essa identidade não tem permissão.</p></div>
+  </div>
+  <div class="card atencao"><span class="tag">401 vs 403, e por que às vezes vem 404 no lugar dos dois</span>Um sistema que devolve <code>404</code> para um recurso que existe mas que o usuário não tem permissão de ver — em vez de <code>403</code> — não está "errado": está evitando enumeração de recursos de propósito. É uma decisão de design, não uma falha.</div>
+
+  <p style="font-size:.86rem; color:var(--muted);">A distinção 301/308 vs. 302/307 não é só formalismo de RFC: é relevante tanto pra <i>open redirect</i> (o destino do redirecionamento pode ser controlado pelo atacante) quanto pra lógica de retry em clientes automatizados, que decidem se reenviam método/corpo com base em qual desses quatro códigos recebem.</p>
+
+  <!-- ===================================================================== -->
+  <h2>Os headers que a aplicação decide confiar cegamente</h2>
+  <p>Boa parte da superfície de ataque de uma aplicação web mora exatamente nos headers que ela decide confiar sem questionar. <code>Host</code> é obrigatório em HTTP/1.1 — a ausência dele deveria gerar <code>400 Bad Request</code> — e permite virtual hosting (vários sites, um IP só). Se a aplicação usa esse valor sem desconfiar (pra montar link de reset de senha, por exemplo), abre a porta pra Host header injection / password reset poisoning.</p>
+
+  <p>Clique em cada header pra ver por que ele importa:</p>
+  <div class="chip-row" id="headerChipRow"></div>
+  <div class="chip-detail" id="headerChipDetail">Clique em um header para ver a descrição.</div>
+
+  <div class="card pegadinha"><span class="tag">Pegadinha — Referer</span><code>Referer</code> não deveria nunca ser usado como controle de segurança: pode ser omitido por política de privacidade do navegador ou por <code>Referrer-Policy</code>, e carrega a URL completa — inclusive tokens que estejam na query string — pra qualquer terceiro que receba o clique.</div>
+  <div class="card pegadinha"><span class="tag">Pegadinha — X-Forwarded-For</span><code>X-Forwarded-For</code> nem é padronizado pela RFC 2616: é convenção de proxies e load balancers. Se o backend confia nele sem validar que a requisição veio mesmo de um proxy confiável, é trivialmente forjável — vetor clássico de bypass de allowlist por IP.</div>
+  <div class="card atencao"><span class="tag">Ficam pra próxima lição</span><code>Cookie</code> e <code>Set-Cookie</code> (RFC 6265) são o mecanismo prático de contornar a ausência de estado — assunto do resto desta lição e ponto de partida de <i>Gerenciamento de sessão</i>. <code>Strict-Transport-Security</code> resolve um problema ortogonal (força HTTPS) e fica pra lição adiante sobre HSTS.</div>
+
+  <!-- ===================================================================== -->
+  <h2>A demonstração: um "internet banking" sem estado</h2>
+  <div class="card exemplo"><span class="tag">É literalmente o que foi demonstrado em aula</span>Antes de simplesmente dizer "HTTP é stateless, por isso existem cookies", o slide oficial 2026.2 monta um roteiro de tentativa e erro com um banco fictício, <code>vulnbank.com.br</code> — e expõe na prática o antipadrão de credenciais em query string que a seção de headers já sinalizava só na teoria.</div>
+
+  <p>Avance passo a passo pelas tentativas:</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="bankTag"></p>
+    <h3 class="step-title" id="bankTitle" style="margin-top:0;"></h3>
+    <div id="bankBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="bankPrev">← Anterior</button>
+      <div class="dots" id="bankDots"></div>
+      <button class="nav primary" id="bankNext">Próximo →</button>
+    </div>
+  </div>
+
+  <div class="card atencao"><span class="tag">Ambiguidades pra confirmar com o professor</span>Os nomes <code>Salve-Segredo</code>/<code>Segredo</code> são inventados só pra este exemplo — vale confirmar se a prova cobra o nome literal desses headers ou só o conceito (mecanismo caseiro de estado via header custom que o navegador não reenvia sozinho). A porta 8080 no diagrama de proxy também vale confirmar: é só a convenção padrão do Burp, ou algo que a disciplina trata como fixo.</div>
+
+  <!-- ===================================================================== -->
+  <h2>HTTP é stateless — o que isso realmente significa</h2>
+  <div class="card def"><span class="tag">Definição</span>Stateless quer dizer que o protocolo não guarda nenhuma memória entre requisições: cada requisição precisa carregar, sozinha, toda a informação necessária pra ser processada — credenciais, identificadores, contexto. O servidor não tem, por definição do próprio protocolo, nenhuma forma nativa de saber que duas requisições vieram do "mesmo usuário" que fez a anterior.</div>
+  <p>A Tentativa #3 do exemplo acima é a prova prática disso: a "sessão" da tentativa #2 simplesmente não existe mais na requisição seguinte. Isso não significa que não dá pra autenticar por requisição — significa o oposto: já que o servidor não lembra de nada, cada requisição precisa provar quem é sozinha, e é daí que vêm mecanismos como o header <code>Authorization</code> e os cookies de sessão.</p>
+  <div class="card atencao"><span class="tag">Pendente</span>É uma restrição de design que gerou uma classe inteira de mecanismos — e de vulnerabilidades pra contorná-la, ainda não estudadas nesta disciplina.</div>
+
+  <div class="flip-grid" id="statelessFlip"></div>
+
+  <!-- ===================================================================== -->
+  <h2>Uma ambiguidade que vira vulnerabilidade: request smuggling</h2>
+  <p>A ambiguidade entre os headers <code>Content-Length</code> e <code>Transfer-Encoding: chunked</code> — usados pra dizer onde termina o corpo de uma requisição — é a raiz técnica do HTTP request smuggling. Se o servidor de borda (proxy/CDN) e o servidor de aplicação discordam sobre qual dos dois manda, um atacante consegue fazer o front-end interpretar uma requisição como uma coisa e o back-end interpretar como duas, "contrabandeando" uma segunda requisição pra dentro da conexão de outro usuário.</p>
+
+  <div class="compare">
+    <div class="a"><h4>📏 Content-Length</h4><p style="font-size:.85rem;">Diz o tamanho exato, em bytes, do corpo da requisição.</p></div>
+    <div class="b"><h4>🧩 Transfer-Encoding: chunked</h4><p style="font-size:.85rem;">Divide o corpo em pedaços ("chunks"), sem anunciar um tamanho total fixo de antemão.</p></div>
+  </div>
+
+  <div class="card atencao"><span class="tag">Fora do escopo desta prova</span>É pesquisa moderna (James Kettle, PortSwigger) e não entra no escopo desta prova, mas é a prova mais clara de que a "anatomia simples" da mensagem HTTP escondia ambiguidade real e explorável — exatamente a estrutura vista na seção de anatomia da mensagem, acima.</div>
+
+  <div class="card atencao"><span class="tag">Nota da aula — o telnet cru já mostrou isso</span>Digitar <code>GET / HTTP/1.1</code> + <code>Host: www.google.com</code> direto num socket TCP via telnet, sem nenhuma abstração, já mostrou que HTTP é só texto sobre uma conexão TCP — exatamente o que o Burp reconstrói visualmente quando intercepta uma requisição.</div>
+
+  <!-- ===================================================================== -->
+  <h2>A ponte pro HTTPS</h2>
+  <div class="card quote"><span class="tag">Pergunta de propósito, sem resposta ainda</span>O que aconteceu quando o acesso foi feito via HTTPS — que erro é aquele, e como resolver?</div>
+  <p>É o erro de certificado que aparece quando se coloca um proxy de interceptação (Burp/ZAP) no meio de uma conexão HTTPS. Entender por que o TLS reclama de um proxy no meio do caminho — e como contornar isso de propósito, instalando o certificado da própria ferramenta — exige entender criptografia simétrica e assimétrica primeiro, que é exatamente por onde a próxima lição começa.</p>
+
+  <!-- ===================================================================== -->
+  <h2>Pegadinhas — não confunda</h2>
+  <div class="flip-grid" id="httpFlip"></div>
+
+  <footer>Material de apoio opcional, complementar à nota <code>02 Protocolo HTTP.md</code>. Não substitui a nota — serve pra visualizar o mecanismo.</footer>
+</div>
+</div>
+
+<script>
+// ===================================================================
+// helpers
+// ===================================================================
+function el(id){ return document.getElementById(id); }
+
+function flowDiagram(boxes, activeIdx, note){
+  // boxes: [{ic, label}], activeIdx: index of the box to highlight (or -1), arrows highlighted up to activeIdx
+  var html = '<div class="flow">';
+  boxes.forEach(function(b, i){
+    if(i > 0){
+      var arrowOn = (activeIdx >= 0 && i <= activeIdx);
+      html += '<div class="flow-arrow' + (arrowOn ? ' active' : '') + '">→</div>';
+    }
+    var on = (i === activeIdx);
+    html += '<div class="flow-box' + (on ? ' active' : '') + '"><span class="ic">' + b.ic + '</span>' + b.label + '</div>';
+  });
+  html += '</div>';
+  if(note){ html += '<div class="flow-note">' + note + '</div>'; }
+  return html;
+}
+
+function makeStepper(cfg){
+  // cfg: {tagId, titleId, bodyId, prevId, nextId, dotsId, steps:[{tag,title,body}]}
+  var idx = 0;
+  var dotsEl = el(cfg.dotsId);
+  cfg.steps.forEach(function(_, i){
+    var d = document.createElement('span');
+    d.className = 'dot';
+    dotsEl.appendChild(d);
+  });
+  function render(){
+    var s = cfg.steps[idx];
+    el(cfg.tagId).textContent = 'Passo ' + (idx+1) + ' de ' + cfg.steps.length;
+    el(cfg.titleId).textContent = s.title;
+    el(cfg.bodyId).innerHTML = s.body;
+    var dots = dotsEl.children;
+    for(var i=0;i<dots.length;i++){ dots[i].className = 'dot' + (i===idx ? ' on' : ''); }
+    el(cfg.prevId).disabled = (idx === 0);
+    el(cfg.nextId).disabled = (idx === cfg.steps.length - 1);
+  }
+  el(cfg.prevId).addEventListener('click', function(){ if(idx>0){ idx--; render(); } });
+  el(cfg.nextId).addEventListener('click', function(){ if(idx < cfg.steps.length-1){ idx++; render(); } });
+  render();
+}
+
+function buildFlips(containerId, items){
+  var c = el(containerId);
+  items.forEach(function(it){
+    var card = document.createElement('div');
+    card.className = 'flip-card';
+    card.innerHTML = '<p class="q">' + it.q + '<br><span class="flip-hint">(clique pra ver a resposta)</span></p>' +
+      '<div class="a"><span class="verdict ' + it.v + '">' + it.v.toUpperCase() + '</span><br>' + it.a + '</div>';
+    card.addEventListener('click', function(){ card.classList.toggle('open'); });
+    c.appendChild(card);
+  });
+}
+
+// ===================================================================
+// papéis de intermediário — toggle (Proxy / Gateway / Tunnel)
+// ===================================================================
+var ROLES = {
+  proxy: '<b>Proxy</b> — reescreve e repassa a requisição pro servidor identificado na URI. É o papel que o Burp assume quando intercepta tráfego HTTP: ele vê e pode alterar a requisição/resposta antes de repassar.',
+  gateway: '<b>Gateway</b> — traduz pra um protocolo subjacente diferente. Faz a ponte entre HTTP e algo que não é HTTP do outro lado.',
+  tunnel: '<b>Tunnel</b> — repassa bytes sem entender o conteúdo, usado pra atravessar firewalls. É o papel que o método <code>CONNECT</code> estabelece: o Burp passa a enxergar o tráfego HTTPS "por dentro" do túnel, entre o navegador e o servidor real.'
+};
+function renderRole(k){ el('roleDetail').innerHTML = ROLES[k]; }
+document.querySelectorAll('#roleToggle .toggle-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#roleToggle .toggle-btn').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    renderRole(b.dataset.k);
+  });
+});
+renderRole('proxy');
+
+// ===================================================================
+// topologia do proxy — diagrama estático
+// ===================================================================
+el('proxyFlow').innerHTML = flowDiagram(
+  [{ic:'🌐',label:'Navegador'},{ic:'🛑',label:'Proxy (Burp, :8080)'},{ic:'🚪',label:'Gateway de rede'},{ic:'☁️',label:'Internet / servidor real'}],
+  1,
+  'Navegador → proxy de interceptação na porta 8080 → gateway de rede → internet. O método CONNECT é o que permite ao proxy enxergar tráfego HTTPS nesse meio do caminho.'
+);
+
+// ===================================================================
+// anatomia da mensagem — stepper
+// ===================================================================
+makeStepper({
+  tagId:'anatTag', titleId:'anatTitle', bodyId:'anatBody', prevId:'anatPrev', nextId:'anatNext', dotsId:'anatDots',
+  steps:[
+    {title:'1. A linha de requisição (ou de status)', body:
+      '<div class="mono-block"><span class="hl">GET /saldo.php HTTP/1.1</span></div>' +
+      '<p style="font-size:.86rem;">Gramática: <code>Method SP Request-URI SP HTTP-Version CRLF</code>. Numa resposta, essa linha seria <code>HTTP-Version SP Status-Code SP Reason-Phrase CRLF</code>.</p>'
+    },
+    {title:'2. Os headers', body:
+      '<div class="mono-block">GET /saldo.php HTTP/1.1\n<span class="hl">Host: vulnbank.com.br\nUser-agent: ffz browser</span></div>' +
+      '<p style="font-size:.86rem;">Cada header é um par <code>Nome: valor</code> numa linha própria. É aqui que mora boa parte da superfície de ataque — ver seção própria mais abaixo.</p>'
+    },
+    {title:'3. A linha em branco', body:
+      '<div class="mono-block">GET /saldo.php HTTP/1.1\nHost: vulnbank.com.br\nUser-agent: ffz browser\n<span class="hl">(linha em branco)</span></div>' +
+      '<p style="font-size:.86rem;">Marca o fim dos headers e o início do corpo (se houver). É justamente a fronteira entre "onde terminam os headers" e "onde termina o corpo" que fica ambígua no HTTP request smuggling, quando <code>Content-Length</code> e <code>Transfer-Encoding: chunked</code> discordam.</p>'
+    },
+    {title:'4. O corpo (opcional)', body:
+      '<div class="mono-block">POST /transferir.php HTTP/1.1\nHost: vulnbank.com.br\nUser-agent: ffz browser\nContent-length: 24\n\n<span class="hl">destino=bff&amp;valor=100,00</span></div>' +
+      '<p style="font-size:.86rem;">Opcional — GET tipicamente não tem corpo, POST/PUT costumam ter. O tamanho do corpo precisa ser indicado sem ambiguidade (por <code>Content-Length</code> ou chunking), senão o servidor não sabe onde a mensagem termina.</p>'
+    }
+  ]
+});
+
+// ===================================================================
+// flip cards — métodos
+// ===================================================================
+var METODOS_FLIPS = [
+  {q:'"Safe" significa que o método é seguro contra ataques?', v:'falso', a:'Não — "safe" é sobre não ter efeito colateral no servidor além de recuperar informação. Não tem nada a ver com "resistente a ataque".'},
+  {q:'Todo método idempotente é automaticamente safe?', v:'falso', a:'Não. PUT e DELETE são idempotentes, mas não são safe — mudam estado no servidor. Idempotente só garante que repetir N vezes dá o mesmo efeito líquido de uma vez.'},
+  {q:'Colocar uma ação sensível atrás de um GET (ex: /logout?confirm=1) é só um detalhe de estilo?', v:'falso', a:'É falha grave de design: vira vetor trivial de CSRF, além de ficar registrado em logs, histórico do navegador e no Referer de terceiros.'},
+  {q:'TRACE deveria vir habilitado em produção?', v:'falso', a:'Não — historicamente foi explorado em Cross-Site Tracing (XST) pra ler headers HttpOnly via JavaScript, por isso deveria vir desabilitado.'},
+  {q:'HEAD retorna o corpo do recurso, só que mais rápido?', v:'falso', a:'Não — HEAD é idêntico ao GET só que sem corpo nenhum. É o que scanners usam pra sondar existência/tamanho sem baixar o conteúdo.'}
+];
+buildFlips('metodosFlip', METODOS_FLIPS);
+
+// ===================================================================
+// headers — chips
+// ===================================================================
+var HEADERS = [
+  {k:'Host', d:'Obrigatório em HTTP/1.1 (ausência deveria gerar 400 Bad Request). Permite virtual hosting. Se a aplicação usa esse valor sem desconfiar (ex: montar link de reset de senha), abre porta pra Host header injection / password reset poisoning.'},
+  {k:'Referer', d:'Carrega a URL de origem da navegação. Não deveria nunca ser usado como controle de segurança: pode ser omitido por privacidade/Referrer-Policy, e carrega a URL completa — inclusive tokens na query string — pra qualquer terceiro que receba o clique.'},
+  {k:'Origin', d:'Enviado em requisições cross-origin, carrega só esquema+domínio+porta, sem path. Por não ser suprimido do mesmo jeito que o Referer, é a escolha mais confiável pra decisões de CORS/CSRF.'},
+  {k:'User-Agent', d:'Identifica cliente/navegador e é usado (mal, geralmente) pra fingerprinting ou bloqueios triviais de contornar.'},
+  {k:'Authorization', d:'Carrega credenciais (Basic, Bearer token) — mecanismo padrão de uma requisição stateless "provar quem é" a cada chamada.'},
+  {k:'X-Forwarded-For', d:'Nem é padronizado pela RFC 2616: convenção de proxies/load balancers pra carregar o IP original do cliente. Se o backend confia sem validar que a requisição veio de um proxy confiável, é trivialmente forjável — vetor clássico de bypass de allowlist por IP.'},
+  {k:'Cookie / Set-Cookie', d:'RFC 6265 — mecanismo prático de contornar a ausência de estado do HTTP. Assunto do resto desta lição e ponto de partida de Gerenciamento de sessão.'},
+  {k:'Strict-Transport-Security', d:'Resolve um problema ortogonal ao de estado: força HTTPS. Fica pra lição adiante sobre HSTS.'}
+];
+var headerRow = el('headerChipRow');
+HEADERS.forEach(function(it){
+  var c = document.createElement('div');
+  c.className = 'chip';
+  c.textContent = it.k;
+  c.addEventListener('click', function(){
+    document.querySelectorAll('#headerChipRow .chip').forEach(function(x){ x.classList.remove('on'); });
+    c.classList.add('on');
+    el('headerChipDetail').textContent = it.d;
+  });
+  headerRow.appendChild(c);
+});
+
+// ===================================================================
+// demonstração do "internet banking" sem estado — stepper
+// ===================================================================
+var BANK_BOXES = [{ic:'💻',label:'Cliente'},{ic:'🏦',label:'vulnbank.com.br'}];
+makeStepper({
+  tagId:'bankTag', titleId:'bankTitle', bodyId:'bankBody', prevId:'bankPrev', nextId:'bankNext', dotsId:'bankDots',
+  steps:[
+    {title:'Tentativa #1 — nenhuma identificação', body:
+      flowDiagram(BANK_BOXES, 1, 'O cliente pergunta o saldo sem dizer quem é.') +
+      '<div class="mono-block">GET /saldo.php HTTP/1.1\nHost: vulnbank.com.br\nUser-agent: ffz browser</div>' +
+      '<div class="mono-block">HTTP/1.1 <span class="hl">401 Unauthorized</span>\nServer: ffz server\nContent-length: 92\n\nEu não sei quem é você, não posso fornecer o saldo.</div>' +
+      '<p style="font-size:.86rem;">Falha esperada: nada na requisição diz ao servidor quem está perguntando.</p>'
+    },
+    {title:'Tentativa #2 — credenciais na query string', body:
+      flowDiagram(BANK_BOXES, 1, 'Agora funciona — mas do jeito errado.') +
+      '<div class="mono-block">GET /saldo.php?<span class="hl">login=hfa&amp;senha=112233</span> HTTP/1.1\nHost: vulnbank.com.br\nUser-agent: ffz browser</div>' +
+      '<div class="mono-block">HTTP/1.1 200 OK\nServer: ffz server\nContent-length: 73\n\nOlá hfa, seu saldo é R$1337,00.</div>' +
+      '<div class="card quote" style="margin-top:10px;"><span class="tag">O próprio slide chama de</span>"Sucesso!" — entre aspas.</div>' +
+      '<div class="card exemplo"><span class="tag">Por quê as aspas</span>Funciona, mas é exatamente o antipadrão que o header Referer já sinalizava: credenciais em query string ficam gravadas em log de servidor e no histórico do navegador, e vazam pra terceiros via Referer a partir de qualquer link clicado nessa página.</div>'
+    },
+    {title:'Tentativa #3 — a "sessão" não sobrevive', body:
+      flowDiagram(BANK_BOXES, 1, 'Mesmo já tendo "logado" na tentativa anterior, uma transferência volta a falhar.') +
+      '<div class="mono-block">POST /transferir.php HTTP/1.1\nHost: vulnbank.com.br\nUser-agent: ffz browser\nContent-length: 24\n\ndestino=bff&amp;valor=100,00</div>' +
+      '<div class="mono-block">HTTP/1.1 <span class="hl">401 Unauthorized</span>\nServer: ffz server\nContent-length: 98\n\nEu não sei quem é você, não posso fazer a transferência.</div>' +
+      '<div class="card def" style="margin-top:10px;"><span class="tag">O ponto pedagógico central da demonstração</span>A transferência não carregava login/senha de novo, então falha — não existe sessão guardada em lugar nenhum entre uma requisição e outra. É isso que "stateless" quer dizer, na prática e não só na teoria.</div>'
+    },
+    {title:'O truque caseiro — um header inventado pra "lembrar"', body:
+      '<p style="font-size:.86rem;">Antes de revelar cookies como solução formal, o slide mostra o professor inventando à mão um mecanismo caseiro de estado:</p>' +
+      flowDiagram(BANK_BOXES, 1, 'Login: o servidor devolve um "segredo" num header inventado.') +
+      '<div class="mono-block">POST /login.php HTTP/1.1\nHost: vulnbank.com.br\nUser-agent: ffz browser\nContent-length: 24\n\nlogin=hfa&amp;valor=112233</div>' +
+      '<div class="mono-block">HTTP/1.1 200 OK\nServer: ffz server\n<span class="hl">Salve-Segredo: Nome-Segredo=d78b6f30225cdc811adfe8d4e7c9fd34</span>\nContent-length: 48\n\nBem-vindo, HFA!</div>' +
+      flowDiagram(BANK_BOXES, 1, 'Saldo: o cliente reenvia o "segredo" manualmente, num header também inventado.') +
+      '<div class="mono-block">GET /saldo.php HTTP/1.1\nHost: vulnbank.com.br\nUser-agent: ffz browser\n<span class="hl">Segredo: Nome-Segredo=d78b6f30225cdc811adfe8d4e7c9fd34</span></div>' +
+      '<div class="mono-block">HTTP/1.1 200 OK\nServer: ffz server\nContent-length: 73\n\nOlá hfa, seu saldo é R$1337,00.</div>' +
+      '<p style="font-size:.86rem;"><code>Salve-Segredo</code> e <code>Segredo</code> não são headers padronizados — são nomes inventados só pra essa demonstração. Isso só funciona porque o cliente do exemplo foi programado manualmente pra guardar o valor recebido e reenviá-lo depois. Um navegador de verdade não faz isso sozinho pra um header arbitrário qualquer.</p>'
+    },
+    {title:'Cookies — a versão padronizada do mesmo truque', body:
+      '<p style="font-size:.86rem;">O mecanismo de cookies (RFC 6265) é a versão padronizada desse truque, com <code>Set-Cookie</code> no lugar de "Salve-Segredo" e <code>Cookie</code> no lugar de "Segredo" — a diferença crucial é que todo navegador já implementa nativamente o comportamento de guardar o que veio em <code>Set-Cookie</code> e reenviar em <code>Cookie</code> a cada requisição seguinte pro mesmo domínio.</p>' +
+      flowDiagram(BANK_BOXES, 1, 'Login: o servidor seta um cookie de sessão.') +
+      '<div class="mono-block">POST /login.php HTTP/1.1\nHost: vulnbank.com.br\nUser-agent: ffz browser\nContent-length: 24\n\nlogin=hfa&amp;valor=112233</div>' +
+      '<div class="mono-block">HTTP/1.1 200 OK\nServer: ffz server\n<span class="leak">Set-Cookie: PHPSESSID=d78b6f30225cdc811adfe8d4e7c9fd34</span>\nContent-length: 48\n\nBem-vindo, HFA!</div>' +
+      flowDiagram(BANK_BOXES, 1, 'Saldo: o navegador reenvia o cookie automaticamente — sem a aplicação pedir.') +
+      '<div class="mono-block">GET /saldo.php HTTP/1.1\nHost: vulnbank.com.br\nUser-agent: ffz browser\n<span class="leak">Cookie: PHPSESSID=d78b6f30225cdc811adfe8d4e7c9fd34</span></div>' +
+      '<div class="mono-block">HTTP/1.1 200 OK\nServer: ffz server\nContent-length: 73\n\nOlá hfa, seu saldo é R$1337,00.</div>' +
+      '<div class="card atencao"><span class="tag">A pergunta que puxa a próxima lição</span>Mesmo valor de segredo da tentativa anterior, mesma lógica — só que agora é o navegador, e não a aplicação, quem garante que o valor volta em toda requisição seguinte. E aí o próprio slide pergunta: o que aconteceria se alguém obtivesse acesso aos cookies de um usuário? Isso é sequestro de sessão, assunto da próxima lição.</div>'
+    }
+  ]
+});
+
+// ===================================================================
+// flip cards — stateless
+// ===================================================================
+var STATELESS_FLIPS = [
+  {q:'"Stateless" significa que a aplicação não tem sessão nenhuma?', v:'falso', a:'Não — significa que o protocolo HTTP não guarda memória entre requisições. A aplicação simula estado por cima (via cookie de sessão, por exemplo), mas isso é construído na aplicação, não é algo que o protocolo HTTP ofereça nativamente.'},
+  {q:'Uma conexão TCP com keep-alive "lembra" quem é o usuário entre requisições?', v:'falso', a:'Não — keep-alive é otimização de camada de transporte (reaproveitar a mesma conexão TCP). Estado de aplicação é outra camada completamente independente.'},
+  {q:'Se HTTP é stateless, então não é possível autenticar por requisição?', v:'falso', a:'É o oposto: justamente porque o servidor não lembra de nada, cada requisição precisa provar quem é sozinha — daí mecanismos como Authorization e cookies de sessão.'}
+];
+buildFlips('statelessFlip', STATELESS_FLIPS);
+
+// ===================================================================
+// flip cards — pegadinhas gerais da lição
+// ===================================================================
+var HTTP_FLIPS = [
+  {q:'401 e 403 significam a mesma coisa — "acesso negado"?', v:'falso', a:'Não. 401 é falha de autenticação (não sei quem você é); 403 é falha de autorização (sei quem você é, mas não pode). Confundir os dois é erro comum na implementação de controle de acesso.'},
+  {q:'Um servidor que devolve 404 pra um recurso que existe (em vez de 403) está com bug?', v:'depende', a:'Pode ser decisão de design de propósito, pra evitar enumeração de recursos — não é necessariamente falha.'},
+  {q:'301/302 garantem que o método e o corpo da requisição original sejam preservados no redirecionamento?', v:'falso', a:'Não — historicamente não garantem. 307/308 são as versões "corrigidas" que garantem preservar método e corpo.'},
+  {q:'Referer é uma base confiável pra decisão de CORS/CSRF?', v:'falso', a:'Não — pode ser omitido por privacidade/Referrer-Policy. Origin é a escolha mais confiável, por não ser suprimido do mesmo jeito.'},
+  {q:'X-Forwarded-For é um header padronizado e confiável pra identificar o IP do cliente?', v:'falso', a:'Não — nem é padronizado pela RFC 2616, é convenção de proxies. Trivialmente forjável se o backend não valida que a requisição veio de um proxy confiável.'},
+  {q:'Request smuggling é possível porque a gramática do HTTP é complexa demais?', v:'falso', a:'O oposto — a gramática da mensagem HTTP é simples de propósito, e é justamente essa simplicidade (duas formas de indicar o fim do corpo: Content-Length e Transfer-Encoding: chunked) que gera a ambiguidade explorável.'},
+  {q:'HTTP request smuggling está no escopo desta prova?', v:'falso', a:'Não — a própria nota marca isso como fora do escopo, apesar de ser a prova mais clara de que a "anatomia simples" da mensagem HTTP escondia ambiguidade real.'}
+];
+buildFlips('httpFlip', HTTP_FLIPS);
+</script>
+</body>
+</html>

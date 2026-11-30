@@ -121,6 +121,9 @@
     <a href="conceito-format-string.html">📝 Format String</a>
     <a href="conceito-heap-overflow.html">🧱 Heap Overflow</a>
   </div>
+  <div class="side-group">
+    <a href="checklist-av1.html">➡️ Ir para AV1</a>
+  </div>
 </nav>
 <div class="content">
 <div class="wrap">
@@ -162,6 +165,7 @@
   <div class="card def"><span class="tag">Definição</span>Um shellcode é um fragmento de código de baixo nível, escrito em linguagem assembly, projetado tipicamente para ser injetado em um programa a fim de explorar uma vulnerabilidade e fornecer acesso privilegiado a um sistema. O nome vem do objetivo principal: dar acesso a um shell, a interface de linha de comando do sistema operacional.</div>
   <p>O fluxo para construir um shellcode tem duas etapas conceituais: escrever um programa em assembly que faz o que se deseja, e extrair os opcodes desse programa — os bytes de código de máquina. Com o shellcode em mãos, ele precisa ser colocado na memória do programa vulnerável; o lugar de injeção é a pilha — o mesmo buffer que está sendo transbordado.</p>
   <div class="card pegadinha"><span class="tag">Pegadinha</span>Shellcode não é uma sequência de comandos bash (nem é executado tradicionalmente em Python): é uma sequência de <b>opcodes</b>, código de máquina executado diretamente pela CPU depois que o EIP é desviado até ele.</div>
+  <div class="card atencao"><span class="tag">Prova de conceito x objetivo real</span>Redirecionar o fluxo de execução (o AAAA do stepper acima) é uma prova de conceito do stack overflow — mostra que o controle existe. O que o atacante tipicamente quer de verdade é obter uma shell ("spawn a shell") — daí o nome shellcode.</div>
 
   <h2>NOP sled</h2>
   <div class="card def"><span class="tag">Definição</span>NOP é uma instrução de processador que não faz nada: ela só avança para a próxima instrução. A posição da pilha varia de uma execução para outra, então o atacante raramente acerta de primeira o endereço exato do começo do shellcode — o NOP sled ("escorregador de NOP") resolve isso.</div>
@@ -249,8 +253,11 @@
   <div class="card quote"><span class="tag">AV2 2025.2, Q4 (escolha única)</span>Correta: o ret2libc contorna o DEP porque usa código já existente na libc, enquanto o shellcode falha em ambientes com NX quando está na pilha. As alternativas erradas invertiam a lógica ou trocavam as definições de shellcode e ret2libc entre si.</div>
   <div class="card quote"><span class="tag">AV2 2025.2, Q8 (V/F)</span>"ASLR torna o ret2libc completamente inviável" → <b>Falso</b>, pode ser contornado com vazamento de memória. "Com shellcode na pilha, o canário não impede a execução" → <b>Falso</b>, o canário impede o retorno quando há transbordamento linear.</div>
   <div class="card quote"><span class="tag">AV2 2024.2, Q5 (V/F)</span>"ASLR, Stack Canary e pilha não executável juntos são suficientes para prevenir a exploração" → <b>Falso</b>. "Só tornar aleatória a posição de memória (ASLR) basta" → <b>Falso</b>: o ASLR sozinho cai com um vazamento de endereço.</div>
-  <div class="card quote"><span class="tag">AV2 2024.2, Q4 (V/F, shellcode)</span>"É um script bash" → <b>Falso</b>. "Pode ser mitigado por 'compilação estática de canários'" → <b>Falso</b>: não é uma técnica reconhecida; quem impede a execução do shellcode é o DEP/NX.</div>
+  <div class="card quote"><span class="tag">AV2 2024.2, Q4 (V/F, shellcode)</span>"É um script bash" → <b>Falso</b>. "Pode ser mitigado por 'compilação estática de canários'" → <b>Falso</b>: não é uma técnica reconhecida; quem impede a execução do shellcode é o DEP/NX. "O assunto nem foi visto em sala" → <b>Falso</b>.</div>
+  <div class="card quote"><span class="tag">AV2 2024.2, Q3 (V/F)</span>Cinco afirmações sobre mitigações e correção de stack overflow — mesmo padrão das demais: evitar <code>gets()</code> sozinho não basta (<b>Falso</b> dizer que basta), e nenhuma mitigação isolada elimina o problema.</div>
+  <div class="card quote"><span class="tag">AV2 2025.1, Q4 (V/F)</span>Mesmo padrão das provas 2024.2/2025.2: mecanismo de shellcode, mitigações e seus contornos, com pegadinha nos absolutos.</div>
   <div class="card quote"><span class="tag">AV2 2023.2, Q2 (dissertativa)</span>Exploit parcialmente escrito, alvo sem ASLR, sem canário e sem libc instalada — pergunta qual técnica usar. Sem libc, não há o que reaproveitar: só sobra o shellcode (leitura do autor da nota, não gabarito oficial).</div>
+  <div class="card quote"><span class="tag">AV2 2023.2, Q1 (dissertativa)</span>Pede o racional da exploração de um stack-based buffer overflow com ret2libc — a mesma lógica explicada na seção "ret2libc" acima.</div>
 
   <footer>Material de apoio opcional, complementar à nota <code>04 Stack Overflow, Shellcode e ret2libc.md</code>. Não substitui a nota — serve pra visualizar o mecanismo e treinar as pegadinhas.</footer>
 </div>
@@ -341,7 +348,7 @@ makeStepper({
     },
     {title:'O que isso prova', body:
       '<div class="card pegadinha"><span class="tag">Pegadinha</span>O programa não precisa ter sido feito para isso: basta que ele não verifique o tamanho do dado, e o adversário passa a escolher o valor do EIP.</div>' +
-      '<p>Quem controla o EIP escolhe qual código roda a seguir — o que fazer com esse controle (shellcode ou reaproveitar código existente) é o assunto das próximas seções.</p>'
+      '<p>Apenas ler dados do programa em execução costuma servir pouco; na prática, o que interessa é executar comandos — e o resultado mínimo, se nada mais funcionar, é derrubar o programa. Quem controla o EIP escolhe qual código roda a seguir — o que fazer com esse controle (shellcode ou reaproveitar código existente) é o assunto das próximas seções.</p>'
     }
   ]
 });
@@ -355,6 +362,7 @@ makeStepper({
     {title:'NX/DEP — marca a pilha como não executável', body:
       '<p><b>O que faz:</b> em cooperação entre compilador, sistema operacional e processador, marca certas páginas de memória (como a da pilha) como não executáveis. Se o fluxo for desviado para dentro de uma página assim, o processador recusa executar o que está lá e gera uma exceção.</p>' +
       '<p><b>Como é contornada:</b> reaproveitando código que já existe no processo (ret2libc) ou no programa/bibliotecas (ROP), em vez de injetar instruções novas numa página não executável.</p>' +
+      '<div class="card exemplo"><span class="tag">Segundo o professor</span>Hoje em dia os compiladores (ele cita o GCC) deixam a pilha não executável por padrão; essa prática se popularizou a partir de um projeto do kernel Linux chamado PaX, e depois foi incorporada por outros sistemas operacionais.</div>' +
       '<div class="card pegadinha"><span class="tag">Pegadinha</span>O NX/DEP não impede o atacante de desviar o EIP para onde quiser — ele só impede executar instruções a partir de uma página marcada como não executável. O bug continua existindo e continua explorável, só que por outra técnica.</div>'
     },
     {title:'Canário — detecta a corrupção antes do RET', body:

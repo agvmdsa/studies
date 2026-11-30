@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist de revisão — AV1</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6559; --paper:#fdfbf7; --rule:#d8d2c4;
+    --amarelo:#fff3a3; --vermelho:#ffb3b3; --verde:#b3f0b3; --azul:#b3d9ff; --cinza:#e3e3e3;
+    --red:#8a1f11; --red-dark:#5c1309; --green-ink:#1f6d2a; --blue-ink:#1565c0;
+  }
+  *{box-sizing:border-box;}
+  html{font-size:19px;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif; display:flex; align-items:flex-start;}
+  code{background:#efe9d8; padding:1px 5px; border-radius:4px; font-family:ui-monospace,Menlo,monospace; font-size:.86em;}
+
+  /* ---- sidebar ---- */
+  .sidebar{width:230px; flex:0 0 230px; background:#fff; border-right:1px solid var(--rule); min-height:100vh; position:sticky; top:0; padding:22px 14px; overflow-y:auto; max-height:100vh;}
+  .sidebar .side-title{font-size:.62rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:800; margin:0 0 12px; padding:0 8px;}
+  .sidebar .side-group{margin-bottom:18px;}
+  .sidebar .side-group:last-child{margin-bottom:0;}
+  .sidebar a{display:block; padding:9px 10px; border-radius:7px; color:var(--ink); text-decoration:none; font-size:.82rem; font-weight:700; margin-bottom:3px; border:1px solid transparent;}
+  .sidebar a:hover{background:#f1ede1;}
+  .sidebar a.current{background:var(--amarelo); border-color:#8a6d00;}
+  .content{flex:1; min-width:0;}
+  @media (max-width:860px){
+    body{flex-direction:column;}
+    .sidebar{width:100%; flex:none; position:static; min-height:0; max-height:none; border-right:none; border-bottom:1px solid var(--rule); display:flex; flex-wrap:wrap; gap:4px; padding:10px 14px;}
+    .sidebar .side-title{display:none;}
+    .sidebar .side-group{display:contents;}
+    .sidebar a{margin-bottom:0; padding:6px 10px; font-size:.74rem;}
+  }
+
+  .wrap{max-width:1400px; margin:0 auto; padding:26px 40px 90px;}
+  h1{font-size:1.9rem; margin:0 0 4px;}
+  h2{font-size:1.3rem; margin:0; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .sub{color:var(--muted); font-size:1.05rem; margin:0 0 18px; line-height:1.5;}
+
+  /* ---- progresso geral ---- */
+  .overall{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:16px 20px; margin-bottom:22px; display:flex; align-items:center; gap:18px; flex-wrap:wrap;}
+  .overall .num{font-size:1.8rem; font-weight:800; font-family:ui-monospace,Menlo,monospace;}
+  .overall .bar-wrap{flex:1; min-width:200px;}
+  .bar-wrap .bar-bg{background:var(--cinza); border-radius:999px; height:14px; overflow:hidden;}
+  .bar-wrap .bar-fill{background:var(--green-ink); height:100%; width:0%; transition:width .25s;}
+  .reset-btn{background:#e8e4d8; border:none; padding:9px 16px; border-radius:6px; font-weight:700; font-size:.8rem; cursor:pointer; color:#333; white-space:nowrap;}
+  .reset-btn:hover{filter:brightness(.95);}
+
+  /* ---- seções ---- */
+  .topic-card{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:18px 22px; margin-bottom:18px;}
+  .topic-head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--rule);}
+  .topic-head a.gotolink{font-size:.76rem; font-weight:700; color:var(--blue-ink); text-decoration:none; background:#eef4ff; padding:5px 11px; border-radius:999px; border:1px solid var(--blue-ink); white-space:nowrap;}
+  .topic-head a.gotolink:hover{background:var(--blue-ink); color:#fff;}
+  .topic-progress{font-size:.78rem; color:var(--muted); font-weight:700; font-family:ui-monospace,Menlo,monospace; white-space:nowrap;}
+  .mini-bar{background:var(--cinza); border-radius:999px; height:6px; overflow:hidden; margin-top:4px; width:120px;}
+  .mini-bar .fill{background:var(--green-ink); height:100%; width:0%; transition:width .25s;}
+  .topic-head .right{display:flex; flex-direction:column; align-items:flex-end; gap:2px;}
+
+  .chk-item{display:flex; align-items:flex-start; gap:10px; padding:7px 6px; border-radius:6px; cursor:pointer; font-size:.92rem; line-height:1.45;}
+  .chk-item:hover{background:#faf7ee;}
+  .chk-item input{margin-top:4px; width:16px; height:16px; accent-color:var(--green-ink); cursor:pointer; flex:0 0 auto;}
+  .chk-item.sub{margin-left:26px; font-size:.86rem; color:#333;}
+  .chk-item span.txt{flex:1;}
+  .chk-item.checked span.txt{color:var(--muted); text-decoration:line-through; text-decoration-color:var(--green-ink);}
+
+  footer{margin-top:30px; padding-top:14px; border-top:1px solid var(--rule); font-size:.78rem; color:var(--muted);}
+</style>
+</head>
+<body>
+<nav class="sidebar">
+  <p class="side-title">AV1 — revisão rápida</p>
+  <div class="side-group">
+    <a href="checklist-av1.html" class="current">✅ Checklist</a>
+  </div>
+  <div class="side-group">
+    <p class="side-title">Conteúdo interativo</p>
+    <a href="conceito-motivacao-panorama.html">🎯 Motivação e panorama</a>
+    <a href="conceito-protocolo-http.html">🌐 Protocolo HTTP</a>
+    <a href="conceito-criptografia-https.html">🔒 Criptografia e HTTPS</a>
+    <a href="conceito-gerenciamento-sessao.html">🍪 Gerenciamento de sessão</a>
+    <a href="conceito-autenticacao.html">🔑 Autenticação</a>
+    <a href="conceito-controle-acesso.html">🚪 Controle de acesso</a>
+    <a href="conceito-xss.html">💥 XSS</a>
+  </div>
+  <div class="side-group">
+    <a href="checklist-av2.html">➡️ Ir para AV2</a>
+  </div>
+</nav>
+<div class="content">
+<div class="wrap">
+  <h1>✅ Checklist de revisão — AV1</h1>
+  <p class="sub">Mesmos itens de <code>Checklist de revisão AV1.md</code>, aqui com caixa de marcação de verdade. Marque o que já consegue explicar de cabeça: o que é, por que existe, qual a pegadinha de prova. O progresso fica salvo neste navegador (não sincroniza entre dispositivos).</p>
+
+  <div class="overall">
+    <div class="num" id="overallNum">0%</div>
+    <div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" id="overallBar"></div></div></div>
+    <button class="reset-btn" id="resetBtn">↺ Limpar tudo</button>
+  </div>
+
+  <div id="sectionsWrap"></div>
+
+  <footer>Os itens e o texto vêm de <code>Checklist de revisão AV1.md</code> — se a nota for atualizada, esta página pode ficar desatualizada até ser regerada.</footer>
+</div>
+</div>
+
+<script>
+function el(id){ return document.getElementById(id); }
+
+// ===================================================================
+// dados — mesmos itens de "Checklist de revisão AV1.md"
+// ===================================================================
+var SECTIONS = [
+  {id:'s01', title:'01 — Motivação e panorama', link:'conceito-motivacao-panorama.html', items:[
+    {t:'O que é "seguro" — sempre relativo a uma ameaça, nunca absoluto'},
+    {t:'Definição do curso: garantias racionais contra eventos específicos', sub:true},
+    {t:'Escopo: só omissões técnicas (não física/processual)', sub:true},
+    {t:'Cadeia bug → vulnerabilidade → exploit → 0-day'},
+    {t:'Vulnerabilidade ≠ exploit (pegadinha: um pode existir sem o outro)', sub:true},
+    {t:'Anatomia de uma vulnerabilidade catalogada'},
+    {t:'Os campos de uma CVE (CVE, CWE, CVSS, KEV, etc.)', sub:true},
+    {t:'CVE (instância) vs. CWE (categoria)', sub:true},
+    {t:'Vetor CVSS: as 8 métricas, leitura qualitativa', sub:true},
+    {t:'Pegadinha: CVSS ≠ risco real (KEV pesa mais que CVSS alto sem exploração ativa)', sub:true},
+    {t:'Tríade CIA'},
+    {t:'Confidencialidade / Integridade / Disponibilidade + exemplo de cada', sub:true},
+    {t:'Regra rápida: vazou→C, alterou sem autorização→I, caiu→D', sub:true},
+    {t:'Os 6 princípios arquiteturais'},
+    {t:'Diminua a superfície de ataque', sub:true},
+    {t:'Privilégio mínimo', sub:true},
+    {t:'Defesa em camadas', sub:true},
+    {t:'Não confie só em obscuridade (Kerckhoffs)', sub:true},
+    {t:'Segurança por padrão', sub:true},
+    {t:'Avalie relação de confiança / negue por padrão', sub:true}
+  ]},
+  {id:'s02', title:'02 — Protocolo HTTP', link:'conceito-protocolo-http.html', items:[
+    {t:'Modelo requisição/resposta — papéis de proxy/gateway/tunnel'},
+    {t:'Conexão persistente (transporte) ≠ estado de aplicação', sub:true},
+    {t:'Anatomia da mensagem (request-line/status-line + headers + corpo)'},
+    {t:'Métodos: safe e idempotente'},
+    {t:'GET/HEAD (safe+idempotente) — ação sensível atrás de GET = CSRF trivial', sub:true},
+    {t:'POST (nem safe nem idempotente)', sub:true},
+    {t:'PUT/DELETE (idempotentes, não safe)', sub:true},
+    {t:'OPTIONS (preflight), TRACE (XST), CONNECT (túnel)', sub:true},
+    {t:'Códigos de status'},
+    {t:'401 (autenticação) vs. 403 (autorização)', sub:true},
+    {t:'301/308 vs. 302/307 (preservação de método/corpo)', sub:true},
+    {t:'404 no lugar de 403 pra evitar enumeração', sub:true},
+    {t:'Headers que a aplicação confia demais (Host, Referer, Origin, X-Forwarded-For, Cookie/Set-Cookie)'},
+    {t:'A demonstração stateless (vulnbank) — por que falha sem identificação'},
+    {t:'HTTP é stateless — cada requisição precisa provar quem é, sozinha'},
+    {t:'Request smuggling (Content-Length vs. Transfer-Encoding) — nível curiosidade'}
+  ]},
+  {id:'s03', title:'03 — Criptografia e HTTPS', link:'conceito-criptografia-https.html', items:[
+    {t:'As 4 garantias (confidencialidade, integridade, não-repúdio, autenticação)'},
+    {t:'Criptografia simétrica'},
+    {t:'Modelo de 5 peças', sub:true},
+    {t:'Cifra de César — força bruta vs. análise de frequência', sub:true},
+    {t:'Kerckhoffs: segurança na chave, nunca no algoritmo', sub:true},
+    {t:'Fluxo vs. bloco (ECB quebrado, CBC corrige)', sub:true},
+    {t:'Funções de hash (mão única, sem chave)', sub:true},
+    {t:'O problema não resolvido: distribuição de chaves'},
+    {t:'Diffie-Hellman — combina segredo, <b>não cifra dados</b> (pegadinha)'},
+    {t:'Analogia das tintas / logaritmo discreto', sub:true},
+    {t:'RSA — cifra com a pública do destinatário, decifra com a privada dele'},
+    {t:'Fatoração de primos grandes', sub:true},
+    {t:'Assinatura digital — cifrar com a própria privada = prova de autoria, não confidencialidade'},
+    {t:'Simétrica + assimétrica = complementares (híbrido), não opostas'},
+    {t:'TLS handshake — sequência de mensagens, por que o <code>Finished</code> importa'},
+    {t:'Certificados — cadeia de confiança, CA; pegadinha: certificado sozinho não autentica'},
+    {t:'HSTS — ARP spoofing → SSL stripping → o que HSTS resolve'},
+    {t:'Trust-on-first-use e a preload list', sub:true}
+  ]},
+  {id:'s04', title:'04 — Gerenciamento de sessão', link:'conceito-gerenciamento-sessao.html', items:[
+    {t:'Mecanismo de sessão — Set-Cookie/Cookie, ambient authority'},
+    {t:'Geração do token'},
+    {t:'Previsão de token = mesmo efeito que interceptação', sub:true},
+    {t:'Hash sem segredo ainda é determinístico', sub:true},
+    {t:'Casos históricos: PHP/Samy Kamkar, MIFARE Classic', sub:true},
+    {t:'Atributos do cookie'},
+    {t:'Domain (host-only vs. subdomínios)', sub:true},
+    {t:'Path (não é isolamento de segurança)', sub:true},
+    {t:'SameSite (Strict/Lax/None)', sub:true},
+    {t:'Secure (confidencialidade, não integridade)', sub:true},
+    {t:'HttpOnly (bloqueia JS, não tem a ver com HTTP/HTTPS)', sub:true},
+    {t:'⚠️ Spoiler de prova confirmado: <code>HttpOnly</code> ≠ sobre protocolo (é sobre JS/client-side); <code>Secure</code> = sobre protocolo (só HTTPS) — a prova descreve o comportamento de um e pergunta se é o outro', sub:true},
+    {t:'Session fixation — atacante planta token; correção = regenerar ID'},
+    {t:'Fixation vs. hijacking', sub:true},
+    {t:'Múltiplas sessões simultâneas — as 3 opções, exemplo Netflix'},
+    {t:'Boas práticas — nunca token na URL, cuidado com Referer/logs'}
+  ]},
+  {id:'s05', title:'05 — Autenticação', link:'conceito-autenticacao.html', items:[
+    {t:'Tríade de fatores — saber/possuir/ser'},
+    {t:'Por que biometria em rede é arriscada', sub:true},
+    {t:'Autenticação contextual (Gmail/infostealers)'},
+    {t:'Enumeração de usuários — o teste mental (a resposta difere?)'},
+    {t:'Mensagem de erro, tempo de resposta, bloqueio, CAPTCHA, 2FA, erro 500, cadastro', sub:true},
+    {t:'Força bruta'},
+    {t:'Vertical vs. horizontal/spraying', sub:true},
+    {t:'Online vs. offline, dicionário, fuzzing', sub:true},
+    {t:'Mitigações e seus limites (IP, usuário, prova de trabalho, CAPTCHA, MFA)', sub:true},
+    {t:'Risco = probabilidade × impacto — MFA reduz <b>impacto</b>, não probabilidade (pegadinha)'},
+    {t:'Armazenamento de senha — plaintext → cifra reversível → hash sem sal → hash com sal'},
+    {t:'MFA — formas + como cada uma é subvertida (SIM swap, validação client-side, reuso de token)'},
+    {t:'Falha de logout — os 3 cenários (por que o 2 é pior que o 1)'},
+    {t:'Recuperação de senha — CSPRNG, expiração, uso único, vínculo token↔usuário'}
+  ]},
+  {id:'s06', title:'06 — Controle de acesso', link:'conceito-controle-acesso.html', items:[
+    {t:'Autenticação vs. controle de acesso (quem você é vs. o que pode fazer)'},
+    {t:'Escalação de privilégios — definição-guarda-chuva'},
+    {t:'Vertical (allowlist de campos) vs. horizontal (ownership check)', sub:true},
+    {t:'Por que vertical é crítica e horizontal é alta', sub:true},
+    {t:'IDOR — a linha que falta (comparação dono × sessão), vale pra GET e POST/PUT/DELETE'},
+    {t:'UUID não substitui ownership check', sub:true},
+    {t:'Os 4 lugares errados de confiar (client-side JS, Referer, cookie, parâmetro)'},
+    {t:'⚠️ Spoiler de prova confirmado (aula 22/09): papel do cookie/Referer/token é só <b>identificar</b>, nunca <b>autorizar</b> — quem define o controle de acesso é o backend, associado a esse identificador', sub:true},
+    {t:'Interface administrativa exposta vs. acesso direto não autenticado'},
+    {t:'Gerenciamento ineficaz de perfis de acesso — a causa raiz que unifica tudo'}
+  ]},
+  {id:'s07', title:'07 — XSS', link:'conceito-xss.html', items:[
+    {t:'Duas famílias de injeção — client-side (HTML/JS) vs. server-side (SQL, comando, etc.)'},
+    {t:'Refletido — payload volta na mesma requisição; nunca precisa tocar no próprio DOM pra atacar alguém'},
+    {t:'Sequestro de sessão passo a passo: <code>window.location</code> = redirecionamento; <code>document.cookie</code> = cookies do domínio onde o script rodou', sub:true},
+    {t:'HttpOnly só neutraliza ESSE payload específico (roubo de cookie), não corrige o XSS — com BeEF o atacante nem precisa do cookie', sub:true},
+    {t:'Phishing é só a técnica de entrega, não é a vulnerabilidade', sub:true},
+    {t:'Persistido — duas requisições/duas pessoas, payload plantado uma vez executa pra qualquer visitante'},
+    {t:'"Todos os ataques do refletido também estão no persistido, só muda a entrega"', sub:true},
+    {t:'DOM-based — servidor NUNCA vê o payload; o JS já carregado na página lê a própria URL/JSON e escreve no DOM'},
+    {t:'Analogia SPA do professor: tradicional = backend monta HTML; SPA = cliente já tem os recursos, só pede dados e monta ele mesmo', sub:true},
+    {t:'⚠️ Causa raiz do XSS, dita enfaticamente em aula: é problema de validação de <b>SAÍDA</b>, nunca de entrada'},
+    {t:'Mitigação — HTML Entities (história do CERN/Tim Berners-Lee); filtrar <code>&lt;script&gt;</code> na entrada é contornável e às vezes indesejável'},
+    {t:'URL encoding ≠ HTML Entities — dois encodings pra dois problemas diferentes (transporte vs. exibição)', sub:true},
+    {t:'Casos reais — Google 2018 (Kinugawa, DOM-based) e Samy Kamkar/MySpace (persistido, ligado ao bug de sessão do PHP de 2001)'},
+    {t:'⚠️ Padrão de prova mais recorrente sobre XSS (2023.1 Q07, 2024.1 Q04): XSS vs. CSRF NÃO têm a mesma causa raiz — XSS = navegador confia no servidor; CSRF = servidor confia no navegador. Não é via de mão dupla: XSS consegue tudo que CSRF faz e mais; CSRF isolado é blind e nunca executa código'}
+  ]}
+];
+
+// ===================================================================
+// localStorage
+// ===================================================================
+var STORE_KEY = 'av1-checklist-v1';
+function loadState(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+  catch(e){ return {}; }
+}
+function saveState(state){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch(e){ /* localStorage indisponível (ex.: file:// em algum navegador) — segue só na memória da página */ }
+}
+var state = loadState();
+
+// ===================================================================
+// render
+// ===================================================================
+var wrap = el('sectionsWrap');
+var allCheckboxes = [];
+
+SECTIONS.forEach(function(sec){
+  var card = document.createElement('div');
+  card.className = 'topic-card';
+
+  var head = document.createElement('div');
+  head.className = 'topic-head';
+  head.innerHTML =
+    '<h2>' + sec.title + ' <a class="gotolink" href="' + sec.link + '">ver interativo →</a></h2>' +
+    '<div class="right"><div class="topic-progress" id="prog-' + sec.id + '">0 / ' + sec.items.length + '</div>' +
+    '<div class="mini-bar"><div class="fill" id="bar-' + sec.id + '"></div></div></div>';
+  card.appendChild(head);
+
+  sec.items.forEach(function(item, i){
+    var itemId = sec.id + '-' + i;
+    var label = document.createElement('label');
+    label.className = 'chk-item' + (item.sub ? ' sub' : '');
+    label.innerHTML = '<input type="checkbox" data-id="' + itemId + '"><span class="txt">' + item.t + '</span>';
+    card.appendChild(label);
+    var cb = label.querySelector('input');
+    cb.checked = !!state[itemId];
+    if(cb.checked){ label.classList.add('checked'); }
+    allCheckboxes.push({cb:cb, label:label, sectionId:sec.id});
+  });
+
+  wrap.appendChild(card);
+});
+
+// ===================================================================
+// progresso
+// ===================================================================
+function updateProgress(){
+  var totalAll = 0, checkedAll = 0;
+  SECTIONS.forEach(function(sec){
+    var total = sec.items.length;
+    var checked = allCheckboxes.filter(function(x){ return x.sectionId === sec.id && x.cb.checked; }).length;
+    totalAll += total; checkedAll += checked;
+    el('prog-' + sec.id).textContent = checked + ' / ' + total;
+    el('bar-' + sec.id).style.width = (total ? (checked / total * 100) : 0) + '%';
+  });
+  var pct = totalAll ? Math.round(checkedAll / totalAll * 100) : 0;
+  el('overallNum').textContent = pct + '% (' + checkedAll + '/' + totalAll + ')';
+  el('overallBar').style.width = pct + '%';
+}
+
+allCheckboxes.forEach(function(x){
+  x.cb.addEventListener('change', function(){
+    state[x.cb.dataset.id] = x.cb.checked;
+    saveState(state);
+    x.label.classList.toggle('checked', x.cb.checked);
+    updateProgress();
+  });
+});
+
+el('resetBtn').addEventListener('click', function(){
+  if(!confirm('Desmarcar todos os itens do checklist?')) return;
+  state = {};
+  saveState(state);
+  allCheckboxes.forEach(function(x){ x.cb.checked = false; x.label.classList.remove('checked'); });
+  updateProgress();
+});
+
+updateProgress();
+</script>
+</body>
+</html>

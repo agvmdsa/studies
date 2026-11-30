@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de acesso — material interativo</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6559; --paper:#fdfbf7; --rule:#d8d2c4;
+    --amarelo:#fff3a3; --vermelho:#ffb3b3; --verde:#b3f0b3; --azul:#b3d9ff; --cinza:#e3e3e3;
+    --red:#8a1f11; --red-dark:#5c1309; --green-ink:#1f6d2a; --blue-ink:#1565c0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:1400px; margin:0 auto; padding:26px 40px 90px;}
+  h1{font-size:1.55rem; margin:0 0 4px;}
+  h2{font-size:1.2rem; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
+  h2:first-of-type{border-top:none; padding-top:0; margin-top:18px;}
+  h3{font-size:1.02rem; margin:18px 0 8px;}
+  .sub{color:var(--muted); font-size:.92rem; margin:0 0 18px; line-height:1.5;}
+  p{line-height:1.55; font-size:.94rem;}
+  code{background:#efe9d8; padding:1px 5px; border-radius:4px; font-family:ui-monospace,Menlo,monospace; font-size:.86em;}
+  .mono-block{background:#1b1b1b; color:#e8e8e8; border-radius:8px; padding:12px 14px; font-family:ui-monospace,Menlo,monospace; font-size:.82rem; line-height:1.6; overflow-x:auto; white-space:pre;}
+  .mono-block .hl{background:#ffd84d; color:#1b1b1b; border-radius:3px; padding:0 2px;}
+  .mono-block .cut{opacity:.4; text-decoration:line-through;}
+  .mono-block .leak{background:var(--verde); color:#1b1b1b; border-radius:3px; padding:0 2px; font-weight:700;}
+
+  /* ---- cartões coloridos (mesma paleta das notas: amarelo=definição, vermelho=pegadinha, verde=exemplo real, azul=citação, cinza=atenção) ---- */
+  .card{border-left:4px solid; border-radius:6px; padding:10px 14px; margin:12px 0; font-size:.9rem; line-height:1.5;}
+  .card.def{border-color:#8a6d00; background:var(--amarelo);}
+  .card.pegadinha{border-color:var(--red); background:var(--vermelho);}
+  .card.exemplo{border-color:var(--green-ink); background:var(--verde);}
+  .card.quote{border-color:var(--blue-ink); background:var(--azul); font-style:italic;}
+  .card.atencao{border-color:#6b6459; background:var(--cinza);}
+  .card .tag{display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; font-weight:800; margin-bottom:4px; font-style:normal; opacity:.75;}
+
+  /* ---- chips clicáveis ---- */
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
+  .chip{border:1px solid var(--rule); background:#fff; border-radius:999px; padding:6px 14px; font-size:.82rem; cursor:pointer; font-weight:600;}
+  .chip.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .chip-detail{font-size:.85rem; color:var(--muted); margin-top:6px; min-height:1.4em;}
+
+  /* ---- stepper genérico ---- */
+  .stepper-panel{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:18px 20px; margin:14px 0;}
+  .step-tag{font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 2px;}
+  .step-title{font-size:1.05rem; font-weight:700; margin:0 0 10px;}
+  .stepper-ctrl{display:flex; align-items:center; justify-content:space-between; margin-top:16px;}
+  .dots{display:flex; gap:4px; flex-wrap:wrap; max-width:360px;}
+  .dot{width:8px; height:8px; border-radius:50%; background:#ddd;}
+  .dot.on{background:var(--red);}
+  button.nav{background:#e8e4d8; border:none; padding:8px 15px; border-radius:6px; font-weight:700; font-size:.82rem; cursor:pointer; color:#333;}
+  button.nav.primary{background:var(--red); color:#fff;}
+  button.nav:disabled{opacity:.35; cursor:not-allowed;}
+  button.nav:not(:disabled):hover{filter:brightness(.95);}
+
+  /* ---- toggle genérico ---- */
+  .toggle-row{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0;}
+  .toggle-btn{border:1px solid var(--rule); background:#fff; border-radius:6px; padding:8px 12px; font-size:.82rem; cursor:pointer; font-family:ui-monospace,Menlo,monospace;}
+  .toggle-btn.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+  /* ---- bloco de requisição (antes/depois) ---- */
+  .mem-demo{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:16px 18px; margin:10px 0;}
+  .mem-row{margin:10px 0;}
+  .mem-row .mem-caption{font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:800; margin-bottom:5px;}
+  .mem-note{font-size:.84rem; color:var(--muted); margin-top:8px;}
+
+  /* ---- comparação lado a lado ---- */
+  .compare{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0;}
+  @media (max-width:640px){ .compare{grid-template-columns:1fr;} }
+  .compare > div{border-radius:10px; padding:14px; font-size:.86rem; line-height:1.5;}
+  .compare .a{background:#eef4ff; border:1px solid var(--blue-ink);}
+  .compare .b{background:#fff4ee; border:1px solid #c9622c;}
+  .compare h4{margin:0 0 6px; font-size:.95rem;}
+
+  /* ---- flip cards (pegadinhas) ---- */
+  .flip-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  @media (max-width:640px){ .flip-grid{grid-template-columns:1fr;} }
+  .flip-card{border:1px solid var(--rule); border-radius:10px; padding:14px; background:#fff; cursor:pointer; font-size:.86rem; min-height:92px;}
+  .flip-card .q{font-weight:700; margin:0 0 6px;}
+  .flip-card .a{display:none; line-height:1.45;}
+  .flip-card .a .verdict{display:inline-block; font-weight:800; padding:1px 8px; border-radius:5px; margin-bottom:6px; font-size:.78rem;}
+  .flip-card.open .a{display:block;}
+  .flip-card.open .q{display:none;}
+  .flip-card .verdict.falso{background:var(--vermelho); color:var(--red-dark);}
+  .flip-card .verdict.verdadeiro{background:var(--verde); color:var(--green-ink);}
+  .flip-card .verdict.depende{background:var(--cinza); color:#444;}
+  .flip-hint{font-size:.72rem; color:var(--muted); font-style:italic;}
+
+  footer{margin-top:40px; padding-top:14px; border-top:1px solid var(--rule); font-size:.78rem; color:var(--muted);}
+
+  /* ---- layout com sidebar + largura ampliada ---- */
+  html{font-size:19px;}
+  body{display:flex; align-items:flex-start;}
+  .sidebar{width:230px; flex:0 0 230px; background:#fff; border-right:1px solid var(--rule); min-height:100vh; position:sticky; top:0; padding:22px 14px; overflow-y:auto; max-height:100vh;}
+  .sidebar .side-title{font-size:.62rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:800; margin:0 0 12px; padding:0 8px;}
+  .sidebar .side-group{margin-bottom:18px;}
+  .sidebar .side-group:last-child{margin-bottom:0;}
+  .sidebar a{display:block; padding:9px 10px; border-radius:7px; color:var(--ink); text-decoration:none; font-size:.82rem; font-weight:700; margin-bottom:3px; border:1px solid transparent;}
+  .sidebar a:hover{background:#f1ede1;}
+  .sidebar a.current{background:var(--amarelo); border-color:#8a6d00;}
+  .content{flex:1; min-width:0;}
+  @media (max-width:860px){
+    body{flex-direction:column;}
+    .sidebar{width:100%; flex:none; position:static; min-height:0; max-height:none; border-right:none; border-bottom:1px solid var(--rule); display:flex; flex-wrap:wrap; gap:4px; padding:10px 14px;}
+    .sidebar .side-title{display:none;}
+    .sidebar .side-group{display:contents;}
+    .sidebar a{margin-bottom:0; padding:6px 10px; font-size:.74rem;}
+  }
+</style>
+</head>
+<body>
+<nav class="sidebar">
+  <p class="side-title">AV1 — revisão rápida</p>
+  <div class="side-group">
+    <a href="checklist-av1.html">✅ Checklist</a>
+  </div>
+  <div class="side-group">
+    <p class="side-title">Conteúdo interativo</p>
+    <a href="conceito-motivacao-panorama.html">🎯 Motivação e panorama</a>
+    <a href="conceito-protocolo-http.html">🌐 Protocolo HTTP</a>
+    <a href="conceito-criptografia-https.html">🔒 Criptografia e HTTPS</a>
+    <a href="conceito-gerenciamento-sessao.html">🍪 Gerenciamento de sessão</a>
+    <a href="conceito-autenticacao.html">🔑 Autenticação</a>
+    <a href="conceito-controle-acesso.html" class="current">🚪 Controle de acesso</a>
+    <a href="conceito-xss.html">💥 XSS</a>
+  </div>
+  <div class="side-group">
+    <a href="checklist-av2.html">➡️ Ir para AV2</a>
+  </div>
+</nav>
+<div class="content">
+<div class="wrap">
+  <h1>🚪 Controle de acesso</h1>
+  <p class="sub">Material de apoio interativo para <code>06 Controle de acesso.md</code>. Clique nos botões, chips e cartões — tudo aqui tem alguma interação. Broken Access Control é a categoria #1 do OWASP Top 10 2021 (A01:2021), e não é teoria distante: 3 das 17 vulnerabilidades do pentest próprio caem exatamente aqui.</p>
+
+  <div class="card def"><span class="tag">A distinção que organiza tudo</span>Autenticação prova <i>quem</i> você é. Controle de acesso decide <i>o que</i> você, sendo quem é, pode fazer. Um sistema pode autenticar perfeitamente bem e ainda deixar qualquer usuário logado fazer coisas que não devia.</div>
+  <div class="card def"><span class="tag">Causa raiz, antes de qualquer caso específico</span>Controle de acesso só é confiável quando a decisão "este usuário pode acessar ou alterar este objeto específico" é recalculada no <b>servidor</b>, a cada requisição, usando a identidade que vem da <b>sessão</b> — nunca um valor que vem do cliente (parâmetro, cookie não assinado, campo de formulário, header <code>Referer</code>). Todo o resto desta página é essa frase aplicada a casos concretos.</div>
+  <div class="card exemplo"><span class="tag">Lastro real — pentest próprio</span>No pentest que fiz, três das 17 vulnerabilidades documentadas caem exatamente aqui: IDOR em notas/mensagens, IDOR em perfil de usuário, e uma escalada vertical crítica via campo <code>role</code> aceito do cliente. São os exemplos V-06, V-07 e V-09 usados abaixo.</div>
+
+  <!-- ===================================================================== -->
+  <h2>1. Escalação de privilégios — a definição-guarda-chuva</h2>
+  <div class="card def"><span class="tag">Definição</span>Escalação de privilégios é a capacidade de realizar uma ação que não foi originalmente concebida a partir de um determinado perfil. A mecânica é sempre a mesma: agir fora do que o próprio perfil permite.</div>
+  <p>O que muda de um caso para outro é <b>contra quem, ou contra o quê</b>, essa ação indevida é exercida. É essa pergunta que separa os dois escopos da seção seguinte:</p>
+  <div class="card quote">"O atacante termina agindo como outro usuário do mesmo nível, ou com um nível de privilégio que nunca deveria ter?"</div>
+
+  <!-- ===================================================================== -->
+  <h2>2. Vertical vs. horizontal</h2>
+  <div class="compare">
+    <div class="a">
+      <h4>↔️ Horizontal</h4>
+      <p style="font-size:.85rem;">Usuário A, de perfil X, acessando ou agindo como usuário B, <b>do mesmo perfil X</b>. Compromete confidencialidade de terceiros — grave, mas limitado ao escopo de dados que alcança.</p>
+    </div>
+    <div class="b">
+      <h4>↕️ Vertical</h4>
+      <p style="font-size:.85rem;">Usuário A, de perfil X, realizando uma ação reservada a um perfil Y <b>diferente</b>, normalmente mais privilegiado. Compromete a árvore de decisão inteira da aplicação.</p>
+    </div>
+  </div>
+  <div class="card atencao" style="border-color:var(--red); border-left-width:6px;"><span class="tag">Por que a classificação de severidade difere</span>Os dois IDORs horizontais do pentest ficaram como <b>altas</b>; a escalada vertical ficou como <b>crítica</b>. A vertical não é uma falha isolada — é um multiplicador de todas as outras: uma vez admin, o atacante herda acesso a todo IDOR, toda função administrativa e qualquer outro controle que dependa do papel. É também por isso que "mass assignment" (aceitar campos não previstos num payload) ganhou uma CWE própria (915) em revisão de código, mesmo sendo, na raiz, só mais uma forma de controle de acesso quebrado.</div>
+
+  <!-- ===================================================================== -->
+  <h2>3. Escalação horizontal</h2>
+  <div class="card def"><span class="tag">Mecanismo</span>No código, isso quase sempre aparece como a ausência de um <code>WHERE owner_id = session.user_id</code> — o servidor busca o objeto pelo ID que veio na requisição e nunca confirma que quem está pedindo é o dono dele. CWE-639, Authorization Bypass Through User-Controlled Key.</div>
+  <div class="card exemplo"><span class="tag">Exemplo real — V-06 / V-07</span>Um aluno trocando o <code>id</code> em <code>/notas/&lt;id&gt;</code> e em <code>/mensagens/&lt;message_id&gt;</code> e lendo dados de outro aluno; e <code>/perfil/&lt;user_id&gt;</code> sendo enumerado sequencialmente (1, 2, 3…) para expor perfis de terceiros.</div>
+
+  <p>Veja a mesma sessão, só trocando o ID na URL — clique nos botões:</p>
+  <div class="toggle-row" id="idorToggle">
+    <button class="toggle-btn on" data-k="own">GET /notas/482 (minha nota)</button>
+    <button class="toggle-btn" data-k="other">GET /notas/481 (ID trocado)</button>
+  </div>
+  <div class="mem-demo" id="idorDemo"></div>
+
+  <p>Reconstruindo o caminho exato, porque é o que aparece em retest:</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="horizTag"></p>
+    <h3 class="step-title" id="horizTitle" style="margin-top:0;"></h3>
+    <div id="horizBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="horizPrev">← Anterior</button>
+      <div class="dots" id="horizDots"></div>
+      <button class="nav primary" id="horizNext">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <h2>4. Escalação vertical</h2>
+  <div class="card def"><span class="tag">Mecanismo</span>Aqui a falta não é de comparação de dono, é de <b>allowlist de campos</b>: o servidor faz bind direto do corpo da requisição num modelo que inclui campos sensíveis (<code>role</code>, <code>is_admin</code>, <code>balance</code>) sem filtrar o que um usuário comum tem permissão de alterar em si mesmo. CWE-266, Incorrect Privilege Assignment.</div>
+  <div class="card exemplo"><span class="tag">Exemplo real — V-09</span>Um aluno enviando <code>role=admin</code> no corpo do POST de <code>/perfil/editar</code>, e a aplicação aceitando e atualizando a sessão com o papel elevado.</div>
+
+  <p>Mesmo corpo de requisição, antes e depois de interceptar no proxy:</p>
+  <div class="toggle-row" id="vertToggle">
+    <button class="toggle-btn on" data-k="original">Corpo original (formulário)</button>
+    <button class="toggle-btn" data-k="tampered">Corpo editado no proxy (V-09)</button>
+  </div>
+  <div class="mem-demo" id="vertDemo"></div>
+
+  <p>Reconstruindo o caminho exato da escalada vertical:</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="vertTag"></p>
+    <h3 class="step-title" id="vertTitle" style="margin-top:0;"></h3>
+    <div id="vertBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="vertPrev">← Anterior</button>
+      <div class="dots" id="vertDots"></div>
+      <button class="nav primary" id="vertNext">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <h2>5. IDOR: o mecanismo, não só o sintoma</h2>
+  <div class="card pegadinha"><span class="tag">Pegadinha</span>IDOR não é "o ID está na URL" — IDs na URL são normais e necessários, é basicamente o que faz REST funcionar.</div>
+  <div class="card def"><span class="tag">Definição</span>O bug é uma linha que <i>não existe</i>: a comparação entre o dono do recurso encontrado e o usuário da sessão. Vale para qualquer ação sobre o objeto, não só leitura — um <code>POST</code>, <code>PUT</code> ou <code>DELETE</code> também pode editar ou apagar um recurso de outro usuário só trocando o ID, sem validar posse antes de executar.</div>
+
+  <p style="margin-top:14px;">Padrão vulnerável, no caso de leitura:</p>
+  <div class="mono-block"># Vulnerável — busca sem checar ownership
+@app.route("/notas/&lt;id&gt;")
+def ver_nota(id):
+    nota = db.query("SELECT * FROM notas WHERE id = ?", id)
+    return render(nota)   <span class="cut">// nenhuma comparação com session['user_id']</span></div>
+
+  <p>A correção é sempre a mesma linha extra:</p>
+  <div class="mono-block"># Corrigido — ownership check obrigatório antes de responder
+@app.route("/notas/&lt;id&gt;")
+def ver_nota(id):
+    nota = db.query("SELECT * FROM notas WHERE id = ?", id)
+    <span class="hl">if nota.aluno_id != session['user_id'] and not is_admin(session):
+        abort(403)</span>
+    return render(nota)</div>
+
+  <div class="card pegadinha"><span class="tag">Erro comum</span>Achar que a correção é "esconder o ID" — trocar IDs sequenciais por UUID. Isso aumenta o custo de enumeração, mas não elimina a falta de checagem; é segurança por obscuridade. Se algum outro canal vazar um UUID válido de outro usuário, o acesso direto ainda funciona, porque a causa raiz nunca foi tocada.</div>
+
+  <!-- ===================================================================== -->
+  <h2>6. Os lugares errados para confiar em controle de acesso</h2>
+  <p>A pergunta útil, em toda revisão de código ou testando com Burp Repeater: "se eu remover ou editar isto num cliente HTTP cru, sem passar pela UI, a autorização ainda vale?" Quatro lugares clássicos onde a resposta é não, em ordem crescente de sutileza — clique para ver o motivo:</p>
+  <div class="flip-grid" id="lugaresFlip"></div>
+
+  <div class="card atencao" style="border-color:var(--red); border-left-width:6px;"><span class="tag">⚠️ Ponto real de prova</span>Cookie, header <code>Referer</code> e token/parâmetro de requisição <b>não são prova de autorização</b>. O cliente nunca deveria poder declarar seu próprio nível de privilégio — a definição de papel tem que viver exclusivamente num fluxo administrativo controlado, nunca numa rota de auto-edição de perfil.</div>
+
+  <p>Nomes que aparecem recorrentemente num cookie ou parâmetro usado (erradamente) como flag de privilégio:</p>
+  <div class="chip-row" id="flagChipRow"></div>
+  <div class="chip-detail" id="flagChipDetail">Clique em um nome para ver por que ele é um ponto de atenção.</div>
+
+  <div class="card def"><span class="tag">Correção formal (resolve o V-09)</span>Em qualquer rota de auto-edição, como <code>/perfil/editar</code>, fazer uma allowlist explícita dos campos que o próprio usuário pode alterar — nome, e-mail, senha — e descartar no servidor, mesmo que venham no payload, qualquer campo fora dessa lista, especialmente <code>role</code> ou <code>is_admin</code>. Mudança de papel exige uma rota administrativa separada, que revalida que quem está chamando já é admin.</div>
+
+  <!-- ===================================================================== -->
+  <h2>7. Interface administrativa exposta e acesso direto não autenticado</h2>
+  <div class="card atencao"><span class="tag">Diferença em relação a tudo acima</span>Aqui não existe uma checagem de posse errada, existe <i>nenhuma</i> checagem de autenticação. Testam-se do mesmo jeito: pedir o recurso sem nenhum cookie de sessão. Se ele responde normalmente, ou um fuzzing trivial de diretório (<code>ffuf</code>, <code>gobuster</code>) encontra o caminho, a única "proteção" era a URL ser difícil de adivinhar.</div>
+
+  <div class="compare">
+    <div class="a">
+      <h4>🛠️ Interface administrativa exposta</h4>
+      <p style="font-size:.85rem;">Permitir que a interface de administração seja alcançável a partir da internet. Fica pior sem mecanismo de autenticação nenhum, contando só com a obscuridade da URL — um adversário pode inferir o endereço por fuzzing.</p>
+    </div>
+    <div class="b">
+      <h4>📂 Acesso direto não autenticado</h4>
+      <p style="font-size:.85rem;">Acessar diretamente um recurso que deveria ser privado, sem passar por nenhuma checagem. Cobre arquivos estáticos sem controle no servidor de arquivos e rotas dinâmicas onde esqueceram o decorator/middleware de autenticação.</p>
+    </div>
+  </div>
+
+  <div class="card pegadinha"><span class="tag">Pegadinha</span>Mesmo quando existe alguma restrição de rede (allowlist de IP, VPN), essas restrições podem falhar: restrição de rede <b>não substitui</b> autenticação e autorização próprias da interface administrativa — é uma camada extra, não a defesa em si.</div>
+
+  <p>Extensões típicas de arquivo estático exposto sem controle de acesso:</p>
+  <div class="chip-row" id="extChipRow"></div>
+  <div class="chip-detail" id="extChipDetail">Clique numa extensão para ver o tipo de conteúdo exposto.</div>
+
+  <!-- ===================================================================== -->
+  <h2>8. LFI e RFI: quando uma feature legítima se torna vulnerabilidade</h2>
+  <p>Diferente de tudo visto até aqui, esse caso não é sobre confiar em algo que veio do cliente pra decidir autorização — é sobre uma funcionalidade legítima de linguagem virando vulnerabilidade porque um dos seus parâmetros passou a ser controlado pelo usuário.</p>
+  <div class="card quote">"É como se você dissesse: eu vi uma bicicleta toda quebrada porque ela tem pedal — ela é quebrada porque o pedal quebrou, porque a coroa tá ruim, a corrente tá quebrada. Ter um pedal não é um problema." Ter um <code>include</code> no código não é o problema.</div>
+
+  <div class="card def"><span class="tag">Local File Inclusion (LFI)</span><code>include</code>/<code>require</code> (PHP), ou o equivalente de inclusão dinâmica de arquivo em qualquer linguagem, não é um bug por si só — é um recurso legítimo. Só se torna vulnerabilidade quando o <b>caminho</b> do arquivo incluído é montado a partir de um dado controlado pelo usuário, abrindo a porta pra <i>path traversal</i> (<code>../../etc/passwd</code> e variações). Se o <code>include</code> usa um caminho fixo, hardcoded no código, não é LFI.</div>
+
+  <p style="font-size:.86rem; color:var(--muted);">Ilustração própria da lógica descrita na nota (não é código citado em aula ou slide):</p>
+  <div class="mono-block">// Vulnerável — caminho montado a partir do parâmetro do usuário
+include($_GET['pagina'] . '.php');
+<span class="leak">// ?pagina=../../../../etc/passwd</span>
+
+// Corrigido — allowlist de páginas permitidas, nunca o parâmetro bruto
+$paginas_permitidas = ['home', 'contato', 'sobre'];
+<span class="hl">if (in_array($_GET['pagina'], $paginas_permitidas, true)) {
+    include($_GET['pagina'] . '.php');
+} else {
+    http_response_code(403);
+}</span></div>
+
+  <div class="card def"><span class="tag">Remote File Inclusion (RFI)</span>Variante remota: em vez de incluir um arquivo local, o <code>include</code> aceita uma URL externa, e o atacante hospeda o próprio código malicioso em outro servidor e faz a aplicação vulnerável "importar" e executar esse código de fora.</div>
+  <div class="card atencao"><span class="tag">Segundo o professor</span>Ele destaca que nunca viu essa capacidade (aceitar URL num <code>include</code>) habilitada por padrão em nenhum framework moderno — RFI depende de uma configuração incomum, hoje é bem mais raro que LFI.</div>
+  <div class="card pegadinha"><span class="tag">Generalização (mesmo aside já feito para SQL Injection)</span>O problema nunca é a feature em si (SQL, <code>include</code>) — é permitir que um dado controlado pelo usuário influencie indevidamente onde/como essa feature é usada. "SQL não é vulnerabilidade, é uma linguagem de consulta"; da mesma forma, <code>include</code> não é vulnerabilidade, é um recurso de linguagem.</div>
+
+  <!-- ===================================================================== -->
+  <h2>9. Gerenciamento ineficaz de perfis de acesso: a causa raiz, nomeada</h2>
+  <div class="card def"><span class="tag">Definição</span>Dizemos que o gerenciamento de perfis de acesso está falho quando um usuário é capaz de realizar uma escalação de privilégios na aplicação.</div>
+  <div class="card atencao"><span class="tag">O fechamento natural da aula</span>Escalação de privilégios não é uma categoria isolada de bug — é o sintoma observável de que o desenho dos perfis de acesso (quem pode fazer o quê, onde essa regra é definida, e onde ela é verificada) tem uma falha estrutural. Todo IDOR, toda validação que confia em client-side, Referer, cookie ou parâmetro, e toda interface administrativa mal exposta são formas diferentes do <b>mesmo</b> problema de gerenciamento de perfis malfeito — não bugs desconectados entre si.</div>
+  <p style="font-size:.86rem; color:var(--muted);">Se a pergunta for "por que o controle de acesso falhou aqui", a resposta de nível mais alto é sempre esta.</p>
+
+  <!-- ===================================================================== -->
+  <h2>10. Mitigação</h2>
+  <div class="card def"><span class="tag">A regra única</span>A decisão de autorização é recalculada no servidor, a cada requisição, a partir da identidade da sessão — nunca a partir de algo que o cliente enviou ou de uma verificação que só existe na interface.</div>
+
+  <p>Na prática, isso significa:</p>
+  <div class="card atencao">
+    <span class="tag">Checklist de mitigação</span>
+    <ul style="margin:4px 0 0; padding-left:20px;">
+      <li><b>Ownership check</b> em toda rota que recebe identificador de objeto.</li>
+      <li><b>Allowlist de campos editáveis</b> em toda rota de auto-edição, com qualquer campo de privilégio descartado no backend mesmo que venha no payload.</li>
+      <li><b>Nenhuma decisão de acesso apoiada</b> em Referer, cookie não assinado ou parâmetro de requisição.</li>
+      <li><b>Autenticação e autorização explícitas</b> em toda interface administrativa, independente de a URL parecer secreta.</li>
+      <li><b>Revalidação em cada rota sensível</b>, nunca confiança em um estado "herdado" da sessão.</li>
+    </ul>
+  </div>
+  <div class="card quote">"Autenticado" prova identidade uma vez; "autorizado" precisa ser reconfirmado sempre.</div>
+
+  <p style="font-size:.86rem; color:var(--muted);">Referência que formaliza os dois princípios usados aqui — <i>deny by default</i> e <i>revalidar em toda requisição</i>: OWASP Authorization Cheat Sheet, complementado pelo Insecure Direct Object Reference Prevention Cheat Sheet. Leitura básica indicada nos slides: <i>The Web Application Hacker's Handbook</i>, 2ª edição (Stuttard e Pinto), capítulo 8.</p>
+  <p style="font-size:.86rem; color:var(--muted);">Quatro labs do PortSwigger, cada um mapeando para um tópico desta página: "Unprotected admin functionality" (interface administrativa sem autenticação, só obscuridade de URL); "Unprotected admin functionality with unpredictable URL" (mesma falha, URL "imprevisível" ainda cai para fuzzing); "User role controlled by request parameter" (escalada vertical via papel controlado pelo cliente, o padrão exato do V-09); "User ID controlled by request parameter" (IDOR horizontal via ID controlado pelo cliente, o padrão exato do V-06/V-07).</p>
+
+  <footer>Material de apoio opcional, complementar à nota <code>06 Controle de acesso.md</code>. Não substitui a nota — serve pra visualizar o mecanismo.</footer>
+</div>
+</div>
+
+<script>
+// ===================================================================
+// helpers
+// ===================================================================
+function el(id){ return document.getElementById(id); }
+
+function makeStepper(cfg){
+  // cfg: {tagId, titleId, bodyId, prevId, nextId, dotsId, steps:[{tag,title,body}]}
+  var idx = 0;
+  var dotsEl = el(cfg.dotsId);
+  cfg.steps.forEach(function(_, i){
+    var d = document.createElement('span');
+    d.className = 'dot';
+    dotsEl.appendChild(d);
+  });
+  function render(){
+    var s = cfg.steps[idx];
+    el(cfg.tagId).textContent = 'Passo ' + (idx+1) + ' de ' + cfg.steps.length;
+    el(cfg.titleId).textContent = s.title;
+    el(cfg.bodyId).innerHTML = s.body;
+    var dots = dotsEl.children;
+    for(var i=0;i<dots.length;i++){ dots[i].className = 'dot' + (i===idx ? ' on' : ''); }
+    el(cfg.prevId).disabled = (idx === 0);
+    el(cfg.nextId).disabled = (idx === cfg.steps.length - 1);
+  }
+  el(cfg.prevId).addEventListener('click', function(){ if(idx>0){ idx--; render(); } });
+  el(cfg.nextId).addEventListener('click', function(){ if(idx < cfg.steps.length-1){ idx++; render(); } });
+  render();
+}
+
+function buildFlips(containerId, items){
+  var c = el(containerId);
+  items.forEach(function(it){
+    var card = document.createElement('div');
+    card.className = 'flip-card';
+    card.innerHTML = '<p class="q">' + it.q + '<br><span class="flip-hint">(clique pra ver a resposta)</span></p>' +
+      '<div class="a"><span class="verdict ' + it.v + '">' + it.v.toUpperCase() + '</span><br>' + it.a + '</div>';
+    card.addEventListener('click', function(){ card.classList.toggle('open'); });
+    c.appendChild(card);
+  });
+}
+
+// ===================================================================
+// IDOR horizontal — toggle request/response
+// ===================================================================
+var IDOR_REQS = {
+  own: {
+    caption: 'GET /notas/482 — sessão do aluno 482, pedindo a própria nota',
+    block: 'GET /notas/<span class="hl">482</span> HTTP/1.1\nCookie: session=aluno_482...\n\nHTTP/1.1 200 OK\n\n{"id":482,"autor":"Você","conteudo":"minha anotação de cálculo 2"}',
+    note: 'Pedido normal: o aluno acessa a própria nota (ID 482). A resposta é a esperada — o servidor devolve o que pediu, para o próprio dono.'
+  },
+  other: {
+    caption: 'GET /notas/481 — mesma sessão do aluno 482, só o ID mudou',
+    block: 'GET /notas/<span class="hl">481</span> HTTP/1.1\nCookie: session=aluno_482...\n\nHTTP/1.1 200 OK\n\n<span class="leak">{"id":481,"autor":"Outro aluno","conteudo":"anotação pessoal de outro aluno"}</span>',
+    note: 'Mesma sessão (aluno 482), só o ID na URL mudou para 481, sem tocar em cookie ou sessão. O servidor busca a nota pelo ID recebido e nunca compara com session[\'user_id\'] — devolve dado de outro aluno. É o padrão real do V-06/V-07 do pentest; automatizado no Burp Intruder com um range numérico, isso transforma um bug pontual em vazamento de toda a base de usuários.'
+  }
+};
+function renderIdor(k){
+  var d = IDOR_REQS[k];
+  el('idorDemo').innerHTML =
+    '<div class="mem-row"><div class="mem-caption">' + d.caption + '</div><div class="mono-block">' + d.block + '</div></div>' +
+    '<div class="mem-note">' + d.note + '</div>';
+}
+document.querySelectorAll('#idorToggle .toggle-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#idorToggle .toggle-btn').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    renderIdor(b.dataset.k);
+  });
+});
+renderIdor('own');
+
+// ===================================================================
+// Escalação vertical — toggle corpo da requisição
+// ===================================================================
+var VERT_REQS = {
+  original: {
+    caption: 'POST /perfil/editar — corpo originado pelo próprio formulário',
+    block: 'POST /perfil/editar HTTP/1.1\nCookie: session=aluno_482...\nContent-Type: application/json\n\n{"nome":"Aluno Teste","email":"aluno@cesar.school"}',
+    note: 'Corpo originado pelo próprio formulário de edição de perfil: só os campos que a UI expõe.'
+  },
+  tampered: {
+    caption: 'POST /perfil/editar — corpo editado no proxy (V-09)',
+    block: 'POST /perfil/editar HTTP/1.1\nCookie: session=aluno_482...\nContent-Type: application/json\n\n{"nome":"Aluno Teste","email":"aluno@cesar.school",<span class="hl">"role":"admin"</span>}',
+    note: 'Campo role=admin adicionado manualmente no proxy (Burp Repeater), sem nunca ter aparecido no formulário. O servidor faz bind direto do corpo no modelo e grava o campo sem checar se o usuário tinha permissão de alterá-lo — a sessão é atualizada com o papel elevado.'
+  }
+};
+function renderVert(k){
+  var d = VERT_REQS[k];
+  el('vertDemo').innerHTML =
+    '<div class="mem-row"><div class="mem-caption">' + d.caption + '</div><div class="mono-block">' + d.block + '</div></div>' +
+    '<div class="mem-note">' + d.note + '</div>';
+}
+document.querySelectorAll('#vertToggle .toggle-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#vertToggle .toggle-btn').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    renderVert(b.dataset.k);
+  });
+});
+renderVert('original');
+
+// ===================================================================
+// stepper — reconstrução do IDOR horizontal
+// ===================================================================
+makeStepper({
+  tagId:'horizTag', titleId:'horizTitle', bodyId:'horizBody', prevId:'horizPrev', nextId:'horizNext', dotsId:'horizDots',
+  steps:[
+    {title:'1. Autenticar normalmente', body:
+      '<p style="font-size:.86rem;">Autenticar como o próprio aluno, sem nenhuma manipulação ainda.</p>'
+    },
+    {title:'2. Observar a URL de um recurso legítimo', body:
+      '<div class="mono-block">GET /notas/482\nGET /perfil/15</div><p style="font-size:.86rem;">Observar a URL de um recurso legítimo — <code>/notas/&lt;id&gt;</code> ou <code>/perfil/&lt;user_id&gt;</code>.</p>'
+    },
+    {title:'3. Trocar o identificador, sem tocar em cookie ou sessão', body:
+      '<div class="mono-block">GET /notas/<span class="hl">481</span>\nGET /perfil/<span class="hl">14</span></div><p style="font-size:.86rem;">Trocar esse identificador por um valor vizinho ou por uma sequência, mantendo a mesma sessão.</p>'
+    },
+    {title:'4. A resposta volta com dados de outro aluno', body:
+      '<p style="font-size:.86rem;">A resposta volta com dados de outro aluno porque o servidor busca o registro pelo ID recebido e nunca compara com <code>session[\'user_id\']</code> antes de responder.</p>'
+    },
+    {title:'5. De bug pontual a vazamento em massa', body:
+      '<p style="font-size:.86rem;">Rodar isso automatizado no Burp Intruder com um range numérico é o que transforma um bug pontual em vazamento de toda a base de usuários.</p><div class="card def" style="margin-top:10px;"><span class="tag">Correção</span>Comparar <code>objeto.dono_id</code> com <code>session[\'user_id\']</code> (ou permissão explícita de admin) antes de responder, em toda rota que aceita identificador de objeto.</div>'
+    }
+  ]
+});
+
+// ===================================================================
+// stepper — reconstrução da escalada vertical
+// ===================================================================
+makeStepper({
+  tagId:'vertTag', titleId:'vertTitle', bodyId:'vertBody', prevId:'vertPrev', nextId:'vertNext', dotsId:'vertDots',
+  steps:[
+    {title:'1. Capturar a requisição legítima de auto-edição', body:
+      '<p style="font-size:.86rem;">Capturar num proxy a requisição legítima de auto-edição de perfil de um usuário comum.</p>'
+    },
+    {title:'2. Adicionar um campo que não estava no formulário', body:
+      '<div class="mono-block">{"nome":"Aluno Teste","email":"aluno@cesar.school",<span class="hl">"role":"admin"</span>}</div><p style="font-size:.86rem;">Adicionar ao corpo um campo que não estava no formulário original — <code>role=admin</code> — e reenviar.</p>'
+    },
+    {title:'3. Bind direto no modelo, sem checagem', body:
+      '<p style="font-size:.86rem;">A aplicação faz bind direto do payload no modelo de dados e grava o campo sem checar se o usuário tinha permissão de alterá-lo.</p>'
+    },
+    {title:'4. A sessão herda o privilégio elevado', body:
+      '<p style="font-size:.86rem;">Ao atualizar a sessão, a conta passa a ter privilégio de administrador e herda tudo que vem junto com isso — todo IDOR, toda função administrativa.</p>'
+    }
+  ]
+});
+
+// ===================================================================
+// flip cards — lugares errados para confiar
+// ===================================================================
+var LUGARES_FLIPS = [
+  {q:'Checar permissão em JavaScript, ou esconder o botão via CSS, impede a requisição direta ao endpoint?', v:'falso', a:'JavaScript nunca é fronteira de confiança, é conveniência de UX — a requisição direta ao endpoint, sem passar pela UI, ainda funciona.'},
+  {q:'O header Referer prova de onde a requisição realmente veio, servindo como prova de autorização?', v:'falso', a:'Ele só indica de onde a requisição "diz" ter vindo. Navegadores podem omiti-lo por privacidade, e um atacante o define livremente em qualquer cliente HTTP raw. Nunca é prova de navegação, muito menos de autorização.'},
+  {q:'Um cookie não assinado usado pelo servidor como flag de privilégio (ex.: isAdmin=true) é confiável?', v:'falso', a:'Se o servidor confia num cookie que o cliente edita livremente no DevTools, qualquer usuário vira admin trocando um valor de texto.'},
+  {q:'Um parâmetro/token de requisição (ex.: role=admin no corpo do POST) pode ser fonte confiável de privilégio?', v:'falso', a:'Foi exatamente isso que aconteceu no V-09: role=admin enviado no corpo e aceito pela aplicação. Cookie e parâmetro são só dois canais de transporte diferentes para a mesma causa raiz.'}
+];
+buildFlips('lugaresFlip', LUGARES_FLIPS);
+
+// ===================================================================
+// chips — nomes de flag de privilégio
+// ===================================================================
+var FLAG_NAMES = [
+  {k:'admin', d:'Nome recorrente usado como flag de privilégio num cookie ou parâmetro. O problema não é o nome em si, é confiar em qualquer valor que o cliente pode reescrever.'},
+  {k:'isAdmin', d:'Mesma ideia: se o cliente consegue editar esse valor (cookie ou parâmetro), ele consegue se autodeclarar admin.'},
+  {k:'isAuthenticated', d:'Perigoso também como flag de autenticação, não só de autorização — se o cliente controla o valor, ele se autodeclara "logado".'},
+  {k:'control', d:'Nome genérico que também aparece nesse papel — qualquer nome de campo pode ser usado como flag de privilégio, o que importa é onde o valor é validado.'},
+  {k:'allow', d:'Mesmo padrão: um valor de permissão que deveria ser calculado no servidor, não lido do cliente.'},
+  {k:'hasPrivilege (e variações)', d:'Nomes "autoexplicativos" são justamente os que mais aparecem mal implementados — e os primeiros que um pentester testa editar.'}
+];
+var flagRow = el('flagChipRow');
+FLAG_NAMES.forEach(function(it){
+  var c = document.createElement('div');
+  c.className = 'chip';
+  c.textContent = it.k;
+  c.addEventListener('click', function(){
+    document.querySelectorAll('#flagChipRow .chip').forEach(function(x){ x.classList.remove('on'); });
+    c.classList.add('on');
+    el('flagChipDetail').textContent = it.d;
+  });
+  flagRow.appendChild(c);
+});
+
+// ===================================================================
+// chips — extensões de arquivo exposto
+// ===================================================================
+var EXT_NAMES = [
+  {k:'.bkp', d:'Backup de arquivo de configuração ou banco de dados, deixado no servidor de arquivos sem controle de acesso.'},
+  {k:'.inc', d:'Include de código-fonte (comum em PHP antigo) — pode expor lógica interna, credenciais ou strings de conexão.'},
+  {k:'.zip', d:'Arquivo comprimido, muitas vezes um backup completo de diretório ou projeto.'},
+  {k:'.tar.gz', d:'Mesmo caso do .zip, formato comum em backups de sistemas Unix/Linux.'},
+  {k:'.pdf', d:'Documento que deveria exigir sessão/permissão, mas fica acessível direto por URL.'},
+  {k:'.png', d:'Imagem que deveria ser privada (ex.: anexo de outro usuário), acessível sem nenhuma checagem.'}
+];
+var extRow = el('extChipRow');
+EXT_NAMES.forEach(function(it){
+  var c = document.createElement('div');
+  c.className = 'chip';
+  c.textContent = it.k;
+  c.addEventListener('click', function(){
+    document.querySelectorAll('#extChipRow .chip').forEach(function(x){ x.classList.remove('on'); });
+    c.classList.add('on');
+    el('extChipDetail').textContent = it.d;
+  });
+  extRow.appendChild(c);
+});
+</script>
+</body>
+</html>

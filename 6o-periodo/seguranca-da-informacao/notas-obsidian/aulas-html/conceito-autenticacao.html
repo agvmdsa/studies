@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autenticação — material interativo</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6559; --paper:#fdfbf7; --rule:#d8d2c4;
+    --amarelo:#fff3a3; --vermelho:#ffb3b3; --verde:#b3f0b3; --azul:#b3d9ff; --cinza:#e3e3e3;
+    --red:#8a1f11; --red-dark:#5c1309; --green-ink:#1f6d2a; --blue-ink:#1565c0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:1400px; margin:0 auto; padding:26px 40px 90px;}
+  h1{font-size:1.55rem; margin:0 0 4px;}
+  h2{font-size:1.2rem; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
+  h2:first-of-type{border-top:none; padding-top:0; margin-top:18px;}
+  h3{font-size:1.02rem; margin:18px 0 8px;}
+  .sub{color:var(--muted); font-size:.92rem; margin:0 0 18px; line-height:1.5;}
+  p{line-height:1.55; font-size:.94rem;}
+  code{background:#efe9d8; padding:1px 5px; border-radius:4px; font-family:ui-monospace,Menlo,monospace; font-size:.86em;}
+  .mono-block{background:#1b1b1b; color:#e8e8e8; border-radius:8px; padding:12px 14px; font-family:ui-monospace,Menlo,monospace; font-size:.82rem; line-height:1.6; overflow-x:auto; white-space:pre;}
+  .mono-block .hl{background:#ffd84d; color:#1b1b1b; border-radius:3px; padding:0 2px;}
+  .mono-block .leak{background:var(--verde); color:#1b1b1b; border-radius:3px; padding:0 2px; font-weight:700;}
+
+  /* ---- cartões coloridos (amarelo=definição, vermelho=pegadinha, verde=exemplo real, azul=citação, cinza=atenção) ---- */
+  .card{border-left:4px solid; border-radius:6px; padding:10px 14px; margin:12px 0; font-size:.9rem; line-height:1.5;}
+  .card.def{border-color:#8a6d00; background:var(--amarelo);}
+  .card.pegadinha{border-color:var(--red); background:var(--vermelho);}
+  .card.exemplo{border-color:var(--green-ink); background:var(--verde);}
+  .card.quote{border-color:var(--blue-ink); background:var(--azul); font-style:italic;}
+  .card.atencao{border-color:#6b6459; background:var(--cinza);}
+  .card .tag{display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; font-weight:800; margin-bottom:4px; font-style:normal; opacity:.75;}
+
+  /* ---- chips clicáveis ---- */
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
+  .chip{border:1px solid var(--rule); background:#fff; border-radius:999px; padding:6px 14px; font-size:.82rem; cursor:pointer; font-weight:600;}
+  .chip.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .chip-detail{font-size:.85rem; color:var(--muted); margin-top:6px; min-height:1.4em;}
+
+  /* ---- stepper genérico ---- */
+  .stepper-panel{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:18px 20px; margin:14px 0;}
+  .step-tag{font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 2px;}
+  .step-title{font-size:1.05rem; font-weight:700; margin:0 0 10px;}
+  .stepper-ctrl{display:flex; align-items:center; justify-content:space-between; margin-top:16px;}
+  .dots{display:flex; gap:4px; flex-wrap:wrap; max-width:360px;}
+  .dot{width:8px; height:8px; border-radius:50%; background:#ddd;}
+  .dot.on{background:var(--red);}
+  button.nav{background:#e8e4d8; border:none; padding:8px 15px; border-radius:6px; font-weight:700; font-size:.82rem; cursor:pointer; color:#333;}
+  button.nav.primary{background:var(--red); color:#fff;}
+  button.nav:disabled{opacity:.35; cursor:not-allowed;}
+  button.nav:not(:disabled):hover{filter:brightness(.95);}
+
+  /* ---- comparação lado a lado ---- */
+  .compare{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0;}
+  @media (max-width:640px){ .compare{grid-template-columns:1fr;} }
+  .compare > div{border-radius:10px; padding:14px; font-size:.86rem; line-height:1.5;}
+  .compare .a{background:#eef4ff; border:1px solid var(--blue-ink);}
+  .compare .b{background:#fff4ee; border:1px solid #c9622c;}
+  .compare h4{margin:0 0 6px; font-size:.95rem;}
+
+  /* ---- flip cards (pegadinhas) ---- */
+  .flip-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  @media (max-width:640px){ .flip-grid{grid-template-columns:1fr;} }
+  .flip-card{border:1px solid var(--rule); border-radius:10px; padding:14px; background:#fff; cursor:pointer; font-size:.86rem; min-height:92px;}
+  .flip-card .q{font-weight:700; margin:0 0 6px;}
+  .flip-card .a{display:none; line-height:1.45;}
+  .flip-card .a .verdict{display:inline-block; font-weight:800; padding:1px 8px; border-radius:5px; margin-bottom:6px; font-size:.78rem;}
+  .flip-card.open .a{display:block;}
+  .flip-card.open .q{display:none;}
+  .flip-card .verdict.falso{background:var(--vermelho); color:var(--red-dark);}
+  .flip-card .verdict.verdadeiro{background:var(--verde); color:var(--green-ink);}
+  .flip-card .verdict.depende{background:var(--cinza); color:#444;}
+  .flip-hint{font-size:.72rem; color:var(--muted); font-style:italic;}
+
+  footer{margin-top:40px; padding-top:14px; border-top:1px solid var(--rule); font-size:.78rem; color:var(--muted);}
+
+  /* ---- layout com sidebar + largura ampliada ---- */
+  html{font-size:19px;}
+  body{display:flex; align-items:flex-start;}
+  .sidebar{width:230px; flex:0 0 230px; background:#fff; border-right:1px solid var(--rule); min-height:100vh; position:sticky; top:0; padding:22px 14px; overflow-y:auto; max-height:100vh;}
+  .sidebar .side-title{font-size:.62rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:800; margin:0 0 12px; padding:0 8px;}
+  .sidebar .side-group{margin-bottom:18px;}
+  .sidebar .side-group:last-child{margin-bottom:0;}
+  .sidebar a{display:block; padding:9px 10px; border-radius:7px; color:var(--ink); text-decoration:none; font-size:.82rem; font-weight:700; margin-bottom:3px; border:1px solid transparent;}
+  .sidebar a:hover{background:#f1ede1;}
+  .sidebar a.current{background:var(--amarelo); border-color:#8a6d00;}
+  .content{flex:1; min-width:0;}
+  @media (max-width:860px){
+    body{flex-direction:column;}
+    .sidebar{width:100%; flex:none; position:static; min-height:0; max-height:none; border-right:none; border-bottom:1px solid var(--rule); display:flex; flex-wrap:wrap; gap:4px; padding:10px 14px;}
+    .sidebar .side-title{display:none;}
+    .sidebar .side-group{display:contents;}
+    .sidebar a{margin-bottom:0; padding:6px 10px; font-size:.74rem;}
+  }
+</style>
+</head>
+<body>
+<nav class="sidebar">
+  <p class="side-title">AV1 — revisão rápida</p>
+  <div class="side-group">
+    <a href="checklist-av1.html">✅ Checklist</a>
+  </div>
+  <div class="side-group">
+    <p class="side-title">Conteúdo interativo</p>
+    <a href="conceito-motivacao-panorama.html">🎯 Motivação e panorama</a>
+    <a href="conceito-protocolo-http.html">🌐 Protocolo HTTP</a>
+    <a href="conceito-criptografia-https.html">🔒 Criptografia e HTTPS</a>
+    <a href="conceito-gerenciamento-sessao.html">🍪 Gerenciamento de sessão</a>
+    <a href="conceito-autenticacao.html" class="current">🔑 Autenticação</a>
+    <a href="conceito-controle-acesso.html">🚪 Controle de acesso</a>
+    <a href="conceito-xss.html">💥 XSS</a>
+  </div>
+  <div class="side-group">
+    <a href="checklist-av2.html">➡️ Ir para AV2</a>
+  </div>
+</nav>
+<div class="content">
+<div class="wrap">
+  <h1>🔑 Autenticação</h1>
+  <p class="sub">Material de apoio interativo para <code>05 Autenticação.md</code>. Clique nos chips, cartões e passo a passo — tudo aqui tem alguma interação. A prova é conceitual: o foco é generalizar o padrão "a aplicação vaza informação ou aceita entrada fraca em algum canal que não é o caminho feliz", não memorizar nome de ferramenta.</p>
+
+  <!-- ===================================================================== -->
+  <h2>Autenticação de cliente, não de servidor</h2>
+  <div class="card def"><span class="tag">Definição</span>Autenticação é o mecanismo pelo qual uma aplicação decide se um usuário é quem diz ser. A lição anterior cobriu a autenticação do <b>servidor</b> via HTTPS/certificado (o servidor prova posse de uma chave privada). Esta aula cobre a autenticação do <b>cliente</b>, que na prática quase sempre significa login e senha — certificado do lado do cliente existe, mas é raro.</div>
+  <p style="font-size:.86rem; color:var(--muted);">A aula inteira funciona quase como post-mortem de um pentest real: enumeração de usuários por mensagem de erro diferenciada, ausência de rate limiting no login, reset de senha com token sequencial sem expiração e reutilizável, ausência de política mínima de senha. São quatro instâncias do mesmo padrão de causa raiz.</p>
+
+  <!-- ===================================================================== -->
+  <h2>A tríade de fatores</h2>
+  <p>Três fatores possíveis de autenticação, em qualquer combinação. Clique em cada um:</p>
+  <div class="chip-row" id="triadeChipRow"></div>
+  <div class="chip-detail" id="triadeChipDetail">Clique em um fator para ver a descrição.</div>
+
+  <div class="card pegadinha"><span class="tag">Pegadinha</span>A pegadinha comum é julgar um mecanismo pela <b>quantidade de telas</b> que ele exige, não pelos fatores que ele de fato combina. Um app que pede senha e depois um código por SMS está combinando <i>saber</i> com <i>possuir</i> — mecanismo legítimo de dois fatores. Um app que pede a senha duas vezes com nomes diferentes de campo não combinou fator nenhum novo — é a mesma categoria repetida, não MFA.</div>
+
+  <h3>Por que biometria em rede é perigosa</h3>
+  <p>"Biometria é insegura" é afirmação incompleta — o problema não é a biometria em si, é <b>onde</b> ela é verificada:</p>
+  <div class="compare">
+    <div class="a">
+      <h4>📱 Verificação local (Face ID, digital no aparelho)</h4>
+      <p style="font-size:.85rem;">Segura porque, pra abusar, o adversário precisa de <b>acesso físico ao dispositivo</b> — a superfície de ataque cai drasticamente. O dado bruto nunca sai do hardware seguro; só o resultado de uma decisão binária local, assinada por uma chave que nunca sai do aparelho.</p>
+    </div>
+    <div class="b">
+      <h4>🌐 Verificação via rede distribuída</h4>
+      <p style="font-size:.85rem;">Perigosa por duas razões concretas: <b>(1)</b> dado biométrico não é trocável — se a senha vaza, troca-se a senha; se o dado da digital vaza, não existe "trocar de digital", o dano é permanente. <b>(2)</b> replay — ao contrário de um token de sessão bem projetado, não há nada "único por tentativa" na biometria por padrão; o mesmo dado capturado pode ser reenviado.</p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <h2>Autenticação contextual</h2>
+  <div class="card def"><span class="tag">Definição</span>Autenticação contextual não é um quarto fator — é o sistema decidindo dinamicamente <b>quanto</b> exigir dos três fatores clássicos a partir de sinais colaterais: IP de origem, frequência/horário, geolocalização, rede Wi-Fi/Bluetooth, user-agent, dispositivo, padrão histórico de uso. Fricção baixa quando o risco é baixo, alta quando o risco é alto.</div>
+
+  <div class="card exemplo"><span class="tag">Exemplo real — Gmail e infostealers</span>Vazamento de credenciais (login/senha, cookies, tokens de sessão) ocorre numa escala muito maior do que se imagina, via <b>infostealers</b>: malwares que coletam bancos de dados, tokens e cookies salvos no navegador da vítima, depois vendidos e às vezes publicados em fóruns indexados até pelo Google. Um estudo acadêmico testou login em massa contra bases de credenciais vazadas publicamente e encontrou <b>todo</b> provedor de e-mail testado permitindo login sem fricção, <b>exceto o Gmail</b>, que bloqueou a tentativa e alertou o dono legítimo — cruzando sinais de contexto (máquina, localização, browser) mesmo com login/senha corretos. O Nubank é citado como outra referência de mercado, com filosofia de "nunca deslogar o usuário" apoiada em avaliação constante de contexto.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Enumeração de usuários: qualquer canal que se comporta diferente é um oráculo</h2>
+  <div class="card def"><span class="tag">O teste mental</span>Uma aplicação é vulnerável a enumeração de usuários quando um adversário consegue inferir se um determinado login está ou não cadastrado. Mandando a <b>mesma requisição</b> pra um login que existe e pra um que não existe: tem alguma diferença observável na resposta? Se sim, é enumeração — e o canal vazado nunca precisa ser o corpo da resposta.</div>
+
+  <p>Mensagem de erro é o caso óbvio, mas existem outros seis side channels documentados (artigo "Era uma vez uma enumeração de usuários", Tempest). Clique em cada canal:</p>
+  <div class="chip-row" id="enumChipRow"></div>
+  <div class="chip-detail" id="enumChipDetail">Clique em um canal para ver como ele vaza a informação.</div>
+
+  <p style="font-size:.86rem; color:var(--muted);">Generalização: side channel é qualquer forma <b>indireta</b> de inferir um comportamento — a informação vazada nunca é o dado em si, é um efeito colateral observável dele. A mesma lógica aparece fora de autenticação: consumo elétrico revelando o que um dispositivo processa, emissão eletromagnética de cada tecla do teclado (TEMPEST), radiação de monitores CRT/LCD reconstruível remotamente, câmera térmica num teclado metálico revelando a sequência digitada segundos antes.</p>
+
+  <div class="card pegadinha"><span class="tag">Correções diferentes pra problemas diferentes</span>Pra timing: computar o hash <b>sempre</b>, mesmo contra valor dummy quando o usuário não existe — os dois ramos precisam gastar o mesmo tempo. Pra todo o resto: resposta idêntica (corpo, tempo, status) independente de o login existir, nunca corrigida caso a caso. Enumeração no <b>cadastro</b> é o inverso (vaza "usuário existe") e a correção do login não se aplica igual — se o login é o e-mail, a resposta genérica vira "enviamos um e-mail pra você concluir o cadastro", deslocando a diferenciação pra dentro do e-mail. E um cliente pode aceitar o risco de enumeração no <i>login</i> sem que isso se estenda ao fluxo de <i>recuperação de senha</i> — são superfícies diferentes, porque recuperação lida com um segredo em trânsito.</div>
+
+  <!-- ===================================================================== -->
+  <h2>A anedota do pentester do banco</h2>
+  <div class="card exemplo"><span class="tag">Exemplo real — contado pelo professor, ~2007–2008</span>Um pentester foi contratado por um banco. Na abertura, o diretor de tecnologia disse, na frente de toda a equipe, que o pentest era só formalidade de compliance — a segurança já era "excelente". Ofendido, o pentester recomeçou do zero, em campo.<br><br>Abriu uma conta normal numa agência e recebeu um dossiê físico. No saguão, viu outro cliente abrir conta na mesma mesa sem controle de acesso aos documentos, e voltou pra abrir uma <b>segunda</b> conta pra ele mesmo. Comparando os dois números recebidos, percebeu que o identificador era <b>sequencial</b> — um contador previsível, decrementável pra enumerar virtualmente todas as contas do banco.<br><br>A primeira tentativa foi força bruta vertical numa única conta, mas o sistema bloqueava após três tentativas erradas (e bloquear a conta de um cliente legítimo é efeito colateral proibido num pentest). A virada foi trocar pra <b>password spraying</b>: fixou uma única senha candidata (numérica e óbvia, já que o sistema só exigia senha numérica curta) e testou contra toda a lista de contas enumeradas. Cada conta sofreu só uma tentativa — nunca atingindo o limiar de bloqueio — e essa única tentativa, replicada em centenas de contas, teve sucesso numa fração significativa delas. Pra provar o impacto, ele transferiu uma quantia pequena de uma conta comprometida pra própria conta que tinha aberto, sacou o dinheiro, e anexou o comprovante ao relatório entregue ao mesmo diretor que o tinha desmerecido.</div>
+
+  <div class="card quote">A moral técnica é o padrão central da aula inteira: não havia nenhuma vulnerabilidade "grande" isolada. IDs de conta sequenciais e previsíveis, ausência de segundo fator, política de senha numérica fraca e ausência de defesa contra spraying — quatro problemas individualmente pequenos que, encadeados, resultaram em transferência bancária não autorizada e comprovada.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Força bruta: taxonomia e mitigações</h2>
+  <p>Força bruta não é uma técnica isolada, é um ataque conceitual: qualquer problema de busca é, em última instância, suscetível a ele. A pergunta nunca é "existe risco", é "quão cara/inviável ela é na prática" pro atacante.</p>
+
+  <div class="compare">
+    <div class="a"><h4>⬇️ Vertical</h4><p style="font-size:.85rem;">Muitas senhas contra um único login — o caso clássico, mitigável com bloqueio por conta.</p></div>
+    <div class="b"><h4>➡️ Horizontal / password spraying</h4><p style="font-size:.85rem;">Uma senha comum contra muitos logins — exatamente a estratégia da anedota do banco, e a resposta natural do atacante quando o bloqueio vertical funciona, porque nenhum login individual recebe tentativas suficientes pra disparar o bloqueio.</p></div>
+  </div>
+
+  <p>E por modo de execução. Clique em cada um:</p>
+  <div class="chip-row" id="bfChipRow"></div>
+  <div class="chip-detail" id="bfChipDetail">Clique em um modo para ver a descrição.</div>
+
+  <div class="card atencao"><span class="tag">Negação de serviço direcionada</span>Uma aplicação está suscetível quando um adversário consegue impedir o uso por parte de um indivíduo específico — tipicamente usando o próprio mecanismo de bloqueio de conta contra a vítima, não contra a conta do atacante. Não existe mitigação que zere força bruta e DoS direcionado ao mesmo tempo; qualquer bloqueio binário troca um problema pelo outro.</div>
+
+  <div class="card pegadinha"><span class="tag">"Já tem rate limiting" pode ser falso</span>Rate limiting atrelado à <b>sessão</b> do usuário é inútil contra ataques de autenticação: o comportamento padrão de uma aplicação web pra requisição sem sessão válida é emitir uma sessão nova, então o atacante descarta o cookie a cada tentativa e o contador nunca acumula. Rate limiting eficaz precisa ser chaveado por <b>IP e/ou pelo login tentado</b>, nunca só pela sessão. Em revisão de código, sempre pergunte "esse contador é chaveado por quê?".</div>
+
+  <p>Cada mitigação clássica troca um problema por outro. Clique em cada uma pra ver o que ela faz <i>e</i> como falha:</p>
+  <div class="chip-row" id="mitChipRow"></div>
+  <div class="chip-detail" id="mitChipDetail">Clique numa mitigação para ver o que faz e como ela falha.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Risco: probabilidade × impacto, e onde o MFA realmente age</h2>
+  <div class="card def"><span class="tag">Definição</span><code>risco = f(probabilidade, impacto)</code>. Probabilidade é a chance de o ataque (força bruta contra o login) ter sucesso; impacto é o dano causado uma vez que ele teve sucesso. Não existe fórmula fechada — mapear risco é entender profundamente o sistema e o negócio, caso a caso.</div>
+
+  <div class="compare" style="grid-template-columns:repeat(3,1fr);">
+    <div class="a" style="background:#fff4ee; border-color:#c9622c;"><h4>🔓 Extremo fraco</h4><p style="font-size:.82rem;">Sem CAPTCHA, sem prova de trabalho, senha de 6 dígitos numéricos, sem MFA. Probabilidade <b>alta</b>, impacto <b>alto</b>.</p></div>
+    <div class="a" style="background:#f3f1e8; border-color:var(--rule);"><h4>⚖️ Meio-termo real</h4><p style="font-size:.82rem;">Sem CAPTCHA nem prova de trabalho, mas senha forte e MFA mandatório. Probabilidade <b>intermediária</b>, impacto <b>baixo</b> (dependente do MFA).</p></div>
+    <div class="a" style="background:#eef4ff; border-color:var(--blue-ink);"><h4>🔒 Extremo forte</h4><p style="font-size:.82rem;">CAPTCHA em toda requisição, prova de trabalho, senha longa/complexa, MFA mandatório. Probabilidade e impacto no <b>mínimo</b>.</p></div>
+  </div>
+
+  <div class="card pegadinha"><span class="tag">O ponto mais sutil da aula</span><b>MFA não reduz a probabilidade de a força bruta funcionar, reduz o impacto de ela ter funcionado.</b> CAPTCHA, prova de trabalho e política de senha atacam a probabilidade — encarecem ou dificultam diretamente a etapa de adivinhar a senha. O MFA não participa dessa etapa: não torna a senha mais difícil de adivinhar, não desacelera um ataque automatizado, não muda o espaço de busca do atacante — a força bruta contra login/senha tem exatamente a mesma chance de sucesso com ou sem MFA configurado. O que o MFA faz é atuar numa camada posterior: mesmo que a senha caia, o MFA ainda intercepta o acesso real. Confundir as duas variáveis é o erro central a evitar — defesa em profundidade combina mitigações que atacam variáveis <b>diferentes</b>, não a mesma variável duas vezes.</div>
+
+  <p style="font-size:.86rem; color:var(--muted);">A política de senha em si tem dois problemas confundidos: o que a aplicação <i>aceita</i> na entrada (complexidade, checagem contra listas vazadas, permutações do login) e como ela <i>guarda</i> o que aceitou (próxima seção). O problema mais grave do lado da entrada é senha gerada de forma previsível pelo próprio sistema — nenhuma política de complexidade na tela corrige uma senha padrão previsível. <b>Diceware</b> (frases de várias palavras aleatórias do dicionário) atinge entropia equivalente a senhas complexas com memorabilidade muito maior. Não existe política universal; depende do apetite a risco do sistema e de quem avalia — o risco de forçar a senha de uma conta de jogo depende do que ela expõe de fato (pagamento? identidade real?).</p>
+
+  <!-- ===================================================================== -->
+  <h2>Armazenamento de senha: da pior prática à correta</h2>
+  <p>Um teste black-box rápido, sem acesso ao banco, revela em que degrau um sistema está: dispare "esqueci minha senha" e observe a resposta. Se o e-mail devolve a <b>senha original</b> em vez de um link, a aplicação guarda em texto plano ou cifra reversível — nunca em hash, porque hash não permite recuperar o valor original por definição (propriedade <i>one-way</i>). Avance pelos quatro estágios:</p>
+
+  <div class="stepper-panel">
+    <p class="step-tag" id="storTag"></p>
+    <h3 class="step-title" id="storTitle" style="margin-top:0;"></h3>
+    <div id="storBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="storPrev">← Anterior</button>
+      <div class="dots" id="storDots"></div>
+      <button class="nav primary" id="storNext">Próximo →</button>
+    </div>
+  </div>
+
+  <div class="card exemplo"><span class="tag">Ataque de dicionário contextual (mesmo sem rainbow table pública)</span>Se vários usuários independentes têm o mesmo hash — só detectável porque não há sal, já que sem sal senhas iguais produzem hashes idênticos — isso é pista de que a senha provavelmente se relaciona a um tema comum do próprio domínio da aplicação. Exemplo real: numa base vazada de cadastro de sócio de um clube de futebol, o dicionário contextual útil não era uma wordlist genérica de milhões de entradas, era um dicionário de poucas dezenas de candidatos ligados ao próprio clube (título comemorado, apelido da torcida) — quebrando uma fração desproporcional das senhas duplicadas. Uma demonstração ao vivo gerando hashes MD5 e consultando um serviço público de rainbow table confirmou o padrão: candidatos genéricos quebraram instantaneamente; só os candidatos contextualizados ao domínio não estavam pré-computados publicamente, mas seriam a primeira hipótese via dicionário contextual. O sal quebra esse ataque inteiro: com sal único por usuário, a mesma senha gera hashes diferentes entre contas, e nem é mais possível detectar hashes duplicados na base vazada.</div>
+
+  <div class="card pegadinha"><span class="tag">Sal e política de senha resolvem problemas diferentes</span>Mesmo com sal correto, uma senha <code>123456</code> ainda cai rápido pra força bruta <b>direcionada</b> àquela conta específica, porque o atacante já sabe qual sal usar — está guardado junto ao hash. O sal neutraliza reuso de tabela pré-computada <b>entre usuários</b>; não neutraliza uma senha fraca sendo atacada <b>individualmente</b>.</div>
+
+  <!-- ===================================================================== -->
+  <h2>MFA: formas, e como cada peça pode ser subvertida</h2>
+  <p>Toda aplicação deveria, no mínimo, permitir habilitar algum fator adicional. As formas mais comuns: aplicativo autenticador (TOTP), token físico de hardware (a opção recomendada — mantendo mais de um por conveniência de recuperação), e os mecanismos mais antigos: SMS, e-mail, tabela de senhas impressa (fraca por phishing simples — convencer a vítima a digitar a tabela inteira).</p>
+
+  <p>MFA não é caixa preta binária — tem sua própria superfície de falha. Clique em cada modo:</p>
+  <div class="chip-row" id="mfaChipRow"></div>
+  <div class="chip-detail" id="mfaChipDetail">Clique num modo de falha para ver o detalhe.</div>
+
+  <div class="card atencao"><span class="tag">SMS: falha estrutural, não bug de aplicação</span>SMS como segundo fator depende de uma rede de telefonia celular fora do controle de quem constrói o sistema-alvo. <b>(1) SIM swap</b> — de posse de dados pessoais vazados da vítima, um adversário engana/suborna um agente de operadora pra portar o número dela pra um chip próprio; a vítima perde sinal temporariamente, e nesse intervalo o atacante recebe o SMS do segundo fator. <b>(2) Comprometimento do gateway/API de SMS</b> — aplicações normalmente não enviam SMS diretamente, usam serviços terceirizados; se o painel/API for comprometido, o atacante lê o conteúdo de mensagens de qualquer aplicação-cliente daquele gateway, porque o texto passa em claro por ele.</div>
+
+  <div class="card exemplo"><span class="tag">Incidente real, ~2013</span>Um incidente num provedor de gateway de SMS amplamente usado motivou parte da comunidade de segurança a recomendar publicamente desabilitar 2FA por SMS no Gmail e migrar pra outra opção. Na prática: SMS como único segundo fator disponível é aceitável na ausência de algo melhor, mas se a aplicação já oferece app autenticador ou token físico, evite SMS.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Falha no mecanismo de logout</h2>
+  <div class="card def"><span class="tag">O teste</span>Logout precisa invalidar a sessão do lado do <b>servidor</b>. O teste é sempre o mesmo: depois de clicar em sair, tente acessar direto uma URL autenticada usando o cookie de sessão antigo capturado antes do logout — se ainda funcionar, o logout é cosmético.</div>
+  <p>Compare as três implementações:</p>
+
+  <div class="stepper-panel">
+    <p class="step-tag" id="logoutTag"></p>
+    <h3 class="step-title" id="logoutTitle" style="margin-top:0;"></h3>
+    <div id="logoutBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="logoutPrev">← Anterior</button>
+      <div class="dots" id="logoutDots"></div>
+      <button class="nav primary" id="logoutNext">Próximo →</button>
+    </div>
+  </div>
+
+  <p style="font-size:.86rem; color:var(--muted);">Complementar a isso, aplicações deveriam avisar o usuário sobre movimentações significativas na própria conta (e-mail, SMS, push), disparado em ações críticas: autenticação (avisar sobre o próprio login), transações financeiras, compras, alteração de senha, alteração de dados pessoais. O objetivo é dar ao usuário legítimo a chance de reagir em tempo real caso a ação tenha sido de um adversário já com acesso à conta — defesa que não depende de detectar o ataque antes, só de reagir rápido depois.</p>
+
+  <!-- ===================================================================== -->
+  <h2>Recuperação de senha</h2>
+  <p>Quatro famílias de mecanismo: <b>(1)</b> autenticação positiva — responder a informações que só o usuário deveria saber, verificadas em tempo real; <b>(2)</b> análise de documentos — envio de documento oficial com foto; <b>(3)</b> recuperação via e-mail cadastrado; <b>(4)</b> recuperação via telefone.</p>
+
+  <div class="card def"><span class="tag">O fluxo correto por e-mail</span>Usuário informa o login → backend gera um token único com <b>CSPRNG</b> (nunca um PRNG comum) → token anexado a um link enviado por e-mail (excepcionalmente na própria URL, porque e-mail/SMS não renderizam formulário HTML) → token precisa ser de <b>uso único</b> e ter <b>expiração curta</b> — poucas horas no máximo, nunca indefinida.</div>
+
+  <div class="card pegadinha"><span class="tag">Caso real — o pior trio de uma vez só</span>Token <b>sequencial</b> (previsível — capturando dois ou mais tokens de contas diferentes, dá pra prever o próximo sem nunca ter recebido o e-mail correspondente), <b>sem expiração</b> (um token capturado meses atrás, num log ou e-mail comprometido, ainda reseta a senha hoje), e <b>reutilizável após o primeiro uso</b> (o mesmo token que já trocou a senha uma vez continua sendo aceito, porque não há checagem de "consumido" no banco). A correção estrutural pra qualquer token sensível: CSPRNG de pelo menos 128 bits, marcar como consumido no banco no <b>mesmo commit</b> que troca a senha (nunca em passo separado — uma condição de corrida entre "validar" e "invalidar" reintroduz o bug), expirar em minutos/poucas horas, e vincular ao identificador do usuário explicitamente.</div>
+
+  <div class="card atencao"><span class="tag">O vínculo token↔usuário, no detalhe</span>Se o backend recebe dois parâmetros separados (usuário e token) em vez de um token opaco autossuficiente que já carrega a identidade embutida, e a validação apenas checa "esse token existe na tabela?" sem confirmar que ele pertence <b>exatamente</b> àquele usuário informado, um atacante pode gerar seu próprio token válido (pra própria conta dele) e depois trocar só o parâmetro de usuário na requisição, mantendo o token que ele mesmo recebeu — redefinindo a senha de outra pessoa qualquer.</div>
+
+  <p style="font-size:.86rem; color:var(--muted);">Outras formas de falhar no mesmo fluxo: lembrete/dica de senha exposta; injeção de comando SMTP (concatenar o destinatário direto numa string de comando sem sanitização permite injetar um segundo destinatário — analogia direta com SQL injection, só na camada de protocolo de e-mail); e <b>password reset poisoning</b> via header <code>Host</code> forjado, quando o link enviado reflete um domínio que o atacante controla.</p>
+
+  <div class="card atencao"><span class="tag">Antipadrão — perguntas secretas</span>"Qual o nome do seu primeiro cachorro?" faz sentido só num sistema local e desconectado, onde apenas quem tivesse acesso físico ao dispositivo veria a pergunta. Num sistema distribuído, a mesma informação é amplamente descobrível via redes sociais, vazamentos e engenharia social — a premissa que tornava a pergunta segura deixa de existir quando o sistema passa a ser acessível remotamente. Origem histórica: a "dica de senha" do Windows 95, pensada pro contexto de um PC pessoal local; o Hotmail replicou o mesmo padrão remotamente — a dica que só um invasor com acesso físico veria em 1995 passou a estar disponível pra qualquer pessoa com conexão à internet.</div>
+
+  <div class="card quote">Num projeto real, durante uma crise de fraude em massa, a equipe precisou desabilitar completamente o fluxo digital de recuperação e migrar temporariamente pra verificação física com documentação em cartório. O motivo foi que o cadastro não verificava posse real do e-mail informado (nenhum clique de confirmação obrigatório antes de liberar o uso da conta), e fraudadores cadastravam o e-mail de <i>outras</i> pessoas como sendo o próprio — poluindo a base com dezenas de milhões de contas com e-mail de terceiros associado, tornando a recuperação por e-mail inútil e perigosa até que o cadastro fosse corrigido pra exigir prova de posse antes de qualquer coisa.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Pegadinhas — não confunda</h2>
+  <div class="flip-grid" id="authFlip"></div>
+
+  <footer>Material de apoio opcional, complementar à nota <code>05 Autenticação.md</code>. Não substitui a nota — serve pra visualizar e fixar o mecanismo.</footer>
+</div>
+</div>
+
+<script>
+// ===================================================================
+// helpers
+// ===================================================================
+function el(id){ return document.getElementById(id); }
+
+function makeStepper(cfg){
+  // cfg: {tagId, titleId, bodyId, prevId, nextId, dotsId, steps:[{tag,title,body}]}
+  var idx = 0;
+  var dotsEl = el(cfg.dotsId);
+  cfg.steps.forEach(function(_, i){
+    var d = document.createElement('span');
+    d.className = 'dot';
+    dotsEl.appendChild(d);
+  });
+  function render(){
+    var s = cfg.steps[idx];
+    el(cfg.tagId).textContent = 'Passo ' + (idx+1) + ' de ' + cfg.steps.length;
+    el(cfg.titleId).textContent = s.title;
+    el(cfg.bodyId).innerHTML = s.body;
+    var dots = dotsEl.children;
+    for(var i=0;i<dots.length;i++){ dots[i].className = 'dot' + (i===idx ? ' on' : ''); }
+    el(cfg.prevId).disabled = (idx === 0);
+    el(cfg.nextId).disabled = (idx === cfg.steps.length - 1);
+  }
+  el(cfg.prevId).addEventListener('click', function(){ if(idx>0){ idx--; render(); } });
+  el(cfg.nextId).addEventListener('click', function(){ if(idx < cfg.steps.length-1){ idx++; render(); } });
+  render();
+}
+
+function buildFlips(containerId, items){
+  var c = el(containerId);
+  items.forEach(function(it){
+    var card = document.createElement('div');
+    card.className = 'flip-card';
+    card.innerHTML = '<p class="q">' + it.q + '<br><span class="flip-hint">(clique pra ver a resposta)</span></p>' +
+      '<div class="a"><span class="verdict ' + it.v + '">' + it.v.toUpperCase() + '</span><br>' + it.a + '</div>';
+    card.addEventListener('click', function(){ card.classList.toggle('open'); });
+    c.appendChild(card);
+  });
+}
+
+function buildChips(rowId, detailId, items){
+  var row = el(rowId);
+  var detail = el(detailId);
+  items.forEach(function(it){
+    var c = document.createElement('div');
+    c.className = 'chip';
+    c.textContent = it.k;
+    c.addEventListener('click', function(){
+      row.querySelectorAll('.chip').forEach(function(x){ x.classList.remove('on'); });
+      c.classList.add('on');
+      detail.innerHTML = it.d;
+    });
+    row.appendChild(c);
+  });
+}
+
+// ===================================================================
+// tríade de fatores
+// ===================================================================
+buildChips('triadeChipRow', 'triadeChipDetail', [
+  {k:'💭 O que você sabe', d:'Senha. Existe só na sua memória — mesmo anotada em algum lugar, a categoria continua sendo "algo que se sabe".'},
+  {k:'📱 O que você possui', d:'Um dispositivo físico, token de hardware, smartcard, caixa de e-mail, número de telefone (tecnicamente você possui o SIM associado ao número, não o número em si).'},
+  {k:'🧬 O que você é', d:'Característica biométrica: digital, íris, voz, geometria da mão, DNA — tratada como propriedade imutável.'}
+]);
+
+// ===================================================================
+// canais de enumeração
+// ===================================================================
+buildChips('enumChipRow', 'enumChipDetail', [
+  {k:'💬 Mensagem de erro', d:'"E-mail inválido" contra "senha inválida" — o caso mais óbvio, fácil de pegar em qualquer revisão.'},
+  {k:'⏱️ Tempo de resposta', d:'Se o hash de senha só é computado quando o usuário existe, e bcrypt/Argon2 são caros de propósito, a diferença de tempo é sistemática, não ruído. Um caso real documentado chegou a 1,2 segundo contra 4 milissegundos, com corpo de resposta idêntico nos dois casos.'},
+  {k:'🔒 Bloqueio de conta', d:'Se "usuário bloqueado" só aparece quando o login existe, o próprio mecanismo de proteção vira oráculo de enumeração — e abre, de brinde, negação de serviço direcionada contra a vítima.'},
+  {k:'🤖 Exposição de CAPTCHA', d:'Só aparece depois de N tentativas contra um login existente, caindo no mesmo padrão do bloqueio.'},
+  {k:'🔐 Exposição do 2º fator', d:'Um app multietapa que só pede 2FA se a primeira etapa (login+senha) foi válida vaza a mesma informação de existência.'},
+  {k:'💥 Senha gigante / erro 500', d:'Senhas gigantes derrubam a função de hash com erro 500 só quando o usuário existe, porque a função só é chamada nesse ramo.'},
+  {k:'📝 Cadastro / recuperação', d:'O fluxo de "esqueci a senha" ou "cadastre-se" costuma errar dizendo explicitamente que o e-mail não existe (recuperação) ou já existe (cadastro).'}
+]);
+
+// ===================================================================
+// modos de força bruta
+// ===================================================================
+buildChips('bfChipRow', 'bfChipDetail', [
+  {k:'🌐 Online', d:'Interage direto e repetidamente com um "oráculo" (o formulário de login real). A mais lenta e a mais fácil de defender, porque toda tentativa passa pela aplicação.'},
+  {k:'💾 Offline', d:'Parte de um valor de saída já obtido (hash vazado de um dump de banco) e testa candidatos localmente, sem nunca interagir com o sistema remoto. Nenhuma defesa de aplicação (rate limiting, CAPTCHA, MFA) ajuda aqui, só a própria função de hash ser cara de computar.'},
+  {k:'📖 Ataque de dicionário', d:'Usa uma lista de candidatos relevante ao contexto (senhas comuns no Brasil como "Flamengo", "Jesus", sequências numéricas) em vez de testar todo o espaço de busca, com taxa de sucesso desproporcional ao tamanho da lista.'},
+  {k:'🔍 Fuzzing', d:'Aplica a mesma lógica a descoberta de URLs, parâmetros e cabeçalhos, não a credenciais — ganhou nome próprio por ser usado num contexto diferente (descoberta de superfície, não quebra de credencial).'}
+]);
+
+// ===================================================================
+// mitigações e seus limites
+// ===================================================================
+buildChips('mitChipRow', 'mitChipDetail', [
+  {k:'🧱 Bloqueio de IP', d:'<b>Faz:</b> atrasa o atacante. <b>Falha:</b> IP é reciclável a baixo custo (nova conexão, VPN, proxy), e em redes com NAT compartilhado pune todo mundo atrás daquele IP — caso real: um portal acadêmico bloqueou a rede inteira de uma sala de aula por causa de um único aluno.'},
+  {k:'👤 Bloqueio de usuário', d:'<b>Faz:</b> atrasa força bruta vertical. <b>Falha:</b> não mitiga spraying horizontal, e reintroduz enumeração (bloqueio só aparece se o login existir) e DoS direcionado contra a vítima.'},
+  {k:'⚙️ Prova de trabalho', d:'<b>Faz:</b> encarece cada tentativa em custo computacional ajustável, sem nunca bloquear o usuário legítimo (servidor emite desafio, cliente acha por tentativa e erro um valor cujo hash tenha N bits zero — verificar é barato, achar é caro). <b>Falha:</b> não impede força bruta, só encarece — mesma ideia por trás da mineração de Bitcoin, proposta nos anos 1990 como defesa antispam de e-mail.'},
+  {k:'🤖 CAPTCHA', d:'<b>Faz:</b> diferencia humano de robô (reCAPTCHA hoje depende mais de sinais comportamentais que do desafio visual). <b>Falha:</b> é quebrável — existiram serviços comerciais de resolução humana em massa, e implementações mal feitas têm taxa de acerto por sorte relevante (4 opções já dão 25%) ou são quebráveis por OCR sem ofuscação suficiente.'},
+  {k:'🔑 MFA', d:'<b>Faz:</b> garante que, mesmo com a senha caindo, ainda resta uma segunda barreira. <b>Falha:</b> não elimina a força bruta na senha em si — não ataca a probabilidade, só o impacto (ver seção de risco mais abaixo).'}
+]);
+
+// ===================================================================
+// armazenamento de senha — stepper
+// ===================================================================
+makeStepper({
+  tagId:'storTag', titleId:'storTitle', bodyId:'storBody', prevId:'storPrev', nextId:'storNext', dotsId:'storDots',
+  steps:[
+    {title:'1. Texto plano', body:
+      '<div class="mono-block">login: joao\nsenha: minhaSenha123</div>' +
+      '<p style="font-size:.86rem;">Login e senha salvos exatamente como digitados. Qualquer vazamento do banco expõe a senha real de todo mundo, sem trabalho adicional do atacante.</p>'
+    },
+    {title:'2. Criptografia reversível (ex.: AES)', body:
+      '<div class="mono-block">login: joao\nsenha_cifrada: 8f3a...  (AES com chave K)</div>' +
+      '<p style="font-size:.86rem;">A senha é cifrada com uma chave antes de salvar. Ainda falho: se o banco vazar e a chave também vazar — cenário comum quando os dois vivem no mesmo servidor — o atacante decifra tudo de volta. Toda a segurança passa a depender de proteger um único ponto central (a chave).</p>'
+    },
+    {title:'3. Hash sem sal', body:
+      '<div class="mono-block">login: joao\nhash: HASH(senha)</div>' +
+      '<p style="font-size:.86rem;">Guarda-se <code>HASH(senha)</code> e a verificação compara hashes. Vulnerável a <b>rainbow tables</b> — tabelas pré-computadas de pares hash→entrada conhecida: se o hash de alguém bate com uma entrada da tabela, a senha quebra instantaneamente, sem nenhum cálculo online. Bônus ruim: sem sal, senhas iguais produzem hashes idênticos, o que permite detectar duplicatas e montar um dicionário contextual (ver cartão abaixo).</p>'
+    },
+    {title:'4. Hash com sal criptográfico único por usuário', body:
+      '<div class="mono-block">login: joao\nsal: 9bX2... (único, gerado no cadastro)\nhash: HASH(sal + senha)</div>' +
+      '<p style="font-size:.86rem;">Gera-se um valor aleatório (o sal) por usuário no cadastro, guarda-se o hash da concatenação do sal com a senha, e o sal em texto plano junto ao login — o sal não precisa ser segredo, só único e imprevisível. Na verificação, recupera-se o sal daquele usuário e recalcula-se o hash pra comparar. <b>Bcrypt</b> e <b>Argon2</b> são as funções recomendadas hoje, deliberadamente lentas e com custo ajustável — a mesma propriedade que defende contra força bruta offline é a que torna a enumeração por tempo mensurável. A defesa contra um ataque cria a superfície do outro.</p>'
+    }
+  ]
+});
+
+// ===================================================================
+// MFA — modos de subversão
+// ===================================================================
+buildChips('mfaChipRow', 'mfaChipDetail', [
+  {k:'🚪 2º fator nunca checado', d:'A falha mais estrutural. Depois da senha correta, a aplicação redireciona pra tela de 2FA, mas a área autenticada em si não confirma se aquela etapa foi concluída — basta navegar direto pra URL pós-login pra pular o desafio, sem quebrar nada. Correção: toda rota autenticada checar explicitamente, no servidor, uma flag de sessão "2º fator concluído", nunca inferir pelo fluxo de tela.'},
+  {k:'🔢 Tokens previsíveis', d:'Quebram o mecanismo inteiro se o gerador tiver padrão detectável. Um teste exaustivo catalogando os números gerados por um token físico ao longo de um dia inteiro não encontrou padrão nenhum — o comportamento esperado de uma implementação correta.'},
+  {k:'💻 Validação do lado errado', d:'Erro de arquitetura fundamental. Um caso real teve o segundo fator validado no lado do cliente, não no backend, e o projeto precisou ser refeito do zero — "nunca confiar no cliente" vale pra decisão de MFA tanto quanto pra qualquer outra decisão de segurança.'},
+  {k:'♻️ Reuso de token entre contas', d:'Acontece quando a implementação gera um pool de tokens válidos sem vincular cada um a um usuário específico: um atacante gera um token válido pra própria conta dele e reutiliza pra validar o segundo fator de outra conta cujo login/senha já tenha em mãos — causa raiz é a ausência de vínculo explícito token↔usuário no backend.'},
+  {k:'🎯 Força bruta no 2º fator', d:'Possível, mas pouco viável contra OTPs de validade curta — 30 segundos costuma limitar naturalmente quantas tentativas cabem na janela.'}
+]);
+
+// ===================================================================
+// falha no logout — stepper
+// ===================================================================
+makeStepper({
+  tagId:'logoutTag', titleId:'logoutTitle', bodyId:'logoutBody', prevId:'logoutPrev', nextId:'logoutNext', dotsId:'logoutDots',
+  steps:[
+    {title:'1. A mais ingênua', body:
+      '<p style="font-size:.86rem;">O logout só redireciona pra tela de login sem tocar em nada. Quem acessa direto uma URL autenticada usando o cookie antigo continua logado — o "logout" não fez nada de fato.</p>' +
+      '<div class="card atencao" style="margin-top:10px;"><span class="tag">Por que não é o pior cenário</span>Visivelmente inerte: ninguém tem falsa sensação de proteção, porque nada mudou de fato.</div>'
+    },
+    {title:'2. A que parece melhor, mas é estritamente pior', body:
+      '<p style="font-size:.86rem;">O servidor troca o cookie do navegador de quem clicou logout e redireciona, mas <b>não invalida a sessão antiga no backend</b>. Se um adversário já tinha sequestrado a sessão antes do logout, ele mantém acesso total — enquanto o usuário legítimo perde o dele.</p>' +
+      '<div class="card pegadinha" style="margin-top:10px;"><span class="tag">Por que isto é pior que o cenário 1</span>No 1, ninguém tem falsa sensação de proteção. No 2, o usuário legítimo perde acesso <i>e</i>, se havia sequestro, o atacante mantém o dele — o pior dos dois mundos, disfarçado de solução implementada. O usuário pensa que "saiu" e está protegido; não está.</div>'
+    },
+    {title:'3. A correta', body:
+      '<p style="font-size:.86rem;">O servidor destrói a sessão no backend antes de redirecionar. É o único cenário em que, se havia sequestro em curso, o adversário perde o acesso de fato — a sessão deixa de existir no servidor, não importa quem ainda tenha o cookie antigo.</p>' +
+      '<div class="card exemplo" style="margin-top:10px;"><span class="tag">O teste de validação</span>Depois de clicar em sair, tente acessar direto uma URL autenticada com o cookie de sessão capturado antes do logout. Se falhar, o logout é real.</div>'
+    }
+  ]
+});
+
+// ===================================================================
+// flip cards — pegadinhas
+// ===================================================================
+var AUTH_FLIPS = [
+  {q:'MFA reduz a probabilidade de a força bruta contra a senha funcionar?', v:'falso', a:'MFA não participa da etapa de adivinhar a senha — reduz o <b>impacto</b> de a força bruta ter funcionado, não a probabilidade. Quem ataca a probabilidade é CAPTCHA, prova de trabalho e política de senha.'},
+  {q:'Biometria é insegura por natureza, nunca deveria ser usada como fator?', v:'falso', a:'O problema não é a biometria em si, é onde ela é verificada. Verificação local (Face ID no próprio aparelho) é segura porque exige acesso físico; o risco aparece quando o dado biométrico bruto trafega por uma rede distribuída.'},
+  {q:'Password spraying é a mesma coisa que força bruta vertical?', v:'falso', a:'Spraying é horizontal: uma senha comum contra muitos logins. Vertical é muitas senhas contra um único login. São eixos diferentes, com defesas diferentes.'},
+  {q:'Hash com sal protege uma senha fraca de ser quebrada por força bruta direcionada àquela conta?', v:'falso', a:'O sal neutraliza o reuso de rainbow table entre usuários — não neutraliza uma senha fraca sendo atacada individualmente, porque o atacante já sabe qual sal usar (está junto ao hash).'},
+  {q:'Rate limiting atrelado à sessão do usuário já é suficiente contra força bruta no login?', v:'falso', a:'O comportamento padrão da aplicação pra requisição sem sessão válida é emitir uma sessão nova — o atacante descarta o cookie a cada tentativa e o contador nunca acumula. Precisa ser chaveado por IP e/ou login.'},
+  {q:'A implementação de logout que troca o cookie do navegador mas não invalida a sessão no backend é melhor do que não fazer nada?', v:'falso', a:'É estritamente pior: o usuário legítimo perde acesso e, se havia sequestro de sessão em curso, o atacante mantém o dele — com o agravante da falsa sensação de segurança.'},
+  {q:'"Múltiplos fatores" significa só várias telas/etapas de verificação?', v:'falso', a:'A pegadinha comum é julgar pela quantidade de telas, não pelos fatores combinados. Pedir a senha duas vezes com nomes de campo diferentes não é MFA — é a mesma categoria (saber) repetida.'},
+  {q:'Se um cliente aceita o risco de enumeração no login, isso cobre automaticamente o fluxo de recuperação de senha?', v:'falso', a:'São superfícies diferentes: recuperação lida com um segredo em trânsito, não só com verificação de identidade. Aceitar risco numa não estende pra outra.'},
+  {q:'CAPTCHA, prova de trabalho e MFA atacam a mesma variável de risco?', v:'falso', a:'CAPTCHA e prova de trabalho atacam a probabilidade (dificultam adivinhar a senha). MFA atua numa camada posterior, atacando o impacto. Defesa em profundidade combina variáveis diferentes.'},
+  {q:'Perguntas secretas são seguras desde que a resposta não seja óbvia?', v:'falso', a:'A dificuldade nominal não importa: num sistema distribuído, a informação (nome do primeiro cachorro, cor favorita) é amplamente descobrível via redes sociais, vazamentos e engenharia social — a premissa que tornava a pergunta segura (só quem tem acesso físico local a veria) não existe mais.'}
+];
+buildFlips('authFlip', AUTH_FLIPS);
+</script>
+</body>
+</html>

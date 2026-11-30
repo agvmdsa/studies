@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motivação e panorama — material interativo</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6559; --paper:#fdfbf7; --rule:#d8d2c4;
+    --amarelo:#fff3a3; --vermelho:#ffb3b3; --verde:#b3f0b3; --azul:#b3d9ff; --cinza:#e3e3e3;
+    --red:#8a1f11; --red-dark:#5c1309; --green-ink:#1f6d2a; --blue-ink:#1565c0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:1400px; margin:0 auto; padding:26px 40px 90px;}
+  h1{font-size:1.55rem; margin:0 0 4px;}
+  h2{font-size:1.2rem; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
+  h2:first-of-type{border-top:none; padding-top:0; margin-top:18px;}
+  h3{font-size:1.02rem; margin:18px 0 8px;}
+  .sub{color:var(--muted); font-size:.92rem; margin:0 0 18px; line-height:1.5;}
+  p{line-height:1.55; font-size:.94rem;}
+  code{background:#efe9d8; padding:1px 5px; border-radius:4px; font-family:ui-monospace,Menlo,monospace; font-size:.86em;}
+  .mono-block{background:#1b1b1b; color:#e8e8e8; border-radius:8px; padding:12px 14px; font-family:ui-monospace,Menlo,monospace; font-size:.82rem; line-height:1.6; overflow-x:auto; white-space:pre;}
+  .mono-block .hl{background:#ffd84d; color:#1b1b1b; border-radius:3px; padding:0 2px;}
+  .mono-block .cut{opacity:.4; text-decoration:line-through;}
+  .mono-block .leak{background:var(--verde); color:#1b1b1b; border-radius:3px; padding:0 2px; font-weight:700;}
+
+  /* ---- cartões coloridos (mesma paleta das notas: amarelo=definição, vermelho=pegadinha, verde=exemplo real, azul=citação, cinza=atenção) ---- */
+  .card{border-left:4px solid; border-radius:6px; padding:10px 14px; margin:12px 0; font-size:.9rem; line-height:1.5;}
+  .card.def{border-color:#8a6d00; background:var(--amarelo);}
+  .card.pegadinha{border-color:var(--red); background:var(--vermelho);}
+  .card.exemplo{border-color:var(--green-ink); background:var(--verde);}
+  .card.quote{border-color:var(--blue-ink); background:var(--azul); font-style:italic;}
+  .card.atencao{border-color:#6b6459; background:var(--cinza);}
+  .card .tag{display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; font-weight:800; margin-bottom:4px; font-style:normal; opacity:.75;}
+
+  /* ---- chips clicáveis ---- */
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
+  .chip{border:1px solid var(--rule); background:#fff; border-radius:999px; padding:6px 14px; font-size:.82rem; cursor:pointer; font-weight:600;}
+  .chip.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .chip-detail{font-size:.85rem; color:var(--muted); margin-top:6px; min-height:1.4em;}
+
+  /* ---- diagrama de fluxo (caixas + setas) ---- */
+  .flow{display:flex; align-items:center; justify-content:center; gap:4px; margin:14px 0 6px; flex-wrap:wrap;}
+  .flow-box{border:2px solid var(--rule); border-radius:10px; padding:10px 14px; min-width:110px; text-align:center; font-size:.78rem; font-weight:700; background:#fff; transition:all .2s;}
+  .flow-box .ic{font-size:1.4rem; display:block; margin-bottom:2px;}
+  .flow-box.active{border-color:var(--red); background:#fff6f0; box-shadow:0 0 0 3px rgba(138,31,17,.12);}
+  .flow-arrow{font-size:1.2rem; color:var(--rule); min-width:30px; text-align:center; transition:color .2s;}
+  .flow-arrow.active{color:var(--red); font-weight:900;}
+  .flow-note{text-align:center; font-size:.78rem; color:var(--muted); margin-top:2px; min-height:1.6em;}
+
+  /* ---- stepper genérico ---- */
+  .stepper-panel{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:18px 20px; margin:14px 0;}
+  .step-tag{font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 2px;}
+  .step-title{font-size:1.05rem; font-weight:700; margin:0 0 10px;}
+  .stepper-ctrl{display:flex; align-items:center; justify-content:space-between; margin-top:16px;}
+  .dots{display:flex; gap:4px; flex-wrap:wrap; max-width:360px;}
+  .dot{width:8px; height:8px; border-radius:50%; background:#ddd;}
+  .dot.on{background:var(--red);}
+  button.nav{background:#e8e4d8; border:none; padding:8px 15px; border-radius:6px; font-weight:700; font-size:.82rem; cursor:pointer; color:#333;}
+  button.nav.primary{background:var(--red); color:#fff;}
+  button.nav:disabled{opacity:.35; cursor:not-allowed;}
+  button.nav:not(:disabled):hover{filter:brightness(.95);}
+
+  /* ---- toggle genérico ---- */
+  .toggle-row{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0;}
+  .toggle-btn{border:1px solid var(--rule); background:#fff; border-radius:6px; padding:8px 12px; font-size:.82rem; cursor:pointer; font-family:ui-monospace,Menlo,monospace;}
+  .toggle-btn.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .toggle-btn.hit{background:var(--verde); border-color:var(--green-ink); color:var(--green-ink);}
+  .toggle-btn.miss{background:var(--vermelho); border-color:var(--red); color:var(--red-dark);}
+
+  /* ---- comparação lado a lado ---- */
+  .compare{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0;}
+  @media (max-width:640px){ .compare{grid-template-columns:1fr;} }
+  .compare > div{border-radius:10px; padding:14px; font-size:.86rem; line-height:1.5;}
+  .compare .a{background:#eef4ff; border:1px solid var(--blue-ink);}
+  .compare .b{background:#fff4ee; border:1px solid #c9622c;}
+  .compare h4{margin:0 0 6px; font-size:.95rem;}
+
+  /* ---- flip cards (pegadinhas) ---- */
+  .flip-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  @media (max-width:640px){ .flip-grid{grid-template-columns:1fr;} }
+  .flip-card{border:1px solid var(--rule); border-radius:10px; padding:14px; background:#fff; cursor:pointer; font-size:.86rem; min-height:92px;}
+  .flip-card .q{font-weight:700; margin:0 0 6px;}
+  .flip-card .a{display:none; line-height:1.45;}
+  .flip-card .a .verdict{display:inline-block; font-weight:800; padding:1px 8px; border-radius:5px; margin-bottom:6px; font-size:.78rem;}
+  .flip-card.open .a{display:block;}
+  .flip-card.open .q{display:none;}
+  .flip-card .verdict.falso{background:var(--vermelho); color:var(--red-dark);}
+  .flip-card .verdict.verdadeiro{background:var(--verde); color:var(--green-ink);}
+  .flip-card .verdict.depende{background:var(--cinza); color:#444;}
+  .flip-hint{font-size:.72rem; color:var(--muted); font-style:italic;}
+
+  /* ---- exercício prático CIA ---- */
+  .practice{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:16px 18px; margin:14px 0;}
+  .practice .scenario{font-size:.95rem; font-weight:700; margin:0 0 12px;}
+  .guess-row{display:flex; gap:8px; margin:10px 0;}
+  .guess-btn{flex:1; border:2px solid var(--rule); background:#fff; border-radius:8px; padding:12px; font-size:1rem; font-weight:800; cursor:pointer;}
+  .guess-btn:hover{filter:brightness(.97);}
+  .practice-reveal{font-size:.86rem; margin-top:10px; min-height:1.4em;}
+  .practice-reveal .verdict{display:inline-block; font-weight:800; padding:1px 8px; border-radius:5px; margin-bottom:6px; font-size:.78rem;}
+  .practice-reveal .verdict.ok{background:var(--verde); color:var(--green-ink);}
+
+  footer{margin-top:40px; padding-top:14px; border-top:1px solid var(--rule); font-size:.78rem; color:var(--muted);}
+
+  /* ---- layout com sidebar + largura ampliada ---- */
+  html{font-size:19px;}
+  body{display:flex; align-items:flex-start;}
+  .sidebar{width:230px; flex:0 0 230px; background:#fff; border-right:1px solid var(--rule); min-height:100vh; position:sticky; top:0; padding:22px 14px; overflow-y:auto; max-height:100vh;}
+  .sidebar .side-title{font-size:.62rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:800; margin:0 0 12px; padding:0 8px;}
+  .sidebar .side-group{margin-bottom:18px;}
+  .sidebar .side-group:last-child{margin-bottom:0;}
+  .sidebar a{display:block; padding:9px 10px; border-radius:7px; color:var(--ink); text-decoration:none; font-size:.82rem; font-weight:700; margin-bottom:3px; border:1px solid transparent;}
+  .sidebar a:hover{background:#f1ede1;}
+  .sidebar a.current{background:var(--amarelo); border-color:#8a6d00;}
+  .content{flex:1; min-width:0;}
+  @media (max-width:860px){
+    body{flex-direction:column;}
+    .sidebar{width:100%; flex:none; position:static; min-height:0; max-height:none; border-right:none; border-bottom:1px solid var(--rule); display:flex; flex-wrap:wrap; gap:4px; padding:10px 14px;}
+    .sidebar .side-title{display:none;}
+    .sidebar .side-group{display:contents;}
+    .sidebar a{margin-bottom:0; padding:6px 10px; font-size:.74rem;}
+  }
+</style>
+</head>
+<body>
+<nav class="sidebar">
+  <p class="side-title">AV1 — revisão rápida</p>
+  <div class="side-group">
+    <a href="checklist-av1.html">✅ Checklist</a>
+  </div>
+  <div class="side-group">
+    <p class="side-title">Conteúdo interativo</p>
+    <a href="conceito-motivacao-panorama.html" class="current">🎯 Motivação e panorama</a>
+    <a href="conceito-protocolo-http.html">🌐 Protocolo HTTP</a>
+    <a href="conceito-criptografia-https.html">🔒 Criptografia e HTTPS</a>
+    <a href="conceito-gerenciamento-sessao.html">🍪 Gerenciamento de sessão</a>
+    <a href="conceito-autenticacao.html">🔑 Autenticação</a>
+    <a href="conceito-controle-acesso.html">🚪 Controle de acesso</a>
+    <a href="conceito-xss.html">💥 XSS</a>
+  </div>
+  <div class="side-group">
+    <a href="checklist-av2.html">➡️ Ir para AV2</a>
+  </div>
+</nav>
+<div class="content">
+<div class="wrap">
+  <h1>🎯 Motivação e panorama</h1>
+  <p class="sub">Material de apoio interativo para <code>01 Motivação e panorama.md</code>. Clique nos botões, chips e cartões — tudo aqui tem alguma interação. A prática eu já sei fazer; o que falta é o vocabulário formal (CVE, CWE, CVSS, KEV, tríade CIA) que aparece em prova e em relatório profissional.</p>
+
+  <!-- ===================================================================== -->
+  <h2>O que significa "seguro"</h2>
+  <p>A definição genérica de "segurança" (tipo Wikipédia) — "conjunto de medidas visando à proteção de riscos, perigos ou perdas a pessoas ou coisas" — é ampla demais pra ser útil sozinha. Teste você mesmo a provocação do slide:</p>
+
+  <div class="toggle-row" id="atmToggle">
+    <button class="toggle-btn" data-k="atm">🏦 Caixa eletrônico (ATM)</button>
+    <button class="toggle-btn" data-k="app">📱 App de internet banking</button>
+  </div>
+  <div class="chip-detail" id="atmDetail">Clique em um dos dois — qual é "mais seguro"?</div>
+
+  <div class="card def"><span class="tag">Definição do curso</span>Software seguro é aquele que <b>oferece garantias racionais de que certos eventos indesejados específicos não irão ocorrer.</b> Não promete ausência de risco — promete garantia racional contra eventos <i>específicos</i>, previamente definidos, não contra "tudo que pode dar errado".</div>
+
+  <p>O escopo do curso é explícito: é segurança contra <b>omissões técnicas</b> — falhas do próprio software, embora esses domínios se cruzem na prática de um pentest real.</p>
+  <div class="compare">
+    <div class="a"><h4>🖥️ Dentro do escopo</h4><p style="font-size:.85rem;">Omissões técnicas: falhas do próprio software — bugs que quebram uma garantia de segurança.</p></div>
+    <div class="b"><h4>🚫 Fora do escopo</h4><p style="font-size:.85rem;">Segurança física (cadeado, câmera), processual (política interna) ou engenharia social isolada.</p></div>
+  </div>
+
+  <div class="card pegadinha"><span class="tag">Pegadinha de prova</span>Se a questão perguntar "isso é seguro?" sem qualificar contra o quê, a resposta certa é sempre "depende da ameaça" — segurança é sempre relativa, nunca absoluta.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Bug, vulnerabilidade, exploit, 0-day</h2>
+  <div class="card quote">"No contexto de segurança de software, vulnerabilidades são tipos específicos de falhas ou descuidos em uma parte do software que permitem a um atacante realizar algo malicioso — expor ou alterar informações sensíveis, quebrar ou destruir um sistema, ou tomar controle de um sistema ou programa de computador." <br><span style="font-style:normal; font-size:.78rem; color:var(--muted);">— Dowd, McDonald &amp; Schuh, <i>The Art of Software Security Assessment</i></span></div>
+
+  <p>Isso monta uma cadeia conceitual que a prova cobra com precisão. Avance o passo a passo:</p>
+  <div class="stepper-panel">
+    <p class="step-tag" id="chainTag"></p>
+    <h3 class="step-title" id="chainTitle" style="margin-top:0;"></h3>
+    <div id="chainBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="chainPrev">← Anterior</button>
+      <div class="dots" id="chainDots"></div>
+      <button class="nav primary" id="chainNext">Próximo →</button>
+    </div>
+  </div>
+
+  <div class="card pegadinha"><span class="tag">Pegadinha de prova</span>"Vulnerabilidade" e "exploit" não são sinônimos, mesmo aparecendo sempre juntos. A prova costuma testar exatamente essa independência entre os dois: uma vulnerabilidade pode existir por anos sem exploit público — e o inverso também acontece, um exploit público pode circular sem que o fabricante tenha reconhecido a falha.</div>
+
+  <!-- ===================================================================== -->
+  <h2>A anatomia de uma vulnerabilidade catalogada</h2>
+  <p>O catálogo CVE (Common Vulnerabilities and Exposures) sozinho já passa de <b>353 mil</b> entradas (contagem do slide 2026.2 — o número sobe todo dia). Ninguém memoriza CVE individual; o que vale aprender é a estrutura fixa de campos que qualquer entrada desse catálogo segue.</p>
+
+  <div class="card exemplo"><span class="tag">Exemplo real do slide</span><b>CVE-2023-24684</b>: uma SQL injection no parâmetro <code>EID</code> do ChurchCRM, em <code>GetText.php?EID=VALOR</code>.</div>
+
+  <p>Clique em cada campo pra ver a definição geral e o valor específico desse exemplo:</p>
+  <div class="chip-row" id="cveChipRow"></div>
+  <div class="chip-detail" id="cveChipDetail">Clique em um campo para ver a descrição.</div>
+
+  <div class="card def"><span class="tag">O ponto chave</span>CVE e CWE respondem perguntas diferentes. Um bom relatório de pentest cita os dois: o CWE é o que permite ao time de dev consertar a classe inteira do problema, não só a instância relatada.</div>
+  <div class="compare">
+    <div class="a"><h4>🔑 CVE — instância</h4><p style="font-size:.85rem;">Identifica <b>esta</b> falha específica, nesta versão, deste software. Ex.: <code>CVE-2023-24684</code>.</p></div>
+    <div class="b"><h4>🗂️ CWE — categoria</h4><p style="font-size:.85rem;">Identifica o <b>padrão de causa raiz</b> que essa falha compartilha com milhares de outras CVEs. Ex.: CWE-89 (SQL Injection).</p></div>
+  </div>
+
+  <h3>O vetor CVSS</h3>
+  <p>O CVSS v3.1 não é um número que cai do céu — é a soma de 8 métricas explícitas, cada uma codificada como uma letra num vetor de string. Clique em cada métrica:</p>
+  <div class="chip-row" id="cvssChipRow"></div>
+  <div class="chip-detail" id="cvssChipDetail">Clique em uma métrica para ver os valores possíveis e o valor desse exemplo.</div>
+
+  <div class="mono-block">AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/<span class="hl">A:N</span>  →  <b>7.2 (alta)</b></div>
+  <p style="font-size:.86rem; color:var(--muted);">Explorável pela rede, baixa complexidade, sem privilégio nem interação necessários, escopo inalterado, impacto alto em confidencialidade e integridade, nenhum em disponibilidade. A calculadora oficial do FIRST.org agrega essas 8 escolhas discretas numa nota final — não precisa saber fazer a conta de cabeça, só ler o vetor. Mesmo sem tocar em disponibilidade nenhuma, essa combinação já é a assinatura típica de uma SQL injection não autenticada.</p>
+
+  <div class="card pegadinha"><span class="tag">Pegadinha de prova</span>CVSS mede gravidade técnica isolada, não risco real do ambiente. Um CVSS 9.8 num serviço interno sem exposição à internet e sem dados sensíveis pode ser menos urgente que um CVSS 6.5 que já está sendo explorado ativamente (presente no catálogo KEV da CISA) num sistema de borda. Priorização de patch usa CVSS + KEV + contexto de exposição, nunca CVSS sozinho — CVSS é risco potencial, KEV é risco materializado, e por isso um item no KEV pode pesar mais que um CVE com CVSS 9.8 fora do KEV.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Tríade CIA</h2>
+  <p>Toda vulnerabilidade se encaixa numa (ou mais) das três garantias da tríade CIA — é o critério que a prova usa pra perguntar "que garantia essa falha quebra?". Clique em cada letra:</p>
+  <div class="chip-row" id="ciaChipRow"></div>
+  <div class="chip-detail" id="ciaChipDetail">Clique em C, I ou A para ver a garantia e um exemplo real de pentest.</div>
+
+  <div class="card def"><span class="tag">Regra rápida pra prova</span>"Vazou dado" → <b>Confidencialidade</b>; "alterou dado sem autorização" → <b>Integridade</b>; "sistema caiu ou parou de responder" → <b>Disponibilidade</b>.</div>
+
+  <p>Agora teste a regra: leia o cenário, adivinhe a letra <b>antes</b> de revelar.</p>
+  <div class="practice">
+    <p class="step-tag" id="practiceTag"></p>
+    <p class="scenario" id="practiceScenario"></p>
+    <div class="guess-row">
+      <button class="guess-btn" data-g="C">C</button>
+      <button class="guess-btn" data-g="I">I</button>
+      <button class="guess-btn" data-g="D">D</button>
+    </div>
+    <div class="practice-reveal" id="practiceReveal"></div>
+    <div class="stepper-ctrl">
+      <span></span>
+      <button class="nav primary" id="practiceNext">Próximo cenário →</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <h2>Os princípios que voltam em toda aula daqui pra frente</h2>
+  <p>Depois da tríade vêm os princípios arquiteturais — os "porquês" por trás de quase toda falha estudada daqui pra frente. Quando a prova pede pra "explicar por que" uma falha existe (não só descrever ela), a resposta esperada quase sempre cita um destes princípios sendo violado. Clique em cada um:</p>
+  <div class="chip-row" id="princChipRow"></div>
+  <div class="chip-detail" id="princChipDetail">Clique em um princípio para ver a explicação.</div>
+
+  <div class="card exemplo"><span class="tag">Isso já apareceu no meu próprio pentest</span>Path traversal e upload arbitrário são falha de "superfície de ataque mal controlada". IDOR e escalada de privilégio são falha de "privilégio mínimo". Reset de senha inseguro geralmente quebra porque uma única camada — o token — falhou sem nenhuma verificação adicional: exatamente a ausência de defesa em profundidade.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Pegadinhas — não confunda</h2>
+  <div class="flip-grid" id="motFlip"></div>
+
+  <footer>Material de apoio opcional, complementar à nota <code>01 Motivação e panorama.md</code>. Não substitui a nota — serve pra fixar o vocabulário.</footer>
+</div>
+</div>
+
+<script>
+// ===================================================================
+// helpers
+// ===================================================================
+function el(id){ return document.getElementById(id); }
+
+function flowDiagram(boxes, activeIdx, note){
+  // boxes: [{ic, label}], activeIdx: index of the box to highlight (or -1), arrows highlighted up to activeIdx
+  var html = '<div class="flow">';
+  boxes.forEach(function(b, i){
+    if(i > 0){
+      var arrowOn = (activeIdx >= 0 && i <= activeIdx);
+      html += '<div class="flow-arrow' + (arrowOn ? ' active' : '') + '">→</div>';
+    }
+    var on = (i === activeIdx);
+    html += '<div class="flow-box' + (on ? ' active' : '') + '"><span class="ic">' + b.ic + '</span>' + b.label + '</div>';
+  });
+  html += '</div>';
+  if(note){ html += '<div class="flow-note">' + note + '</div>'; }
+  return html;
+}
+
+function makeStepper(cfg){
+  // cfg: {tagId, titleId, bodyId, prevId, nextId, dotsId, steps:[{tag,title,body}]}
+  var idx = 0;
+  var dotsEl = el(cfg.dotsId);
+  cfg.steps.forEach(function(_, i){
+    var d = document.createElement('span');
+    d.className = 'dot';
+    dotsEl.appendChild(d);
+  });
+  function render(){
+    var s = cfg.steps[idx];
+    el(cfg.tagId).textContent = 'Passo ' + (idx+1) + ' de ' + cfg.steps.length;
+    el(cfg.titleId).textContent = s.title;
+    el(cfg.bodyId).innerHTML = s.body;
+    var dots = dotsEl.children;
+    for(var i=0;i<dots.length;i++){ dots[i].className = 'dot' + (i===idx ? ' on' : ''); }
+    el(cfg.prevId).disabled = (idx === 0);
+    el(cfg.nextId).disabled = (idx === cfg.steps.length - 1);
+  }
+  el(cfg.prevId).addEventListener('click', function(){ if(idx>0){ idx--; render(); } });
+  el(cfg.nextId).addEventListener('click', function(){ if(idx < cfg.steps.length-1){ idx++; render(); } });
+  render();
+}
+
+function buildFlips(containerId, items){
+  var c = el(containerId);
+  items.forEach(function(it){
+    var card = document.createElement('div');
+    card.className = 'flip-card';
+    card.innerHTML = '<p class="q">' + it.q + '<br><span class="flip-hint">(clique pra ver a resposta)</span></p>' +
+      '<div class="a"><span class="verdict ' + it.v + '">' + it.v.toUpperCase() + '</span><br>' + it.a + '</div>';
+    card.addEventListener('click', function(){ card.classList.toggle('open'); });
+    c.appendChild(card);
+  });
+}
+
+function buildChips(rowId, detailId, items){
+  var row = el(rowId);
+  items.forEach(function(it){
+    var c = document.createElement('div');
+    c.className = 'chip';
+    c.textContent = it.k;
+    c.addEventListener('click', function(){
+      row.querySelectorAll('.chip').forEach(function(x){ x.classList.remove('on'); });
+      c.classList.add('on');
+      el(detailId).innerHTML = '<b>' + it.k + '</b> — ' + it.d;
+    });
+    row.appendChild(c);
+  });
+}
+
+// ===================================================================
+// "seguro contra o quê" — toggle ATM x app
+// ===================================================================
+var ATM_MSG = 'Pergunta mal formulada: "mais seguro" sem dizer contra qual ameaça não tem resposta certa. O caixa eletrônico pode ser mais seguro contra um ataque remoto via internet (não está exposto à rede); o app de internet banking pode ser mais seguro contra arrombamento físico ou clonagem do cartão. A resposta certa troca a pergunta por "seguro contra o quê?" — segurança nunca é absoluta.';
+document.querySelectorAll('#atmToggle .toggle-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#atmToggle .toggle-btn').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    el('atmDetail').textContent = ATM_MSG;
+  });
+});
+
+// ===================================================================
+// cadeia bug → vulnerabilidade → exploit → 0day — stepper
+// ===================================================================
+var CHAIN_BOXES = [{ic:'🐛',label:'Bug'},{ic:'🔓',label:'Vulnerabilidade'},{ic:'⚔️',label:'Exploit'},{ic:'🕳️',label:'0-day'}];
+makeStepper({
+  tagId:'chainTag', titleId:'chainTitle', bodyId:'chainBody', prevId:'chainPrev', nextId:'chainNext', dotsId:'chainDots',
+  steps:[
+    {title:'1. Bug 🐛', body:
+      flowDiagram(CHAIN_BOXES, 0, 'Qualquer defeito de software, com ou sem implicação de segurança.') +
+      '<p style="font-size:.86rem;">A maioria dos bugs nunca chega a virar vulnerabilidade — é só um comportamento errado, sem brecha de segurança.</p>'
+    },
+    {title:'2. Vulnerabilidade 🔓', body:
+      flowDiagram(CHAIN_BOXES, 1, 'Um bug específico que quebra uma garantia de segurança (confidencialidade, integridade ou disponibilidade).') +
+      '<div class="card exemplo" style="margin-top:10px;"><span class="tag">Exemplo</span>Um SQLi que você encontra num lab é a vulnerabilidade.</div>'
+    },
+    {title:'3. Exploit 💥', body:
+      flowDiagram(CHAIN_BOXES, 2, 'Os passos ou código, manual ou automatizado, que tira proveito de uma vulnerabilidade pra obter uma vantagem concreta.') +
+      '<div class="mono-block">GET /GetText.php?EID=<span class="hl">\' UNION SELECT usuario,senha FROM users --</span>\n<span class="leak">→ exploit: extrai credenciais explorando a vulnerabilidade de SQLi</span></div>' +
+      '<p style="font-size:.86rem;">O payload <code>\' UNION SELECT ...</code> que você escreve pra extrair dados é o exploit — acesso não autorizado, execução de código ou negação de serviço.</p>'
+    },
+    {title:'4. Zero-day (0day) 🕳️', body:
+      flowDiagram(CHAIN_BOXES, 3, 'Uma vulnerabilidade que o fabricante ainda não conhece no momento em que é descoberta — e, com frequência, já está sendo explorada.')
+    }
+  ]
+});
+
+// ===================================================================
+// campos de uma CVE — chips
+// ===================================================================
+var CVE_FIELDS = [
+  {k:'CVE', d:'Identificador único que rastreia esta instância específica de vulnerabilidade entre bases de dados, scanners e relatórios — é a "chave primária" do catálogo. Neste exemplo: <code>CVE-2023-24684</code>.'},
+  {k:'Nome', d:'Rótulo de marketing, só existe pras vulnerabilidades excepcionalmente impactantes ou ubíquas (Heartbleed, Log4Shell); a grande maioria das CVEs não recebe nome nenhum — não é campo obrigatório. Neste exemplo: nenhum nome atribuído.'},
+  {k:'Descrição', d:'Resumo textual, em prosa, do que a falha é e onde ela ocorre no software. Neste exemplo: "ChurchCRM v4.5.3 and below was discovered to contain a SQL injection vulnerability via the EID parameter at GetText.php."'},
+  {k:'CVSS', d:'Nota padronizada de severidade técnica (0 a 10), calculada a partir de 8 métricas explícitas — não é uma opinião, é a soma de escolhas discretas sobre como a falha pode ser explorada. Neste exemplo: 7.2 (alta).'},
+  {k:'Datas', d:'Quando a entrada foi publicada no catálogo, e a última vez que foi atualizada (uma atualização pode significar reclassificação de severidade, correção de descrição, ou nova informação de exploração). Neste exemplo: publicada 09/02/2023, atualizada 02/08/2024.'},
+  {k:'Software vulnerável', d:'Qual produto, e quais versões exatas, são afetados — o que delimita quem precisa se preocupar com aquela CVE. Neste exemplo: ChurchCRM 4.5.3 e versões anteriores.'},
+  {k:'CWE', d:'Categoria da causa raiz que esta CVE compartilha com milhares de outras (instância x categoria, detalhado abaixo). Neste exemplo: CWE-89 (SQL Injection).'},
+  {k:'Ponto vulnerável', d:'O local exato (endpoint, parâmetro, função) onde o dado perigoso entra no sistema. Neste exemplo: <code>GetText.php?EID=VALOR</code>.'},
+  {k:'Como corrigir', d:'A orientação de remediação — pode ser "atualize para a versão X", uma mudança específica de configuração, ou um patch. Neste exemplo: atualizar para uma versão não vulnerável do ChurchCRM.'},
+  {k:'Possui exploit público?', d:'Campo booleano: existe, documentado publicamente, um exploit funcional pra essa falha? Não confundir com o KEV — isso aqui é sobre o exploit <i>existir</i>, não sobre estar sendo <i>usado</i> ativamente. Neste exemplo: sim, há uma issue no GitHub (#6440) documentando.'},
+  {k:'KEV', d:'Presença no catálogo de exploração ativa <b>confirmada</b> da CISA — evidência real de que essa falha específica já foi usada em ataques de verdade, não só uma possibilidade teórica. Neste exemplo: não, esta CVE não está no catálogo KEV.'}
+];
+buildChips('cveChipRow', 'cveChipDetail', CVE_FIELDS);
+
+// ===================================================================
+// vetor CVSS — chips
+// ===================================================================
+var CVSS_METRICS = [
+  {k:'Attack Vector (AV)', d:'Como a vulnerabilidade pode ser explorada — Rede (N), Adjacente (A), Local (L), Físico (P). Neste exemplo: <b>N</b> — rede.'},
+  {k:'Attack Complexity (AC)', d:'Quão difícil é montar o ataque — Baixa (L) ou Alta (H). Neste exemplo: <b>L</b> — baixa.'},
+  {k:'Privileges Required (PR)', d:'Privilégio que o atacante precisa ter antes do ataque — Nenhum (N), Baixo (L), Alto (H). Neste exemplo: <b>N</b> — nenhum.'},
+  {k:'User Interaction (UI)', d:'Se a exploração depende de uma ação da vítima — Nenhuma (N) ou Necessária (R). Neste exemplo: <b>N</b> — nenhuma.'},
+  {k:'Scope (S)', d:'Se o impacto fica restrito ao componente vulnerável ou alcança outros — Inalterado (U) ou Alterado (C). Neste exemplo: <b>U</b> — inalterado.'},
+  {k:'Confidencialidade (C)', d:'Impacto na confidencialidade se explorado — Nenhum (N), Baixo (L), Alto (H). Neste exemplo: <b>H</b> — alto.'},
+  {k:'Integridade (I)', d:'Impacto na integridade se explorado — Nenhum (N), Baixo (L), Alto (H). Neste exemplo: <b>H</b> — alto.'},
+  {k:'Disponibilidade (A)', d:'Impacto na disponibilidade se explorado — Nenhum (N), Baixo (L), Alto (H). Neste exemplo: <b>N</b> — nenhum (mesmo sem tocar em disponibilidade, já é sinal de SQLi não autenticada).'}
+];
+buildChips('cvssChipRow', 'cvssChipDetail', CVSS_METRICS);
+
+// ===================================================================
+// tríade CIA — chips
+// ===================================================================
+var CIA = [
+  {k:'C — Confidencialidade', d:'Dados só acessíveis por quem tem autorização. No pentest: um IDOR expondo a fatura de outro usuário, ou um XSS roubando cookie de sessão.'},
+  {k:'I — Integridade', d:'Dados não são alterados sem detecção por quem não tem autorização. Exemplo: CSRF forçando uma transferência ou troca de e-mail sem consentimento da vítima.'},
+  {k:'D — Disponibilidade', d:'O sistema continua acessível a usuário legítimo. Exemplo: ausência de rate limiting permitindo esgotar recursos (brute force também é, secundariamente, um ataque de disponibilidade contra a conta-alvo).'}
+];
+buildChips('ciaChipRow', 'ciaChipDetail', CIA);
+
+// ===================================================================
+// exercício prático — adivinhe a letra da tríade
+// ===================================================================
+var SCENARIOS = [
+  {txt:'Um IDOR expõe a fatura de outro usuário autenticado.', correct:'C', exp:'Vazou dado que só deveria ser acessível pelo dono → quebra de <b>Confidencialidade</b>.'},
+  {txt:'Um CSRF força a troca do e-mail de recuperação da vítima sem o consentimento dela.', correct:'I', exp:'Alterou dado sem autorização do usuário legítimo → quebra de <b>Integridade</b>.'},
+  {txt:'A ausência de rate limiting permite esgotar os recursos do servidor até ele parar de responder.', correct:'D', exp:'Sistema deixou de responder a usuários legítimos → quebra de <b>Disponibilidade</b>.'}
+];
+var scIdx = 0;
+function renderScenario(){
+  var s = SCENARIOS[scIdx];
+  el('practiceTag').textContent = 'Cenário ' + (scIdx+1) + ' de ' + SCENARIOS.length;
+  el('practiceScenario').textContent = s.txt;
+  el('practiceReveal').innerHTML = '';
+  document.querySelectorAll('.guess-btn').forEach(function(b){ b.classList.remove('hit','miss'); b.disabled = false; });
+}
+document.querySelectorAll('.guess-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    var s = SCENARIOS[scIdx];
+    var guess = b.dataset.g;
+    document.querySelectorAll('.guess-btn').forEach(function(x){
+      x.disabled = true;
+      if(x.dataset.g === s.correct){ x.classList.add('hit'); }
+      else if(x === b){ x.classList.add('miss'); }
+    });
+    var verdictHtml = (guess === s.correct)
+      ? '<span class="verdict ok">ACERTOU</span><br>' + s.exp
+      : '<span class="verdict" style="background:var(--vermelho); color:var(--red-dark);">ERROU — era ' + s.correct + '</span><br>' + s.exp;
+    el('practiceReveal').innerHTML = verdictHtml;
+  });
+});
+el('practiceNext').addEventListener('click', function(){
+  scIdx = (scIdx + 1) % SCENARIOS.length;
+  renderScenario();
+});
+renderScenario();
+
+// ===================================================================
+// os 6 princípios — chips
+// ===================================================================
+var PRINCIPIOS = [
+  {k:'Diminua a superfície de ataque', d:'Cada endpoint, parâmetro ou funcionalidade exposta é uma hipótese de vulnerabilidade a menos testar. Upload arbitrário de arquivo é superfície; removê-lo quando não é necessário elimina a classe de vulnerabilidade inteira.'},
+  {k:'Privilégio mínimo', d:'A causa raiz por trás de toda escalada de privilégio: usuário ou processo deve ter exatamente a permissão necessária, nunca mais.'},
+  {k:'Defesa em camadas', d:'Validação de input + WAF + least privilege + logging não são redundantes entre si, são independentes; se uma camada falha, as outras seguram.'},
+  {k:'Não confie só em obscuridade', d:'Esconder como o sistema funciona não é, por si só, um controle de segurança. É o Princípio de Kerckhoffs. Obscuridade pode ser uma camada extra, nunca a única.'},
+  {k:'Segurança por padrão', d:'A configuração default deve já ser a segura. Exemplo: navegador hoje trata cookie como SameSite=Lax por padrão quando o atributo não é especificado.'},
+  {k:'Avalie relação de confiança / negue por padrão', d:'Assuma que todo input é hostil, que sistema upstream pode estar mentindo (um header como X-Forwarded-For pode ser forjado por qualquer cliente) e que a ausência explícita de uma regra de permissão deve significar negação.'}
+];
+buildChips('princChipRow', 'princChipDetail', PRINCIPIOS);
+
+// ===================================================================
+// flip cards (pegadinhas)
+// ===================================================================
+var MOT_FLIPS = [
+  {q:'Se a prova perguntar "isso é seguro?" sem qualificar contra o quê, dá pra responder "sim" ou "não" direto?', v:'falso', a:'A resposta certa é "depende da ameaça" — segurança é sempre relativa, nunca absoluta.'},
+  {q:'Um caixa eletrônico (ATM) é, de forma objetiva, mais seguro que um app de internet banking?', v:'depende', a:'Depende da ameaça considerada: o ATM pode ser mais seguro contra ataque remoto via rede; o app pode ser mais seguro contra arrombamento físico ou clonagem de cartão. Não existe resposta absoluta.'},
+  {q:'O curso cobre segurança física, processual e de engenharia social, além da técnica?', v:'falso', a:'O escopo do curso é só omissões técnicas — falhas do próprio software. Física/processual/engenharia social ficam fora, embora se cruzem na prática de um pentest real.'},
+  {q:'"Vulnerabilidade" e "exploit" são sinônimos, já que aparecem sempre juntos?', v:'falso', a:'Um pode existir sem o outro: uma vulnerabilidade pode ficar anos sem exploit público, e um exploit pode circular publicamente sem que o fabricante tenha reconhecido a falha.'},
+  {q:'CVE e CWE respondem à mesma pergunta?', v:'falso', a:'CVE identifica a instância específica da falha, nesta versão, deste software. CWE identifica a categoria de causa raiz compartilhada por milhares de CVEs.'},
+  {q:'"Nome" é um campo obrigatório de toda entrada CVE?', v:'falso', a:'Não — é só rótulo de marketing (Heartbleed, Log4Shell), atribuído apenas às vulnerabilidades excepcionalmente impactantes ou ubíquas. A grande maioria das CVEs não recebe nome nenhum.'},
+  {q:'"Possui exploit público?" e "está no catálogo KEV" são o mesmo campo de uma CVE?', v:'falso', a:'São campos diferentes: exploit público existir é diferente de haver evidência de exploração ativa confirmada pela CISA (KEV).'},
+  {q:'Um CVSS alto sempre significa risco real alto no ambiente?', v:'falso', a:'CVSS mede gravidade técnica isolada. Um CVSS 9.8 sem exposição real pode ser menos urgente que um CVSS 6.5 que já está no KEV, sendo explorado ativamente num sistema de borda.'},
+  {q:'Toda vulnerabilidade se encaixa em pelo menos uma das três garantias da tríade CIA?', v:'verdadeiro', a:'Sim — é o critério que a prova usa pra perguntar "que garantia essa falha quebra?". E pode quebrar mais de uma garantia ao mesmo tempo, não é exclusivo.'},
+  {q:'As camadas de defesa em profundidade (input + WAF + least privilege + logging) são redundantes entre si?', v:'falso', a:'São independentes — cada uma cobre um ângulo diferente do problema; se uma falha, as outras ainda seguram.'},
+  {q:'O princípio de privilégio mínimo é a causa raiz por trás de toda escalada de privilégio?', v:'verdadeiro', a:'Sim — usuário ou processo deve ter exatamente a permissão necessária, nunca mais; toda escalada de privilégio é, no fundo, a violação desse princípio.'},
+  {q:'Esconder como o sistema funciona (obscuridade) pode ser, por si só, um controle de segurança suficiente?', v:'falso', a:'Princípio de Kerckhoffs: obscuridade pode ser uma camada extra, nunca a única.'},
+  {q:'"Negue por padrão" significa que a ausência explícita de uma regra de permissão deve liberar o acesso?', v:'falso', a:'Significa o contrário: a ausência explícita de uma regra de permissão deve significar negação.'}
+];
+buildFlips('motFlip', MOT_FLIPS);
+</script>
+</body>
+</html>

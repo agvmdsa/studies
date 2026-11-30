@@ -139,6 +139,9 @@
     <a href="conceito-format-string.html">📝 Format String</a>
     <a href="conceito-heap-overflow.html" class="current">🧱 Heap Overflow</a>
   </div>
+  <div class="side-group">
+    <a href="checklist-av1.html">➡️ Ir para AV1</a>
+  </div>
 </nav>
 <div class="content">
 <div class="wrap">
@@ -199,8 +202,10 @@
   <div class="card def"><span class="tag">malloc(size)</span>Aloca um bloco de <code>size</code> bytes <b>sem inicializar</b> o conteúdo — a área alocada contém "lixo" de memória, valores residuais que já estavam ali.</div>
   <div class="card def"><span class="tag">calloc(nmemb, size)</span>Aloca memória para múltiplos elementos e <b>inicializa todos os bytes com zero</b> — a opção certa quando o programa precisa garantir que os dados comecem zerados.</div>
   <div class="card def"><span class="tag">realloc(ptr, size)</span>Redimensiona um bloco já alocado para um novo tamanho, <b>preservando o conteúdo existente</b> (até o menor dos dois tamanhos) — o bloco pode mudar de endereço, por isso a convenção é sempre reatribuir o retorno à mesma variável.</div>
+  <div class="card atencao"><span class="tag">Erro de cópia no próprio slide</span>A legenda de texto do slide sobre <code>realloc</code> está errada: repete, palavra por palavra, a descrição do <code>malloc</code> ("não inicializa o conteúdo, lixo de memória"). O exemplo de código da mesma página, porém, mostra o comportamento real do <code>realloc</code> — é a definição acima, tirada do código, não da legenda.</div>
   <div class="card def"><span class="tag">free(ptr)</span>"Desaloca" a região, mas <b>não apaga o conteúdo da memória</b> — só ajusta, nos metadados do alocador, uma marcação de que aquela região já pode ser reutilizada.</div>
   <div class="card atencao"><span class="tag">Por que isso importa</span>O dado continua fisicamente presente até algo escrever por cima. É esse detalhe que sustenta tanto o "lixo residual" do <code>malloc</code> quanto o mecanismo de use-after-free, mais abaixo.</div>
+  <div class="card exemplo"><span class="tag">C++: new e delete</span>São uma camada de abstração sobre <code>malloc</code>/<code>free</code>: além de alocar/liberar memória, chamam automaticamente o construtor e o destrutor do objeto. Por padrão usam a implementação de alocação do C por baixo, embora o padrão C++ permita trocar esse comportamento.</div>
 
   <p>Veja o efeito de cada função num bloco de memória — clique numa operação:</p>
   <div class="toggle-row" id="memToggle">
@@ -239,6 +244,7 @@
   <div class="card quote">Uma corrupção no heap pode não gerar nenhum erro imediato. O professor usa o exemplo de um ponteiro corrompido: nada acontece até o programa efetivamente <b>usar</b> (seguir) aquele ponteiro — numa chamada de <code>free</code> futura, ou ao ler o valor pra onde ele aponta. Enquanto isso não ocorre, o programa continua rodando normalmente, mesmo já corrompido.</div>
 
   <p style="font-size:.86rem; color:var(--muted);">A causa raiz é a mesma do stack overflow: uma função de cópia (família <code>strcpy</code>) que não checa se o que está sendo copiado cabe no destino. A diferença é só <i>onde</i> o buffer transbordado foi alocado. Um heap overflow também pode corromper um dado adjacente (como um ponteiro) sem desviar o fluxo de execução diretamente — mesma ideia de corrupção de dado sem controle de fluxo que aparece em Memory Corruption.</p>
+  <div class="card exemplo"><span class="tag">Exemplo concreto do slide</span>Dois blocos alocados em sequência, cada um com um campo numérico e um ponteiro para uma área de texto alocada à parte. Copiar texto demais no primeiro ultrapassa o espaço do seu próprio campo de texto e atinge o ponteiro do segundo bloco — o atacante passa a escolher tanto o endereço de destino quanto o valor escrito ali, o que é uma escrita arbitrária (a primitiva "arbitrary write" citada mais acima).</div>
 
   <!-- ===================================================================== -->
   <h2>Ligação dinâmica x estática</h2>

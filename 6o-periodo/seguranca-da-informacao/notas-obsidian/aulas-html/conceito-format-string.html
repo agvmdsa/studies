@@ -131,6 +131,9 @@
     <a href="conceito-format-string.html" class="current">📝 Format String</a>
     <a href="conceito-heap-overflow.html">🧱 Heap Overflow</a>
   </div>
+  <div class="side-group">
+    <a href="checklist-av1.html">➡️ Ir para AV1</a>
+  </div>
 </nav>
 <div class="content">
 <div class="wrap">
@@ -149,9 +152,12 @@
   </ul>
 
   <h2>A raiz do problema: função variádica</h2>
-  <p><code>printf</code> e companhia são implementadas em C como <b>funções variádicas</b> — funções que recebem um número indefinido de argumentos. Isso resolve um problema real (não dá pra saber em tempo de compilação quantos argumentos uma chamada vai precisar), mas cria outro: como a função, em tempo de execução, sabe <i>quantos</i> argumentos foram passados e de <i>que tipo</i> eles são?</p>
+  <p><code>printf</code>, <code>fprintf</code>, <code>sprintf</code>, <code>snprintf</code> (e as variantes com <code>v</code> na frente — <code>vfprintf</code>, <code>vprintf</code>, <code>vsprintf</code>, <code>vsnprintf</code>) são implementadas em C como <b>funções variádicas</b> — funções que recebem um número indefinido de argumentos. Isso resolve um problema real (não dá pra saber em tempo de compilação quantos argumentos uma chamada vai precisar), mas cria outro: como a função, em tempo de execução, sabe <i>quantos</i> argumentos foram passados e de <i>que tipo</i> eles são?</p>
+  <div class="card atencao"><span class="tag">Função de saída formatada ≠ função variádica</span>São duas coisas diferentes: existem funções variádicas de outras categorias (de lista/coleção, utilitárias como soma/média/mediana) que não formatam saída nenhuma. O <code>f</code> no fim do nome (<code>printf</code>, <code>sprintf</code>...) costuma indicar justamente "saída formatada" — não é sinal de variádica por si só.</div>
   <div class="card def"><span class="tag">Como ela resolve isso</span>Uma função variádica espera que os parâmetros estejam disponíveis na pilha e os acessa por um <b>argument pointer</b> (em C, via <code>va_list</code>/<code>va_arg</code>), que avança uma posição a cada leitura. Quem chama precisa informar, direta ou indiretamente, a quantidade e o tipo dos argumentos — numa função de média isso vem de um parâmetro fixo (<code>count</code>); na <code>printf</code> não existe esse <code>count</code>.</div>
+  <div class="card exemplo"><span class="tag">Exemplo do slide</span><code>calculateAverage(5, 10.5, 8.2, 7.6, 9.3, 6.9)</code> — o primeiro parâmetro (5) é o <code>count</code> fixo que diz quantos números vêm depois. Compare com <code>printf("Bem-vindo, %s %s\n", argv[1], argv[2])</code> (o <code>hello.c</code> do slide): aqui não existe esse <code>count</code> — a contagem de <code>%</code> na própria string é quem faz esse papel.</div>
   <div class="card pegadinha"><span class="tag">O ponto central</span>Como a <code>printf</code> sabe quantos argumentos ler, sem receber um <code>count</code>? A quantidade vem da <b>contagem de especificadores de conversão</b> (os <code>%</code>) na própria format string, e o tipo vem do conversion specifier de cada um. Se quem escreve a format string é o adversário, é <b>ele</b> quem decide quantos valores a função vai tentar ler da pilha — e de que tipo.</div>
+  <div class="card quote"><span class="tag">Por que é assim</span>Esse suporte é parte da biblioteca padrão (libc); a especificação do C só define as assinaturas. Não há, na prática, outra forma de implementar a <code>printf</code> sem uma função variádica — e é justamente essa fronteira entre quem define a função e quem a chama que torna as variádicas pouco populares fora desse caso.</div>
   <p>Se a chamada "promete" mais especificadores do que realmente há argumentos disponíveis, nada trava na hora: a função lê o que estiver naquela posição da memória, que ninguém colocou ali como argumento. Avance a simulação abaixo — é exatamente o cenário <code>printf(argv[1])</code> com <code>argv[1]</code> cheio de <code>%s</code> e nenhum argumento extra fornecido:</p>
 
   <div class="stepper-panel">
@@ -177,10 +183,11 @@
   <div class="card pegadinha"><span class="tag">O compilador não salva isso</span>Numa string literal sem especificador, o compilador costuma trocar <code>printf("texto")</code> por <code>puts</code>, mais eficiente — sinal de que ali não há format string de verdade. Já <code>printf(dado_do_usuario)</code> não pode virar <code>puts</code>: o conteúdo da variável só existe em tempo de execução, o compilador não tem como saber o que ela contém nem se há especificadores dentro dela.</div>
 
   <h2>O que cada especificador faz</h2>
-  <p>Cada especificação de conversão tem a forma <code>%[flags][width][.precision][length-modifier]conversion-specifier</code>. O único campo obrigatório é o <b>conversion specifier</b> — é ele que diz o tipo do argumento e quantos bytes tirar da memória. Três specifiers importam para a prova:</p>
+  <p>Cada especificação de conversão tem a forma <code>%[flags][width][.precision][length-modifier]conversion-specifier</code>. O único campo obrigatório é o <b>conversion specifier</b> — é ele que diz o tipo do argumento e quantos bytes tirar da memória. Os outros três campos (flags, width, length-modifier) são opcionais e ajustam como o valor é formatado — é o <b>width</b> que importa pra prova, usado mais abaixo para controlar o que o <code>%n</code> grava. Três specifiers importam para a prova:</p>
   <div class="chip-row" id="specChipRow"></div>
   <div class="chip-detail" id="specChipDetail">Clique num especificador para ver o que ele faz.</div>
   <div class="card atencao"><span class="tag">O único que escreve</span><code>%n</code> é o único dos três que não <i>exibe</i> nada — ele <b>grava</b>. O atacante não escreve o valor diretamente nele: ajusta a <b>contagem de caracteres impressos</b> antes do <code>%n</code> usando modificadores de <b>width</b> (que forçam um mínimo de caracteres, completando com espaços) para que o número gravado seja o que ele quer.</div>
+  <p style="font-size:.86rem; color:var(--muted);">A origem do dado que acaba na format string pode ser qualquer entrada que o programa aceita: rede, teclado, arquivo, metadado, requisição HTTP — o mecanismo é o mesmo, muda só de onde o atacante consegue influenciar o primeiro argumento.</p>
 
   <h2>Cadeia de impacto: do vazamento à subversão de proteções</h2>
   <p>Ler com <code>%s</code> é pouco útil para o adversário — o valor lido é tratado como ponteiro e a leitura tende a quebrar o programa. A leitura controlada é feita com <code>%x</code>: exibe o valor da pilha em hexadecimal sem seguir ponteiro, e por isso vaza em vez de derrubar. A partir daí, o vazamento vira uma ponte para outras coisas:</p>
@@ -196,8 +203,9 @@
   </div>
 
   <h2>Como corrigir</h2>
+  <div class="card atencao"><span class="tag">De onde vem esta seção</span>O deck não tem um slide de correção dedicado — o que vem abaixo é reconstruído a partir das provas de AV2, não do slide nem confirmado na gravação de aula.</div>
   <div class="card def"><span class="tag">Defesa</span>Garantir que funções como <code>printf</code> recebam sempre uma format string <b>literal</b> e nunca dado fornecido pelo usuário — o padrão correto é <code>printf("%s", dado)</code>, nunca <code>printf(dado)</code>.</div>
-  <div class="card pegadinha"><span class="tag">Formato de segunda ordem</span>A entrada do usuário não precisa ir direto a uma função de saída formatada para ser perigosa. Em <code>sprintf(buffer, "...%.400s", userData)</code> seguido de <code>sprintf(outbuf, buffer)</code>, o <code>buffer</code> foi montado com texto do usuário e depois usado como <b>primeiro parâmetro</b> (format string) da chamada seguinte. O dado chegou à format string por um buffer intermediário — o <code>%.400s</code> da primeira chamada não protege nada disso, só limita o tamanho do <code>buffer</code>.</div>
+  <div class="card atencao"><span class="tag">Lido no slide, a confirmar com a transcrição</span>A entrada do usuário não precisa ir direto a uma função de saída formatada para ser perigosa. Em <code>sprintf(buffer, "...%.400s", userData)</code> seguido de <code>sprintf(outbuf, buffer)</code>, o <code>buffer</code> foi montado com texto do usuário e depois usado como <b>primeiro parâmetro</b> (format string) da chamada seguinte. O dado chegou à format string por um buffer intermediário — o <code>%.400s</code> da primeira chamada não protege nada disso, só limita o tamanho do <code>buffer</code>. A gravação de 03/11 termina antes desse slide, então esta leitura segue sem confirmação de aula.</div>
   <div class="mono-block">void test() {
   char userData[20];
   char outbuf[60];
@@ -222,7 +230,8 @@ snprintf(buffer, sizeof(buffer), "Hello, %s!\n", argv[1]);
 <span class="hl">printf(mydata);</span>            // de novo, sem literal</div>
   O <code>snprintf</code> da linha anterior não protege nada disso — ele só limita o tamanho de <code>buffer</code>; o problema é o <i>papel</i> que <code>buffer</code> assume na chamada seguinte, não o tamanho dele.</div>
   <div class="card quote"><span class="tag">AV2 2023.2 Q4 e AV2 2024.1 Q4 (dissertativas)</span>Enunciado igual nas duas provas: descrever os possíveis impactos da exploração de uma format string vulnerability e como cada impacto é atingido. A estrutura esperada é sempre <b>impacto → mecanismo</b>: vazamento de dados → especificadores que leem a pilha (<code>%x</code>); sobrescrita de memória → <code>%n</code>; subversão de canário/ASLR → o vazamento como ponte para contornar a proteção.</div>
-  <div class="card atencao"><span class="tag">Padrão das alternativas falsas</span>Nas provas, as alternativas erradas sobre format string, ASLR ou leitura/escrita quase sempre vêm com uma palavra absoluta: "exclusivo", "limitada a", "nunca", "impede completamente", "elimina", "sempre", "só". Quando aparecer um desses termos, desconfie.</div>
+  <div class="card quote"><span class="tag">AV2 2024.1, Q3 (passos de exploit)</span>Alvo protegido por ASLR, DEP e Stack Canário; pede os passos pra escrever um exploit que subverta essas três proteções. O mesmo raciocínio da seção "Cadeia de impacto" acima: um vazamento (leak) via format string é a ponte pra contornar as três ao mesmo tempo.</div>
+  <div class="card atencao"><span class="tag">Padrão das alternativas falsas</span>Nas provas, as alternativas erradas sobre format string, ASLR ou leitura/escrita quase sempre vêm com uma palavra absoluta: "exclusivo", "limitada a", "nunca", "impede completamente", "elimina". Quando aparecer um desses termos, desconfie — mas repare que "sempre" também aparece numa alternativa <b>verdadeira</b> (a defesa: "printf sempre com format string literal"), então a palavra absoluta por si só não decide, é o contexto que decide.</div>
 
   <footer>Material de apoio opcional, complementar à nota <code>06 Format String.md</code>. Não substitui a nota — serve pra visualizar o mecanismo. Conteúdo além da gravação de 03/11 (escrita arbitrária completa com <code>%n</code>, demos ao vivo) fica fora deste material, igual já está marcado na nota-fonte.</footer>
 </div>

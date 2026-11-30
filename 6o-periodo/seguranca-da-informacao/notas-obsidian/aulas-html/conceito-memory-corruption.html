@@ -140,6 +140,9 @@
     <a href="conceito-format-string.html">📝 Format String</a>
     <a href="conceito-heap-overflow.html">🧱 Heap Overflow</a>
   </div>
+  <div class="side-group">
+    <a href="checklist-av1.html">➡️ Ir para AV1</a>
+  </div>
 </nav>
 <div class="content">
 <div class="wrap">
@@ -155,7 +158,7 @@
 
   <div class="card pegadinha"><span class="tag">O erro está no código, não na linguagem</span>Todas essas falhas envolvem a exploração de erros de programação: o programa recebe dados sem fazer as verificações adequadas ou manipula a memória de maneira incorreta.</div>
 
-  <div class="card pegadinha"><span class="tag">Pegadinha central</span>Corromper memória <b>não exige</b> desviar o fluxo de execução nem sobrescrever o endereço de retorno. Basta que o dado corrompido seja outra coisa que o programa usa para decidir algo — uma variável de controle como uma flag de permissão, ou um ponteiro para outra estrutura vizinha. O programa continua seguindo a sequência normal de instruções, mas toma uma decisão diferente porque o dado que ele lê mudou. (Gabarito AV2 2025.2 Q1-C e Q6.)</div>
+  <div class="card pegadinha"><span class="tag">Pegadinha central</span>Corromper memória <b>não exige</b> desviar o fluxo de execução nem sobrescrever o endereço de retorno. Basta que o dado corrompido seja outra coisa que o programa usa para decidir algo — uma variável de controle como uma flag de permissão, ou um ponteiro para outra estrutura vizinha. O programa continua seguindo a sequência normal de instruções, mas toma uma decisão diferente porque o dado que ele lê mudou. (Gabarito AV2 2025.2 Q6. O mesmo ponto aparece em Q1-C, mas esse bloco da prova é cobrado em prova sem confirmação de que o professor deu em aula — não aparece na transcrição desta turma.)</div>
 
   <h3>Por que isso pesa em C e C++</h3>
   <p>São linguagens de alto desempenho que não fazem uma série de checagens automáticas, deixando essa responsabilidade para o programador.</p>
@@ -178,6 +181,7 @@
   <div class="card quote"><span class="tag">Go e Rust</span>São memory safe por padrão (checagem feita pelo compilador, por especificação da linguagem), mas ambas permitem declarar blocos <code>unsafe</code>, nos quais a garantia é desligada de propósito, tipicamente por desempenho. Fora do bloco, a garantia continua valendo.</div>
   <div class="card pegadinha"><span class="tag">O critério não é "interpretada ou não"</span>O que decide se uma linguagem está sujeita a essa classe de falha não é ela ser interpretada ou compilada — é se o modelo dela faz checagem de memória. Dizer que memory corruption "ocorre em qualquer linguagem não interpretada" é falso; linguagens interpretadas costumam ter proteções nativas justamente porque gerenciam a memória automaticamente, não porque são interpretadas. (Gabarito AV2 2024.2 Q2-E.)</div>
   <div class="card atencao"><span class="tag">Detalhe à parte</span>O array de tamanho fixo em C só tem tamanho fixo porque a sintaxe da linguagem o trata como estático — isso não tem relação com memory safety. Escrever 11 posições num array de 10 não dá erro na hora: o valor é gravado e corrompe o que estiver ao lado.</div>
+  <div class="card quote"><span class="tag">Por que C não checa, na aula de 20/10</span>C não checa fronteiras de array por herança: a linguagem preserva isso de propósito, pra não quebrar a compatibilidade com o passado — mudar esse comportamento quebraria programas já escritos. Go e Rust tentam um meio-termo. Sobra ao programador a tarefa de checar.</div>
 
   <h2>O que é Buffer Overflow</h2>
   <div class="card def"><span class="tag">Definição</span>Um buffer overflow ocorre quando um dado copiado para uma região de memória excede o espaço originalmente reservado para tal. A analogia da aula é o copo: se cabe uma quantidade de água e você coloca mais, transborda. Se você reserva uma área e escreve nela mais do que cabe, algo ao lado vai ser atingido, seja ou não explorável depois.</div>
@@ -186,6 +190,7 @@
   <h2>Isolamento entre programas</h2>
   <div class="card def"><span class="tag">Definição</span>Páginas de memória fazem o programa agir como se pudesse endereçar toda a memória física do computador, mesmo dividindo essa memória com vários outros programas. Isso produz isolamento lógico: o programa A não consegue ler diretamente os dados que estão na memória do programa B. Quem implementa é a MMU (Memory Management Unit), um componente de hardware da CPU; o sistema operacional interpreta e gerencia.</div>
   <div class="card exemplo"><span class="tag">Exemplo real</span>Antigamente a memória era de acesso físico direto, e um programa podia ler a memória de outro. Hoje o Firefox não lê os dados do Chrome nem da calculadora.</div>
+  <div class="card atencao"><span class="tag">Memória virtual não é máquina virtual</span>O endereço que o programa vê não corresponde a uma posição física fixa — o mesmo dado pode estar na RAM, no cache da CPU ou até em disco; quem decide é o sistema operacional junto com o processador, por critérios como frequência de uso. Na aula de 15/10, o professor acrescentou: essa memória virtual existe como <i>ideia</i>, não como RAM reservada — se cada um de cem programas tivesse de fato 4 GB, a máquina não aguentaria. O mapeamento pra memória física é feito sob demanda, em tempo de acesso (comparação dele: um mapa de jogo que só é construído quando o jogador chega ao lugar).</div>
 
   <h2>Layout de memória (x86, 32 bits)</h2>
   <p>Num Linux x86 de 32 bits, o espaço de endereçamento vai do endereço mais baixo ao mais alto, totalizando 4 GB endereçáveis. Clique em cada segmento, do endereço mais alto para o mais baixo:</p>
@@ -194,6 +199,7 @@
   <p class="mem-edge">↓ endereço mais baixo</p>
   <div class="mem-detail" id="memDetail">Clique num segmento para ver a descrição.</div>
   <div class="card pegadinha"><span class="tag">Atenção</span>"Heap", aqui, é o nome de uma região de memória. Não tem relação com a estrutura de dados heap (a árvore). A pilha cresce para endereços mais baixos e não fragmenta, porque só se coloca e tira do topo; a heap tende a crescer para endereços mais altos e sofre fragmentação.</div>
+  <div class="card exemplo"><span class="tag">Bibliotecas: dois jeitos de aparecer na memória (aula de 15/10)</span>Na ligação <b>dinâmica</b>, o programa não carrega o código da biblioteca — o loader resolve as referências na carga ou sob demanda, e a biblioteca fica numa região entre a heap e a stack (<code>.so</code> no Linux, DLL no Windows; vários programas compartilham a mesma cópia). Na ligação <b>estática</b>, o código da biblioteca é copiado pra dentro do programa e fica no segmento Text, como se tivesse sido escrito nele. Isso importa porque, na linkagem dinâmica, a libc já está mapeada no processo mesmo que o programador não tenha pedido — é a base do ret2libc da próxima nota.</div>
 
   <h2>A pilha (Stack)</h2>
   <div class="card def"><span class="tag">Definição</span>A pilha é uma estrutura de dados LIFO (o último a entrar é o primeiro a sair). Cresce "decrescendo" — ao empilhar, o endereço do topo diminui. Armazena variáveis locais, parâmetros de função e o endereço de retorno.</div>
@@ -260,26 +266,38 @@
   <p class="sub" style="margin-top:-4px;">Afirmações reais de AV2 anteriores. O padrão é afirmação geral com pegadinha em absolutos como "sempre", "exclusivamente" e "nunca".</p>
 
   <h3>Prólogo e epílogo (AV2 2024.2, V/F)</h3>
+  <div class="card quote">"Prólogo e epílogo servem para alocar dados na heap, ou o prólogo desaloca estruturas na heap" → <b>falso</b>. Eles gerenciam a pilha, não a heap.</div>
+  <div class="card quote">"O prólogo serve para desalocar estruturas na pilha" → <b>falso</b>. O prólogo aloca (por exemplo, subtraindo do ESP) e o epílogo desfaz.</div>
   <div class="card quote">"O epílogo restaura o estado da pilha, de modo que o stack frame seja ignorado depois" → <b>verdadeiro</b>.</div>
   <div class="card quote">"O prólogo é executado imediatamente antes do CALL" → <b>falso</b>. É a primeira parte da função chamada, depois do CALL.</div>
 
   <h3>Corrupção de memória, definição (AV2 2024.2, V/F)</h3>
+  <div class="card quote">"Permite modificar ou corromper a memória de um programa de forma não intencional" → <b>verdadeiro</b>.</div>
+  <div class="card quote">"É injeção de SQL em banco de dados" → <b>falso</b>. SQL injection é falha de aplicação, não de corrupção de memória.</div>
+  <div class="card quote">"Serve exclusivamente para negação de serviço" → <b>falso</b>. Pode dar execução de código, não só queda do programa.</div>
   <div class="card quote">"Só é explorável a partir de uma máquina com acesso ao terminal" → <b>falso</b>. Pode ser explorada remotamente, por exemplo por rede contra um serviço vulnerável.</div>
   <div class="card quote">"Pode ocorrer em qualquer linguagem não interpretada" → <b>falso</b>. O critério é a linguagem não ser memory safe, não ela ser compilada.</div>
+  <div class="card quote">"Memory corruption está intimamente ligada a programas escritos em linguagens que não são memory safe" → <b>verdadeiro</b> (item relacionado, Q5-A).</div>
 
   <h3>Isolamento, stack frame e linguagens (AV2 2025.1, V/F)</h3>
+  <div class="card quote">"A paginação de memória isola programas, e o programa A não endereça a memória do B diretamente" → <b>verdadeiro</b>.</div>
+  <div class="card quote">"O stack frame é o espaço na pilha reservado para a função, alocado no prólogo e desalocado no epílogo" → <b>verdadeiro</b>.</div>
+  <div class="card quote">"C permite ataques de corrupção de memória (redirecionar fluxo, executar shellcode) porque não é memory safe" → <b>verdadeiro</b>.</div>
   <div class="card quote">"Java, Python, JavaScript e Ruby têm gerenciamento automático de memória e checagens que evitam a corrupção <b>direta</b> de memória" → <b>verdadeiro</b> no gabarito. Repare na palavra "direta": não significa imunidade a toda falha, só que o mecanismo desta nota (escrever fora dos limites de um buffer e atingir dado vizinho) não se aplica a elas do mesmo jeito.</div>
   <div class="card quote">"Por C não ser memory safe, é impossível escrever em C um programa não vulnerável" → <b>falso</b>. Boas práticas, como evitar funções inseguras e usar <code>strncpy</code> em vez de <code>strcpy</code>, permitem escrever código seguro.</div>
 
-  <h3>Primitivas e mitigações (AV2 2025.2, V/F)</h3>
+  <h3>Primitivas e mitigações (AV2 2025.2, V/F — cobrado em prova; a confirmar se o professor deu em aula, não aparece na transcrição desta turma)</h3>
+  <div class="card quote">"Corrupção de memória pode quebrar regras estruturais do programa mesmo sem alterar byte sensível, desde que a relação entre objetos ou ponteiros seja alterada" → <b>verdadeiro</b>.</div>
+  <div class="card quote">"Alguns casos só se manifestam depois do erro original, quando o programa acessa a região corrompida" → <b>verdadeiro</b>. É o efeito retardado: o erro ocorre num momento e o travamento só aparece depois.</div>
   <div class="card quote">"Dá para influenciar decisões lógicas do programa corrompendo estruturas usadas em validações, sem desviar o fluxo de controle" → <b>verdadeiro</b>. Exemplo do gabarito: alterar uma variável de controle como <code>is_admin</code>.</div>
-  <div class="card quote">"ASLR, DEP e canários combinados garantem que o atacante não derive nenhuma primitiva de leitura, escrita ou fluxo" → <b>falso</b>. Elevam o custo, mas não garantem invulnerabilidade.</div>
+  <div class="card quote">"A exploração pode ser não determinística, dependendo do layout de memória, de interações prévias e de decisões do sistema operacional" → <b>verdadeiro</b>.</div>
+  <div class="card quote">"ASLR, DEP e canários combinados garantem que o atacante não derive nenhuma primitiva de leitura, escrita ou fluxo" → <b>falso</b>. Elevam o custo, mas não garantem invulnerabilidade — um vazamento de memória pode neutralizá-los.</div>
 
   <h3>Stack frame e controle de fluxo (AV2 2025.2, escolha única; gabarito D)</h3>
   <div class="card quote">Correta: "A instrução CALL empilha o endereço de retorno (o da próxima instrução) e transfere o controle para o endereço da função chamada." Erradas: CALL gravar EAX na pilha; o prólogo "ajustar o EIP"; o epílogo restaurar o EIP a partir de EAX; o RET recuperar o EBP.</div>
 
   <h3>Primitivas lógicas (AV2 2025.2, escolha única; gabarito B)</h3>
-  <div class="card quote">Correta: "Um estado interno inconsistente, resultado de corrupção de memória, pode permitir que o atacante influencie decisões lógicas do programa mesmo sem alterar explicitamente o fluxo de controle, desde que estruturas usadas para validação sejam comprometidas." Errada, sobre Rust: a garantia de memory safety vem do modelo da linguagem e só é desligada localmente em blocos <code>unsafe</code>.</div>
+  <div class="card quote">Correta: "Um estado interno inconsistente, resultado de corrupção de memória, pode permitir que o atacante influencie decisões lógicas do programa mesmo sem alterar explicitamente o fluxo de controle, desde que estruturas usadas para validação sejam comprometidas." Erradas: que só é explorável alterando instruções diretamente; que com ASLR e DEP a corrupção sempre se limita a travar o programa; que Rust sofre corrupção na execução normal (a garantia de memory safety vem do modelo da linguagem e só é desligada localmente em blocos <code>unsafe</code>); e que tudo depende só do compilador.</div>
 
   <footer>Material de apoio opcional, complementar à nota <code>03 Memory Corruption, Pilha e x86.md</code>. Não substitui a nota — serve pra visualizar o mecanismo. Para o detalhamento de prólogo/epílogo em assembly com endereços, ver <code>animacao-stack-overflow-prologo-epilogo.html</code>, nesta pasta.</footer>
 </div>
@@ -409,7 +427,8 @@ makeStepper({
       'CALL salva na pilha o endereço da instrução seguinte (o endereço de retorno) e muda o EIP para o endereço da função chamada.') +
       '<div class="card pegadinha" style="margin-top:10px;"><span class="tag">Não confundir com JMP</span>JMP só desvia o EIP e não salva nada. Quem salva o endereço de retorno é sempre o CALL.</div>'},
     {title:'Prólogo: a função chamada prepara seu frame', body: flowDiagram(CALL_BOXES, 2,
-      'Três passos, nesta ordem: (1) salvar na pilha o EBP do chamador, (2) fazer o EBP apontar para a base do novo frame, (3) subtrair do ESP o espaço necessário para as variáveis locais — calculado de forma estática pelo compilador.')},
+      'Três passos, nesta ordem: (1) salvar na pilha o EBP do chamador, (2) fazer o EBP apontar para a base do novo frame, (3) subtrair do ESP o espaço necessário para as variáveis locais — calculado de forma estática pelo compilador.') +
+      '<div class="card atencao" style="margin-top:10px;"><span class="tag">Por que salvar o EBP, e não só recalcular pelo ESP</span>Não há garantia de onde o ESP termina ao fim da função — por isso o compilador guarda o EBP como referência fixa da base do frame, em vez de confiar num cálculo de volta a partir do ESP.</div>'},
     {title:'A função executa usando seu próprio frame', body: flowDiagram(CALL_BOXES, 3,
       'As variáveis locais vivem nesse espaço reservado. Se o programa escrever mais do que o espaço reservado para uma delas, atinge o que estiver ao lado — é aqui que nasce o stack overflow, aprofundado na próxima nota.')},
     {title:'Epílogo: desfaz o frame', body: flowDiagram(CALL_BOXES, 4,
@@ -438,7 +457,7 @@ makeStepper({
       'O valor que deveria caber só no buffer continua sendo escrito e sobrescreve os bytes de is_admin, mudando seu valor sem que nenhuma instrução tenha sido pulada.')},
     {title:'O programa segue o fluxo normal, mas decide diferente', body: flowDiagram(LOGIC_BOXES, 2,
       'Nenhum endereço de retorno foi tocado, nenhum salto foi forçado. Na próxima checagem ("if is_admin"), o programa segue o caminho privilegiado porque o dado que ele lê para decidir foi corrompido.') +
-      '<div class="card exemplo" style="margin-top:10px;"><span class="tag">Gabarito AV2 2025.2 (Q1-C e Q6)</span>Corrupção de memória pode mudar a lógica do programa sem alterar nenhuma instrução nem desviar o fluxo de controle — desde que a estrutura usada para validação seja comprometida.</div>'}
+      '<div class="card exemplo" style="margin-top:10px;"><span class="tag">Gabarito AV2 2025.2 Q6</span>Corrupção de memória pode mudar a lógica do programa sem alterar nenhuma instrução nem desviar o fluxo de controle — desde que a estrutura usada para validação seja comprometida. O mesmo ponto aparece em Q1-C, cobrado em prova sem confirmação de que o professor deu em aula.</div>'}
   ]
 });
 

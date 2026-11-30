@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerenciamento de sessão — material interativo</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6559; --paper:#fdfbf7; --rule:#d8d2c4;
+    --amarelo:#fff3a3; --vermelho:#ffb3b3; --verde:#b3f0b3; --azul:#b3d9ff; --cinza:#d9d9d9;
+    --red:#8a1f11; --red-dark:#5c1309; --green-ink:#1f6d2a; --blue-ink:#1565c0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:1400px; margin:0 auto; padding:26px 40px 90px;}
+  h1{font-size:1.55rem; margin:0 0 4px;}
+  h2{font-size:1.2rem; margin:34px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
+  h2:first-of-type{border-top:none; padding-top:0; margin-top:18px;}
+  h3{font-size:1.02rem; margin:18px 0 8px;}
+  .sub{color:var(--muted); font-size:.92rem; margin:0 0 18px; line-height:1.5;}
+  p{line-height:1.55; font-size:.94rem;}
+  code{background:#efe9d8; padding:1px 5px; border-radius:4px; font-family:ui-monospace,Menlo,monospace; font-size:.86em;}
+  .mono-block{background:#1b1b1b; color:#e8e8e8; border-radius:8px; padding:12px 14px; font-family:ui-monospace,Menlo,monospace; font-size:.82rem; line-height:1.6; overflow-x:auto; white-space:pre;}
+  .mono-block .hl{background:#ffd84d; color:#1b1b1b; border-radius:3px; padding:0 2px;}
+  .mono-block .cut{opacity:.4; text-decoration:line-through;}
+  .mono-block .leak{background:var(--verde); color:#1b1b1b; border-radius:3px; padding:0 2px; font-weight:700;}
+
+  /* ---- cartões coloridos (mesma paleta das notas: amarelo=definição, vermelho=pegadinha, verde=exemplo real, azul=citação, cinza=atenção) ---- */
+  .card{border-left:4px solid; border-radius:6px; padding:10px 14px; margin:12px 0; font-size:.9rem; line-height:1.5;}
+  .card.def{border-color:#8a6d00; background:var(--amarelo);}
+  .card.pegadinha{border-color:var(--red); background:var(--vermelho);}
+  .card.exemplo{border-color:var(--green-ink); background:var(--verde);}
+  .card.quote{border-color:var(--blue-ink); background:var(--azul); font-style:italic;}
+  .card.atencao{border-color:#6b6459; background:var(--cinza);}
+  .card .tag{display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; font-weight:800; margin-bottom:4px; font-style:normal; opacity:.75;}
+
+  /* ---- chips clicáveis ---- */
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
+  .chip{border:1px solid var(--rule); background:#fff; border-radius:999px; padding:6px 14px; font-size:.82rem; cursor:pointer; font-weight:600;}
+  .chip.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .chip-detail{font-size:.85rem; color:var(--muted); margin-top:6px; min-height:1.4em;}
+
+  /* ---- diagrama de fluxo (caixas + setas) ---- */
+  .flow{display:flex; align-items:center; justify-content:center; gap:4px; margin:14px 0 6px; flex-wrap:wrap;}
+  .flow-box{border:2px solid var(--rule); border-radius:10px; padding:10px 14px; min-width:110px; text-align:center; font-size:.78rem; font-weight:700; background:#fff; transition:all .2s;}
+  .flow-box .ic{font-size:1.4rem; display:block; margin-bottom:2px;}
+  .flow-box.active{border-color:var(--red); background:#fff6f0; box-shadow:0 0 0 3px rgba(138,31,17,.12);}
+  .flow-arrow{font-size:1.2rem; color:var(--rule); min-width:30px; text-align:center; transition:color .2s;}
+  .flow-arrow.active{color:var(--red); font-weight:900;}
+  .flow-note{text-align:center; font-size:.78rem; color:var(--muted); margin-top:2px; min-height:1.6em;}
+
+  /* ---- stepper genérico ---- */
+  .stepper-panel{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:18px 20px; margin:14px 0;}
+  .step-tag{font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:0 0 2px;}
+  .step-title{font-size:1.05rem; font-weight:700; margin:0 0 10px;}
+  .stepper-ctrl{display:flex; align-items:center; justify-content:space-between; margin-top:16px;}
+  .dots{display:flex; gap:4px; flex-wrap:wrap; max-width:360px;}
+  .dot{width:8px; height:8px; border-radius:50%; background:#ddd;}
+  .dot.on{background:var(--red);}
+  button.nav{background:#e8e4d8; border:none; padding:8px 15px; border-radius:6px; font-weight:700; font-size:.82rem; cursor:pointer; color:#333;}
+  button.nav.primary{background:var(--red); color:#fff;}
+  button.nav:disabled{opacity:.35; cursor:not-allowed;}
+  button.nav:not(:disabled):hover{filter:brightness(.95);}
+
+  /* ---- toggle genérico ---- */
+  .toggle-row{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0;}
+  .toggle-btn{border:1px solid var(--rule); background:#fff; border-radius:6px; padding:8px 12px; font-size:.82rem; cursor:pointer; font-family:ui-monospace,Menlo,monospace;}
+  .toggle-btn.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+  /* ---- demo de token (fixation) ---- */
+  .token-demo{background:#fff; border:1px solid var(--rule); border-radius:10px; padding:16px 18px; margin:10px 0;}
+  .token-row{margin:8px 0; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .token-row .cap{font-size:.78rem; color:var(--muted); min-width:260px;}
+  .token-box{font-family:ui-monospace,Menlo,monospace; font-weight:700; font-size:.82rem; padding:6px 12px; border-radius:6px; border:1px solid rgba(0,0,0,.15);}
+  .token-demo .verdict{font-size:.84rem; font-weight:700; margin-top:6px;}
+
+  /* ---- comparação lado a lado ---- */
+  .compare{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0;}
+  @media (max-width:640px){ .compare{grid-template-columns:1fr;} }
+  .compare > div{border-radius:10px; padding:14px; font-size:.86rem; line-height:1.5;}
+  .compare .a{background:#eef4ff; border:1px solid var(--blue-ink);}
+  .compare .b{background:#fff4ee; border:1px solid #c9622c;}
+  .compare h4{margin:0 0 6px; font-size:.95rem;}
+
+  /* ---- flip cards (pegadinhas) ---- */
+  .flip-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  @media (max-width:640px){ .flip-grid{grid-template-columns:1fr;} }
+  .flip-card{border:1px solid var(--rule); border-radius:10px; padding:14px; background:#fff; cursor:pointer; font-size:.86rem; min-height:92px;}
+  .flip-card .q{font-weight:700; margin:0 0 6px;}
+  .flip-card .a{display:none; line-height:1.45;}
+  .flip-card .a .verdict{display:inline-block; font-weight:800; padding:1px 8px; border-radius:5px; margin-bottom:6px; font-size:.78rem;}
+  .flip-card.open .a{display:block;}
+  .flip-card.open .q{display:none;}
+  .flip-card .verdict.falso{background:var(--vermelho); color:var(--red-dark);}
+  .flip-card .verdict.verdadeiro{background:var(--verde); color:var(--green-ink);}
+  .flip-card .verdict.depende{background:var(--cinza); color:#444;}
+  .flip-hint{font-size:.72rem; color:var(--muted); font-style:italic;}
+
+  footer{margin-top:40px; padding-top:14px; border-top:1px solid var(--rule); font-size:.78rem; color:var(--muted);}
+
+  /* ---- layout com sidebar + largura ampliada ---- */
+  html{font-size:19px;}
+  body{display:flex; align-items:flex-start;}
+  .sidebar{width:230px; flex:0 0 230px; background:#fff; border-right:1px solid var(--rule); min-height:100vh; position:sticky; top:0; padding:22px 14px; overflow-y:auto; max-height:100vh;}
+  .sidebar .side-title{font-size:.62rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:800; margin:0 0 12px; padding:0 8px;}
+  .sidebar .side-group{margin-bottom:18px;}
+  .sidebar .side-group:last-child{margin-bottom:0;}
+  .sidebar a{display:block; padding:9px 10px; border-radius:7px; color:var(--ink); text-decoration:none; font-size:.82rem; font-weight:700; margin-bottom:3px; border:1px solid transparent;}
+  .sidebar a:hover{background:#f1ede1;}
+  .sidebar a.current{background:var(--amarelo); border-color:#8a6d00;}
+  .content{flex:1; min-width:0;}
+  @media (max-width:860px){
+    body{flex-direction:column;}
+    .sidebar{width:100%; flex:none; position:static; min-height:0; max-height:none; border-right:none; border-bottom:1px solid var(--rule); display:flex; flex-wrap:wrap; gap:4px; padding:10px 14px;}
+    .sidebar .side-title{display:none;}
+    .sidebar .side-group{display:contents;}
+    .sidebar a{margin-bottom:0; padding:6px 10px; font-size:.74rem;}
+  }
+</style>
+</head>
+<body>
+<nav class="sidebar">
+  <p class="side-title">AV1 — revisão rápida</p>
+  <div class="side-group">
+    <a href="checklist-av1.html">✅ Checklist</a>
+  </div>
+  <div class="side-group">
+    <p class="side-title">Conteúdo interativo</p>
+    <a href="conceito-motivacao-panorama.html">🎯 Motivação e panorama</a>
+    <a href="conceito-protocolo-http.html">🌐 Protocolo HTTP</a>
+    <a href="conceito-criptografia-https.html">🔒 Criptografia e HTTPS</a>
+    <a href="conceito-gerenciamento-sessao.html" class="current">🍪 Gerenciamento de sessão</a>
+    <a href="conceito-autenticacao.html">🔑 Autenticação</a>
+    <a href="conceito-controle-acesso.html">🚪 Controle de acesso</a>
+    <a href="conceito-xss.html">💥 XSS</a>
+  </div>
+  <div class="side-group">
+    <a href="checklist-av2.html">➡️ Ir para AV2</a>
+  </div>
+</nav>
+<div class="content">
+<div class="wrap">
+  <h1>🍪 Gerenciamento de sessão</h1>
+  <p class="sub">Material de apoio interativo para <code>04 Gerenciamento de sessão.md</code>. Clique nos botões, chips e cartões — tudo aqui tem alguma interação. As cores dos cartões seguem a mesma convenção da nota: <b>amarelo</b> = definição, <b>vermelho</b> = pegadinha, <b>verde</b> = exemplo/caso real, <b>azul</b> = citação literal (aula ou RFC), <b>cinza</b> = atenção/pendente.</p>
+
+  <!-- ===================================================================== -->
+  <h2>Por que sessão existe</h2>
+  <div class="card def"><span class="tag">Definição</span>HTTP é <i>stateless</i> — cada requisição chega ao servidor sem memória da anterior. No primeiro contato, o servidor gera um identificador único (o token de sessão), associa esse identificador ao estado do usuário, e devolve esse identificador pro navegador dentro de um cookie via <code>Set-Cookie</code>. A partir daí, o navegador anexa esse cookie <b>automaticamente</b> em toda requisição subsequente pro mesmo site, via cabeçalho <code>Cookie</code>, sem o usuário fazer nada.</div>
+
+  <div class="flow" id="sessFlow"></div>
+
+  <div class="card def"><span class="tag">RFC 6265 — ambient authority</span>O cookie não é uma prova de "quem você é", é só uma prova de <b>posse</b> de um valor. A aplicação nunca verifica identidade a cada requisição — ela verifica se quem mandou a requisição tem o token certo.</div>
+  <div class="card pegadinha"><span class="tag">Resumo da aula inteira</span>Tudo que vem a seguir é uma variação de uma única pergunta: o que acontece quando esse token vaza, é previsível, ou nunca muda quando devia.</div>
+
+  <!-- ===================================================================== -->
+  <h2>O problema anterior a qualquer atributo: geração do token</h2>
+  <p>Antes de entrar nos atributos do cookie (Domain, Path, SameSite, Secure, HttpOnly), existe um problema mais fundamental: não importa quão bem configurado esteja o cookie se o <b>valor</b> dele pode ser adivinhado.</p>
+
+  <div class="card quote"><span class="tag">Dita em aula</span>Se alguém captura o seu token, você sofre um sequestro de sessão; mas se alguém <b>prevê</b> o token que foi gerado pra você, o resultado é exatamente o mesmo — sequestro de sessão, só que sem nunca ter interceptado nada.</div>
+
+  <p>Isso não vale só pra cookie de sessão — vale pra qualquer token de uso único: link de confirmação de e-mail, link de "esqueci minha senha" (aqui o risco é mais grave, porque um token de reset previsível permite resetar a senha de outra pessoa antes que ela veja o e-mail), token de CSRF, código de 2FA por e-mail, e até um JWT sem verificação de assinatura (ou aceitando <code>alg=none</code>).</p>
+
+  <h3>Decompondo um token "que parece aleatório"</h3>
+  <p>O exemplo clássico: uma string em hex ou base64 que parece embaralhada, mas é só um texto codificado — base64 não é criptografia, é só codificação.</p>
+  <div class="mono-block">login=hfa;data=12/05/2023;index=2
+<span class="leak">↓ base64 — decodificação trivial</span>
+bG9naW49aGZhO2RhdGE9MTIvMDUvMjAyMztpbmRleD0y</div>
+  <p style="font-size:.88rem;">Coletando tokens de contas diferentes, o atacante nota que <code>login=</code> e <code>data=</code> se repetem literalmente em todos — só o conteúdo entre eles muda. Se ele já sabe o login da vítima (público, é o e-mail), só falta a data — e datas não são aleatórias, são inferíveis. O espaço de busca que parecia ser "toda a entropia de uma string de dezenas de caracteres" vira uma busca por um punhado de datas plausíveis.</p>
+
+  <div class="card atencao"><span class="tag">Hash não resolve sozinho</span>"Usar hash em vez de concatenar em claro" não resolve, se não tiver segredo nenhum envolvido. <code>SHA256("login=" + login)</code> ainda é <b>determinístico</b> — quem sabe como o token é gerado calcula o hash candidato localmente para qualquer login conhecido e testa contra a aplicação até bater. O espaço de busca não é o do hash (2²⁵⁶), é o espaço de entradas plausíveis (nomes de usuário conhecidos) — minúsculo. A segurança estava em ninguém saber como o token era gerado: segurança por obscuridade.</div>
+
+  <div class="card exemplo"><span class="tag">Caso real contado em aula</span>Um desenvolvedor gerava o token a partir de dados do usuário e inseria bytes extras calculados com um incremento de 7 — mas alternando o sinal a cada geração (+7, -14, +21, -28), pra "ninguém notar o padrão" tão fácil quanto notaria 1, 2, 3. Continua sendo, estruturalmente, um número sequencial, só mais decorado. A fé de que "ninguém vai descobrir" custou mais esforço do que simplesmente usar um CSPRNG pronto — <code>/dev/urandom</code>, <code>secrets.token_bytes</code> em Python, <code>crypto.randomBytes</code> em Node, com pelo menos 128 bits de entropia. <code>rand()</code> e <code>Math.random()</code> não servem: "aleatório" e "criptograficamente seguro" não são sinônimos.</div>
+
+  <p>Os padrões clássicos de geração fraca — clique em cada um:</p>
+  <div class="chip-row" id="weakChipRow"></div>
+  <div class="chip-detail" id="weakChipDetail">Clique em um padrão para ver a descrição.</div>
+
+  <h3>Dois casos históricos completos</h3>
+  <div class="card exemplo"><span class="tag">PHP e session_start() — 2001 → 2010</span>Em 2001, pesquisadores acadêmicos apontaram que o gerador pseudoaleatório usado pelo PHP para compor o <code>PHPSESSID</code> não era criptograficamente seguro — a comunidade respondeu, essencialmente, "isso não é explorável na prática", e ninguém corrigiu. Em 2010, quase dez anos depois, <b>Samy Kamkar</b> publicou uma prova de conceito prática mostrando que sim, era possível prever sessões PHP sob certas condições e sequestrar sessões de qualquer usuário sem nunca ter capturado um cookie. É o mesmo Samy Kamkar do worm "Samy", que se autopropagou pelo MySpace via XSS armazenado em 2005 — o exemplo canônico de self-propagating XSS.</div>
+
+  <div class="card exemplo"><span class="tag">MIFARE Classic e a cifra Crypto1</span>Os cartões de acesso RFID MIFARE Classic (NXP) usam essa cifra proprietária, cujo gerador pseudoaleatório interno também é previsível — quebrada por engenharia reversa acadêmica por volta de 2009, permitindo clonar o cartão com equipamento relativamente barato. Organizações continuam usando isso conscientemente: é mais barato produzir e substituir em escala do que um cartão com cifra robusta — risco residual aceito de forma consciente, não por ignorância.</div>
+
+  <div class="card quote"><span class="tag">Anedota — red team físico, 2018</span>Um dos últimos projetos de campo do professor: ele e um colega ("Toronto") foram contratados para testar a segurança física de um escritório em São Paulo. Descobriram que os crachás usavam uma cifra fraca e clonável (parecida com MIFARE) — compraram cerca de dez clonadores no Mercado Livre até acharem um que funcionasse bem. Fase 1: clonaram o crachá de um funcionário que saiu pra almoçar, aproximando o clonador sem a vítima perceber. Fase 2: uma semana de <i>pretexting</i> como empresa de TI interessada em alugar uma sala — "Toronto", com o crachá clonado, entrou como se fizesse parte da equipe do cliente, plantou um dispositivo numa mesa vazia numa sexta à tarde, e saiu. Detalhe: nesse tipo de engajamento sempre se anda com uma "carta de soltura" (autorização formal do cliente) — na revisão pós-projeto perceberam que a carta estava com o ano errado, o que poderia ter complicado seriamente a situação caso fossem abordados. Moral: criptografia fraca em hardware físico vira, na prática, a porta de entrada literal para um engajamento ofensivo completo contra a rede interna de uma empresa.</div>
+
+  <div class="card exemplo"><span class="tag">Caso recente citado em aula</span>Geração de token de sessão previsível encontrada em produtos da <b>JetBrains</b> — mesma categoria de falha, reforçando que isso não é erro raro nem exclusivo de aplicação amadora.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Os atributos do cookie</h2>
+  <p>Com o token gerado de forma imprevisível, entram os atributos do <code>Set-Cookie</code>. Cada atributo ausente ou mal configurado não é "configuração ruim" de forma genérica — é um ataque específico habilitado. Vale memorizar por ataque, não por atributo.</p>
+
+  <div class="card def"><span class="tag">Domain</span>Sem esse atributo, o cookie é <i>host-only</i> — só volta pro host exato que o emitiu (RFC 6265 §5.3). Com <code>Domain=exemplo.com</code>, o cookie passa a valer também pra qualquer subdomínio.</div>
+  <div class="card exemplo"><span class="tag">Demo ao vivo — vumbank.store</span>Sem <code>Domain</code>, o cookie emitido em <code>vumbank.store</code> é host-only: navegando pra <code>admin.vumbank.store</code> (resolvido via <code>/etc/hosts</code>), esse cookie não é enviado — o browser nega por padrão. Emitindo um segundo cookie com <code>Domain=vumbank.store</code> explícito, ele passa a ser enviado também no subdomínio. Testando <code>Domain=google.com</code> a partir de <code>vumbank.store</code> — rejeitado pelo próprio browser ("Cookie has Domain Set to a Public Suffix"): um servidor não pode reivindicar domínio de uma origem que não é a sua, validação feita no lado do cliente.</div>
+  <div class="card pegadinha"><span class="tag">Por que isso importa</span>Um subdomínio menos confiável (um blog com CMS de terceiros, por exemplo) pode setar <code>Domain=.exemplo.com</code> e substituir o cookie de sessão do domínio principal — a vítima nem precisa visitar o domínio malicioso diretamente, só precisa acessar um link controlado pelo atacante. É o pré-requisito técnico de session fixation via subdomínio.</div>
+
+  <div class="card def"><span class="tag">Path</span>Independente de Domain. RFC 6265 §4.1.2.4: não pode ser usado como isolamento de segurança. Um cookie com <code>Path=/algumacoisa/</code> é enviado em qualquer requisição cujo caminho comece por esse prefixo — é correspondência textual, não validação. Qualquer aplicação no mesmo host pode setar um cookie com <code>Path=/</code> e sobrescrever ou ler o de outro path.</div>
+
+  <div class="card def"><span class="tag">SameSite</span>Controla se o cookie é enviado em requisições cross-site. É o vetor primário de defesa contra CSRF, <b>não</b> contra sequestro de sessão direto.</div>
+  <div class="chip-row" id="sameSiteChipRow"></div>
+  <div class="chip-detail" id="sameSiteChipDetail">Clique num valor para ver a descrição.</div>
+
+  <h3>Secure — o ponto com spoiler de prova confirmado</h3>
+  <div class="card def"><span class="tag">Definição</span>Secure diz ao browser "só mande este cookie em requisições HTTPS".</div>
+  <div class="card atencao"><span class="tag">⚠️ Spoiler de prova confirmado — Secure e MITM via ARP/DNS spoofing na porta 80</span>A objeção natural é: se o servidor só fala HTTPS, nem tem a porta 80 aberta, esse atributo ainda serve pra alguma coisa? Sim — porque o atacante não precisa chegar no servidor real. Num MITM de rede local (ARP/DNS spoofing), o adversário se posiciona entre a vítima e o servidor; quando o browser da vítima tenta abrir uma conexão na porta 80, é o <b>atacante</b> quem responde "sou eu, fala comigo" — e como HTTP não exige certificado nenhum, ele se passa pelo servidor sem prova de identidade alguma, <b>sem a porta 80 do servidor real jamais ser tocada</b>. Cenário completo: a vítima navega majoritariamente em HTTPS, autenticada, com um cookie sem <code>Secure</code>. Em algum momento acessa outro site em HTTP puro — o atacante, já posicionado nesse tráfego, injeta uma tag <code>&lt;img src="http://vumbank.store/x.jpg"&gt;</code>. O browser dispara automaticamente uma requisição HTTP pra <code>vumbank.store</code> — e como o cookie não tem <code>Secure</code>, ele é anexado em texto claro. Sequestro completo de sessão, sem nunca ter quebrado TLS. <b>Não existe "túnel mágico" onde o dado desaparece no browser e reaparece só no servidor de destino</b> — toda comunicação passa por uma sequência de saltos de rede, e qualquer um deles pode interceptar a tentativa de conexão HTTP antes de ela sair da rede local. É exatamente o problema que HSTS resolve: Secure protege o cookie, HSTS protege a conexão inteira contra ser rebaixada pra HTTP.</div>
+
+  <div class="card quote"><span class="tag">RFC 6265 §8.6</span>Secure não é integridade, só confidencialidade: um atacante ativo em rede (MITM sem TLS terminado) não consegue <b>ler</b> um cookie Secure, mas pode <b>sobrescrevê-lo</b> via uma resposta HTTP não autenticada no mesmo host, se a vítima em algum momento fizer uma requisição HTTP pra esse host. É o mecanismo formal por trás do "cookie tossing" e de parte dos ataques de session fixation forçada por downgrade.</div>
+
+  <div class="card def"><span class="tag">HttpOnly</span>Instrui o browser a não expor o cookie a mecanismos client-side — principalmente JavaScript, via <code>document.cookie</code>. O ataque que HttpOnly fecha é XSS: mesmo um XSS bem-sucedido não lê esse valor — não elimina o XSS, mas neutraliza esse vetor específico de exfiltração.</div>
+  <div class="card pegadinha"><span class="tag">O nome é traiçoeiro</span>Apesar do "Http", HttpOnly não tem nada a ver com o protocolo ser HTTP ou HTTPS — essa distinção é inteiramente do atributo Secure. Numa demonstração direta: login gera dois cookies, um <code>HttpOnly</code> e outro sem flag; um botão chama <code>alert(document.cookie)</code>; ao clicar, a string retornada mostra só o cookie sem <code>HttpOnly</code> — o protegido simplesmente não aparece, sem erro, como se nunca tivesse existido.</div>
+
+  <div class="card atencao"><span class="tag">A pegadinha que 10 a 20% da turma erra</span>Secure e HttpOnly protegem eixos ortogonais, mas os nomes competem pela mesma palavra ("Http") e trocam de posição na cabeça de todo mundo. <b>Secure</b> = por qual canal de transporte o cookie pode trafegar. <b>HttpOnly</b> = quem no lado do cliente pode ler o valor do cookie. Um cookie <code>HttpOnly</code> sem <code>Secure</code> é enviado normalmente em HTTP e em HTTPS — o que ele bloqueia é acesso via JavaScript/DOM, independente do protocolo. Um cookie pode ter as duas flags, nenhuma, ou só uma.</div>
+
+  <div class="card atencao"><span class="tag">Fora dos slides — prefixos __Host- e __Secure-</span>Nenhum atributo da RFC 6265 impede que um subdomínio empurre um cookie que sobrescreve o do domínio pai. A correção que os browsers modernos adotaram não é um atributo — é uma convenção de nome no parser do <code>Set-Cookie</code>: um cookie chamado <code>__Host-session</code> só é aceito se vier com <code>Secure</code>, sem atributo <code>Domain</code>, e com <code>Path=/</code>. É o padrão-ouro atual contra cookie tossing entre subdomínios (OWASP Session Management Cheat Sheet, seção "Cookie Prefixes" — mais recente que a RFC, não está nos slides da disciplina).</div>
+
+  <p>Agora clique nos cartões abaixo — pegadinhas clássicas sobre o que cada atributo <b>não</b> protege:</p>
+  <div class="flip-grid" id="attrFlip"></div>
+
+  <!-- ===================================================================== -->
+  <h2>Session fixation: o bug central</h2>
+  <div class="card def"><span class="tag">O nome engana</span>Soa como se o problema fosse uma sessão "presa"/travada, ou como se o atacante estivesse se fixando na sessão de outra pessoa. Na verdade o nome descreve o que o <b>atacante</b> faz: ele fixa — planta, define antecipadamente — um valor de sessão conhecido, antes da vítima autenticar. O bug real não é "roubar" nada; é a aplicação aceitar um ID de sessão que já existia antes do login e simplesmente promovê-lo pra autenticado sem trocá-lo.</div>
+
+  <p>O sinal no código é literalmente uma linha ausente: o handler de login chama <code>session_start()</code> mas nunca troca o identificador de sessão depois de validar a senha. Em teste dinâmico: capture o cookie antes de logar, faça login, compare — se o valor não mudou, está vulnerável.</p>
+
+  <p>Veja a diferença entre o código vulnerável e o corrigido:</p>
+  <div class="toggle-row" id="fixToggle">
+    <button class="toggle-btn on" data-k="vuln">Vulnerável</button>
+    <button class="toggle-btn" data-k="fixed">Corrigido</button>
+  </div>
+  <div id="fixCode"></div>
+
+  <p>E o efeito prático no token — atacante captura, induz a vítima a usar o mesmo ID, vítima autentica, atacante reusa:</p>
+  <div class="token-demo" id="tokenDemo"></div>
+
+  <div class="stepper-panel">
+    <p class="step-tag" id="fixTag"></p>
+    <h3 class="step-title" id="fixTitle" style="margin-top:0;"></h3>
+    <div id="fixBody"></div>
+    <div class="stepper-ctrl">
+      <button class="nav" id="fixPrev">← Anterior</button>
+      <div class="dots" id="fixDots"></div>
+      <button class="nav primary" id="fixNext">Próximo →</button>
+    </div>
+  </div>
+
+  <div class="card def"><span class="tag">A correção é sempre a mesma</span>Regenerar o identificador de sessão em toda transição de nível de privilégio — não só no login, mas em qualquer elevação de privilégio dentro da mesma sessão.</div>
+
+  <h3>Fixation não é hijacking</h3>
+  <div class="compare">
+    <div class="a">
+      <h4>🎯 Session fixation</h4>
+      <p style="font-size:.85rem;">O atacante <b>planta</b> um token que ele já conhece <i>antes</i> da vítima autenticar, e espera a aplicação promover esse token pra autenticado sem trocá-lo. Defesa: nunca confiar num ID de sessão que já existia antes da autenticação — sempre regenerar.</p>
+    </div>
+    <div class="b">
+      <h4>🦹 Session hijacking</h4>
+      <p style="font-size:.85rem;">O atacante <b>rouba</b> um token que já pertence à vítima <i>já autenticada</i> (via XSS, sniffing, log). Defesa: proteger o valor do token em trânsito e em repouso (HttpOnly, Secure, TLS).</p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <h2>Múltiplas sessões simultâneas</h2>
+  <p>Cenário: um usuário acessa a aplicação pelo navegador A e, em paralelo, pelo navegador B (ou celular). Como tratar isso é uma decisão de design que toda aplicação com múltiplos dispositivos precisa tomar explicitamente — não é um bug único, é uma política. Clique em cada opção:</p>
+  <div class="chip-row" id="multiChipRow"></div>
+  <div class="chip-detail" id="multiChipDetail">Clique numa opção para ver a descrição.</div>
+
+  <div class="compare">
+    <div class="a">
+      <h4>📺 Netflix / Disney+</h4>
+      <p style="font-size:.85rem;">Não pode permitir sessões simultâneas irrestritas: o modelo de negócio de assinatura por família quebraria. Impõe limite de sessões/telas por plano e restrições geográficas, com interface pra gerenciar sessões. Motivação dupla: negócio (impedir compartilhamento além do plano) e segurança (interface onde o usuário revoga um dispositivo sem trocar a senha da conta inteira).</p>
+    </div>
+    <div class="b">
+      <h4>🥇 Evento ao vivo único (ex.: Mr. Olympia)</h4>
+      <p style="font-size:.85rem;">Oposto no critério: costuma permitir apenas <b>uma</b> sessão assistindo por vez por credencial. O valor do produto está tão concentrado num evento específico que a plataforma não tolera nenhum compartilhamento simultâneo, nem dentro do limite "família" que outras plataformas aceitam.</p>
+    </div>
+  </div>
+  <div class="card pegadinha"><span class="tag">Pegadinha</span>O limite de sessões simultâneas é controle de acesso aplicado por cima da autenticação, <b>não</b> é controle de sessão em si — dá pra ter N sessões autenticadas válidas e ainda assim ter o streaming negado numa delas porque o plano permite menos telas do que sessões ativas.</div>
+
+  <h3>O modelo técnico que viabiliza isso</h3>
+  <ul style="font-size:.9rem; line-height:1.6;">
+    <li><b>Sessões identificáveis, não anônimas</b> — cada token associado a metadados do dispositivo (User-Agent, IP, geolocalização) e persistido em Redis/DynamoDB, viabilizando a tela de "dispositivos conectados".</li>
+    <li><b>Access token de vida curta</b> (minutos) que autoriza requisições, mais <b>refresh token de vida longa</b> (dias/meses, guardado com HttpOnly) que só serve pra emitir novos access tokens e pode ser revogado individualmente.</li>
+    <li><b>Revogação seletiva</b> — "sair desta TV" invalida só o refresh token daquele dispositivo no banco; o celular continua logado.</li>
+    <li><b>Step-up authentication com análise comportamental</b> — ações sensíveis exigem reautenticação mesmo com sessão válida; "impossible travel" (login no Brasil, requisição na Rússia dez minutos depois) invalida preventivamente todos os tokens do usuário.</li>
+  </ul>
+
+  <div class="card atencao"><span class="tag">O ponto que atravessa as três opções</span>Independente da política escolhida (2 ou 3, raramente 1), dar ao usuário uma interface própria de visualização e revogação de sessões é sempre boa prática — transforma "fui hackeado, preciso trocar a senha de tudo e torcer" em "vi um dispositivo estranho na lista, revoguei só aquela sessão, resolvido sem fricção".</div>
+
+  <!-- ===================================================================== -->
+  <h2>Boas práticas de manipulação de token</h2>
+  <div class="card def"><span class="tag">Sinal comum</span>O token de sessão aparece em qualquer lugar que não seja o valor de um cookie <code>HttpOnly</code>. Sempre que isso acontece, toda a proteção do HttpOnly foi contornada por um caminho que ela nunca cobria.</div>
+
+  <div class="card pegadinha"><span class="tag">Nunca coloque o token na URL (querystring)</span>Três problemas simultâneos: fica gravado no histórico do navegador; fica gravado em logs de servidor e de proxies intermediários; e — o mais sutil — anula completamente a proteção de HttpOnly, porque HttpOnly só protege <code>document.cookie</code>, e a URL da página é acessível via <code>document.location</code>/<code>document.URL</code>, que não são protegidos por essa flag.</div>
+
+  <div class="card pegadinha"><span class="tag">Vazamento via cabeçalho Referer</span>Se o token está numa URL e o usuário navega dessa página pra outro destino (inclusive cross-site), o cabeçalho <code>Referer</code> da requisição seguinte pode carregar a URL de origem completa — token incluso — direto pro destino. Browsers modernos mitigam com <code>Referrer-Policy</code> mais restritiva por padrão, mas não é garantia universal, especialmente em aplicações mais antigas.</div>
+
+  <div class="card pegadinha"><span class="tag">Qualquer lugar do documento acessível via DOM</span>Embutir o token direto no HTML (campo hidden, atributo <code>data-*</code>, variável JavaScript global) achando que "não é cookie, então HttpOnly não se aplica mesmo assim" tem o raciocínio certo na direção errada — HttpOnly nunca protegeu esse valor, porque essa proteção é exclusiva do mecanismo de cookie. Qualquer token acessível via DOM tem exatamente o mesmo risco de exfiltração via XSS que um cookie sem HttpOnly teria.</div>
+
+  <div class="card atencao"><span class="tag">Cuidado com o que entra nos logs</span>Logging "aspect-oriented" intercepta e loga automaticamente toda requisição sem filtrar o que está sendo registrado. Se o log de cada transação inclui o token "pra rastreabilidade", qualquer pessoa com acesso a esse log pode sequestrar qualquer sessão registrada ali — times de suporte ou SOC terceirizado com acesso a dashboards de log agregado passam a poder sequestrar qualquer sessão só abrindo o dashboard. Em apps móveis, por descuido (não por design), é comum escrever o log local num armazenamento compartilhado, acessível a outros apps instalados no mesmo dispositivo, em vez da sandbox do próprio app — um app malicioso pode varrer esse armazenamento procurando login, senha e token em claro, sem interação alguma da vítima além de ter instalado o app.</div>
+
+  <!-- ===================================================================== -->
+  <h2>Pegadinhas — não confunda</h2>
+  <div class="flip-grid" id="sessFlip"></div>
+
+  <footer>Material de apoio opcional, complementar à nota <code>04 Gerenciamento de sessão.md</code>. Não substitui a nota — serve pra visualizar o mecanismo.</footer>
+</div>
+</div>
+
+<script>
+// ===================================================================
+// helpers
+// ===================================================================
+function el(id){ return document.getElementById(id); }
+
+function flowDiagram(boxes, activeIdx, note){
+  var html = '<div class="flow">';
+  boxes.forEach(function(b, i){
+    if(i > 0){
+      var arrowOn = (activeIdx >= 0 && i <= activeIdx);
+      html += '<div class="flow-arrow' + (arrowOn ? ' active' : '') + '">→</div>';
+    }
+    var on = (i === activeIdx);
+    html += '<div class="flow-box' + (on ? ' active' : '') + '"><span class="ic">' + b.ic + '</span>' + b.label + '</div>';
+  });
+  html += '</div>';
+  if(note){ html += '<div class="flow-note">' + note + '</div>'; }
+  return html;
+}
+
+function makeStepper(cfg){
+  var idx = 0;
+  var dotsEl = el(cfg.dotsId);
+  cfg.steps.forEach(function(_, i){
+    var d = document.createElement('span');
+    d.className = 'dot';
+    dotsEl.appendChild(d);
+  });
+  function render(){
+    var s = cfg.steps[idx];
+    el(cfg.tagId).textContent = 'Passo ' + (idx+1) + ' de ' + cfg.steps.length;
+    el(cfg.titleId).textContent = s.title;
+    el(cfg.bodyId).innerHTML = s.body;
+    var dots = dotsEl.children;
+    for(var i=0;i<dots.length;i++){ dots[i].className = 'dot' + (i===idx ? ' on' : ''); }
+    el(cfg.prevId).disabled = (idx === 0);
+    el(cfg.nextId).disabled = (idx === cfg.steps.length - 1);
+  }
+  el(cfg.prevId).addEventListener('click', function(){ if(idx>0){ idx--; render(); } });
+  el(cfg.nextId).addEventListener('click', function(){ if(idx < cfg.steps.length-1){ idx++; render(); } });
+  render();
+}
+
+function buildFlips(containerId, items){
+  var c = el(containerId);
+  items.forEach(function(it){
+    var card = document.createElement('div');
+    card.className = 'flip-card';
+    card.innerHTML = '<p class="q">' + it.q + '<br><span class="flip-hint">(clique pra ver a resposta)</span></p>' +
+      '<div class="a"><span class="verdict ' + it.v + '">' + it.v.toUpperCase() + '</span><br>' + it.a + '</div>';
+    card.addEventListener('click', function(){ card.classList.toggle('open'); });
+    c.appendChild(card);
+  });
+}
+
+// ===================================================================
+// fluxo Set-Cookie / Cookie
+// ===================================================================
+el('sessFlow').innerHTML = flowDiagram(
+  [{ic:'🧑',label:'Navegador'},{ic:'➡️',label:'1ª requisição'},{ic:'🖥️',label:'Servidor gera token'},{ic:'🍪',label:'Set-Cookie'},{ic:'🔁',label:'Cookie em toda req. seguinte'}],
+  -1,
+  'O cabeçalho Set-Cookie vem na resposta; dali em diante o navegador devolve Cookie automaticamente, sem o usuário fazer nada.'
+);
+
+// ===================================================================
+// chips — padrões de geração fraca
+// ===================================================================
+var WEAK = [
+  {k:'Derivado sem segredo', d:'Token montado a partir de dados do usuário sem nenhum segredo real (ex.: login=hfa;data=... só codificado em base64, não cifrado). Decodificar é trivial.'},
+  {k:'Sequencial / "ofuscado"', d:'Cru ou decorado com algum padrão alternado, incremento disfarçado etc. — continua sendo, estruturalmente, um contador previsível.'},
+  {k:'Baseado em timestamp', d:'hash(login + get_time()) — basta saber o login e a hora aproximada; se a granularidade é em segundos, a força bruta da janela é trivial.'},
+  {k:'PRNG fraco', d:'Gerado por um gerador pseudoaleatório que não é criptograficamente seguro (rand(), Math.random()) — "aleatório" e "criptograficamente seguro" não são sinônimos.'}
+];
+var weakRow = el('weakChipRow');
+WEAK.forEach(function(it){
+  var c = document.createElement('div');
+  c.className = 'chip';
+  c.textContent = it.k;
+  c.addEventListener('click', function(){
+    document.querySelectorAll('#weakChipRow .chip').forEach(function(x){ x.classList.remove('on'); });
+    c.classList.add('on');
+    el('weakChipDetail').textContent = it.d;
+  });
+  weakRow.appendChild(c);
+});
+
+// ===================================================================
+// chips — SameSite
+// ===================================================================
+var SAMESITE = [
+  {k:'Strict', d:'Bloqueia o cookie em toda requisição cross-site, sem exceção.'},
+  {k:'Lax (default)', d:'Permite em navegação top-level via GET — o padrão nos browsers modernos quando o atributo não é especificado.'},
+  {k:'None', d:'Remove a restrição cross-site — exige Secure junto. Desde o Chrome 80 (2020), SameSite=None sem Secure é rejeitado direto pelo browser.'}
+];
+var ssRow = el('sameSiteChipRow');
+SAMESITE.forEach(function(it){
+  var c = document.createElement('div');
+  c.className = 'chip';
+  c.textContent = it.k;
+  c.addEventListener('click', function(){
+    document.querySelectorAll('#sameSiteChipRow .chip').forEach(function(x){ x.classList.remove('on'); });
+    c.classList.add('on');
+    el('sameSiteChipDetail').textContent = it.d;
+  });
+  ssRow.appendChild(c);
+});
+
+// ===================================================================
+// flip cards — atributos do cookie
+// ===================================================================
+var ATTR_FLIPS = [
+  {q:'HttpOnly protege contra o cookie ser lido por um atacante em MITM de rede?', v:'falso', a:'HttpOnly não tem nada a ver com o protocolo de transporte — isso é trabalho do Secure. HttpOnly só impede leitura via JavaScript/DOM (document.cookie), em qualquer protocolo.'},
+  {q:'Um atacante MITM sem TLS terminado pode sobrescrever um cookie Secure, mesmo sem conseguir lê-lo?', v:'verdadeiro', a:'RFC 6265 §8.6: Secure garante confidencialidade, não integridade. Uma resposta HTTP não autenticada no mesmo host pode sobrescrever o cookie — é o mecanismo do "cookie tossing".'},
+  {q:'SameSite é a defesa primária contra sequestro direto de sessão (roubo do cookie)?', v:'falso', a:'SameSite é o vetor primário de defesa contra CSRF, não contra hijacking. Quem protege o valor do cookie contra roubo é HttpOnly (leitura client-side) e Secure (canal de transporte).'},
+  {q:'Um cookie pode ter HttpOnly e não ter Secure ao mesmo tempo?', v:'verdadeiro', a:'São eixos ortogonais. Um cookie HttpOnly sem Secure é enviado normalmente em HTTP e em HTTPS — o que ele bloqueia é acesso via JavaScript, independente do protocolo.'},
+  {q:'Sem o atributo Domain, o cookie é enviado para qualquer subdomínio?', v:'falso', a:'Sem Domain, o cookie é host-only (RFC 6265 §5.3) — só volta para o host exato que o emitiu. Só com Domain=exemplo.com explícito ele passa a valer para subdomínios.'},
+  {q:'Path funciona como isolamento de segurança entre aplicações diferentes no mesmo host?', v:'falso', a:'RFC 6265 §4.1.2.4 avisa: Path não deve ser usado como isolamento de segurança. É correspondência textual de prefixo, não validação — qualquer app no mesmo host pode setar Path=/ e sobrescrever o cookie de outro path.'},
+  {q:'session_regenerate_id() só precisa ser chamado no momento do login?', v:'falso', a:'A correção vale para toda transição de nível de privilégio dentro da mesma sessão, não só no login — qualquer elevação de privilégio deveria regenerar o identificador.'}
+];
+buildFlips('attrFlip', ATTR_FLIPS);
+
+// ===================================================================
+// session fixation — toggle código vulnerável/corrigido
+// ===================================================================
+var FIX_CODE = {
+  vuln: '<div class="mono-block">if ($login == \'admin\' && $senha == \'secreta123\') {\n    <span class="hl">session_start();</span>\n    $_SESSION[\'esta-autenticado\'] = "sim";\n    <span class="cut">// o PHPSESSID gerado ANTES do login continua sendo o mesmo</span>\n}</div>',
+  fixed: '<div class="mono-block">if ($login == \'admin\' && $senha == \'secreta123\') {\n    session_start();\n    <span class="leak">session_regenerate_id();</span>   // fecha a fixation\n    $_SESSION[\'esta-autenticado\'] = "sim";\n}</div>'
+};
+function renderFixCode(k){ el('fixCode').innerHTML = FIX_CODE[k]; }
+document.querySelectorAll('#fixToggle .toggle-btn').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#fixToggle .toggle-btn').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    renderFixCode(b.dataset.k);
+  });
+});
+renderFixCode('vuln');
+
+// ===================================================================
+// session fixation — demo do token (herdado x regenerado)
+// ===================================================================
+function tokenRow(cap, boxes){
+  var html = '<div class="token-row"><span class="cap">' + cap + '</span>';
+  boxes.forEach(function(b){ html += '<span class="token-box" style="background:' + b.bg + '; color:' + b.fg + ';">' + b.v + '</span>'; });
+  html += '</div>';
+  return html;
+}
+var TOKEN_DEMO = {
+  vuln:
+    tokenRow('1. Atacante captura o PHPSESSID antes do login:', [{v:'PHPSESSID=abc123', bg:'var(--azul)', fg:'#0d3a66'}]) +
+    tokenRow('2. Vítima autentica — token depois do login:', [{v:'PHPSESSID=abc123', bg:'var(--vermelho)', fg:'var(--red-dark)'}]) +
+    tokenRow('3. Atacante reusa o mesmo PHPSESSID de antes:', [{v:'PHPSESSID=abc123 → autenticado como a vítima', bg:'var(--vermelho)', fg:'var(--red-dark)'}]) +
+    '<div class="verdict" style="color:var(--red-dark);">Vulnerável: o token nunca mudou. O atacante "herda" a sessão autenticada sem nunca ter visto a senha.</div>',
+  fixed:
+    tokenRow('1. Atacante captura o PHPSESSID antes do login:', [{v:'PHPSESSID=abc123', bg:'var(--azul)', fg:'#0d3a66'}]) +
+    tokenRow('2. Vítima autentica — session_regenerate_id():', [{v:'PHPSESSID=def789 (novo)', bg:'var(--verde)', fg:'var(--green-ink)'}]) +
+    tokenRow('3. Atacante tenta reusar o PHPSESSID antigo:', [{v:'PHPSESSID=abc123 → sessão não autenticada', bg:'var(--cinza)', fg:'#444'}]) +
+    '<div class="verdict" style="color:var(--green-ink);">Corrigido: o token mudou na transição de privilégio. O valor que o atacante conhecia nunca chega a ser autenticado.</div>'
+};
+function renderTokenDemo(k){ el('tokenDemo').innerHTML = TOKEN_DEMO[k]; }
+document.querySelectorAll('#fixToggle .toggle-btn').forEach(function(b){
+  b.addEventListener('click', function(){ renderTokenDemo(b.dataset.k); });
+});
+renderTokenDemo('vuln');
+
+// ===================================================================
+// session fixation — stepper (ataque em 4 passos)
+// ===================================================================
+var FIX_BOXES = [{ic:'🕵️',label:'Captura PHPSESSID'},{ic:'🔗',label:'Induz a vítima'},{ic:'🔑',label:'Vítima autentica'},{ic:'😈',label:'Atacante reusa'}];
+makeStepper({
+  tagId:'fixTag', titleId:'fixTitle', bodyId:'fixBody', prevId:'fixPrev', nextId:'fixNext', dotsId:'fixDots',
+  steps:[
+    {title:'1. O atacante captura um token não-autenticado', body:
+      flowDiagram(FIX_BOXES, 0, null) +
+      '<p style="font-size:.86rem;">O atacante visita a aplicação e captura um PHPSESSID válido mas não-autenticado — esse token, a partir de agora, é "dele".</p>'
+    },
+    {title:'2. O atacante induz a vítima a usar o mesmo ID', body:
+      flowDiagram(FIX_BOXES, 1, null) +
+      '<p style="font-size:.86rem;">Via link com o ID na URL, via Domain mal configurado, ou setando o cookie por XSS/MITM antes do login.</p>'
+    },
+    {title:'3. A vítima autentica normalmente', body:
+      flowDiagram(FIX_BOXES, 2, null) +
+      '<p style="font-size:.86rem;">A vítima autentica com login e senha dela, sem saber que é o mesmo PHPSESSID do primeiro passo que está sendo promovido para "autenticado".</p>'
+    },
+    {title:'4. O atacante reusa o mesmo token, agora autenticado', body:
+      flowDiagram(FIX_BOXES, 3, null) +
+      '<p style="font-size:.86rem;">O atacante usa esse mesmo PHPSESSID — agora autenticado como a vítima, porque nunca foi trocado — sem ter visto a senha dela em nenhum momento.</p>'
+    }
+  ]
+});
+
+// ===================================================================
+// chips — múltiplas sessões, as 3 opções
+// ===================================================================
+var MULTI = [
+  {k:'1. Token único compartilhado', d:'O backend devolve sempre o mesmo token já existente em qualquer login subsequente. Ninguém implementa isso — a aplicação perde qualquer capacidade de diferenciar de onde vem cada acesso, e se o token vaza uma única vez, todos os "dispositivos" caem juntos, porque tecnicamente é a mesma sessão.'},
+  {k:'2. Múltiplos tokens simultâneos (padrão atual)', d:'Cada novo login gera um token diferente, independente dos outros já ativos. Dá pra estar logado no navegador do trabalho, no celular e no tablet ao mesmo tempo, e revogar um não afeta os outros.'},
+  {k:'3. Novo login revoga a sessão anterior', d:'Cada novo login mata explicitamente qualquer sessão anterior do mesmo usuário. Por volta de 2010–2011 a indústria tratava algo próximo disso como boa prática "por padrão" — mas a popularização dos smartphones tornou normal ter laptop e celular logados simultaneamente, e a indústria migrou, de forma geral, para a opção 2.'}
+];
+var multiRow = el('multiChipRow');
+MULTI.forEach(function(it){
+  var c = document.createElement('div');
+  c.className = 'chip';
+  c.textContent = it.k;
+  c.addEventListener('click', function(){
+    document.querySelectorAll('#multiChipRow .chip').forEach(function(x){ x.classList.remove('on'); });
+    c.classList.add('on');
+    el('multiChipDetail').textContent = it.d;
+  });
+  multiRow.appendChild(c);
+});
+
+// ===================================================================
+// flip cards — pegadinhas gerais da nota
+// ===================================================================
+var SESS_FLIPS = [
+  {q:'O cookie prova a identidade de quem faz a requisição?', v:'falso', a:'RFC 6265: o cookie é "ambient authority" — prova apenas posse de um valor, não identidade. A aplicação verifica se quem mandou a requisição tem o token certo, não quem a pessoa é.'},
+  {q:'Prever um token é um risco menor do que interceptá-lo, já que nada foi "roubado"?', v:'falso', a:'O resultado é exatamente o mesmo: sequestro de sessão. A frase da aula é literal — capturar e prever levam ao mesmo lugar.'},
+  {q:'Trocar a concatenação em claro por um hash do mesmo dado já resolve a previsibilidade do token?', v:'falso', a:'Um hash de uma entrada determinística (ex.: SHA256(login)) ainda é determinístico — quem sabe a fórmula testa os hashes candidatos para logins conhecidos. O problema é a ausência de segredo, não o formato do token.'},
+  {q:'Session fixation é o atacante "roubando" a sessão de outra pessoa, como em hijacking?', v:'falso', a:'O nome engana: fixation é o atacante plantando um token que ele já conhece antes da vítima autenticar, e esperando a aplicação promovê-lo para autenticado sem trocar. É diferente de hijacking, que rouba um token já autenticado.'},
+  {q:'Ter várias sessões simultâneas ativas significa necessariamente que todas vão funcionar sem restrição (ex.: streaming)?', v:'falso', a:'Limite de sessões simultâneas é controle de acesso por cima da autenticação, não controle de sessão. Dá pra ter N sessões autenticadas válidas e mesmo assim ter uma negada porque o plano permite menos telas do que sessões ativas.'},
+  {q:'Se o token não está num cookie, HttpOnly simplesmente não se aplica, então está "mais seguro"?', v:'falso', a:'O raciocínio está certo na direção errada: HttpOnly nunca protegeu nada fora de cookie, porque é exclusivo do mecanismo de cookie. Token em URL, campo hidden, data-* ou variável JS global tem o mesmo risco de exfiltração via XSS que um cookie sem HttpOnly teria.'}
+];
+buildFlips('sessFlip', SESS_FLIPS);
+</script>
+</body>
+</html>

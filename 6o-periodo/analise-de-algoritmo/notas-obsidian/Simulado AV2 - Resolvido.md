@@ -51,16 +51,16 @@ Na prova, **escolha uma e comente a complexidade**: A é $O(n \cdot t)$ tempo, $
 Sequência **F F F** → **D)**.
 
 ## Questão 3 (1,5 pts) — árvore de execução de busca exaustiva
-A questão traz uma figura (árvore de execução) que **não consegui ler** na extração do PDF, então a resposta abaixo vale **se a árvore for a binária de incluir/não incluir** (como a de subconjuntos da aula). Confira com a figura.
+A figura (arquivo `provas-anteriores/av2-simulado-q3-arvore-gen.png`) é a árvore do GEN para n = 3: gen(1) com dois filhos gen(2), cada um com dois gen(3), cada um com dois gen(4), e as folhas ∅, {3}, {2}, {2,3}, {1}, {1,3}, {1,2}, {1,2,3}. É uma árvore **binária** de profundidade 3, com $2^3 = 8$ folhas.
 
-1. "A árvore representa um algoritmo de busca exaustiva de complexidade **$O(n!)$**" → **F** (árvore binária de subconjuntos é $O(2^{n})$; $O(n!)$ seria a de permutações, com ramificação n, n−1, …).
-2. "A cada nível o algoritmo **decide se inclui ou não** um elemento" → **V** (caso binário).
-3. "A árvore poderia representar a **soma de subconjunto**" → **V**.
+1. "A árvore representa um algoritmo de busca exaustiva cuja complexidade de tempo é O(n!)" → **F**. Árvore binária de subconjuntos: $O(2^n)$. $O(n!)$ seria a de permutações (3, 2, 1 filhos por nível).
+2. "A cada nível da árvore o algoritmo decide se inclui ou não um elemento" → **V**. Cada nível decide um elemento: incluir ou não.
+3. "A árvore acima poderia representar a execução do algoritmo de soma de subconjunto" → **V**. É a árvore de decisão da soma de subconjunto (cada folha é um subconjunto cuja soma se confere).
 
-Sequência **F V V** → **E)**.
+Sequência **F V V** → **E)** (confirmado com a figura).
 
 Como identificar a árvore:
-- **2 filhos por nó, profundidade n** → subconjuntos → $O(2^{n})$.
+- **2 filhos por nó, profundidade n** → subconjuntos → $O(2^n)$.
 - **n filhos no 1º nível, n−1 no 2º …** → permutações → $O(n!)$.
 
 ## Questão 4 (2 pts) — força bruta

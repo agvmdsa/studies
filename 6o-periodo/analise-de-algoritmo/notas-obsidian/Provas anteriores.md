@@ -1,6 +1,6 @@
 # Provas anteriores
 
-Arquivos em `provas-anteriores/`. Versão interativa, com resposta para cada questão: `aulas-html/prova-anterior-av1.html`.
+Arquivos em `provas-anteriores/` (inclui o simulado da AV2 do professor: `av2-simulado.pdf` e a figura da Q3, `av2-simulado-q3-arvore-gen.png`). Versão interativa, com resposta para cada questão: `aulas-html/prova-anterior-av1.html`.
 
 ## O que dá para aprender com o formato
 - Prova de 1h, nota máxima 8,0.
@@ -46,3 +46,10 @@ Arquivo: `av1-versao-hashset.pdf` (o mesmo `AV1-C-TRD.pdf` da raiz).
 **Q4.** Busca em strings: (1) o ingênuo é O(n); (2) KMP pré-processa o padrão; (3) Boyer-Moore usa uma única tabela como o KMP; (4) KMP casa da direita para a esquerda. Respostas: **F V F F** (o ingênuo é O(n·m); Boyer-Moore usa duas tabelas; o KMP compara da esquerda para a direita).
 
 Relacionado: [[NOTES]], [[RESOURCES]], [[Simulado AV2 - Resolvido]].
+
+## Simulado da AV2 (do professor)
+Arquivos: `av2-simulado.pdf` e `av2-simulado-q3-arvore-gen.png`. Respostas completas em [[Simulado AV2 - Resolvido]].
+- Q1 (3 pts): soma de subconjunto (no simulado pedia código; na AV2 virou dissertativa sobre pseudocódigo).
+- Q2 (1,5 pt): PD, resposta **D) F F F**.
+- Q3 (1,5 pt): árvore do GEN (n = 3), resposta **E) F V V**.
+- Q4 (2 pts): força bruta, respostas **V, F, F, F**.

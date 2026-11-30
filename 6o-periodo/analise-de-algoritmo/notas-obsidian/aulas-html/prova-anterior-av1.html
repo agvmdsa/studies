@@ -57,7 +57,7 @@
   <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo: Busca + Guloso + PD</a>
   <a href="simulado-objetivo-20.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Objetivo: 20 questões</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Provas anteriores</p>
-  <a href="prova-anterior-av1.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">AV1 (duas versões, com respostas)</a>
+  <a href="prova-anterior-av1.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">AV1 e simulado AV2 (com respostas)</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Pseudocódigo + dissertativa</p>
   <a href="pseudocodigo-dissertativo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 1</a>
   <a href="pseudocodigo-dissertativo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 2</a>
@@ -288,6 +288,17 @@ const PROVAS = [
       { t: "Questão 4 · 2 pontos · V/F item a item", enun: "Com relação aos algoritmos de busca em strings (0,5 ponto cada): (1) o algoritmo ingênuo tem complexidade de tempo $O(n)$; (2) o KMP preprocessa o padrão para construir uma tabela de salto eficiente; (3) o Boyer-Moore utiliza, de forma semelhante ao KMP, uma única tabela pré-computada; (4) o KMP casa o padrão da direita para a esquerda, de forma a evitar comparações desnecessárias.",
         resp: ["(1) Falso: o ingênuo é $O(n @cdot m)$ no pior caso.", "(2) Verdadeiro: a tabela do maior prefixo que também é sufixo.", "(3) Falso: o Boyer-Moore usa duas tabelas (caractere ruim e sufixo bom).", "(4) Falso: o KMP compara da esquerda para a direita; o Boyer-Moore é que compara da direita para a esquerda."] },
     ] },
+  { id: "av2", nome: "AV2 · simulado do professor (PDF)", pdf: "av2-simulado.pdf", imgs: ["av2-simulado-q3-arvore-gen.png"],
+    itens: [
+      { t: "Questão 1 · 3 pontos · (no simulado, código; na AV2 virou dissertativa sobre pseudocódigo)", enun: "Considere o problema: dado um conjunto de inteiros positivos S = {s1, s2, ..., sn} e um inteiro alvo t, existe um subconjunto S' ⊆ S cuja soma dos elementos seja exatamente t? Seja S = {3, 34, 4, 12, 5, 2} e t = 9. O algoritmo deve indicar que existe uma solução, já que 5 + 4 = 9. Forneça o código em uma das linguagens: Python, C, TypeScript ou Java.",
+        resp: ["Solução em PD ($O(n @cdot t)$ de tempo, $O(t)$ de espaço): p[0] = verdadeiro; para cada item x, para t de alvo até x (decrescente): se p[t − x], então p[t] = verdadeiro; devolve p[alvo].", "Alternativa por busca exaustiva ($O(2^‹n›)$): para cada item, ou ele entra (subtrai do alvo) ou não entra; devolve verdadeiro se o alvo chegar a 0.", "Com o aviso do professor, a AV2 traz um pseudocódigo desse tipo e pede uma análise dissertativa: o que resolve, qual técnica, por que o laço é decrescente e qual a complexidade."] },
+      { t: "Questão 2 · 1,5 ponto · V/F com combinação", enun: "Com relação aos algoritmos de programação dinâmica, responda V ou F: (1) quando adotamos a estratégia de memoização, construímos uma tabela passo a passo que normalmente representa a desconstrução de baixo para cima do problema; (2) na forma tabular, começamos de cima para baixo, computando os problemas de mais alto nível para só então computarmos os menores valores; (3) programação dinâmica não é aplicada quando estamos resolvendo problemas em que desejamos maximizar algum valor. Opções: A) V F V · B) V V V · C) V V F · D) F F F · E) F V F",
+        resp: ["Resposta: D) F F F.", "(1) Falso: a memoização é de cima para baixo (top-down, recursiva). De baixo para cima é a forma tabular.", "(2) Falso: a tabular começa pelos subproblemas menores e sobe.", "(3) Falso: maximizar ou minimizar é o uso típico da PD."] },
+      { t: "Questão 3 · 1,5 ponto · V/F com figura (árvore do GEN)", enun: "Dada a árvore de execução da figura (gen(1) a gen(4), com folhas ∅, {3}, {2}, {2,3}, {1}, {1,3}, {1,2}, {1,2,3}) e com relação aos algoritmos de busca exaustiva: (1) a árvore representa a execução de um algoritmo de busca exaustiva cuja complexidade de tempo é $O(n!)$; (2) a cada nível da árvore o algoritmo decide se inclui ou não um elemento na construção da solução; (3) a árvore acima poderia representar a árvore de execução do algoritmo de soma de subconjunto. Opções: A) V F V · B) V V V · C) V V F · D) F F F · E) F V V",
+        resp: ["Resposta: E) F V V.", "(1) Falso: é uma árvore binária de profundidade n (n = 3, com $2^‹3›$ = 8 folhas): $O(2^‹n›)$. $O(n!)$ seria de permutações (3, 2, 1 filhos por nível).", "(2) Verdadeiro: cada nível decide um elemento: incluir ou não.", "(3) Verdadeiro: é exatamente a árvore de decisão da soma de subconjunto (cada folha é um subconjunto cuja soma se confere)."] },
+      { t: "Questão 4 · 2 pontos · V/F item a item", enun: "Com relação aos algoritmos de força bruta (0,5 ponto cada): (1) quando o problema envolve enumerar todos os subconjuntos de uma entrada de tamanho n, a complexidade esperada é $2^‹n›$; (2) o problema das N rainhas não pode ser solucionado com um algoritmo de backtracking; (3) algoritmos com complexidades $O(2^‹n›)$ e $O(2^‹n/2›)$ têm tempos de execução equivalentes; (4) programação dinâmica não se aplica quando os problemas se sobrepõem.",
+        resp: ["(1) Verdadeiro: cada elemento entra ou não, $2^‹n›$ subconjuntos.", "(2) Falso: é o exemplo clássico de backtracking.", "(3) Falso: $2^‹n/2›$ = $@sqrt‹2^‹n››$, muito menor (ambos exponenciais).", "(4) Falso: a sobreposição de subproblemas é justamente o que justifica a PD."] },
+    ] },
 ];
 
 function Provas() {
@@ -297,12 +308,12 @@ function Provas() {
   return (
     <div className="max-w-7xl mx-auto px-8 py-10">
       <h1 className="text-2xl font-bold text-indigo-950 mb-1">Provas anteriores</h1>
-      <p className="text-sm text-neutral-600 mb-3">Duas versões da AV1 do mesmo professor, com a resposta de cada questão. Clique em "Ver resposta" depois de tentar.</p>
+      <p className="text-sm text-neutral-600 mb-3">Duas versões da AV1 e o simulado da AV2 do mesmo professor, com a resposta de cada questão. Clique em "Ver resposta" depois de tentar.</p>
       <Callout t="conexao">o que se aprende com o formato: a Q1 (3 pontos) é um <b>cenário</b> em que algo foi mal implementado ou degradou, e você explica a causa e o que fazer. Depois vêm V/F com letra (pseudocódigo ou figura) e quatro V/F de 0,5. Na AV2 a Q1 vira dissertativa sobre um pseudocódigo, mas o estilo "explique a causa e proponha a correção" deve continuar. Treino em <a href="treino-dissertativo-1.html" className="underline">Treino dissertativo</a>.</Callout>
       <div className="mb-3">{PROVAS.map((p, i) => <Btn key={p.id} on={aba === i} onClick={() => setAba(i)}>{p.nome}</Btn>)}</div>
       {P.imgs && (
         <Box>
-          <p className="text-sm font-bold mb-2">Fotos da prova (clique para abrir em tamanho real)</p>
+          <p className="text-sm font-bold mb-2">Imagens (clique para abrir em tamanho real)</p>
           <div className="flex flex-wrap gap-3">{P.imgs.map(f => <a key={f} href={IMG + f} target="_blank"><img src={IMG + f} className="h-48 border rounded" /></a>)}</div>
         </Box>
       )}

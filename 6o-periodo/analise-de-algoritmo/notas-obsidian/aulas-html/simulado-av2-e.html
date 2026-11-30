@@ -57,7 +57,7 @@
   <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo: Busca + Guloso + PD</a>
   <a href="simulado-objetivo-20.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Objetivo: 20 questões</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Provas anteriores</p>
-  <a href="prova-anterior-av1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 (duas versões, com respostas)</a>
+  <a href="prova-anterior-av1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 e simulado AV2 (com respostas)</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Pseudocódigo + dissertativa</p>
   <a href="pseudocodigo-dissertativo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 1</a>
   <a href="pseudocodigo-dissertativo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 2</a>
@@ -413,7 +413,7 @@ function Simulado() {
         <p className="text-sm mb-2">{DATA.q1.intro}</p>
         <ol className="list-decimal ml-6 text-sm mb-3">{DATA.q1.perguntas.map((t, i) => <li key={i}>{t}</li>)}</ol>
         <textarea rows="6" placeholder="Escreva aqui sua resposta (ou no papel), depois compare com o modelo." className="w-full border border-neutral-300 rounded p-2 text-sm mb-2"></textarea>
-        <div><Btn onClick={() => setVer(true)}>Mostrar gabarito desta questão (resposta modelo)</Btn></div>
+        <div><Btn onClick={() => setVer(!ver)}>{ver ? "Esconder gabarito" : "Mostrar gabarito desta questão (resposta modelo)"}</Btn></div>
         {ver && (<div className="fadein">
           <div className="bg-emerald-50 border border-emerald-300 rounded p-3 my-2 text-sm">
             <p className="font-bold mb-1">Resposta modelo</p>
@@ -442,6 +442,7 @@ function Simulado() {
       <Box>
         <p className="font-bold mb-2">Questão 3 (1,5 ponto)</p>
         <p className="text-sm mb-2">{DATA.q3.intro}</p>
+        {DATA.q3.img && <a href={"../provas-anteriores/" + DATA.q3.img} target="_blank"><img src={"../provas-anteriores/" + DATA.q3.img} className="border rounded my-3 max-w-full" style={{ maxHeight: 420 }} /></a>}
         <Code>{DATA.q3.fig}</Code>
         <ol className="list-decimal ml-6 text-sm mb-3">{DATA.q3.itens.map((t, i) => <li key={i}>{t}</li>)}</ol>
         <p className="text-sm mb-2">A resposta correta é:</p>

@@ -74,3 +74,6 @@ Só os algoritmos com pseudocódigo explícito nos slides: GEN, PERM (Aula 14) e
 - `slides-algoritmos-analise.html`: lição com o pseudocódigo de cada um, como executa, custo de tempo e espaço e uma tabela de falhas (sintoma, causa, correção). Inclui a questão do filtro de Bloom como modelo de resposta (propriedade, causa, números, correção).
 - `slides-estilo-bloom-1.html` (GEN e PERM, 6 cenários) e `slides-estilo-bloom-2.html` (Fibonacci, 5 cenários): dissertativas no estilo da prova, com resposta modelo e rubrica.
 - Gulosos, N rainhas, poda e meet in the middle não têm pseudocódigo nos slides; o professor deve trazer o pseudocódigo na prova.
+
+## Só conteúdo dos slides
+A prova usa apenas o que foi trabalhado nos slides (nas provas anteriores o professor não menciona "slides" no enunciado e cobra algoritmos que estão explícitos neles, como o Insertion-Sort e o filtro de Bloom, com o pseudocódigo dentro da questão). Por isso, nos simulados com várias questões, as questões baseadas em **atividades** (mochila, troco, caminhão elétrico, escadas, soma de subconjunto em PD) ficam **escondidas por padrão** pelo botão "Só conteúdo dos slides". Dá para mostrá-las clicando no botão. As lições de atividades têm o rótulo "(atividade)" na barra lateral.

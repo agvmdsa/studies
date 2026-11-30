@@ -42,8 +42,8 @@
   <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
   <a href="conceito-pd-pilha-recursao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Recursão, pilha e PD (visual)</a>
   <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
-  <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
-  <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
+  <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (simulado Q1)</a>
+  <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 (atividade 4)</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados de Busca Exaustiva</p>
   <a href="simulado-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (GEN)</a>
   <a href="simulado-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (PERM)</a>
@@ -251,7 +251,6 @@ const QUESTOES = [
   { q: "Um algoritmo guloso nunca reconsidera as decisões já tomadas.", ok: 0, why: "Essa é a essência da propriedade gulosa." },
   { q: "Todo problema com subestrutura ótima pode ser resolvido por um algoritmo guloso.", ok: 1, why: "É preciso também a propriedade gulosa. A PD também tem subestrutura ótima." },
   { q: "Para a seleção de palestras, a função de objetivo 'a que termina mais cedo' é correta.", ok: 0, why: "É a única das três que sempre dá o ótimo." },
-  { q: "Na mochila 0/1 em vetor único, o laço de w deve ser decrescente.", ok: 0, why: "Assim d[w−p[i]] ainda é da rodada anterior e o item entra uma vez." },
   { q: "Os estilos memoizado e tabular têm o mesmo comportamento assintótico, salvo quando o top-down não avalia todos os casos.", ok: 0, why: "A tabular costuma ter constantes melhores." },
   { q: "Força bruta e algoritmo guloso são a mesma coisa.", ok: 1, why: "Força bruta explora tudo; o guloso faz uma escolha local por passo." },
 ];
@@ -262,7 +261,7 @@ function Treino() {
   return (
     <div className="max-w-7xl mx-auto px-8 py-10">
       <h1 className="text-2xl font-bold text-indigo-950 mb-1">Treino: V/F da AV2</h1>
-      <p className="text-sm text-neutral-600 mb-4">15 afirmações no estilo da prova (Busca exaustiva, Gulosos e PD). Clique em V ou F.</p>
+      <p className="text-sm text-neutral-600 mb-4">14 afirmações no estilo da prova (Busca exaustiva, Gulosos e PD). Clique em V ou F.</p>
       <div className="sticky top-0 bg-neutral-50 py-2 z-10 text-sm font-bold">Respondidas: {feitas}/{QUESTOES.length} · Acertos: {acertos}</div>
       {QUESTOES.map((x, i) => (
         <Quiz key={i} q={(i + 1) + ". " + x.q} opts={["Verdadeiro", "Falso"]} ok={x.ok} why={x.why}

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>Algoritmos dos slides · estilo Bloom 1 (GEN e PERM)</title>
+<title>Estilo Bloom 1 · GEN e PERM</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -42,8 +42,8 @@
   <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
   <a href="conceito-pd-pilha-recursao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Recursão, pilha e PD (visual)</a>
   <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
-  <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
-  <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
+  <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (simulado Q1)</a>
+  <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 (atividade 4)</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados de Busca Exaustiva</p>
   <a href="simulado-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (GEN)</a>
   <a href="simulado-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (PERM)</a>
@@ -239,14 +239,14 @@ function fmt(n) {
 
 
 const DATA = {
- "nome": "Algoritmos dos slides · estilo Bloom 1 (GEN e PERM)",
- "desc": "Cenários no estilo da questão do filtro de Bloom: um algoritmo dos slides foi usado ou alterado e o sistema degradou ou deu resposta errada. Responda por escrito: explicação, complexidade esperada x observada e o que fazer. O pseudocódigo está na lição 'Os algoritmos dos slides'. Compare com a resposta modelo e marque o que cobriu. Soma 10 pontos.",
- "revisar": "Revise a lição 'Os algoritmos dos slides e como analisá-los'. Estrutura da resposta: propriedade, causa, números e correção.",
+ "nome": "Estilo Bloom 1 · GEN e PERM",
+ "desc": "Cenários no estilo da questão do filtro de Bloom: um algoritmo foi usado ou alterado e o sistema degradou ou deu resposta errada. O pseudocódigo vem na própria questão. Responda por escrito: explicação, complexidade esperada x observada e o que fazer. Compare com a resposta modelo e marque o que cobriu. Soma 10 pontos.",
+ "revisar": "Revise a lição 'Os algoritmos e como analisá-los'. Estrutura da resposta: propriedade, causa, números e correção.",
  "questoes": [
   {
    "tipo": "dis",
-   "q": "Um sistema de configuração de produtos usa o algoritmo GEN (gerador de subconjuntos dos slides) para listar todas as combinações dos n opcionais de um produto. Nos primeiros meses, com até 20 opcionais, a resposta levava milissegundos. Com o lançamento de uma linha com 35 opcionais, o sistema passou a levar muitas horas. Qual a explicação para a degradação e o que precisaria ser feito?",
-   "code": null,
+   "q": "Um sistema de configuração de produtos usa o algoritmo GEN (gerador de subconjuntos) para listar todas as combinações dos n opcionais de um produto. Nos primeiros meses, com até 20 opcionais, a resposta levava milissegundos. Com o lançamento de uma linha com 35 opcionais, o sistema passou a levar muitas horas. Qual a explicação para a degradação e o que precisaria ser feito?",
+   "code": "GEN(n, k, v)\n  IF k == n + 1\n    ▷ processa o subconjunto em v\n  ELSE\n    GEN(n, k + 1, v)   ▷ não inclui k\n    PUSH(v, k)\n    GEN(n, k + 1, v)   ▷ inclui k\n    POP(v)",
    "perguntas": [
     "Qual a explicação para o comportamento observado?",
     "Qual a complexidade esperada e qual a observada?",
@@ -280,8 +280,8 @@ const DATA = {
   },
   {
    "tipo": "dis",
-   "q": "Para 'economizar uma operação', um desenvolvedor removeu a linha POP(v) do algoritmo GEN dos slides. Desde então, o sistema devolve subconjuntos com elementos repetidos e cada vez maiores. Qual a explicação e o que precisa ser feito?",
-   "code": null,
+   "q": "Para 'economizar uma operação', um desenvolvedor removeu a linha POP(v) do algoritmo GEN. Desde então, o sistema devolve subconjuntos com elementos repetidos e cada vez maiores. Qual a explicação e o que precisa ser feito?",
+   "code": "GEN(n, k, v)\n  IF k == n + 1\n    ▷ processa o subconjunto em v\n  ELSE\n    GEN(n, k + 1, v)   ▷ não inclui k\n    PUSH(v, k)\n    GEN(n, k + 1, v)   ▷ inclui k\n    ▷ (a linha POP(v) foi removida)",
    "perguntas": [
     "Qual a explicação para o comportamento observado?",
     "Qual a complexidade esperada e qual a observada?",
@@ -315,8 +315,8 @@ const DATA = {
   },
   {
    "tipo": "dis",
-   "q": "Um sistema chama o GEN e guarda cada subconjunto em uma lista para depois filtrar. Com n = 25 funciona, mas com n = 30 o servidor encerra por falta de memória, embora o GEN, segundo os slides, use pouca memória. Qual a explicação e o que precisa ser feito?",
-   "code": null,
+   "q": "Um sistema chama o GEN e guarda cada subconjunto em uma lista para depois filtrar. Com n = 25 funciona, mas com n = 30 o servidor encerra por falta de memória, embora o GEN use pouca memória. Qual a explicação e o que precisa ser feito?",
+   "code": "GEN(n, k, v)\n  IF k == n + 1\n    ▷ processa o subconjunto em v\n  ELSE\n    GEN(n, k + 1, v)   ▷ não inclui k\n    PUSH(v, k)\n    GEN(n, k + 1, v)   ▷ inclui k\n    POP(v)",
    "perguntas": [
     "Qual a explicação para o comportamento observado?",
     "Qual a complexidade esperada e qual a observada?",
@@ -350,8 +350,8 @@ const DATA = {
   },
   {
    "tipo": "dis",
-   "q": "Um escalonador usa o algoritmo PERM dos slides para testar todas as ordens de execução de n tarefas. Com 10 tarefas responde em cerca de um segundo, mas com 15 tarefas o tempo projetado passa de dias. Qual a explicação e o que precisaria ser feito?",
-   "code": null,
+   "q": "Um escalonador usa o algoritmo PERM para testar todas as ordens de execução de n tarefas. Com 10 tarefas responde em cerca de um segundo, mas com 15 tarefas o tempo projetado passa de dias. Qual a explicação e o que precisaria ser feito?",
+   "code": "PERM(n, k, v, p)\n  SE k == n + 1\n    ▷ processa a permutação em v\n  ELSE\n    for i = 1 to n\n      if p[i] == 1\n        continue         ▷ i já está sendo usado em v\n      p[i] = 1\n      PUSH(v, i)\n      PERM(n, k + 1, v, p)\n      p[i] = 0\n      POP(v)",
    "perguntas": [
     "Qual a explicação para o comportamento observado?",
     "Qual a complexidade esperada e qual a observada?",
@@ -385,8 +385,8 @@ const DATA = {
   },
   {
    "tipo": "dis",
-   "q": "Em uma refatoração, a linha p[i] = 0 do PERM dos slides foi removida. Para n = 3 o algoritmo agora devolve apenas a permutação [1, 2, 3] e termina rapidamente. Qual a explicação e o que precisa ser feito?",
-   "code": null,
+   "q": "Em uma refatoração, a linha p[i] = 0 do PERM foi removida. Para n = 3 o algoritmo agora devolve apenas a permutação [1, 2, 3] e termina rapidamente. Qual a explicação e o que precisa ser feito?",
+   "code": "PERM(n, k, v, p)\n  SE k == n + 1\n    ▷ processa a permutação em v\n  ELSE\n    for i = 1 to n\n      if p[i] == 1\n        continue         ▷ i já está sendo usado em v\n      p[i] = 1\n      PUSH(v, i)\n      PERM(n, k + 1, v, p)\n      ▷ (a linha p[i] = 0 foi removida)\n      POP(v)",
    "perguntas": [
     "Qual a explicação para o comportamento observado?",
     "Qual a complexidade esperada e qual a observada?",
@@ -421,7 +421,7 @@ const DATA = {
   {
    "tipo": "dis",
    "q": "Para tirar o vetor p do PERM, um desenvolvedor trocou o teste 'if p[i] == 1' por uma busca de i dentro de v. O resultado continua correto, mas o tempo ficou várias vezes maior quando n cresce. Qual a explicação e o que precisa ser feito?",
-   "code": null,
+   "code": "PERM(n, k, v, p)\n  SE k == n + 1\n    ▷ processa a permutação em v\n  ELSE\n    for i = 1 to n\n      if i está em v         ▷ busca linear em v, no lugar do vetor p\n        continue\n      PUSH(v, i)\n      PERM(n, k + 1, v, p)\n      POP(v)",
    "perguntas": [
     "Qual a explicação para o comportamento observado?",
     "Qual a complexidade esperada e qual a observada?",
@@ -489,7 +489,15 @@ function SimuladoG() {
   const tg = (i) => { if (!gab[i] && !respondida(Q[i], i)) setVisto(v => ({ ...v, [i]: true })); setGab(g => ({ ...g, [i]: !g[i] })); };
   const setR = (i, v) => setResp(r => ({ ...r, [i]: v }));
   const Q = DATA.questoes;
-  const total = Q.reduce((s, q) => s + q.pts, 0);
+  const [so, setSo] = useState(true);
+  const FORA = /mochila|\btroco\b|\bmoedas?\b|caminhão|roteirizador|\bpostos?\b|escada|FORMAS\(|EquiCluster|SOMA-SUBCONJUNTO|dp\[i\]\[x\]|pseudo-polinomial|laço de x|distância de edição|\(k, resto\)|chave só no resto/i;
+  const foraIdx = Q.map(q => FORA.test(JSON.stringify([q.q, q.code, q.fig, q.opts, q.itens, q.perguntas])));
+  const vis = (i) => !(so && foraIdx[i]);
+  const nFora = foraIdx.filter(Boolean).length;
+  let _c = 0;
+  const ordem = Q.map((q, i) => (vis(i) ? ++_c : 0));
+  const nVis = _c;
+  const total = Q.reduce((s, q, i) => s + (vis(i) ? q.pts : 0), 0);
 
   const ganho = (q, i) => {
     const r = resp[i];
@@ -515,8 +523,8 @@ function SimuladoG() {
     if (q.tipo === "dis") return true;
     return r !== undefined;
   };
-  const nota = Q.reduce((s, q, i) => s + ganho(q, i), 0);
-  const feitas = Q.filter(respondida).length;
+  const nota = Q.reduce((s, q, i) => s + (vis(i) ? ganho(q, i) : 0), 0);
+  const feitas = Q.filter((q, i) => vis(i) && respondida(q, i)).length;
   const f1 = (x) => x.toFixed(1).replace(".", ",");
 
   const corpo = (q, i) => {
@@ -598,11 +606,17 @@ function SimuladoG() {
       <h1 className="text-2xl font-bold text-indigo-950 mb-1">{DATA.nome}</h1>
       <p className="text-sm text-neutral-600 mb-2">{DATA.desc}</p>
       <div className="sticky top-0 bg-neutral-50 py-2 z-10 text-sm font-bold border-b">
-        Respondidas: {feitas}/{Q.length} · Valor total: {f1(total)} pontos{fim ? " · Sua nota: " + f1(nota) + " (" + Math.round(100 * nota / total) + "%)" : ""}
+        Respondidas: {feitas}/{nVis} · Valor total: {f1(total)} pontos{fim ? " · Sua nota: " + f1(nota) + " (" + Math.round(100 * nota / total) + "%)" : ""}
       </div>
-      {Q.map((q, i) => (
+      {nFora > 0 && (
+        <div className="my-3 text-sm">
+          <Btn on={so} onClick={() => setSo(!so)}>{so ? "Só conteúdo dos slides (" + nFora + " questões de atividades escondidas)" : "Mostrando também as " + nFora + " questões de atividades"}</Btn>
+          <span className="text-xs text-neutral-600">A prova usa o conteúdo trabalhado nos slides; as questões de atividades (mochila, troco, caminhão, escadas, soma de subconjunto em PD) ficam escondidas por padrão.</span>
+        </div>
+      )}
+      {Q.map((q, i) => !vis(i) ? null : (
         <Box key={i}>
-          <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Questão {i + 1} · {TIPOS[q.tipo]} · {f1(q.pts)} pt</p>
+          <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Questão {ordem[i]} · {TIPOS[q.tipo]} · {f1(q.pts)} pt{foraIdx[i] ? " · fora dos slides (atividade)" : ""}</p>
           <p className="text-sm font-semibold mb-2">{q.q}</p>
           {q.code && <Code>{q.code}</Code>}
           {q.fig && <Code>{q.fig}</Code>}

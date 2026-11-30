@@ -42,8 +42,8 @@
   <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
   <a href="conceito-pd-pilha-recursao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Recursão, pilha e PD (visual)</a>
   <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
-  <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
-  <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
+  <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (simulado Q1)</a>
+  <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 (atividade 4)</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados de Busca Exaustiva</p>
   <a href="simulado-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (GEN)</a>
   <a href="simulado-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (PERM)</a>
@@ -483,7 +483,15 @@ function SimuladoG() {
   const tg = (i) => { if (!gab[i] && !respondida(Q[i], i)) setVisto(v => ({ ...v, [i]: true })); setGab(g => ({ ...g, [i]: !g[i] })); };
   const setR = (i, v) => setResp(r => ({ ...r, [i]: v }));
   const Q = DATA.questoes;
-  const total = Q.reduce((s, q) => s + q.pts, 0);
+  const [so, setSo] = useState(true);
+  const FORA = /mochila|\btroco\b|\bmoedas?\b|caminhão|roteirizador|\bpostos?\b|escada|FORMAS\(|EquiCluster|SOMA-SUBCONJUNTO|dp\[i\]\[x\]|pseudo-polinomial|laço de x|distância de edição|\(k, resto\)|chave só no resto/i;
+  const foraIdx = Q.map(q => FORA.test(JSON.stringify([q.q, q.code, q.fig, q.opts, q.itens, q.perguntas])));
+  const vis = (i) => !(so && foraIdx[i]);
+  const nFora = foraIdx.filter(Boolean).length;
+  let _c = 0;
+  const ordem = Q.map((q, i) => (vis(i) ? ++_c : 0));
+  const nVis = _c;
+  const total = Q.reduce((s, q, i) => s + (vis(i) ? q.pts : 0), 0);
 
   const ganho = (q, i) => {
     const r = resp[i];
@@ -509,8 +517,8 @@ function SimuladoG() {
     if (q.tipo === "dis") return true;
     return r !== undefined;
   };
-  const nota = Q.reduce((s, q, i) => s + ganho(q, i), 0);
-  const feitas = Q.filter(respondida).length;
+  const nota = Q.reduce((s, q, i) => s + (vis(i) ? ganho(q, i) : 0), 0);
+  const feitas = Q.filter((q, i) => vis(i) && respondida(q, i)).length;
   const f1 = (x) => x.toFixed(1).replace(".", ",");
 
   const corpo = (q, i) => {
@@ -592,11 +600,17 @@ function SimuladoG() {
       <h1 className="text-2xl font-bold text-indigo-950 mb-1">{DATA.nome}</h1>
       <p className="text-sm text-neutral-600 mb-2">{DATA.desc}</p>
       <div className="sticky top-0 bg-neutral-50 py-2 z-10 text-sm font-bold border-b">
-        Respondidas: {feitas}/{Q.length} · Valor total: {f1(total)} pontos{fim ? " · Sua nota: " + f1(nota) + " (" + Math.round(100 * nota / total) + "%)" : ""}
+        Respondidas: {feitas}/{nVis} · Valor total: {f1(total)} pontos{fim ? " · Sua nota: " + f1(nota) + " (" + Math.round(100 * nota / total) + "%)" : ""}
       </div>
-      {Q.map((q, i) => (
+      {nFora > 0 && (
+        <div className="my-3 text-sm">
+          <Btn on={so} onClick={() => setSo(!so)}>{so ? "Só conteúdo dos slides (" + nFora + " questões de atividades escondidas)" : "Mostrando também as " + nFora + " questões de atividades"}</Btn>
+          <span className="text-xs text-neutral-600">A prova usa o conteúdo trabalhado nos slides; as questões de atividades (mochila, troco, caminhão, escadas, soma de subconjunto em PD) ficam escondidas por padrão.</span>
+        </div>
+      )}
+      {Q.map((q, i) => !vis(i) ? null : (
         <Box key={i}>
-          <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Questão {i + 1} · {TIPOS[q.tipo]} · {f1(q.pts)} pt</p>
+          <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Questão {ordem[i]} · {TIPOS[q.tipo]} · {f1(q.pts)} pt{foraIdx[i] ? " · fora dos slides (atividade)" : ""}</p>
           <p className="text-sm font-semibold mb-2">{q.q}</p>
           {q.code && <Code>{q.code}</Code>}
           {q.fig && <Code>{q.fig}</Code>}

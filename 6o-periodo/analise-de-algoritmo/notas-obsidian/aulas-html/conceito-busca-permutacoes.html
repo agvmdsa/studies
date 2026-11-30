@@ -273,6 +273,124 @@ function ExploradorPerm() {
   );
 }
 
+function gerarPerm(n, semReset) {
+  const ev = [], v = [], p = Array(n + 1).fill(0), saidas = [];
+  const snap = (acao, msg, i, k) => ev.push({ acao, msg, i, k, v: [...v], p: p.slice(1), saidas: saidas.map(x => [...x]) });
+  (function perm(k) {
+    if (k === n + 1) {
+      saidas.push([...v]);
+      snap("processa", "k = n + 1: v = [" + v.join(", ") + "] é uma permutação completa. Processa e volta.", null, k);
+      return;
+    }
+    for (let i = 1; i <= n; i++) {
+      if (p[i] === 1) {
+        snap("pula", "Posição " + k + ", testando o elemento " + i + ": p[" + i + "] = 1, já está em v. O continue pula este elemento.", i, k);
+        continue;
+      }
+      snap("livre", "Posição " + k + ", testando o elemento " + i + ": p[" + i + "] = 0, está livre.", i, k);
+      p[i] = 1; v.push(i);
+      snap("escolhe", "Escolhe o " + i + ": p[" + i + "] = 1 e PUSH. Agora v = [" + v.join(", ") + "]. Chama PERM para a posição " + (k + 1) + ".", i, k);
+      perm(k + 1);
+      if (!semReset) p[i] = 0;
+      v.pop();
+      snap("desfaz", semReset
+        ? "Volta: POP, mas a linha p[" + i + "] = 0 foi removida: o elemento " + i + " continua marcado como usado."
+        : "Volta: p[" + i + "] = 0 e POP. O elemento " + i + " fica livre de novo para os outros ramos.", i, k);
+    }
+  })(1);
+  return ev;
+}
+
+function PermVisual() {
+  const [n, setN] = useState(3);
+  const [semReset, setSemReset] = useState(false);
+  const [i, setI] = useState(0);
+  const [tocando, setTocando] = useState(false);
+  const [vel, setVel] = useState(450);
+  const ev = useMemo(() => gerarPerm(n, semReset), [n, semReset]);
+  const e = ev[Math.min(i, ev.length - 1)];
+  useEffect(() => {
+    if (!tocando) return;
+    if (i >= ev.length - 1) { setTocando(false); return; }
+    const id = setTimeout(() => setI(x => x + 1), vel);
+    return () => clearTimeout(id);
+  }, [tocando, i, vel, ev]);
+  const reset = () => { setI(0); setTocando(false); };
+  const cor = { livre: "bg-emerald-50 text-emerald-900", pula: "bg-neutral-200 text-neutral-800", escolhe: "bg-amber-50 text-amber-900", desfaz: "bg-blue-50 text-blue-900", processa: "bg-emerald-100 text-emerald-900" };
+  const fim = i >= ev.length - 1;
+  const total = Array.from({ length: n }, (_, j) => j + 1).reduce((a, b) => a * b, 1);
+  return (
+    <Box>
+      <div className="mb-2">
+        {[3, 4].map(x => <Btn key={x} on={x === n} onClick={() => { setN(x); reset(); }}>n = {x}</Btn>)}
+        <Btn on={semReset} onClick={() => { setSemReset(!semReset); reset(); }}>{semReset ? "Erro ligado: sem p[i] = 0" : "Mostrar o erro: remover p[i] = 0"}</Btn>
+      </div>
+
+      <p className="text-xs font-bold mb-1">v: a permutação que está sendo montada (cada caixa é uma posição)</p>
+      <div className="flex mb-3">
+        {Array.from({ length: n }).map((_, pos) => (
+          <div key={pos} className={"w-16 h-16 m-1 border-2 rounded-lg flex flex-col items-center justify-center " + (e.v[pos] !== undefined ? "bg-amber-200 border-amber-600" : (pos === e.v.length && e.k <= n ? "bg-white border-indigo-500 border-dashed" : "bg-neutral-50 border-neutral-300"))}>
+            <span className="text-[10px] text-neutral-500">posição {pos + 1}</span>
+            <span className="text-2xl font-bold">{e.v[pos] !== undefined ? e.v[pos] : ""}</span>
+          </div>
+        ))}
+      </div>
+
+      <p className="text-xs font-bold mb-1">p: um marcador por elemento (0 = livre, 1 = já está em v)</p>
+      <div className="flex mb-1">
+        {e.p.map((m, idx) => {
+          const el = idx + 1;
+          const testando = e.i === el;
+          return (
+            <div key={el} className="flex flex-col items-center m-1">
+              <span className={"text-lg h-6 " + (testando ? "text-indigo-700" : "text-transparent")}>▼</span>
+              <div className={"w-16 h-20 border-2 rounded-lg flex flex-col items-center justify-center " + (m === 1 ? "bg-neutral-300 border-neutral-500 text-neutral-600" : "bg-emerald-100 border-emerald-500") + (testando ? " ring-4 ring-indigo-300" : "")}>
+                <span className="text-xs">elemento</span>
+                <span className="text-2xl font-bold">{el}</span>
+                <span className="text-xs font-mono">p[{el}] = {m}{m === 1 ? " 🔒" : ""}</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="text-[11px] text-neutral-500 mb-3">▼ = elemento que o laço <code>for i</code> está testando agora.</p>
+
+      <p className={"text-sm p-3 rounded mb-3 " + cor[e.acao]}>{e.msg}</p>
+
+      <div className="grid md:grid-cols-2 gap-4">
+        <div>
+          <p className="text-xs font-bold mb-1">Permutações geradas até agora: {e.saidas.length} de {total}</p>
+          <div className="flex flex-wrap">
+            {e.saidas.map((s, idx) => <span key={idx} className={"m-0.5 px-2 py-1 rounded border text-sm font-mono " + (idx === e.saidas.length - 1 && e.acao === "processa" ? "bg-emerald-200 border-emerald-600" : "bg-white border-neutral-300")}>[{s.join(", ")}]</span>)}
+            {e.saidas.length === 0 && <span className="text-xs text-neutral-400">nenhuma ainda</span>}
+          </div>
+        </div>
+        <div className="text-xs text-neutral-700">
+          <p className="font-bold mb-1">Como ler cada ação</p>
+          <ul className="list-disc ml-5">
+            <li><b>verde</b>: o elemento está livre (p = 0): vai ser escolhido.</li>
+            <li><b>cinza</b>: o elemento já está em v (p = 1): o laço pula.</li>
+            <li><b>amarelo</b>: escolhe, marca p = 1 e desce para a próxima posição.</li>
+            <li><b>azul</b>: volta, desmarca p = 0 e tira o elemento de v.</li>
+          </ul>
+        </div>
+      </div>
+
+      {fim && semReset && <div className="text-sm p-3 rounded mt-3 bg-red-50 text-red-900 fadein">Sem o p[i] = 0, os elementos ficaram marcados para sempre: só <b>{e.saidas.length}</b> permutação(ões) em vez de <b>{total}</b>. Terminou rápido porque perdeu as outras.</div>}
+      {fim && !semReset && <div className="text-sm p-3 rounded mt-3 bg-emerald-50 text-emerald-900 fadein">Todas as <b>{total}</b> permutações ({n}!) foram geradas: cada vez que volta, o p[i] = 0 libera o elemento para o próximo ramo.</div>}
+
+      <input type="range" min="0" max={ev.length - 1} value={i} onChange={x => { setI(+x.target.value); setTocando(false); }} className="w-full mt-3 mb-1" />
+      <p className="text-xs text-neutral-600 mb-2">Evento {i + 1} de {ev.length}</p>
+      <Btn onClick={reset}>↺</Btn>
+      <Btn onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0}>←</Btn>
+      <Btn on={tocando} onClick={() => { if (i >= ev.length - 1) setI(0); setTocando(!tocando); }}>{tocando ? "⏸ Pausar" : "▶ Executar"}</Btn>
+      <Btn onClick={() => setI(Math.min(ev.length - 1, i + 1))} disabled={i >= ev.length - 1}>→</Btn>
+      <span className="text-xs text-neutral-600 ml-2">Velocidade:</span>
+      {[["Lenta", 900], ["Média", 450], ["Rápida", 120]].map(x => <Btn key={x[0]} on={vel === x[1]} onClick={() => setVel(x[1])}>{x[0]}</Btn>)}
+    </Box>
+  );
+}
+
 const PAGE = {
   title: "Permutações: $n!$ soluções",
   sub: "Aula 14 · PERM(n, k, v, p)",
@@ -320,6 +438,17 @@ const PAGE = {
         </ol>
         <Callout t="pegadinha">p[i] = 0 + POP ao voltar é o que libera o elemento para os outros ramos. É o mesmo "escolhe, recursa, desfaz" do backtracking.</Callout>
         <Callout t="conexao">quando usar: quando a ordem importa (rotas, escalonamento, "todas as formas de ordenar").</Callout>
+      </div>) },
+    { title: "Veja o vetor p em ação (visual)", body: (
+      <div>
+        <p className="mb-2 text-sm">Pense em <b>n cartas numeradas</b> viradas para cima na mesa e <b>n lugares vazios</b> em uma fila. A permutação é montada preenchendo os lugares da esquerda para a direita:</p>
+        <ul className="list-disc ml-6 text-sm mb-2">
+          <li><b>v</b> são os lugares: cada caixa guarda a carta escolhida para aquela posição (aí está a <b>ordem</b>).</li>
+          <li><b>p</b> é um cartão de marcação para cada carta: <b>0</b> = a carta ainda está na mesa, <b>1</b> = já foi colocada em algum lugar (🔒).</li>
+          <li>Em cada posição, o laço passa pelas cartas e <b>pula as que estão com p = 1</b>. Ao voltar da recursão, a carta é recolhida (p = 0) para o próximo ramo poder usá-la.</li>
+        </ul>
+        <PermVisual />
+        <Callout t="pegadinha">tente o botão <b>"Mostrar o erro: remover p[i] = 0"</b> e execute até o fim: sem recolher a carta, ela fica travada para sempre e só a primeira permutação sai.</Callout>
       </div>) },
     { title: "O vetor p: quem guarda a ordem e quem guarda o que foi usado", body: (
       <div>

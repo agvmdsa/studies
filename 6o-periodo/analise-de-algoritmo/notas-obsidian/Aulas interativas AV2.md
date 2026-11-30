@@ -5,7 +5,7 @@ Páginas HTML na pasta `aulas-html/` (abrir no navegador; precisam de internet p
 ## Aula 14 · Busca Exaustiva ([[14 Busca Exaustiva]])
 - `conceito-busca-o-que-e.html`
 - `conceito-busca-subconjuntos.html` (gerador de folhas 2ⁿ)
-- `conceito-busca-permutacoes.html` (gerador de n!)
+- `conceito-busca-permutacoes.html` (gerador de n!; o passo 4 mostra o vetor p visualmente: posições v, marcadores p com cadeado, o elemento testado e a opção de remover p[i] = 0 para ver o erro)
 - `conceito-busca-backtracking.html` (N rainhas passo a passo)
 - `conceito-busca-poda.html` (contador de chamadas com e sem poda)
 - `conceito-busca-meet-middle.html` (2ⁿ x 2^(n/2))

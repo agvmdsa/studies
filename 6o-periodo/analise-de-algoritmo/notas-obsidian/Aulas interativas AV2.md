@@ -19,7 +19,7 @@ Páginas HTML na pasta `aulas-html/` (abrir no navegador; precisam de internet p
 ## Aula 17 · Programação Dinâmica ([[17 Programação Dinâmica]])
 - `conceito-pd-o-que-e.html` (árvore do Fibonacci com e sem memoização)
 - `conceito-pd-pilha-recursao.html` (pilha de chamadas, árvore de recursão e dicionário passo a passo; tabular sem pilha; limite de recursão)
-- `conceito-pd-fibonacci.html` (memoização como caderno interativo, ordem de preenchimento da tabular, receita de uma PD)
+- `conceito-pd-fibonacci.html` (memoização como caderno interativo, ordem de preenchimento da tabular, redução de espaço de Θ(n) para Θ(1) com a, b e t passo a passo, receita de uma PD)
 - `conceito-pd-soma-subconjunto.html` (matriz dp[i][x] célula a célula, os dois sentidos do laço lado a lado, memoização com contagem de estados)
 - `conceito-pd-mochila.html` (matriz d[i][w] com reconstrução dos itens, leitura do vetor antigo x novo, por que o guloso falha)
 

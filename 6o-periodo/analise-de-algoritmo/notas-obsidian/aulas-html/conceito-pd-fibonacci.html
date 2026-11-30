@@ -296,6 +296,85 @@ function OrdemPreenchimento() {
   );
 }
 
+function EspacoConstante() {
+  const [n, setN] = useState(6);
+  const [k, setK] = useState(0);
+  const [erro, setErro] = useState(false);
+  const [tocando, setTocando] = useState(false);
+  const r = useMemo(() => { const a = [0, 1]; for (let x = 2; x <= 30; x++) a.push(a[x - 1] + a[x - 2]); return a; }, []);
+  const passos = useMemo(() => {
+    const out = [{ i: 1, aA: null, bA: null, t: null, aD: 0, bD: 1 }];
+    let a = 0, b = 1;
+    for (let i = 2; i <= n; i++) {
+      if (!erro) { const t = a + b; out.push({ i, aA: a, bA: b, t, aD: b, bD: t }); a = b; b = t; }
+      else { const aD = b; const bD = aD + b; out.push({ i, aA: a, bA: b, t: null, aD, bD }); a = aD; b = bD; }
+    }
+    return out;
+  }, [n, erro]);
+  useEffect(() => {
+    if (!tocando) return;
+    if (k >= passos.length - 1) { setTocando(false); return; }
+    const id = setTimeout(() => setK(x => x + 1), 900);
+    return () => clearTimeout(id);
+  }, [tocando, k, passos]);
+  const st = passos[Math.min(k, passos.length - 1)];
+  const i = st.i;
+  const reset = () => { setK(0); setTocando(false); };
+  const fim = k >= passos.length - 1;
+  const caixa = (rot, val, cls) => (
+    <div className={"w-24 h-20 m-1 border-2 rounded-lg flex flex-col items-center justify-center " + cls}>
+      <span className="text-[11px] text-neutral-600">{rot}</span>
+      <span className="text-2xl font-bold">{val === null ? "?" : val}</span>
+    </div>
+  );
+  let msg;
+  if (k === 0) msg = "Início: a = 0 guarda r[0] e b = 1 guarda r[1]. A tabela inteira (embaixo) é o que a versão com arranjo guardaria.";
+  else if (!erro) msg = "i = " + i + ": t = a + b = " + st.aA + " + " + st.bA + " = " + st.t + ". Depois a = b (" + st.aD + ") e b = t (" + st.bD + "). O valor " + st.aA + " é esquecido: nunca mais será lido.";
+  else msg = "i = " + i + ": a = b sobrescreve o a (agora a = " + st.aD + "). Em seguida b = a + b = " + st.aD + " + " + st.bA + " = " + st.bD + ", e não " + (st.aA + st.bA) + ". O a antigo se perdeu antes de ser usado.";
+  return (
+    <Box>
+      <div className="mb-2">
+        {[4, 6, 8, 10].map(x => <Btn key={x} on={x === n} onClick={() => { setN(x); reset(); }}>n = {x}</Btn>)}
+        <Btn on={erro} onClick={() => { setErro(!erro); reset(); }}>{erro ? "Ordem errada ligada: a = b; b = a + b" : "Mostrar o erro da ordem das atribuições"}</Btn>
+      </div>
+
+      <p className="text-xs font-bold mb-1">Versão com arranjo r[0..n]: guarda tudo (espaço $@Theta(n)$)</p>
+      <div className="flex flex-wrap mb-1">
+        {Array.from({ length: n + 1 }).map((_, x) => {
+          let cls = "bg-neutral-50 border-neutral-300 text-neutral-300", nota = "";
+          if (k === 0) { if (x <= 1) { cls = "bg-sky-200 border-sky-600 text-neutral-900"; } }
+          else if (x < i - 2) { cls = "bg-neutral-100 border-neutral-400 border-dashed text-neutral-500"; nota = "esquecível"; }
+          else if (x === i - 2 || x === i - 1) { cls = "bg-sky-200 border-sky-600 text-neutral-900"; nota = "usado"; }
+          else if (x === i) { cls = "bg-amber-200 border-amber-600 text-neutral-900"; nota = "novo"; }
+          return <div key={x} className={"w-14 h-16 m-0.5 border-2 rounded flex flex-col items-center justify-center text-sm " + cls}><span className="text-[10px]">r[{x}]</span><b>{(k === 0 ? x <= 1 : x <= i) ? r[x] : "?"}</b><span className="text-[9px]">{nota}</span></div>;
+        })}
+      </div>
+      <p className="text-[11px] text-neutral-600 mb-3">Azul = os dois valores lidos neste passo; amarelo = o valor calculado; tracejado = valores que nunca mais serão lidos e poderiam ser descartados.</p>
+
+      <p className="text-xs font-bold mb-1">Versão de espaço constante: só três variáveis (espaço $@Theta(1)$)</p>
+      <div className="flex flex-wrap items-center mb-2">
+        {caixa("a (dois atrás)", k === 0 ? 0 : st.aA, "bg-sky-200 border-sky-600")}
+        {caixa("b (o anterior)", k === 0 ? 1 : st.bA, "bg-sky-200 border-sky-600")}
+        <span className="text-xl mx-1">→</span>
+        {caixa("t = a + b", erro ? "—" : (k === 0 ? null : st.t), erro ? "bg-neutral-100 border-neutral-300 text-neutral-400" : "bg-amber-200 border-amber-600")}
+        <span className="text-xl mx-1">⇒</span>
+        {caixa("a depois", st.aD, "bg-emerald-100 border-emerald-500")}
+        {caixa("b depois", st.bD, erro && k > 0 ? "bg-red-200 border-red-600" : "bg-emerald-100 border-emerald-500")}
+      </div>
+      <p className={"text-sm p-3 rounded mb-2 " + (erro && k > 0 ? "bg-red-50 text-red-900" : "bg-neutral-100")}>{msg}</p>
+      {fim && k > 0 && (
+        <div className={"text-sm p-3 rounded mb-2 fadein " + (erro ? "bg-red-50 text-red-900" : "bg-emerald-50 text-emerald-900")}>
+          {erro ? "Resultado errado: b = " + st.bD + " (o correto é " + r[n] + "). Com a atribuição na ordem errada o valor dobra a cada passo." : "Resultado: b = " + st.bD + " = FIB(" + n + "). Tempo: " + (n - 1) + " passos do laço. Memória: 3 variáveis, em vez de " + (n + 1) + " células."}
+        </div>
+      )}
+      <Btn onClick={reset}>↺</Btn>
+      <Btn onClick={() => setK(Math.max(0, k - 1))} disabled={k === 0}>← Voltar</Btn>
+      <Btn onClick={() => setK(Math.min(passos.length - 1, k + 1))} disabled={fim}>Próximo passo →</Btn>
+      <Btn on={tocando} onClick={() => { if (fim) setK(0); setTocando(!tocando); }}>{tocando ? "⏸ Pausar" : "▶ Executar"}</Btn>
+    </Box>
+  );
+}
+
 function contaFib(n) {
   const ing = [1, 1];
   for (let i = 2; i <= n; i++) ing[i] = 1 + ing[i - 1] + ing[i - 2];
@@ -383,6 +462,34 @@ const PAGE = {
         <Callout t="formula">$r[i] = r[i-1] + r[i-2]$: r[i] depende dos dois anteriores, então o laço vai de 2 até n, em ordem crescente.</Callout>
         <OrdemPreenchimento />
         <Callout t="pegadinha">na memoização a recursão descobre a ordem sozinha (desce até os casos base e resolve na volta). Na tabular, errar a ordem do laço é errar a resposta, como no laço da mochila.</Callout>
+      </div>) },
+    { title: "Reduzindo o espaço: de $@Theta(n)$ para $@Theta(1)$", body: (
+      <div>
+        <p className="mb-2 text-sm">O FIB-BOTTOM-UP guarda o arranjo <b>r[0..n]</b> inteiro: $@Theta(n)$ de memória. Se n for da ordem de centenas de milhões, a memória acaba antes do tempo. Mas olhe o que o laço lê:</p>
+        <Callout t="formula">$r[i] = r[i-1] + r[i-2]$: cada valor depende só dos <b>dois anteriores</b>. Os que vieram antes nunca mais são consultados.</Callout>
+        <p className="mb-2 text-sm">Então basta guardar dois valores, <b>a</b> (dois passos atrás) e <b>b</b> (o passo anterior), e uma variável temporária <b>t</b>:</p>
+        <Code>{`FIB-ESPAÇO-CONSTANTE(n)
+  if n ≤ 1
+    return n
+  a = 0                 ▷ r[i − 2]
+  b = 1                 ▷ r[i − 1]
+  for i = 2 to n
+    t = a + b           ▷ o novo valor, r[i]
+    a = b               ▷ o anterior vira "dois atrás"
+    b = t               ▷ o novo vira "o anterior"
+  return b`}</Code>
+        <EspacoConstante />
+        <Callout t="pegadinha">a <b>ordem das atribuições</b> importa. Escrever <code>a = b</code> e depois <code>b = a + b</code> sobrescreve o a antes de usá-lo: b vira b + b e o resultado dobra a cada passo (16 para n = 5, em vez de 5). Por isso existe o <b>t</b>. Clique em "Mostrar o erro" para ver.</Callout>
+        <Callout t="def">o tempo continua $@Theta(n)$ (as mesmas n − 1 passadas); o espaço cai de $@Theta(n)$ para $@Theta(1)$. O preço: os valores intermediários são perdidos. Se você precisasse de vários FIB(k), teria que guardá-los (ou usar a memoização com o dicionário compartilhado).</Callout>
+        <table className="w-full text-sm border border-neutral-300 mt-2">
+          <thead className="bg-neutral-100"><tr><th className="p-2 text-left">Versão</th><th className="p-2 text-left">Tempo</th><th className="p-2 text-left">Espaço</th></tr></thead>
+          <tbody>
+            <tr className="border-t"><td className="p-2">Ingênua</td><td className="p-2">$@Theta(@varphi^‹n›)$</td><td className="p-2">$@Theta(n)$ (pilha)</td></tr>
+            <tr className="border-t"><td className="p-2">Memoizada</td><td className="p-2">$@Theta(n)$</td><td className="p-2">$@Theta(n)$</td></tr>
+            <tr className="border-t"><td className="p-2">Bottom-up com tabela</td><td className="p-2">$@Theta(n)$</td><td className="p-2">$@Theta(n)$</td></tr>
+            <tr className="border-t bg-emerald-50"><td className="p-2 font-bold">Bottom-up com 2 variáveis</td><td className="p-2">$@Theta(n)$</td><td className="p-2 font-bold">$@Theta(1)$</td></tr>
+          </tbody>
+        </table>
       </div>) },
     { title: "A receita de uma PD (vale para qualquer problema)", body: (
       <div>

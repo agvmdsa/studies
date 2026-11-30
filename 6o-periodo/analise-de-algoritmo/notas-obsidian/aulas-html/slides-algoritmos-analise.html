@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Algoritmos dos slides</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+  @keyframes pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+  .pop { animation: pop .3s ease-out; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .shake { animation: shake .25s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-56 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-1">Análise de Algoritmos</p><p class="text-xs text-neutral-600 mb-3">AV2 · Busca, Gulosos e PD</p>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Início</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mapa da AV2</a>
+  <a href="comparacao-tecnicas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Comparação: bruta x guloso x PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Busca Exaustiva</p>
+  <a href="conceito-busca-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é busca exaustiva</a>
+  <a href="conceito-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (2ⁿ)</a>
+  <a href="conceito-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (n!)</a>
+  <a href="conceito-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking: N rainhas</a>
+  <a href="conceito-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda da árvore</a>
+  <a href="conceito-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 16 — Algoritmos Gulosos</p>
+  <a href="conceito-guloso-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é um guloso</a>
+  <a href="conceito-guloso-funcao-objetivo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Função de objetivo (palestras)</a>
+  <a href="conceito-guloso-troca.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova por troca</a>
+  <a href="conceito-guloso-caminhao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Caminhão elétrico (atividade 2)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 17 — Programação Dinâmica</p>
+  <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
+  <a href="conceito-pd-pilha-recursao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Recursão, pilha e PD (visual)</a>
+  <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
+  <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
+  <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados de Busca Exaustiva</p>
+  <a href="simulado-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (GEN)</a>
+  <a href="simulado-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (PERM)</a>
+  <a href="simulado-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking (N rainhas)</a>
+  <a href="simulado-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda</a>
+  <a href="simulado-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <a href="simulado-busca-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (todos os conceitos)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados grandes · AV2</p>
+  <a href="simulado-guloso.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Algoritmos Gulosos</a>
+  <a href="simulado-pd.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Programação Dinâmica</a>
+  <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo: Busca + Guloso + PD</a>
+  <a href="simulado-objetivo-20.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Objetivo: 20 questões</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Algoritmos dos slides (estilo Bloom)</p>
+  <a href="slides-algoritmos-analise.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Lição: os algoritmos e a análise</a>
+  <a href="slides-estilo-bloom-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado 1: GEN e PERM</a>
+  <a href="slides-estilo-bloom-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado 2: Fibonacci</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Provas anteriores</p>
+  <a href="prova-anterior-av1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 e simulado AV2 (com respostas)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Pseudocódigo + dissertativa</p>
+  <a href="pseudocodigo-dissertativo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 1</a>
+  <a href="pseudocodigo-dissertativo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 2</a>
+  <a href="pseudocodigo-dissertativo-3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 3</a>
+  <a href="pseudocodigo-dissertativo-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 4</a>
+  <a href="pseudocodigo-dissertativo-5.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 5</a>
+  <a href="pseudocodigo-dissertativo-6.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 6</a>
+  <a href="pseudocodigo-dissertativo-7.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 7</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino dissertativo (cenários)</p>
+  <a href="treino-dissertativo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 1</a>
+  <a href="treino-dissertativo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 2</a>
+  <a href="treino-dissertativo-3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 3</a>
+  <a href="treino-dissertativo-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 4</a>
+  <a href="treino-dissertativo-5.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 5</a>
+  <a href="treino-dissertativo-6.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 6</a>
+  <a href="treino-dissertativo-7.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 7</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Prova modelo (6 questões, 10 pts)</p>
+  <a href="prova-modelo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 1</a>
+  <a href="prova-modelo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 2</a>
+  <a href="prova-modelo-3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 3</a>
+  <a href="prova-modelo-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino e prova</p>
+  <a href="dissertativa-pseudocodigo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativa sobre pseudocódigo</a>
+  <a href="treino-vf-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: V/F da AV2</a>
+  <a href="simulado-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado AV2 (do professor)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado B (mochila, guloso)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado C (troco, backtracking)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado D (palestras)</a>
+  <a href="simulado-av2-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado E (subconjuntos, Fibonacci)</a>
+  <a href="cheatsheet-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet AV2</a>
+</nav>
+
+<div class="ml-56">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState, useMemo, useEffect } = React;
+
+function Tx({ s }) {
+  const partes = s.split(/(\$[^$]+\$)/);
+  return (
+    <React.Fragment>
+      {partes.map((p, i) => {
+        if (p.length > 1 && p[0] === "$" && p[p.length - 1] === "$") {
+          const tex = p.slice(1, -1).replace(/‹/g, "{").replace(/›/g, "}").replace(/@(\w+)/g, "\\$1");
+          return <span key={i} dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { throwOnError: false }) }} />;
+        }
+        return p;
+      })}
+    </React.Fragment>
+  );
+}
+if (!React.__mathPatch) {
+  const _ce = React.createElement;
+  React.createElement = function (type, props, ...children) {
+    const novos = children.map(ch => (typeof ch === "string" && ch.indexOf("$") >= 0) ? _ce(Tx, { s: ch }) : ch);
+    return _ce(type, props, ...novos);
+  };
+  React.__mathPatch = true;
+}
+
+const CORES = {
+  formula:   { c: "border-amber-500 bg-amber-50",    r: "Fórmula" },
+  pegadinha: { c: "border-red-500 bg-red-50",        r: "Pegadinha" },
+  def:       { c: "border-emerald-500 bg-emerald-50", r: "Definição" },
+  conexao:   { c: "border-blue-500 bg-blue-50",      r: "Conexão" },
+};
+
+function Callout({ t, children }) {
+  const m = CORES[t];
+  return (
+    <div className={"border-l-4 p-3 rounded text-sm my-3 " + m.c}>
+      <b>{m.r}:</b> {children}
+    </div>
+  );
+}
+
+function Code({ children }) {
+  return <pre className="bg-neutral-900 text-neutral-100 text-xs rounded-lg p-3 my-3 overflow-x-auto leading-relaxed">{children}</pre>;
+}
+
+function Box({ children, className }) {
+  return <div className={"border border-neutral-300 rounded-lg bg-neutral-50 p-4 my-3 " + (className || "")}>{children}</div>;
+}
+
+function Btn({ onClick, children, on, disabled }) {
+  return (
+    <button onClick={onClick} disabled={disabled}
+      className={"px-3 py-1.5 rounded text-sm font-semibold mr-2 mb-1 disabled:opacity-40 " + (on ? "bg-indigo-700 text-white" : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300")}>
+      {children}
+    </button>
+  );
+}
+
+function Quiz({ q, opts, ok, why, onAnswer }) {
+  const [sel, setSel] = useState(null);
+  const [visto, setVisto] = useState(false);
+  const feito = sel !== null || visto;
+  const escolher = (i) => {
+    if (feito) return;
+    setSel(i);
+    if (onAnswer) onAnswer(i === ok);
+  };
+  const verGab = () => {
+    if (feito) return;
+    setVisto(true);
+    if (onAnswer) onAnswer(false);
+  };
+  return (
+    <div className="my-4">
+      <p className="font-semibold mb-2">{q}</p>
+      {opts.map((o, i) => {
+        let cls = "bg-white border-neutral-300 hover:bg-neutral-100";
+        if (feito && i === ok) cls = "bg-emerald-100 border-emerald-500";
+        else if (sel === i) cls = "bg-red-100 border-red-500";
+        return (
+          <button key={i} onClick={() => escolher(i)}
+            className={"block w-full text-left border rounded px-3 py-2 mb-1.5 text-sm " + cls}>
+            {o}
+          </button>
+        );
+      })}
+      {!feito && <button onClick={verGab} className="text-xs underline text-neutral-600 hover:text-neutral-900 mt-1">Mostrar gabarito desta questão</button>}
+      {feito && (
+        <div className={"text-sm p-3 rounded mt-2 fadein " + (visto ? "bg-blue-50 text-blue-900" : (sel === ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900"))}>
+          <b>{visto ? "Gabarito (não conta como acerto): " : (sel === ok ? "Certo. " : "Errado. ")}</b>{why}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300">← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button onClick={() => setStep(s => Math.min(total - 1, s + 1))} disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800">Próximo →</button>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+  if (PAGE.custom) {
+    const Custom = PAGE.custom;
+    return <Custom />;
+  }
+  const steps = PAGE.steps;
+  return (
+    <div className="max-w-7xl mx-auto px-8 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{PAGE.title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{PAGE.sub}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+
+function fmt(n) {
+  if (typeof n === "bigint") return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return Math.round(n).toLocaleString("pt-BR");
+}
+
+
+const CODE = {"gen": "GEN(n, k, v)\n  IF k == n + 1\n    ▷ processa o subconjunto em v\n  ELSE\n    GEN(n, k + 1, v)   ▷ não inclui k   (no slide está escrito \"não inclui n\")\n    PUSH(v, k)\n    GEN(n, k + 1, v)   ▷ inclui k\n    POP(v)", "perm": "PERM(n, k, v, p)\n  SE k == n + 1\n    ▷ processa a permutação em v\n  ELSE\n    for i = 1 to n\n      if p[i] == 1\n        continue         ▷ i já está sendo usado em v\n      p[i] = 1\n      PUSH(v, i)\n      PERM(n, k + 1, v, p)\n      p[i] = 0\n      POP(v)", "fib": "FIB(n)\n  if n ≤ 1\n    return n\n  return FIB(n − 1) + FIB(n − 2)", "fibm": "FIB-MEMOIZADO(n, m = NIL)\n  if m == NIL\n    m = novo dicionário vazio\n  if n ∈ m\n    return m[n]            // subproblema já resolvido\n  if n ≤ 1\n    q = n\n  else\n    q = FIB-MEMOIZADO(n − 1, m) + FIB-MEMOIZADO(n − 2, m)\n  m[n] = q\n  return q", "fibt": "FIB-BOTTOM-UP(n)\n  if n ≤ 1\n    return n\n  seja r[0..n] um novo arranjo\n  r[0] = 0\n  r[1] = 1\n  for i = 2 to n\n    r[i] = r[i − 1] + r[i − 2]\n  return r[n]"};
+
+function Falhas({ linhas }) {
+  return (
+    <table className="w-full text-sm border border-neutral-300 my-3">
+      <thead className="bg-neutral-100"><tr><th className="p-2 text-left">Sintoma observado</th><th className="p-2 text-left">Causa</th><th className="p-2 text-left">Correção</th></tr></thead>
+      <tbody>
+        {linhas.map((l, i) => (
+          <tr key={i} className="border-t align-top"><td className="p-2">{l[0]}</td><td className="p-2">{l[1]}</td><td className="p-2">{l[2]}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+const PAGE = {
+  title: "Os algoritmos dos slides e como analisá-los (estilo da questão do filtro de Bloom)",
+  sub: "Aulas 14 e 17 · GEN, PERM, FIB, FIB-MEMOIZADO e FIB-BOTTOM-UP",
+  steps: [
+    { title: "Por que estes cinco", body: (
+      <div>
+        <p className="mb-2">Na prova anterior, a dissertativa de 3 pontos pedia a explicação da degradação de um sistema que usava o <b>filtro de Bloom</b>, um algoritmo que o professor deu explicitamente (com pseudocódigo) nos slides. Seguindo o padrão, estes são os algoritmos <b>com pseudocódigo explícito</b> nos slides das aulas 14 e 17:</p>
+        <table className="w-full text-sm border border-neutral-300 mb-3">
+          <thead className="bg-neutral-100"><tr><th className="p-2 text-left">Algoritmo</th><th className="p-2 text-left">O que faz</th><th className="p-2 text-left">Tempo</th><th className="p-2 text-left">Espaço</th></tr></thead>
+          <tbody>
+            <tr className="border-t"><td className="p-2 font-bold">GEN</td><td className="p-2">gera os subconjuntos de {"{1..n}"}</td><td className="p-2">$O(2^n)$</td><td className="p-2">$O(n)$</td></tr>
+            <tr className="border-t"><td className="p-2 font-bold">PERM</td><td className="p-2">gera as permutações de {"{1..n}"}</td><td className="p-2">$O(n!)$ (vezes n por nó)</td><td className="p-2">$O(n)$</td></tr>
+            <tr className="border-t"><td className="p-2 font-bold">FIB</td><td className="p-2">Fibonacci recursivo ingênuo</td><td className="p-2">$@Theta(@varphi^‹n›)$</td><td className="p-2">$@Theta(n)$ (pilha)</td></tr>
+            <tr className="border-t"><td className="p-2 font-bold">FIB-MEMOIZADO</td><td className="p-2">Fibonacci top-down com dicionário</td><td className="p-2">$@Theta(n)$</td><td className="p-2">$@Theta(n)$</td></tr>
+            <tr className="border-t"><td className="p-2 font-bold">FIB-BOTTOM-UP</td><td className="p-2">Fibonacci com tabela, em laço</td><td className="p-2">$@Theta(n)$</td><td className="p-2">$@Theta(n)$ ($@Theta(1)$ com 2 variáveis)</td></tr>
+          </tbody>
+        </table>
+        <Callout t="conexao">gulosos, N rainhas, poda e meet in the middle não têm pseudocódigo nos slides; para esses, a prova deve trazer o pseudocódigo (o professor avisou). Treino de pseudocódigo novo: os simulados "Pseudocódigo + dissertativa".</Callout>
+      </div>) },
+    { title: "GEN: subconjuntos", body: (
+      <div>
+        <Code>{CODE.gen}</Code>
+        <p className="text-sm mb-2"><b>Como executa:</b> k percorre os elementos de 1 a n. Em cada nível há dois caminhos: não incluir k (v fica como está) e incluir k (PUSH, chamada, POP). Quando k chega a n + 1, v é um subconjunto completo. Para n = 2 processa { }, {"{2}"}, {"{1}"}, {"{1,2}"}.</p>
+        <p className="text-sm mb-2"><b>Custo:</b> a árvore é binária com profundidade n: $2^n$ folhas e cerca de $2^‹n+1›$ chamadas, com trabalho constante por chamada: <b>tempo $O(2^n)$</b>. O espaço é só v e a pilha de recursão: <b>$O(n)$</b> (se cada subconjunto for processado na hora, sem guardar todos).</p>
+        <Callout t="def">cada elemento a mais <b>dobra</b> o trabalho: n = 20 são cerca de 1 milhão de subconjuntos; n = 35, cerca de 34 bilhões (32.768 vezes mais).</Callout>
+        <Falhas linhas={[
+          ["Tempo que dobra a cada elemento; n = 35 trava", "Crescimento $2^n$: a árvore tem $2^n$ folhas", "Limitar n, ou trocar a técnica: poda (se válida), meet in the middle ($2^‹n/2›$) ou PD, conforme o problema"],
+          ["Subconjuntos errados, repetindo e acumulando elementos", "O POP foi removido: v acumula elementos de outros ramos (n = 2 vira { }, {2}, {2,1}, {2,1,2})", "Restaurar o POP logo depois da chamada que inclui k"],
+          ["Falta de memória com n grande", "Guardar todos os subconjuntos em uma lista custa $O(n @cdot 2^n)$, em vez dos $O(n)$ do algoritmo", "Processar cada subconjunto na hora (sem armazenar todos)"],
+          ["Nunca aparecem subconjuntos com o último elemento", "A parada está em k == n em vez de k == n + 1: o elemento n nunca é decidido ($2^‹n-1›$ subconjuntos)", "Corrigir a condição para k == n + 1"],
+          ["Mais lento que $2^n$ (fator n)", "Algum trabalho de custo n é refeito em cada folha (por exemplo, recalcular a soma de v)", "Levar o valor acumulado como parâmetro"],
+        ]} />
+      </div>) },
+    { title: "PERM: permutações", body: (
+      <div>
+        <Code>{CODE.perm}</Code>
+        <p className="text-sm mb-2"><b>Como executa:</b> cada chamada acrescenta um elemento a v. O vetor p marca os elementos já em v (p[i] = 1); o laço pula os usados. Depois da chamada recursiva, p[i] = 0 e POP desfazem a escolha, liberando o elemento para os outros ramos. Quando k chega a n + 1, v é uma permutação completa.</p>
+        <p className="text-sm mb-2"><b>Custo:</b> o 1º nível tem n escolhas, o 2º n−1, e assim por diante: $n \cdot (n-1) \cdots 1 = n!$ folhas. Como cada nó faz um laço de n posições de custo constante, o tempo total é da ordem de <b>$O(n \cdot n!)$</b>; no slide e na prova trata-se como <b>$O(n!)$</b>. Espaço: v, p e a pilha, <b>$O(n)$</b>.</p>
+        <Callout t="def">$10! = 3.628.800$ e $15! @approx 1‹,›3$ trilhão: 15 tarefas custam cerca de 360 mil vezes mais que 10.</Callout>
+        <Falhas linhas={[
+          ["10 itens rápido, 15 itens trava", "Crescimento fatorial $n!$", "Backtracking com poda (descartar permutação parcial inviável), guloso ou PD se o problema permitir"],
+          ["Só uma permutação é devolvida (n = 3: só [1,2,3])", "p[i] = 0 foi removido: os elementos ficam marcados para sempre e os outros ramos não os usam", "Restaurar p[i] = 0 (e o POP) depois da chamada recursiva"],
+          ["Sequências com elementos repetidos, como [1,1,2], e $n^n$ folhas", "O teste if p[i] == 1 foi removido: nada impede repetir", "Restaurar o teste e o continue"],
+          ["Continua correto, mas várias vezes mais lento", "A marcação p foi trocada por busca linear em v: a verificação deixou de ser $O(1)$ e passou a $O(n)$ ($O(n^2 @cdot n!)$ em vez de $O(n @cdot n!)$)", "Voltar ao vetor p (troca de $O(n)$ de espaço por tempo)"],
+        ]} />
+      </div>) },
+    { title: "FIB: o Fibonacci ingênuo", body: (
+      <div>
+        <Code>{CODE.fib}</Code>
+        <p className="text-sm mb-2"><b>Como executa:</b> cada chamada com n &gt; 1 faz duas chamadas (n−1 e n−2). FIB(n−1) também chama FIB(n−2): o mesmo subproblema é calculado várias vezes (sobreposição). Para FIB(5) são 15 chamadas, e FIB(3) é calculado 2 vezes e FIB(2) 3 vezes.</p>
+        <p className="text-sm mb-2"><b>Custo:</b> as chamadas seguem a regra do próprio Fibonacci: <b>tempo $@Theta(@varphi^‹n›)$</b>, com $@varphi @approx 1‹,›618$ (exponencial). Para n = 45 são cerca de 3,7 bilhões de chamadas. <b>Espaço $@Theta(n)$</b>: só a pilha, pois a profundidade máxima é n.</p>
+        <Falhas linhas={[
+          ["n = 30 ainda responde, n = 50 não termina", "Recálculo dos mesmos subproblemas (sobreposição): $@Theta(@varphi^‹n›)$", "Memoização (FIB-MEMOIZADO) ou forma tabular (FIB-BOTTOM-UP): $@Theta(n)$"],
+          ["RecursionError com n grande", "Cada chamada empilha um quadro; a profundidade chega a n", "Versão iterativa (bottom-up), sem pilha"],
+        ]} />
+      </div>) },
+    { title: "FIB-MEMOIZADO: top-down com dicionário", body: (
+      <div>
+        <Code>{CODE.fibm}</Code>
+        <p className="text-sm mb-2"><b>Como executa:</b> a primeira chamada cria o dicionário m (m = NIL). Antes de calcular, cada chamada consulta m; se o valor existe, devolve na hora. Senão calcula (recursivamente), grava m[n] = q e devolve. Para FIB(5) são 9 chamadas (as repetidas viram consultas).</p>
+        <p className="text-sm mb-2"><b>Custo:</b> cada FIB(k) é calculado uma vez: <b>tempo $@Theta(n)$</b> (cerca de $2n-1$ chamadas). Espaço: dicionário mais pilha, <b>$@Theta(n)$</b>. A recursão continua: a profundidade da pilha ainda é n.</p>
+        <Falhas linhas={[
+          ["A versão 'memoizada' não ficou mais rápida: n = 40 continua lento", "As chamadas recursivas não repassam m (ou o dicionário é recriado a cada chamada): cada chamada consulta um dicionário vazio e nada é reaproveitado", "Criar m uma vez e passá-lo por parâmetro nas duas chamadas recursivas"],
+          ["RecursionError com n grande", "A memoização continua recursiva: profundidade n estoura o limite de recursão (1000 no Python)", "Usar a forma tabular (laço) ou aumentar o limite, com cuidado"],
+          ["Uso de memória cresce com n", "O dicionário guarda $@Theta(n)$ entradas (mais a pilha)", "Se só o último valor interessa, a tabular com 2 variáveis usa $@Theta(1)$"],
+        ]} />
+      </div>) },
+    { title: "FIB-BOTTOM-UP: tabular", body: (
+      <div>
+        <Code>{CODE.fibt}</Code>
+        <p className="text-sm mb-2"><b>Como executa:</b> preenche r[0..n] do menor subproblema para o maior: r[i] depende só de r[i−1] e r[i−2], que já estão prontos. Não há recursão nem pilha de chamadas.</p>
+        <p className="text-sm mb-2"><b>Custo:</b> <b>tempo $@Theta(n)$</b> (n − 1 passos do laço). <b>Espaço $@Theta(n)$</b> pela tabela r. Guardando só os dois últimos valores, o espaço cai para <b>$@Theta(1)$</b> (tabela do slide: "bottom-up com espaço constante").</p>
+        <Falhas linhas={[
+          ["Falta de memória para n gigante", "A tabela r[0..n] ocupa $@Theta(n)$", "Guardar só os dois últimos valores: $@Theta(1)$ de espaço (o preço é não manter os valores intermediários)"],
+          ["Resultado errado: 0, ou o valor anterior", "Erro de limite do laço (por exemplo, parar em n − 1: r[n] nunca é calculado)", "O laço vai de 2 até n, inclusive"],
+          ["Na versão de 2 variáveis, o resultado dobra a cada passo (16 para n = 5)", "A atribuição a = b sobrescreve a antes de b = a + b usá-la", "Usar uma variável temporária (t = a + b; a = b; b = t)"],
+        ]} />
+      </div>) },
+    { title: "O modelo de resposta: a questão do filtro de Bloom", body: (
+      <div>
+        <p className="mb-2 text-sm"><b>A questão (3 pontos):</b> uma aplicação usa filtro de Bloom para verificar se um nome de usuário já existe. No início a resposta é imediata; com o tempo passa a demorar, sugerindo que uma estrutura menos eficiente também é consultada. Qual a explicação para a degradação e o que fazer para o filtro voltar ao desempenho esperado?</p>
+        <div className="border-2 border-emerald-300 bg-emerald-50 rounded p-3 text-sm mb-3">
+          <p className="font-bold mb-1">Resposta modelo</p>
+          <ol className="list-decimal ml-5">
+            <li><b>Propriedade da estrutura:</b> memória fixa (m bits).</li>
+            <li><b>Causa:</b> a cada nome inserido mais bits viram 1, e a taxa de falsos positivos sobe.</li>
+            <li><b>Sintoma:</b> cada "provavelmente existe" precisa de confirmação na estrutura lenta (banco), e quase toda consulta passa a cair nela.</li>
+            <li><b>Correção:</b> reconstruir o filtro com mais bits (e k adequado) e reinserir os nomes.</li>
+          </ol>
+        </div>
+        <p className="text-sm font-bold mb-1">A receita aplicada aos algoritmos destes slides</p>
+        <table className="w-full text-sm border border-neutral-300 mb-2">
+          <thead className="bg-neutral-100"><tr><th className="p-2 text-left">Passo</th><th className="p-2 text-left">No Bloom</th><th className="p-2 text-left">Em GEN, PERM e FIB</th></tr></thead>
+          <tbody>
+            <tr className="border-t"><td className="p-2 font-bold">1. Propriedade</td><td className="p-2">memória fixa de m bits</td><td className="p-2">$2^n$ folhas; $n!$ folhas; chamadas sobrepostas; profundidade n da pilha</td></tr>
+            <tr className="border-t"><td className="p-2 font-bold">2. Causa</td><td className="p-2">falsos positivos crescem com o preenchimento</td><td className="p-2">cada elemento dobra (ou multiplica) o trabalho; os mesmos FIB(k) são recalculados; um desfazer foi removido</td></tr>
+            <tr className="border-t"><td className="p-2 font-bold">3. Números</td><td className="p-2">todas as consultas caem no banco</td><td className="p-2">n = 20 contra 35 (32.768 vezes); $10!$ contra $15!$ (360 mil vezes); 3,7 bilhões de chamadas contra 89</td></tr>
+            <tr className="border-t"><td className="p-2 font-bold">4. Correção</td><td className="p-2">reconstruir com mais bits</td><td className="p-2">poda ou outra técnica; restaurar POP ou p[i] = 0; memoização ou forma tabular; passar o dicionário m</td></tr>
+          </tbody>
+        </table>
+        <Callout t="pegadinha">a resposta de nota máxima liga a causa a uma <b>propriedade</b> do algoritmo (não só "ficou lento"), usa <b>números</b> e termina com uma <b>correção concreta</b>.</Callout>
+      </div>) },
+    { title: "Teste rápido", body: (
+      <div>
+        <Quiz q="No GEN, o que acontece se o POP for removido?"
+          opts={["v acumula elementos de outros ramos e os subconjuntos saem errados", "O algoritmo fica mais rápido e continua correto", "Gera permutações", "O número de chamadas cai pela metade"]} ok={0}
+          why="O POP devolve v ao estado anterior. Sem ele, para n = 2 saem { }, {2}, {2,1}, {2,1,2}. O número de chamadas não muda." />
+        <Quiz q="No PERM, por que p[i] = 0 é necessário depois da chamada recursiva?"
+          opts={["Para liberar o elemento para os outros ramos", "Para o algoritmo parar", "Para ordenar a permutação", "Não é necessário"]} ok={0}
+          why="Sem ele, os elementos ficam marcados para sempre e só a primeira permutação é gerada." />
+        <Quiz q="Uma versão do FIB-MEMOIZADO continua exponencial. Qual é a causa mais provável?"
+          opts={["O dicionário m não é repassado nas chamadas recursivas (é recriado)", "O caso base está errado", "O laço é crescente", "Falta uma poda"]} ok={0}
+          why="Se cada chamada cria seu próprio m vazio, nada é reaproveitado e o custo volta a $@Theta(@varphi^n)$." />
+        <Quiz q="Como reduzir o espaço do FIB-BOTTOM-UP de $@Theta(n)$ para $@Theta(1)$?"
+          opts={["Guardar só os dois últimos valores", "Usar recursão", "Usar um dicionário", "Ordenar a tabela"]} ok={0}
+          why="r[i] só depende de r[i−1] e r[i−2]; os demais podem ser descartados." />
+      </div>) },
+  ],
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

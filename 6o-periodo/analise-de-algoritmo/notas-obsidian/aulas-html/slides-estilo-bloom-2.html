@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Algoritmos dos slides · estilo Bloom 2 (Fibonacci)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+  @keyframes pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.2); } 100% { transform: scale(1); opacity: 1; } }
+  .pop { animation: pop .3s ease-out; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .shake { animation: shake .25s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-56 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-1">Análise de Algoritmos</p><p class="text-xs text-neutral-600 mb-3">AV2 · Busca, Gulosos e PD</p>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Início</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mapa da AV2</a>
+  <a href="comparacao-tecnicas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Comparação: bruta x guloso x PD</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Busca Exaustiva</p>
+  <a href="conceito-busca-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é busca exaustiva</a>
+  <a href="conceito-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (2ⁿ)</a>
+  <a href="conceito-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (n!)</a>
+  <a href="conceito-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking: N rainhas</a>
+  <a href="conceito-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda da árvore</a>
+  <a href="conceito-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 16 — Algoritmos Gulosos</p>
+  <a href="conceito-guloso-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é um guloso</a>
+  <a href="conceito-guloso-funcao-objetivo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Função de objetivo (palestras)</a>
+  <a href="conceito-guloso-troca.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova por troca</a>
+  <a href="conceito-guloso-caminhao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Caminhão elétrico (atividade 2)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 17 — Programação Dinâmica</p>
+  <a href="conceito-pd-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é PD</a>
+  <a href="conceito-pd-pilha-recursao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Recursão, pilha e PD (visual)</a>
+  <a href="conceito-pd-fibonacci.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Memoização x Tabular (Fibonacci)</a>
+  <a href="conceito-pd-soma-subconjunto.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Soma de subconjunto (Q1)</a>
+  <a href="conceito-pd-mochila.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Mochila 0/1 x ilimitada</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados de Busca Exaustiva</p>
+  <a href="simulado-busca-subconjuntos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Subconjuntos (GEN)</a>
+  <a href="simulado-busca-permutacoes.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Permutações (PERM)</a>
+  <a href="simulado-busca-backtracking.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Backtracking (N rainhas)</a>
+  <a href="simulado-busca-poda.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Poda</a>
+  <a href="simulado-busca-meet-middle.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Meet in the middle</a>
+  <a href="simulado-busca-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (todos os conceitos)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados grandes · AV2</p>
+  <a href="simulado-guloso.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Algoritmos Gulosos</a>
+  <a href="simulado-pd.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Programação Dinâmica</a>
+  <a href="simulado-av2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo: Busca + Guloso + PD</a>
+  <a href="simulado-objetivo-20.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Objetivo: 20 questões</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Algoritmos dos slides (estilo Bloom)</p>
+  <a href="slides-algoritmos-analise.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lição: os algoritmos e a análise</a>
+  <a href="slides-estilo-bloom-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado 1: GEN e PERM</a>
+  <a href="slides-estilo-bloom-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Simulado 2: Fibonacci</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Provas anteriores</p>
+  <a href="prova-anterior-av1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 e simulado AV2 (com respostas)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Pseudocódigo + dissertativa</p>
+  <a href="pseudocodigo-dissertativo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 1</a>
+  <a href="pseudocodigo-dissertativo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 2</a>
+  <a href="pseudocodigo-dissertativo-3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 3</a>
+  <a href="pseudocodigo-dissertativo-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 4</a>
+  <a href="pseudocodigo-dissertativo-5.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 5</a>
+  <a href="pseudocodigo-dissertativo-6.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 6</a>
+  <a href="pseudocodigo-dissertativo-7.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Pseudocódigo + dissertativa 7</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino dissertativo (cenários)</p>
+  <a href="treino-dissertativo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 1</a>
+  <a href="treino-dissertativo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 2</a>
+  <a href="treino-dissertativo-3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 3</a>
+  <a href="treino-dissertativo-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 4</a>
+  <a href="treino-dissertativo-5.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 5</a>
+  <a href="treino-dissertativo-6.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 6</a>
+  <a href="treino-dissertativo-7.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativo 7</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Prova modelo (6 questões, 10 pts)</p>
+  <a href="prova-modelo-1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 1</a>
+  <a href="prova-modelo-2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 2</a>
+  <a href="prova-modelo-3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 3</a>
+  <a href="prova-modelo-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Prova modelo 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treino e prova</p>
+  <a href="dissertativa-pseudocodigo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Dissertativa sobre pseudocódigo</a>
+  <a href="treino-vf-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: V/F da AV2</a>
+  <a href="simulado-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado AV2 (do professor)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado B (mochila, guloso)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado C (troco, backtracking)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado D (palestras)</a>
+  <a href="simulado-av2-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado E (subconjuntos, Fibonacci)</a>
+  <a href="cheatsheet-av2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet AV2</a>
+</nav>
+
+<div class="ml-56">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState, useMemo, useEffect } = React;
+
+function Tx({ s }) {
+  const partes = s.split(/(\$[^$]+\$)/);
+  return (
+    <React.Fragment>
+      {partes.map((p, i) => {
+        if (p.length > 1 && p[0] === "$" && p[p.length - 1] === "$") {
+          const tex = p.slice(1, -1).replace(/‹/g, "{").replace(/›/g, "}").replace(/@(\w+)/g, "\\$1");
+          return <span key={i} dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { throwOnError: false }) }} />;
+        }
+        return p;
+      })}
+    </React.Fragment>
+  );
+}
+if (!React.__mathPatch) {
+  const _ce = React.createElement;
+  React.createElement = function (type, props, ...children) {
+    const novos = children.map(ch => (typeof ch === "string" && ch.indexOf("$") >= 0) ? _ce(Tx, { s: ch }) : ch);
+    return _ce(type, props, ...novos);
+  };
+  React.__mathPatch = true;
+}
+
+const CORES = {
+  formula:   { c: "border-amber-500 bg-amber-50",    r: "Fórmula" },
+  pegadinha: { c: "border-red-500 bg-red-50",        r: "Pegadinha" },
+  def:       { c: "border-emerald-500 bg-emerald-50", r: "Definição" },
+  conexao:   { c: "border-blue-500 bg-blue-50",      r: "Conexão" },
+};
+
+function Callout({ t, children }) {
+  const m = CORES[t];
+  return (
+    <div className={"border-l-4 p-3 rounded text-sm my-3 " + m.c}>
+      <b>{m.r}:</b> {children}
+    </div>
+  );
+}
+
+function Code({ children }) {
+  return <pre className="bg-neutral-900 text-neutral-100 text-xs rounded-lg p-3 my-3 overflow-x-auto leading-relaxed">{children}</pre>;
+}
+
+function Box({ children, className }) {
+  return <div className={"border border-neutral-300 rounded-lg bg-neutral-50 p-4 my-3 " + (className || "")}>{children}</div>;
+}
+
+function Btn({ onClick, children, on, disabled }) {
+  return (
+    <button onClick={onClick} disabled={disabled}
+      className={"px-3 py-1.5 rounded text-sm font-semibold mr-2 mb-1 disabled:opacity-40 " + (on ? "bg-indigo-700 text-white" : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300")}>
+      {children}
+    </button>
+  );
+}
+
+function Quiz({ q, opts, ok, why, onAnswer }) {
+  const [sel, setSel] = useState(null);
+  const [visto, setVisto] = useState(false);
+  const feito = sel !== null || visto;
+  const escolher = (i) => {
+    if (feito) return;
+    setSel(i);
+    if (onAnswer) onAnswer(i === ok);
+  };
+  const verGab = () => {
+    if (feito) return;
+    setVisto(true);
+    if (onAnswer) onAnswer(false);
+  };
+  return (
+    <div className="my-4">
+      <p className="font-semibold mb-2">{q}</p>
+      {opts.map((o, i) => {
+        let cls = "bg-white border-neutral-300 hover:bg-neutral-100";
+        if (feito && i === ok) cls = "bg-emerald-100 border-emerald-500";
+        else if (sel === i) cls = "bg-red-100 border-red-500";
+        return (
+          <button key={i} onClick={() => escolher(i)}
+            className={"block w-full text-left border rounded px-3 py-2 mb-1.5 text-sm " + cls}>
+            {o}
+          </button>
+        );
+      })}
+      {!feito && <button onClick={verGab} className="text-xs underline text-neutral-600 hover:text-neutral-900 mt-1">Mostrar gabarito desta questão</button>}
+      {feito && (
+        <div className={"text-sm p-3 rounded mt-2 fadein " + (visto ? "bg-blue-50 text-blue-900" : (sel === ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900"))}>
+          <b>{visto ? "Gabarito (não conta como acerto): " : (sel === ok ? "Certo. " : "Errado. ")}</b>{why}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300">← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button onClick={() => setStep(s => Math.min(total - 1, s + 1))} disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800">Próximo →</button>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+  if (PAGE.custom) {
+    const Custom = PAGE.custom;
+    return <Custom />;
+  }
+  const steps = PAGE.steps;
+  return (
+    <div className="max-w-7xl mx-auto px-8 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{PAGE.title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{PAGE.sub}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+
+function fmt(n) {
+  if (typeof n === "bigint") return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return Math.round(n).toLocaleString("pt-BR");
+}
+
+
+const DATA = {
+ "nome": "Algoritmos dos slides · estilo Bloom 2 (Fibonacci)",
+ "desc": "Cenários no estilo da questão do filtro de Bloom: um algoritmo dos slides foi usado ou alterado e o sistema degradou ou deu resposta errada. Responda por escrito: explicação, complexidade esperada x observada e o que fazer. O pseudocódigo está na lição 'Os algoritmos dos slides'. Compare com a resposta modelo e marque o que cobriu. Soma 10 pontos.",
+ "revisar": "Revise a lição 'Os algoritmos dos slides e como analisá-los'. Estrutura da resposta: propriedade, causa, números e correção.",
+ "questoes": [
+  {
+   "tipo": "dis",
+   "q": "Um serviço calcula números de Fibonacci com o algoritmo FIB ingênuo dos slides. Para n = 30 responde rápido, mas para n = 50 não termina. Qual a explicação e o que precisaria ser feito?",
+   "code": null,
+   "perguntas": [
+    "Qual a explicação para o comportamento observado?",
+    "Qual a complexidade esperada e qual a observada?",
+    "O que precisaria ser feito para o algoritmo voltar ao comportamento esperado?"
+   ],
+   "modelo": [
+    "O FIB(n) chama FIB(n − 1) e FIB(n − 2), e FIB(n − 1) também chama FIB(n − 2): os subproblemas se sobrepõem e são recalculados muitas vezes (FIB(3) 2 vezes e FIB(2) 3 vezes dentro de FIB(5)).",
+    "As chamadas seguem a própria regra do Fibonacci: esperado (com reaproveitamento) $\\Theta(n)$; observado $\\Theta(\\varphi^n)$, com $\\varphi @approx 1‹,›618$. Para n = 45 são cerca de 3,7 bilhões de chamadas.",
+    "Guardar os resultados: usar a memoização (FIB-MEMOIZADO) ou a forma tabular (FIB-BOTTOM-UP).",
+    "Os dois levam o tempo para $\\Theta(n)$; o espaço da versão ingênua é $\\Theta(n)$ (pilha)."
+   ],
+   "rubrica": [
+    [
+     "Identifica a sobreposição e o recálculo",
+     1
+    ],
+    [
+     "Esperado $\\Theta(n)$ e observado $\\Theta(\\varphi^n)$",
+     1
+    ],
+    [
+     "Propõe memoização ou tabular",
+     1
+    ],
+    [
+     "Cita os tempos e espaços das versões",
+     1
+    ]
+   ],
+   "pts": 2.0
+  },
+  {
+   "tipo": "dis",
+   "q": "Uma equipe 'memoizou' o Fibonacci seguindo o FIB-MEMOIZADO dos slides, mas as chamadas recursivas foram escritas como FIB-MEMOIZADO(n − 1) e FIB-MEMOIZADO(n − 2), sem repassar o dicionário m. O desempenho não melhorou: n = 40 continua levando muito tempo. Qual a explicação e o que precisa ser feito?",
+   "code": null,
+   "perguntas": [
+    "Qual a explicação para o comportamento observado?",
+    "Qual a complexidade esperada e qual a observada?",
+    "O que precisaria ser feito para o algoritmo voltar ao comportamento esperado?"
+   ],
+   "modelo": [
+    "O dicionário m é criado (m = NIL) em cada chamada que não o recebe: cada chamada recursiva consulta e preenche um dicionário vazio, e nada é compartilhado.",
+    "Esperado: $\\Theta(n)$, com cerca de $2n - 1$ chamadas. Observado: $\\Theta(\\varphi^n)$, o mesmo da versão ingênua, porque os subproblemas continuam sendo recalculados.",
+    "Passar m por parâmetro nas duas chamadas recursivas: FIB-MEMOIZADO(n − 1, m) + FIB-MEMOIZADO(n − 2, m).",
+    "Depois da correção o espaço é $\\Theta(n)$ (dicionário e pilha) e a recursão continua."
+   ],
+   "rubrica": [
+    [
+     "Identifica que m não é repassado e é recriado",
+     1
+    ],
+    [
+     "Esperado $\\Theta(n)$ e observado $\\Theta(\\varphi^n)$",
+     1
+    ],
+    [
+     "Corrige repassando m",
+     1
+    ],
+    [
+     "Espaço $\\Theta(n)$ e recursão mantida",
+     1
+    ]
+   ],
+   "pts": 2.0
+  },
+  {
+   "tipo": "dis",
+   "q": "O FIB-MEMOIZADO dos slides roda bem para n = 500, mas para n = 5000 o programa falha com RecursionError (estouro da pilha de chamadas), embora o tempo esperado seja linear. Qual a explicação e o que precisa ser feito?",
+   "code": null,
+   "perguntas": [
+    "Qual a explicação para o comportamento observado?",
+    "Qual a complexidade esperada e qual a observada?",
+    "O que precisaria ser feito para o algoritmo voltar ao comportamento esperado?"
+   ],
+   "modelo": [
+    "A memoização continua sendo recursiva: a primeira descida empilha FIB(n), FIB(n − 1), …, ou seja, n quadros. A profundidade da pilha é n.",
+    "O limite padrão de recursão do Python é 1000, então n = 5000 estoura. Esperado: tempo $\\Theta(n)$, espaço $\\Theta(n)$; observado: o mesmo, mas o programa não chega ao fim porque a pilha tem limite.",
+    "Usar a forma tabular (FIB-BOTTOM-UP), que é um laço e não usa pilha de chamadas.",
+    "Aumentar o limite de recursão é paliativo e arriscado."
+   ],
+   "rubrica": [
+    [
+     "Explica que a memoização continua recursiva (profundidade n)",
+     1
+    ],
+    [
+     "Cita o limite de recursão e o estouro",
+     1
+    ],
+    [
+     "Propõe a forma tabular",
+     1
+    ],
+    [
+     "Observa que aumentar o limite é paliativo",
+     1
+    ]
+   ],
+   "pts": 2.0
+  },
+  {
+   "tipo": "dis",
+   "q": "Um sistema usa o FIB-BOTTOM-UP dos slides para valores de n da ordem de centenas de milhões e fica sem memória. Só o último valor interessa. Qual a explicação e o que precisa ser feito?",
+   "code": null,
+   "perguntas": [
+    "Qual a explicação para o comportamento observado?",
+    "Qual a complexidade esperada e qual a observada?",
+    "O que precisaria ser feito para o algoritmo voltar ao comportamento esperado?"
+   ],
+   "modelo": [
+    "O algoritmo guarda a tabela r[0..n] inteira: n + 1 valores.",
+    "Esperado e observado: tempo $\\Theta(n)$ e espaço $\\Theta(n)$. Para centenas de milhões de posições a tabela não cabe na memória.",
+    "Como r[i] só depende de r[i − 1] e r[i − 2], guardar apenas os dois últimos valores: espaço $\\Theta(1)$ (versão 'bottom-up com espaço constante' do slide).",
+    "Cuidado com a ordem das atribuições (usar uma variável temporária); o preço é perder os valores intermediários."
+   ],
+   "rubrica": [
+    [
+     "Identifica a tabela de n + 1 posições",
+     1
+    ],
+    [
+     "Tempo e espaço $\\Theta(n)$",
+     1
+    ],
+    [
+     "Guarda só os dois últimos: $\\Theta(1)$",
+     1
+    ],
+    [
+     "Cuidado com a ordem das atribuições e o preço",
+     1
+    ]
+   ],
+   "pts": 2.0
+  },
+  {
+   "tipo": "dis",
+   "q": "Um serviço público recebe milhares de pedidos 'calcule FIB(n)' com valores de n diferentes por pedido. A equipe usa o FIB-MEMOIZADO dos slides, mas cada pedido chama a função com m = NIL e o tempo médio por pedido continua alto para n grande. Qual a explicação e o que poderia ser feito para melhorar?",
+   "code": null,
+   "perguntas": [
+    "Qual a explicação para o comportamento observado?",
+    "Qual a complexidade esperada e qual a observada?",
+    "O que precisaria ser feito para o algoritmo voltar ao comportamento esperado?"
+   ],
+   "modelo": [
+    "A cada pedido, m = NIL cria um dicionário novo: o que um pedido calculou é perdido para os seguintes.",
+    "Esperado por pedido: $\\Theta(n)$ da memoização; observado: cada pedido refaz $\\Theta(n)$ de trabalho, mesmo para valores já calculados antes. O custo total cresce com a soma dos n pedidos.",
+    "Compartilhar o dicionário m entre os pedidos (um cache persistente): pedidos de n pequeno saem direto do dicionário e pedidos maiores só calculam o que falta.",
+    "Alternativa: pré-calcular a tabela (FIB-BOTTOM-UP) até o maior n esperado. O custo é o espaço $\\Theta(n)$ do cache."
+   ],
+   "rubrica": [
+    [
+     "Identifica que m é recriado a cada pedido",
+     1
+    ],
+    [
+     "Compara o trabalho refeito por pedido",
+     1
+    ],
+    [
+     "Propõe cache compartilhado",
+     1
+    ],
+    [
+     "Alternativa de pré-cálculo tabular e o custo de espaço",
+     1
+    ]
+   ],
+   "pts": 2.0
+  }
+ ]
+};
+
+const TIPOS = { mc: "Múltipla escolha · marque X", vf: "V ou F · item a item", combo: "V ou F · combinação (letra)", num: "Resposta numérica", dis: "Análise de algoritmo · dissertativa" };
+
+function Letras({ opts, valor, set, travado, certa }) {
+  return (
+    <div>
+      {opts.map((o, i) => {
+        const l = "ABCDE"[i];
+        let cls = "bg-white border-neutral-300 hover:bg-neutral-100";
+        if (valor === l) cls = "bg-indigo-100 border-indigo-600";
+        if (travado && l === certa) cls = "bg-emerald-200 border-emerald-600";
+        if (travado && valor === l && l !== certa) cls = "bg-red-200 border-red-600";
+        return <button key={l} disabled={travado} onClick={() => set(l)} className={"inline-block mr-2 mb-2 px-4 py-2 border rounded font-bold " + cls}>{l}) {o}</button>;
+      })}
+    </div>
+  );
+}
+
+function numOk(txt, esperado) {
+  if (txt === undefined || txt === null || String(txt).trim() === "") return false;
+  const v = Number(String(txt).replace(/\./g, "").replace(",", "."));
+  return v === esperado;
+}
+
+function SimuladoG() {
+  const [resp, setResp] = useState({});
+  const [fim, setFim] = useState(false);
+  const [rub, setRub] = useState({});
+  const [gab, setGab] = useState({});
+  const [visto, setVisto] = useState({});
+  const rev = (i) => fim || !!gab[i];
+  const tg = (i) => { if (!gab[i] && !respondida(Q[i], i)) setVisto(v => ({ ...v, [i]: true })); setGab(g => ({ ...g, [i]: !g[i] })); };
+  const setR = (i, v) => setResp(r => ({ ...r, [i]: v }));
+  const Q = DATA.questoes;
+  const total = Q.reduce((s, q) => s + q.pts, 0);
+
+  const ganho = (q, i) => {
+    const r = resp[i];
+    if (visto[i] && q.tipo !== "dis") return 0;
+    if (q.tipo === "mc") return r === q.ok ? q.pts : 0;
+    if (q.tipo === "combo") return r === q.certa ? q.pts : 0;
+    if (q.tipo === "num") return numOk(r, q.resp) ? q.pts : 0;
+    if (q.tipo === "vf") {
+      const a = q.itens.reduce((s, _, j) => s + ((r || [])[j] === q.gab[j] ? 1 : 0), 0);
+      return q.pts * a / q.itens.length;
+    }
+    if (q.tipo === "dis") {
+      const soma = q.rubrica.reduce((s, x) => s + x[1], 0);
+      const m = q.rubrica.reduce((s, x, j) => s + (rub[i + "-" + j] ? x[1] : 0), 0);
+      return q.pts * m / soma;
+    }
+    return 0;
+  };
+  const respondida = (q, i) => {
+    const r = resp[i];
+    if (q.tipo === "vf") return r && r.every(x => x === true || x === false) && r.length === q.itens.length;
+    if (q.tipo === "num") return r !== undefined && String(r).trim() !== "";
+    if (q.tipo === "dis") return true;
+    return r !== undefined;
+  };
+  const nota = Q.reduce((s, q, i) => s + ganho(q, i), 0);
+  const feitas = Q.filter(respondida).length;
+  const f1 = (x) => x.toFixed(1).replace(".", ",");
+
+  const corpo = (q, i) => {
+    const r = resp[i];
+    if (q.tipo === "mc") return (
+      <div>
+        {q.opts.map((o, j) => {
+          let cls = "bg-white border-neutral-300 hover:bg-neutral-100";
+          if (r === j) cls = "bg-indigo-100 border-indigo-600";
+          if (rev(i) && j === q.ok) cls = "bg-emerald-200 border-emerald-600";
+          if (rev(i) && r === j && j !== q.ok) cls = "bg-red-200 border-red-600";
+          return <button key={j} disabled={rev(i)} onClick={() => setR(i, j)} className={"block w-full text-left border rounded px-3 py-2 mb-1.5 text-sm " + cls}>( {r === j ? "X" : " "} ) {"ABCDE"[j]}) {o}</button>;
+        })}
+      </div>
+    );
+    if (q.tipo === "combo") return (
+      <div>
+        <ol className="list-decimal ml-6 text-sm mb-3">{q.itens.map((t, j) => <li key={j}>{t}</li>)}</ol>
+        <p className="text-sm mb-2">A resposta correta é:</p>
+        <Letras opts={q.opts} valor={r} set={(l) => setR(i, l)} travado={rev(i)} certa={q.certa} />
+      </div>
+    );
+    if (q.tipo === "vf") return (
+      <div>
+        {q.itens.map((t, j) => {
+          const cur = (r || [])[j];
+          return (
+            <div key={j} className="mb-2">
+              <p className="text-sm mb-1">{j + 1}. {t}</p>
+              {[true, false].map(b => {
+                let cls = "bg-white border-neutral-300";
+                if (cur === b) cls = "bg-indigo-100 border-indigo-600";
+                if (rev(i) && q.gab[j] === b) cls = "bg-emerald-200 border-emerald-600";
+                if (rev(i) && cur === b && q.gab[j] !== b) cls = "bg-red-200 border-red-600";
+                return <button key={String(b)} disabled={rev(i)} onClick={() => { const n = (r || q.itens.map(() => null)).slice(); n[j] = b; setR(i, n); }} className={"px-4 py-1 border rounded font-bold mr-2 " + cls}>( {cur === b ? "X" : " "} ) {b ? "V" : "F"}</button>;
+              })}
+            </div>
+          );
+        })}
+      </div>
+    );
+    if (q.tipo === "num") return (
+      <div>
+        <input value={r === undefined ? "" : r} disabled={rev(i)} onChange={e => setR(i, e.target.value)} placeholder="resposta" className={"border rounded px-3 py-1.5 text-sm w-48 " + (rev(i) ? (numOk(r, q.resp) ? "bg-emerald-100 border-emerald-500" : "bg-red-100 border-red-500") : "")} />
+        {rev(i) && <span className="text-sm ml-3">Resposta: <b>{String(q.resp).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}</b></span>}
+      </div>
+    );
+    if (q.tipo === "dis") return (
+      <div>
+        <ol className="list-decimal ml-6 text-sm mb-3">{q.perguntas.map((t, j) => <li key={j}>{t}</li>)}</ol>
+        <textarea rows="5" placeholder="Escreva sua resposta (ou no papel). A resposta modelo aparece após corrigir." className="w-full border border-neutral-300 rounded p-2 text-sm"></textarea>
+        {rev(i) && (
+          <div className="fadein">
+            <div className="bg-emerald-50 border border-emerald-300 rounded p-3 my-2 text-sm">
+              <p className="font-bold mb-1">Resposta modelo</p>
+              <ol className="list-decimal ml-5">{q.modelo.map((t, j) => <li key={j} className="mb-1">{t}</li>)}</ol>
+            </div>
+            <p className="text-sm mb-1">Marque o que a sua resposta cobriu:</p>
+            {q.rubrica.map((x, j) => (
+              <label key={j} className="block text-sm mb-1">
+                <input type="checkbox" checked={!!rub[i + "-" + j]} onChange={() => setRub({ ...rub, [i + "-" + j]: !rub[i + "-" + j] })} className="mr-2" />{x[0]}
+              </label>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+    return null;
+  };
+
+  const explica = (q) => {
+    if (q.tipo === "vf" || q.tipo === "combo") return <ul className="text-xs mt-2 list-disc ml-5">{q.expl.map((e, j) => <li key={j}>Item {j + 1} ({q.gab[j] ? "V" : "F"}): {e}</li>)}</ul>;
+    if (q.tipo === "dis") return null;
+    return <p className="text-xs mt-2 text-neutral-700">{q.why}</p>;
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-8 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{DATA.nome}</h1>
+      <p className="text-sm text-neutral-600 mb-2">{DATA.desc}</p>
+      <div className="sticky top-0 bg-neutral-50 py-2 z-10 text-sm font-bold border-b">
+        Respondidas: {feitas}/{Q.length} · Valor total: {f1(total)} pontos{fim ? " · Sua nota: " + f1(nota) + " (" + Math.round(100 * nota / total) + "%)" : ""}
+      </div>
+      {Q.map((q, i) => (
+        <Box key={i}>
+          <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Questão {i + 1} · {TIPOS[q.tipo]} · {f1(q.pts)} pt</p>
+          <p className="text-sm font-semibold mb-2">{q.q}</p>
+          {q.code && <Code>{q.code}</Code>}
+          {q.fig && <Code>{q.fig}</Code>}
+          {corpo(q, i)}
+          {!fim && <div className="mt-2"><Btn onClick={() => tg(i)}>{gab[i] ? "Esconder gabarito" : "Mostrar gabarito desta questão"}</Btn>{gab[i] && visto[i] && q.tipo !== "dis" && <span className="text-xs ml-2 text-neutral-600">(gabarito visto antes de responder: esta questão não pontua)</span>}</div>}
+          {rev(i) && <div className="fadein">{explica(q)}{fim && <p className="text-xs mt-1 font-bold">Pontos: {f1(ganho(q, i))} de {f1(q.pts)}</p>}</div>}
+        </Box>
+      ))}
+      {!fim && <button onClick={() => { setFim(true); window.scrollTo(0, 0); }} className="px-5 py-2.5 rounded bg-indigo-700 text-white font-bold hover:bg-indigo-800">Corrigir</button>}
+      {fim && (
+        <div className="fadein">
+          <Callout t="def">nota: <b>{f1(nota)}</b> de {f1(total)} ({Math.round(100 * nota / total)}%). {nota / total >= 0.8 ? "Excelente." : (nota / total >= 0.6 ? "Bom. Revise as questões erradas." : "Releia as lições deste assunto e refaça.")}</Callout>
+          <Callout t="conexao">{DATA.revisar}</Callout>
+          <button onClick={() => { setFim(false); setResp({}); setRub({}); setGab({}); setVisto({}); window.scrollTo(0, 0); }} className="px-4 py-2 rounded bg-neutral-200 font-semibold hover:bg-neutral-300">Refazer</button>
+        </div>
+      )}
+    </div>
+  );
+}
+const PAGE = { custom: SimuladoG };
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

@@ -68,3 +68,9 @@ Em todos os simulados (e no treino V/F) cada questão tem o botão "Mostrar gaba
 
 ## Simulado só de objetivas
 - `simulado-objetivo-20.html`: 20 questões objetivas (múltipla escolha, V/F e V/F com combinação), 0,5 ponto cada, soma 10. Questões 1 a 7: busca exaustiva; 8 a 13: gulosos; 14 a 20: programação dinâmica. Inclui questões com pseudocódigo (complexidade do GEN-SOMA, mochila com laço crescente, troco inicializado com 0).
+
+## Algoritmos dos slides (estilo da questão do filtro de Bloom)
+Só os algoritmos com pseudocódigo explícito nos slides: GEN, PERM (Aula 14) e FIB, FIB-MEMOIZADO, FIB-BOTTOM-UP (Aula 17).
+- `slides-algoritmos-analise.html`: lição com o pseudocódigo de cada um, como executa, custo de tempo e espaço e uma tabela de falhas (sintoma, causa, correção). Inclui a questão do filtro de Bloom como modelo de resposta (propriedade, causa, números, correção).
+- `slides-estilo-bloom-1.html` (GEN e PERM, 6 cenários) e `slides-estilo-bloom-2.html` (Fibonacci, 5 cenários): dissertativas no estilo da prova, com resposta modelo e rubrica.
+- Gulosos, N rainhas, poda e meet in the middle não têm pseudocódigo nos slides; o professor deve trazer o pseudocódigo na prova.

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Como construir uma árvore de regressão via MSE</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: #111; }
+  .ink { color: #1b2a4a; }
+
+  /* ---- callout boxes (mesmo esquema de cores do resto do workspace) ---- */
+  .box { border-radius: 8px; padding: 12px 16px; margin: 10px 0; border: 1px solid; }
+  .box-def   { background: #ecfdf3; border-color: #2e7d32; }
+  .box-warn  { background: #fef1f0; border-color: #b3261e; }
+  .box-conn  { background: #eef4ff; border-color: #1565c0; }
+  .box-tip   { background: #fff8e1; border-color: #8a6d00; }
+  .box > .label { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 4px; display: block; }
+  .box-def > .label  { color: #2e7d32; }
+  .box-warn > .label { color: #b3261e; }
+  .box-conn > .label { color: #1565c0; }
+  .box-tip > .label  { color: #8a6d00; }
+
+  /* ---- fluxograma do algoritmo ---- */
+  .flow { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 20px 0; }
+  .flow-box {
+    border: 2px solid #1b2a4a; border-radius: 8px; padding: 10px 18px;
+    background: #fff; text-align: center; max-width: 520px; font-size: 14px;
+  }
+  .flow-box.decision { border-color: #8a6d00; background: #fffbea; border-radius: 24px; }
+  .flow-box.leaf { border-color: #2e7d32; background: #ecfdf3; }
+  .flow-arrow { font-size: 20px; color: #666; line-height: 1; }
+  .flow-branch { display: flex; gap: 40px; justify-content: center; margin: 2px 0; }
+  .flow-branch-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .flow-branch-label { font-size: 11px; color: #666; font-style: italic; }
+
+  /* ---- diagrama de árvore (CSS puro, linhas conectoras) ---- */
+  .tree-diagram, .tree-diagram ul { padding-top: 20px; position: relative; display: flex; justify-content: center; margin: 0; }
+  .tree-diagram li { list-style-type: none; text-align: center; position: relative; padding: 20px 10px 0 10px; }
+  .tree-diagram li::before, .tree-diagram li::after {
+    content: ''; position: absolute; top: 0; right: 50%;
+    border-top: 1px solid #999; width: 50%; height: 20px;
+  }
+  .tree-diagram li::after { right: auto; left: 50%; border-left: 1px solid #999; }
+  .tree-diagram li:only-child::after, .tree-diagram li:only-child::before { display: none; }
+  .tree-diagram li:only-child { padding-top: 0; }
+  .tree-diagram li:first-child::before, .tree-diagram li:last-child::after { border: 0 none; }
+  .tree-diagram li:last-child::before { border-right: 1px solid #999; border-radius: 0 5px 0 0; }
+  .tree-diagram li:first-child::after { border-radius: 5px 0 0 0; }
+  .tree-diagram ul ul::before {
+    content: ''; position: absolute; top: 0; left: 50%;
+    border-left: 1px solid #999; width: 0; height: 20px;
+  }
+  .node-box { border: 2px solid; border-radius: 8px; padding: 6px 12px; display: inline-block; background: #fff; font-size: 13px; }
+  .node-root  { border-color: #1b2a4a; background: #eef4ff; font-weight: 700; }
+  .node-split { border-color: #8a6d00; background: #fffbea; font-weight: 700; }
+  .node-leaf  { border-color: #2e7d32; background: #ecfdf3; }
+  .node-tag { display: block; font-size: 10px; color: #777; margin-top: 2px; }
+
+  table.data { border-collapse: collapse; margin: 10px 0; }
+  table.data td, table.data th { border: 1px solid #a3a3a3; padding: 4px 10px; font-size: 13px; }
+  .step-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #1b2a4a; color: #fff; font-size: 12px; font-weight: 700; margin-right: 6px; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div class="max-w-4xl mx-auto px-6 py-10">
+
+  <h1 class="text-2xl font-bold ink mb-1">Como construir uma árvore de regressão via MSE</h1>
+  <p class="text-sm text-neutral-600 mb-6">Documento de referência só sobre esse procedimento — o algoritmo, o porquê de cada passo, as pegadinhas, e como representar o resultado. Complementa a nota <code>15 Regressão...md</code> e os exercícios em <code>simulados/treino-arvore-regressao.html</code>.</p>
+
+  <!-- ===================== VISÃO GERAL ===================== -->
+  <h2 class="text-lg font-bold ink mt-8 mb-2">Visão geral: o que você está decidindo em cada nó</h2>
+  <p class="text-sm mb-2">A cada nó, você responde sempre a mesma pergunta: <b>"esse grupo já está homogêneo o suficiente, ou vale dividir mais?"</b> — e, se vale, <b>"dividir por qual atributo reduz mais a heterogeneidade?"</b></p>
+
+  <div class="box box-def">
+    <span class="label">Por que MSE</span>
+    A média de um grupo é, matematicamente, o valor que minimiza a soma dos desvios ao quadrado daquele grupo. "Menor MSE possível" e "melhor previsão possível (a média)" são a mesma coisa — por isso construir a árvore é só ir cortando os dados em grupos cada vez mais homogêneos (MSE cada vez menor), até não dar pra melhorar mais.
+  </div>
+
+  <!-- ===================== O ALGORITMO (FLUXOGRAMA) ===================== -->
+  <h2 class="text-lg font-bold ink mt-8 mb-2">O algoritmo, como fluxograma</h2>
+  <div class="flow">
+    <div class="flow-box">1. Comece no nó atual (a raiz, na 1ª vez) com todos os exemplos que caem ali</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box">2. Calcule a <b>média</b> e o <b>MSE</b> desse nó</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box decision">3. MSE = 0 <i>ou</i> não resta atributo disponível nesse caminho?</div>
+    <div class="flow-branch">
+      <div class="flow-branch-col">
+        <span class="flow-branch-label">sim</span>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box leaf">Nó vira <b>folha</b>. Prediz a média do grupo.</div>
+      </div>
+      <div class="flow-branch-col">
+        <span class="flow-branch-label">não</span>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box">4. Para <b>cada</b> atributo ainda disponível: simule o split, calcule média+MSE de cada subgrupo, combine num MSE ponderado</div>
+      </div>
+    </div>
+    <div class="flow-arrow">↓ (só no ramo "não")</div>
+    <div class="flow-box">5. Compare os MSEs ponderados de todos os candidatos. O <b>menor</b> vence — é o split desse nó</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box">6. O split cria 2+ nós filhos. Repita os passos 2–6 <b>separadamente em cada filho</b> (o atributo usado aqui fica "gasto" só nesse caminho)</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box leaf">7. Quando todos os ramos pararem (passo 3), a árvore está completa</div>
+  </div>
+
+  <div class="box box-tip">
+    <span class="label">Não existe ordem obrigatória</span>
+    No passo 4, a ordem em que você calcula os atributos candidatos não importa — precisa calcular todos antes de decidir, mas pode ser em qualquer ordem. O resultado (qual atributo vence) não muda.
+  </div>
+
+  <!-- ===================== POR QUE CADA PASSO EXISTE ===================== -->
+  <h2 class="text-lg font-bold ink mt-8 mb-2">Por que cada passo existe (o raciocínio, não só a receita)</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+    <div class="box box-conn"><span class="label">Média + MSE do nó</span>A média já é a melhor previsão possível para aquele grupo; o MSE mede o quanto esse grupo ainda está "espalhado" — a régua pra comparar antes/depois de um split proposto.</div>
+    <div class="box box-conn"><span class="label">Testar todos os candidatos</span>Você só sabe qual divide melhor <i>comparando</i> o resultado de cada opção — não existe atributo que "sempre" vence, depende dos dados específicos daquele nó.</div>
+    <div class="box box-conn"><span class="label">Escolher o menor MSE ponderado</span>É a divisão que mais reduz a heterogeneidade total — a definição operacional de "melhor split" nesse critério.</div>
+    <div class="box box-warn"><span class="label">Parar quando MSE=0</span>Dividir mais não teria efeito — não existe grupo "mais homogêneo que perfeitamente homogêneo". Insistir seria desperdício.</div>
+    <div class="box box-warn"><span class="label">Parar quando falta atributo</span>Você esgotou as perguntas possíveis sobre esses dados — a árvore bateu no limite da informação disponível, mesmo com MSE residual ≠ 0.</div>
+    <div class="box box-warn"><span class="label">Só testar atributos não usados no caminho</span>Um atributo já usado num nó não oferece nada de novo dentro daquele ramo — ele já particionou os dados daquele jeito; repetir não mudaria nada.</div>
+  </div>
+
+  <!-- ===================== ERROS COMUNS ===================== -->
+  <h2 class="text-lg font-bold ink mt-8 mb-2">Erros comuns (pegadinhas confirmadas)</h2>
+
+  <div class="box box-warn">
+    <span class="label">"Depois do atributo vencedor, eu olho dentro dele"</span>
+    Não — você olha dentro dos <b>ramos (filhos)</b> que esse atributo criou, testando os atributos <b>restantes</b>. O vencedor não é testado de novo dentro dos seus próprios ramos.
+  </div>
+  <div class="box box-warn">
+    <span class="label">"MSE=0 só acontece com 1 exemplo"</span>
+    Falso — acontece sempre que <b>todos os valores do grupo são idênticos</b>, com qualquer quantidade de exemplos. Um único exemplo é só o jeito mais comum disso acontecer em datasets pequenos de prova.
+  </div>
+  <div class="box box-warn">
+    <span class="label">"Parar de dividir" sempre significa nó perfeito</span>
+    Falso — pode ser por MSE já zero (realmente homogêneo) <i>ou</i> por falta de atributo (ainda heterogêneo, mas sem mais pergunta disponível). Causas diferentes, implicações diferentes.
+  </div>
+
+  <div class="box box-tip">
+    <span class="label">Atalho pra calcular MSE/variância sem decorar o desvio</span>
+    $$\text{Var} = \frac{1}{n}\sum x_i^2 - \left(\frac{1}{n}\sum x_i\right)^2$$
+    A média dos quadrados dos valores, menos o quadrado da média — mesma matemática da definição tradicional, só reorganizada. Dedução completa em <code>reference/cheatsheet-ensemble-regressao.html</code>, bloco 7.
+  </div>
+
+  <!-- ===================== COMO REPRESENTAR ===================== -->
+  <h2 class="text-lg font-bold ink mt-8 mb-2">Como representar a árvore no final</h2>
+  <div class="box box-conn">
+    <span class="label">Desenhar é válido — e tem precedente</span>
+    A própria Lista de Exercícios 4 do professor (Questão 5) já traz uma árvore desenhada com ramos <code>├──</code>/<code>└──</code>. Numa prova escrita, desenhar é mais fácil de contar nós/folhas corretamente do que descrever em texto corrido.
+  </div>
+  <ul class="text-sm list-disc pl-6 mb-4">
+    <li>Anote cada nó como <b>raiz</b>, <b>interno</b> ou <b>folha</b> — facilita responder perguntas de contagem sem recontar na cabeça.</li>
+    <li>Em cada folha, anote o <b>valor previsto</b> (a média do grupo) e <b>quantos exemplos</b> caíram ali.</li>
+    <li>Se uma folha tiver MSE=0 com mais de 1 exemplo, anote isso explicitamente — é o tipo de detalhe que pegadinha testa.</li>
+  </ul>
+
+  <!-- ===================== EXEMPLO COMPLETO ===================== -->
+  <h2 class="text-lg font-bold ink mt-8 mb-2">Exemplo completo, do início ao fim</h2>
+  <p class="text-sm mb-2">Prever <b>Horas de estudo</b> a partir de <b>Dificuldade</b> (Fácil/Difícil) e <b>Experiência</b> (Novato/Experiente):</p>
+  <table class="data text-sm">
+    <tr class="bg-neutral-200"><th>Dificuldade</th><th>Experiência</th><th>Horas</th></tr>
+    <tr><td>Fácil</td><td>Novato</td><td>3</td></tr>
+    <tr><td>Fácil</td><td>Novato</td><td>4</td></tr>
+    <tr><td>Fácil</td><td>Experiente</td><td>1</td></tr>
+    <tr><td>Difícil</td><td>Novato</td><td>8</td></tr>
+    <tr><td>Difícil</td><td>Experiente</td><td>5</td></tr>
+    <tr><td>Difícil</td><td>Experiente</td><td>6</td></tr>
+  </table>
+
+  <p class="text-sm mt-4"><span class="step-num">1</span><b>Raiz:</b> valores $3,4,1,8,5,6$. Média $=27/6=4{,}5$.</p>
+  <p class="text-sm">$$\text{MSE}_{\text{raiz}} = \frac{(-1{,}5)^2+(-0{,}5)^2+(-3{,}5)^2+(3{,}5)^2+(0{,}5)^2+(1{,}5)^2}{6} = \frac{29{,}5}{6} \approx 4{,}92$$</p>
+  <p class="text-sm">Diferente de zero, e restam as duas features → continua.</p>
+
+  <p class="text-sm mt-3"><span class="step-num">2</span><b>Testar as duas features na raiz:</b></p>
+  <p class="text-sm">Por <b>Dificuldade</b>: Fácil$=\{3,4,1\}$ (média $2{,}667$, MSE$\approx1{,}556$); Difícil$=\{8,5,6\}$ (média $6{,}333$, MSE$\approx1{,}556$) → ponderado $=1{,}556$.</p>
+  <p class="text-sm">Por <b>Experiência</b>: Novato$=\{3,4,8\}$ (média $5$, MSE$\approx4{,}667$); Experiente$=\{1,5,6\}$ (média $4$, MSE$\approx4{,}667$) → ponderado $=4{,}667$.</p>
+
+  <p class="text-sm mt-3"><span class="step-num">3</span><b>Comparar e escolher:</b> $1{,}556 &lt; 4{,}667$ → <b>Dificuldade vence</b>, é o split da raiz.</p>
+
+  <p class="text-sm mt-3"><span class="step-num">4</span><b>Repetir em cada filho (resta só Experiência):</b></p>
+  <p class="text-sm">Dentro de Fácil (MSE$\neq0$): Novato$\{3,4\}$ média $3{,}5$, MSE$=0{,}25$; Experiente$\{1\}$ 1 ex., MSE$=0$.</p>
+  <p class="text-sm">Dentro de Difícil (MSE$\neq0$): Novato$\{8\}$ 1 ex., MSE$=0$; Experiente$\{5,6\}$ média $5{,}5$, MSE$=0{,}25$.</p>
+
+  <p class="text-sm mt-3"><span class="step-num">5</span><b>Árvore completa</b> — 7 nós, 4 folhas:</p>
+
+  <div class="tree-diagram">
+    <ul>
+      <li>
+        <div class="node-box node-root">Dificuldade?<span class="node-tag">nó 1 — raiz</span></div>
+        <ul>
+          <li>
+            <div class="node-box node-split">Fácil → Experiência?<span class="node-tag">nó 2 — interno</span></div>
+            <ul>
+              <li><div class="node-box node-leaf">Novato<br>ŷ = 3,5 (2 ex.)<span class="node-tag">nó 3 — folha</span></div></li>
+              <li><div class="node-box node-leaf">Experiente<br>ŷ = 1 (1 ex.)<span class="node-tag">nó 4 — folha</span></div></li>
+            </ul>
+          </li>
+          <li>
+            <div class="node-box node-split">Difícil → Experiência?<span class="node-tag">nó 5 — interno</span></div>
+            <ul>
+              <li><div class="node-box node-leaf">Novato<br>ŷ = 8 (1 ex.)<span class="node-tag">nó 6 — folha</span></div></li>
+              <li><div class="node-box node-leaf">Experiente<br>ŷ = 5,5 (2 ex.)<span class="node-tag">nó 7 — folha</span></div></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <p class="text-sm text-center text-neutral-600 mb-8">Azul = raiz · Amarelo = nó interno (ainda divide) · Verde = folha (previsão final)</p>
+
+  <div class="box box-warn">
+    <span class="label">A raiz conta como nó</span>
+    "Nó" é o termo guarda-chuva pra qualquer ponto da árvore — raiz, nó interno e folha são <b>tipos</b> de nó, não categorias separadas de "nó". A raiz também é um nó interno (também faz uma pergunta e tem filhos), só que é o primeiro, sem pai. Contagem certa aqui: <b>1 raiz + 2 nós internos (não-raiz) + 4 folhas = 7 nós no total</b> — nunca deixar a raiz de fora, tipo responder "2 nós e 4 folhas".
+  </div>
+
+  <!-- ===================== ONDE PRATICAR ===================== -->
+  <h2 class="text-lg font-bold ink mt-8 mb-2">Onde praticar</h2>
+  <ul class="text-sm list-disc pl-6">
+    <li><code>simulados/treino-arvore-regressao.html</code> — 4 exercícios variados (simétrica, assimétrica, MSE=0 com múltiplos exemplos, parada por falta de atributo).</li>
+    <li><code>simulados/simulado-av1-parte2-completo.html</code> — Questão 2, no formato completo de prova.</li>
+    <li><code>Checklist de revisão AV1 Parte 2.md</code> — Exercício A, com gabarito.</li>
+  </ul>
+
+</div>
+</div>
+
+<script>
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ]
+  });
+</script>
+</body>
+</html>

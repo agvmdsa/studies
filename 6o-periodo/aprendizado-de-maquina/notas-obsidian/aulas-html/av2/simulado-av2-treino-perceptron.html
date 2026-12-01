@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado AV2 — T — Treino do Perceptron</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV2 · 02/12/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Perceptron</p>
+  <a href="conceito-perceptron-historia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do neurônio ao Perceptron</a>
+  <a href="conceito-perceptron-entradas-pesos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Entradas e pesos</a>
+  <a href="conceito-perceptron-bias.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bias</a>
+  <a href="conceito-perceptron-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Função de ativação</a>
+  <a href="conceito-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Calculando a saída</a>
+  <a href="conceito-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treinamento (regra)</a>
+  <a href="conceito-perceptron-xor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">XOR e separabilidade</a>
+  <a href="conceito-perceptron-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Múltiplas camadas (MLP)</a>
+  <a href="conceito-perceptron-taxa-aprendizagem.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Taxa de aprendizagem</a>
+  <a href="conceito-perceptron-epocas-convergencia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Épocas e convergência</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Treinos</p>
+  <a href="treino-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: calcular a saída</a>
+  <a href="treino-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: treinar à mão</a>
+  <a href="treino-perceptron-xor-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: XOR e 2 camadas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 24 — MLP</p>
+  <a href="conceito-mlp-perceptron-para-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do Perceptron à MLP</a>
+  <a href="conceito-mlp-camadas-parametros.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas e parâmetros</a>
+  <a href="conceito-mlp-profundidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Quantas camadas?</a>
+  <a href="conceito-mlp-forward.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward passo a passo</a>
+  <a href="conceito-mlp-por-que-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que ativação?</a>
+  <a href="conceito-mlp-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Sigmoide</a>
+  <a href="conceito-mlp-tanh.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Tangente hiperbólica</a>
+  <a href="conceito-mlp-relu.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">ReLU e comparação</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 25 — Backpropagation</p>
+  <a href="conceito-backprop-forward-loss.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward e Loss</a>
+  <a href="conceito-backprop-gradiente-descendente.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradiente descendente</a>
+  <a href="conceito-backprop-regra-cadeia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Regra da cadeia</a>
+  <a href="conceito-backprop-camada-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camada de saída (δ)</a>
+  <a href="conceito-backprop-camadas-ocultas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas ocultas</a>
+  <a href="conceito-backprop-ciclo-treino.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Ciclo de treino</a>
+  <a href="conceito-backprop-exemplo-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Exemplo do slide (XOR)</a>
+  <a href="calculo-backprop-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cálculo completo (sem derivada)</a>
+  <a href="conceito-backprop-derivacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Derivadas: o mínimo (Q27, Q39)</a>
+  <a href="conceito-backprop-derivada-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Derivada da sigmoide</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treinos (Aulas 24–25)</p>
+  <a href="treino-mlp-camadas-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: camadas e ativação</a>
+  <a href="treino-backprop-calculo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: backpropagation</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 26 — Agrupamento</p>
+  <a href="conceito-agrup-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é agrupamento</a>
+  <a href="conceito-agrup-distancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância e similaridade</a>
+  <a href="conceito-agrup-hard-fuzzy.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Hard x Fuzzy</a>
+  <a href="conceito-agrup-dimensionalidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Maldição da dimensionalidade</a>
+  <a href="conceito-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: o algoritmo</a>
+  <a href="conceito-kmeans-media-centroide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que a média?</a>
+  <a href="conceito-kmeans-exemplos-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: exemplos do slide</a>
+  <a href="conceito-kmeans-wcss-cotovelo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">WCSS e cotovelo</a>
+  <a href="conceito-agrup-linkage.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância entre clusters</a>
+  <a href="conceito-agrup-silhueta.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Silhueta</a>
+  <a href="treino-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: o algoritmo k-means</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Gabaritos animados (Listas 5 e 6)</p>
+  <a href="gabarito-lista5-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q1–6 (neurônio e treino)</a>
+  <a href="gabarito-lista5-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q7–13 (XOR, η, épocas)</a>
+  <a href="gabarito-lista5-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q14–18 (camadas)</a>
+  <a href="gabarito-lista5-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q19–26 (ativações)</a>
+  <a href="gabarito-lista5-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q27–30 (cadeia, GD)</a>
+  <a href="gabarito-lista5-f.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q31–34 (backprop)</a>
+  <a href="gabarito-lista5-g.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q35–38 (backprop)</a>
+  <a href="gabarito-lista5-h.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q39–45 (teoria)</a>
+  <a href="gabarito-lista6-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q1–4 (conceitos)</a>
+  <a href="gabarito-lista6-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q5–9 (k-means)</a>
+  <a href="gabarito-lista6-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q10–13 (cotovelo, linkage)</a>
+  <a href="gabarito-lista6-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q14–20 (silhueta)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Cheatsheets</p>
+  <a href="cheatsheet-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Perceptron</a>
+  <a href="cheatsheet-mlp-backprop.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: MLP e Backprop</a>
+  <a href="cheatsheet-agrupamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Agrupamento</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados (AV2)</p>
+  <a href="simulado-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Perceptron (estilo prova)</a>
+  <a href="simulado-redes-neurais.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Redes Neurais (estilo prova)</a>
+  <a href="simulado-av2-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado A (Perceptron e MLP)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado B (Backpropagation)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado C (Agrupamento)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado D (misto)</a>
+  <a href="simulado-av2-treino-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">AV2 · Simulado T (treino do Perceptron)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../av1/parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../av1/parte2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 2 · 05/10/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+// ===================== BIBLIOTECA COMPARTILHADA — Aula 22 (Perceptron) =====================
+const { useState } = React;
+
+// ---------- matemática ----------
+const clean = (v) => Math.round(v * 1e9) / 1e9;            // evita ruído de ponto flutuante (0.1 + 0.2 ...)
+const stepFn = (z) => (z >= 0 ? 1 : 0);                      // degrau: 1 se z >= 0, senão 0
+const sigmoidFn = (z) => 1 / (1 + Math.exp(-z));
+const reluFn = (z) => Math.max(0, z);
+const tanhFn = (z) => Math.tanh(z);
+
+// formata número em pt-BR (vírgula decimal, sinal de menos tipográfico)
+const fmt = (v, d = 2) => {
+  if (v === null || v === undefined || !isFinite(v)) return "?";
+  const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  return String(r).replace("-", "−").replace(".", ",");
+};
+
+// conjuntos de dados das portas lógicas: [x1, x2, alvo]
+const AND_DATA = [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 1]];
+const OR_DATA = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 1]];
+const XOR_DATA = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]];
+const toPoints = (data) => data.map(([x1, x2, t]) => ({ x1, x2, t }));
+
+// Treina o Perceptron com atualização a cada padrão (online).
+//   w_i <- w_i + eta * (t - y) * x_i        b <- b + eta * (t - y)
+// Retorna um registro por padrão apresentado ("steps") e um resumo por época ("epochs").
+// Para na primeira época sem nenhum erro (essa época de verificação também é registrada).
+function trainPerceptron(data, w1, w2, b, eta, maxEpochs) {
+  const steps = [];
+  const epochs = [];
+  let converged = false;
+  for (let epoch = 1; epoch <= maxEpochs; epoch++) {
+    let errors = 0;
+    for (let i = 0; i < data.length; i++) {
+      const [x1, x2, t] = data[i];
+      const z = clean(w1 * x1 + w2 * x2 + b);
+      const y = stepFn(z);
+      const e = t - y;
+      const nw1 = clean(w1 + eta * e * x1);
+      const nw2 = clean(w2 + eta * e * x2);
+      const nb = clean(b + eta * e);
+      steps.push({ n: steps.length + 1, epoch, idx: i, x1, x2, t, z, y, e, before: { w1, w2, b }, after: { w1: nw1, w2: nw2, b: nb } });
+      if (e !== 0) errors++;
+      w1 = nw1; w2 = nw2; b = nb;
+    }
+    epochs.push({ epoch, errors, end: { w1, w2, b } });
+    if (errors === 0) { converged = true; break; }
+  }
+  return { steps, epochs, converged, final: { w1, w2, b } };
+}
+
+// ---------- componentes de layout ----------
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep((s) => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5 flex-wrap justify-center max-w-xs">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep((s) => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+// Caixas coloridas: def (verde) | warn (vermelho) | conn (azul) | formula (amarelo)
+const BOX_STYLES = {
+  def: ["border-emerald-500 bg-emerald-50", "Definição"],
+  warn: ["border-red-500 bg-red-50", "Pegadinha"],
+  conn: ["border-blue-500 bg-blue-50", "Conexão"],
+  formula: ["border-amber-500 bg-amber-50", "Fórmula"],
+};
+function Box({ kind, label, children }) {
+  const [cls, defaultLabel] = BOX_STYLES[kind];
+  return (
+    <div className={"border-l-4 p-3 rounded text-sm my-2 " + cls}>
+      <b>{label || defaultLabel}:</b> {children}
+    </div>
+  );
+}
+
+function SimpleTable({ columns, rows, highlightRow = -1 }) {
+  return (
+    <table className="w-full text-sm border-collapse my-2">
+      <thead>
+        <tr className="bg-neutral-800 text-white">
+          {columns.map((c, i) => <th key={i} className="px-2 py-1.5 text-left">{c.label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i} className={"border-b border-neutral-200 " + (i === highlightRow ? "bg-amber-100" : "")}>
+            {columns.map((c, j) => <td key={j} className="px-2 py-1.5">{r[c.key]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+// Estrutura de toda lição: título, subtítulo e lista de passos [{ title, body }]. Setas do teclado navegam.
+function LessonShell({ title, subtitle, steps }) {
+  const [step, setStep] = useState(0);
+  React.useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowRight") setStep((s) => Math.min(steps.length - 1, s + 1));
+      if (e.key === "ArrowLeft") setStep((s) => Math.max(0, s - 1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [steps.length]);
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{subtitle}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+      <p className="text-xs text-neutral-400 mt-3 text-center">Dica: use as setas ← → do teclado para navegar.</p>
+    </div>
+  );
+}
+
+// ---------- diagrama do neurônio (SVG) ----------
+// x=[x1,x2], w=[w1,w2], b (modo bias, ativação z >= 0)  OU  threshold=w0 (modo limiar, ativação u > w0).
+// Sem valores numéricos, mostra só os símbolos.
+function NeuronDiagram({ x = null, w = null, b = null, threshold = null, maxWidth = 560 }) {
+  const modeThreshold = threshold !== null;
+  const numeric = x !== null && w !== null && (modeThreshold || b !== null);
+  let z = null;
+  let y = null;
+  if (numeric) {
+    if (modeThreshold) { z = clean(w[0] * x[0] + w[1] * x[1]); y = z > threshold ? 1 : 0; }
+    else { z = clean(w[0] * x[0] + w[1] * x[1] + b); y = stepFn(z); }
+  }
+  const lab = (sym, val) => (val === null || val === undefined ? sym : sym + " = " + fmt(val));
+  const C = { cx: 270, cy: 140, r: 44 };
+  const nodes = [
+    { sym: "x1", val: x ? x[0] : null, wsym: "w1", wval: w ? w[0] : null, y: 60 },
+    { sym: "x2", val: x ? x[1] : null, wsym: "w2", wval: w ? w[1] : null, y: 140 },
+  ];
+  if (!modeThreshold) nodes.push({ sym: "x0", val: 1, wsym: "b", wval: b, y: 220, bias: true });
+  const edge = (n) => {
+    const x0 = 70, y0 = n.y;
+    const dx = C.cx - x0, dy = C.cy - y0, L = Math.hypot(dx, dy);
+    return { x1: x0 + (dx / L) * 28, y1: y0 + (dy / L) * 28, x2: C.cx - (dx / L) * C.r, y2: C.cy - (dy / L) * C.r, mx: x0 + dx * 0.5, my: y0 + dy * 0.5 };
+  };
+  return (
+    <svg viewBox="0 0 560 280" width="100%" style={{ maxWidth: maxWidth }} className="bg-white border border-neutral-200 rounded my-2">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+      </defs>
+      {nodes.map((n) => {
+        const e = edge(n);
+        return (
+          <g key={n.sym}>
+            <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+            <text x={e.mx} y={e.my - 7} textAnchor="middle" fontSize="13" fill="#1e3a8a" fontWeight="600">{lab(n.wsym, n.wval)}</text>
+            <circle cx="70" cy={n.y} r="28" fill={n.bias ? "#bbf7d0" : "#dbeafe"} stroke="#334155" strokeWidth="1.5" />
+            <text x="70" y={n.y + 5} textAnchor="middle" fontSize={n.val !== null && !n.bias ? 14 : 15} fill="#0f172a">{n.bias ? "1" : (n.val !== null ? fmt(n.val) : n.sym)}</text>
+            {n.bias && <text x="70" y={n.y + 46} textAnchor="middle" fontSize="11" fill="#475569">x0 = 1 (bias)</text>}
+            {!n.bias && n.val !== null && <text x="70" y={n.y + 46} textAnchor="middle" fontSize="11" fill="#475569">{n.sym}</text>}
+          </g>
+        );
+      })}
+      <circle cx={C.cx} cy={C.cy} r={C.r} fill="#fed7aa" stroke="#334155" strokeWidth="1.5" />
+      <text x={C.cx} y={C.cy + 12} textAnchor="middle" fontSize="38" fill="#7c2d12">Σ</text>
+      <text x={C.cx} y={C.cy + 72} textAnchor="middle" fontSize="13" fill="#0f172a">
+        {z !== null ? (modeThreshold ? "u = " : "z = ") + fmt(z) : (modeThreshold ? "u = Σ wi·xi" : "z = Σ wi·xi + b")}
+      </text>
+      <line x1={C.cx + C.r} y1={C.cy} x2="355" y2={C.cy} stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+      <rect x="355" y="112" width="64" height="56" rx="8" fill="#fef08a" stroke="#334155" strokeWidth="1.5" />
+      <path d="M 363 150 H 387 V 130 H 411" fill="none" stroke="#713f12" strokeWidth="2.5" />
+      <text x="387" y="188" textAnchor="middle" fontSize="12" fill="#475569">degrau</text>
+      {modeThreshold && <text x="387" y="204" textAnchor="middle" fontSize="12" fill="#713f12">{"1 se u > w0 = " + fmt(threshold)}</text>}
+      {!modeThreshold && <text x="387" y="204" textAnchor="middle" fontSize="12" fill="#713f12">1 se z ≥ 0</text>}
+      <line x1="419" y1="140" x2="490" y2="140" stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+      <text x="522" y="146" textAnchor="middle" fontSize="18" fontWeight="700" fill="#0f172a">{y !== null ? "y = " + y : "y"}</text>
+    </svg>
+  );
+}
+
+// ---------- gráfico de fronteira de decisão (SVG) ----------
+// points: [{x1, x2, t}]. A reta é w1*x1 + w2*x2 + b = 0; fundo azul = região y=1, vermelho = região y=0.
+function starPath(cx, cy, r) {
+  const pts = [];
+  for (let k = 0; k < 10; k++) {
+    const ang = -Math.PI / 2 + (k * Math.PI) / 5;
+    const rad = k % 2 === 0 ? r : r * 0.45;
+    pts.push((cx + rad * Math.cos(ang)).toFixed(1) + "," + (cy + rad * Math.sin(ang)).toFixed(1));
+  }
+  return pts.join(" ");
+}
+
+function BoundaryPlot({ points, w1, w2, b, highlight = -1, size = 280, markErrors = true, showRegions = true, caption = "" }) {
+  const MIN = -0.5, MAX = 1.5, PAD = 30;
+  const sx = (v) => PAD + ((v - MIN) / (MAX - MIN)) * (size - 2 * PAD);
+  const sy = (v) => size - PAD - ((v - MIN) / (MAX - MIN)) * (size - 2 * PAD);
+  const N = 24;
+  const d = (MAX - MIN) / N;
+  const cells = [];
+  if (showRegions) {
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const c1 = MIN + (i + 0.5) * d;
+        const c2 = MIN + (j + 0.5) * d;
+        const pos = stepFn(clean(w1 * c1 + w2 * c2 + b)) === 1;
+        cells.push(
+          <rect key={i + "-" + j} x={sx(MIN + i * d)} y={sy(MIN + (j + 1) * d)}
+            width={sx(MIN + d) - sx(MIN)} height={sy(MIN) - sy(MIN + d)} fill={pos ? "#dbeafe" : "#fee2e2"} />
+        );
+      }
+    }
+  }
+  const eps = 1e-9;
+  const cands = [];
+  if (Math.abs(w2) > eps) {
+    [MIN, MAX].forEach((v1) => { const v2 = -(w1 * v1 + b) / w2; if (v2 >= MIN - eps && v2 <= MAX + eps) cands.push([v1, v2]); });
+  }
+  if (Math.abs(w1) > eps) {
+    [MIN, MAX].forEach((v2) => { const v1 = -(w2 * v2 + b) / w1; if (v1 >= MIN - eps && v1 <= MAX + eps) cands.push([v1, v2]); });
+  }
+  let seg = null;
+  let best = -1;
+  for (let i = 0; i < cands.length; i++) {
+    for (let j = i + 1; j < cands.length; j++) {
+      const dist = Math.hypot(cands[i][0] - cands[j][0], cands[i][1] - cands[j][1]);
+      if (dist > best) { best = dist; seg = [cands[i], cands[j]]; }
+    }
+  }
+  return (
+    <div className="inline-block">
+      <svg viewBox={"0 0 " + size + " " + size} width={size} height={size} className="bg-white border border-neutral-300 rounded">
+        {cells}
+        <line x1={sx(MIN)} y1={sy(0)} x2={sx(MAX)} y2={sy(0)} stroke="#94a3b8" strokeWidth="1" />
+        <line x1={sx(0)} y1={sy(MIN)} x2={sx(0)} y2={sy(MAX)} stroke="#94a3b8" strokeWidth="1" />
+        <text x={sx(MAX) - 4} y={sy(0) + 14} textAnchor="end" fontSize="12" fill="#334155">x1</text>
+        <text x={sx(0) + 6} y={sy(MAX) + 12} fontSize="12" fill="#334155">x2</text>
+        <text x={sx(1)} y={sy(0) + 14} textAnchor="middle" fontSize="10" fill="#64748b">1</text>
+        <text x={sx(0) - 8} y={sy(1) + 4} textAnchor="end" fontSize="10" fill="#64748b">1</text>
+        {seg && <line x1={sx(seg[0][0])} y1={sy(seg[0][1])} x2={sx(seg[1][0])} y2={sy(seg[1][1])} stroke="#15803d" strokeWidth="3" />}
+        {points.map((p, i) => {
+          const wrong = markErrors && stepFn(clean(w1 * p.x1 + w2 * p.x2 + b)) !== p.t;
+          const cx = sx(p.x1), cy = sy(p.x2);
+          return (
+            <g key={i}>
+              {wrong && <circle cx={cx} cy={cy} r="16" fill="none" stroke="#f59e0b" strokeWidth="3" />}
+              {highlight === i && <circle cx={cx} cy={cy} r="20" fill="none" stroke="#111827" strokeWidth="2" strokeDasharray="4 3" />}
+              {p.t === 1
+                ? <polygon points={starPath(cx, cy, 11)} fill="#2563eb" stroke="#1e3a8a" strokeWidth="1" />
+                : <circle cx={cx} cy={cy} r="9" fill="#dc2626" stroke="#7f1d1d" strokeWidth="1" />}
+              <text x={cx + 14} y={cy - 12} fontSize="10" fill="#334155">{"(" + p.x1 + "," + p.x2 + ")"}</text>
+            </g>
+          );
+        })}
+      </svg>
+      {caption && <p className="text-xs text-neutral-500 mt-1 max-w-xs">{caption}</p>}
+    </div>
+  );
+}
+
+// ---------- gráfico de uma função (curva de ativação) ----------
+function FunctionPlot({ fn, xmin = -4, xmax = 4, ymin = -1.5, ymax = 1.5, color = "#2563eb", width = 250, height = 170, title = "", ticksY = [] }) {
+  const PAD = 24;
+  const sx = (v) => PAD + ((v - xmin) / (xmax - xmin)) * (width - 2 * PAD);
+  const sy = (v) => height - PAD - ((v - ymin) / (ymax - ymin)) * (height - 2 * PAD);
+  const pts = [];
+  const N = 240;
+  for (let i = 0; i <= N; i++) {
+    const v = xmin + (i / N) * (xmax - xmin);
+    const out = Math.max(ymin, Math.min(ymax, fn(v)));
+    pts.push(sx(v).toFixed(1) + "," + sy(out).toFixed(1));
+  }
+  return (
+    <div className="inline-block m-1 align-top">
+      <svg viewBox={"0 0 " + width + " " + height} width={width} height={height} className="bg-white border border-neutral-300 rounded">
+        <line x1={sx(xmin)} y1={sy(0)} x2={sx(xmax)} y2={sy(0)} stroke="#94a3b8" strokeWidth="1" />
+        <line x1={sx(0)} y1={sy(ymin)} x2={sx(0)} y2={sy(ymax)} stroke="#94a3b8" strokeWidth="1" />
+        {ticksY.map((t) => (
+          <g key={t}>
+            <line x1={sx(0) - 3} y1={sy(t)} x2={sx(0) + 3} y2={sy(t)} stroke="#64748b" />
+            <text x={sx(0) - 6} y={sy(t) + 4} textAnchor="end" fontSize="10" fill="#475569">{fmt(t, 0)}</text>
+          </g>
+        ))}
+        <polyline points={pts.join(" ")} fill="none" stroke={color} strokeWidth="2.5" />
+      </svg>
+      {title && <p className="text-xs text-center font-semibold text-neutral-700">{title}</p>}
+    </div>
+  );
+}
+
+
+
+// ===================== FRAMEWORK DE EXERCÍCIOS — Aula 22 (Perceptron) =====================
+// Flag usada só pelo teste automático (renderiza tudo aberto); no navegador é sempre false.
+const REVEAL_ALL = typeof globalThis !== "undefined" && globalThis.__REVEAL_ALL__ === true;
+
+// número entre parênteses quando negativo: 3 · (−2)
+const pn = (v, d = 3) => (v < 0 ? "(" + fmt(v, d) + ")" : fmt(v, d));
+const sub = ["₀", "₁", "₂", "₃"];
+
+// ---------- leitura e correção de respostas ----------
+// aceita "0,4", "0.4", "−1", "-1", "1/2"
+function parseNum(raw) {
+  if (raw === null || raw === undefined) return NaN;
+  const s = String(raw).trim().replace(/\s+/g, "").replace(/[−–]/g, "-").replace(",", ".");
+  if (s === "") return NaN;
+  const frac = s.match(/^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/);
+  if (frac) return parseFloat(frac[1]) / parseFloat(frac[2]);
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+
+// field: { key, label, kind: "num" | "choice", expected, tol, options: [{value,label}], check(v, vals), sample }
+function gradeField(f, raw, vals) {
+  if (f.kind === "choice") return raw !== undefined && String(raw) === String(f.expected);
+  const v = parseNum(raw);
+  if (isNaN(v)) return false;
+  if (f.check) return !!f.check(v, vals);
+  return Math.abs(v - f.expected) <= (f.tol === undefined ? 1e-6 : f.tol);
+}
+
+function expectedText(f) {
+  if (f.kind === "choice") {
+    const o = f.options.find((o) => String(o.value) === String(f.expected));
+    return o ? o.label : String(f.expected);
+  }
+  if (f.check) return f.sampleText !== undefined ? f.sampleText : fmt(f.sample, 3);
+  return fmt(f.expected, f.digits === undefined ? 3 : f.digits);
+}
+
+function prefill(ex) {
+  const vals = {};
+  ex.fields.forEach((f) => {
+    if (f.kind === "heading") return;
+    if (f.kind === "choice") vals[f.key] = String(f.expected);
+    else vals[f.key] = String(f.check ? f.sample : f.expected).replace(".", ",");
+  });
+  return vals;
+}
+
+// ---------- cartão de exercício ----------
+function Level({ n }) {
+  return <span className="text-amber-600 tracking-widest" title={"Nível " + n + " de 3"}>{"●".repeat(n) + "○".repeat(3 - n)}</span>;
+}
+
+function ExerciseCard({ ex, index, onResult }) {
+  const [vals, setVals] = useState(() => (REVEAL_ALL ? prefill(ex) : {}));
+  const [checked, setChecked] = useState(REVEAL_ALL);
+  const [open, setOpen] = useState(REVEAL_ALL);
+  const graded = ex.fields.filter((f) => f.kind !== "heading");
+  const res = {};
+  graded.forEach((f) => { res[f.key] = gradeField(f, vals[f.key], vals); });
+  const nOk = graded.filter((f) => res[f.key]).length;
+  const groupRes = ex.group ? ex.group(vals) : null;
+  const allOk = nOk === graded.length && (!groupRes || groupRes.ok);
+
+  const check = () => { setChecked(true); if (onResult) onResult(ex.id, allOk); };
+  const clear = () => { setVals({}); setChecked(false); setOpen(false); if (onResult) onResult(ex.id, false); };
+  const setV = (k, v) => { setVals((o) => ({ ...o, [k]: v })); setChecked(false); };
+
+  return (
+    <div className="border border-neutral-300 rounded-xl p-5 bg-white mb-6" id={ex.id}>
+      <div className="flex items-baseline justify-between flex-wrap gap-2 mb-2">
+        <h2 className="text-lg font-bold text-indigo-950">Exercício {index + 1} — {ex.title}</h2>
+        <span className="text-xs text-neutral-500">Nível <Level n={ex.level} /></span>
+      </div>
+      <div className="text-sm leading-relaxed space-y-2">{ex.statement}</div>
+
+      <div className="mt-4 bg-neutral-50 border border-neutral-200 rounded-lg p-3">
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-2">Suas respostas</p>
+        <div className="flex flex-wrap gap-x-6 gap-y-3">
+          {ex.fields.map((f, i) => {
+            if (f.kind === "heading") return <div key={"h" + i} className="w-full text-xs font-bold text-neutral-700 mt-1">{f.text}</div>;
+            const ok = res[f.key];
+            const mark = checked ? (ok ? <span className="text-emerald-600 font-bold">✓</span> : <span className="text-red-600 font-bold">✗</span>) : null;
+            return (
+              <div key={f.key} className="text-sm">
+                <label className="block text-xs text-neutral-600 mb-0.5">{f.label}</label>
+                {f.kind === "choice" ? (
+                  <div className="flex gap-3 flex-wrap items-center">
+                    {f.options.map((o) => (
+                      <label key={o.value} className="flex items-center gap-1 cursor-pointer">
+                        <input type="radio" name={ex.id + "-" + f.key} value={o.value} checked={String(vals[f.key]) === String(o.value)} onChange={() => setV(f.key, String(o.value))} />
+                        <span>{o.label}</span>
+                      </label>
+                    ))}
+                    {mark}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <input type="text" inputMode="decimal" value={vals[f.key] || ""} placeholder="?" onChange={(e) => setV(f.key, e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") check(); }}
+                      className={"w-24 px-2 py-1 border rounded text-center font-mono " + (checked ? (ok ? "border-emerald-500 bg-emerald-50" : "border-red-500 bg-red-50") : "border-neutral-300")} />
+                    {mark}
+                    {open && <span className="text-xs text-neutral-500">= <b className="text-neutral-800">{expectedText(f)}</b></span>}
+                  </div>
+                )}
+                {f.kind === "choice" && open && <span className="text-xs text-neutral-500">correta: <b className="text-neutral-800">{expectedText(f)}</b></span>}
+              </div>
+            );
+          })}
+        </div>
+        {checked && groupRes && <p className={"text-sm mt-3 " + (groupRes.ok ? "text-emerald-700" : "text-red-700")}><b>{groupRes.ok ? "✓ " : "✗ "}</b>{groupRes.msg}</p>}
+        <div className="flex items-center gap-3 mt-3 flex-wrap">
+          <button onClick={check} className="px-4 py-1.5 rounded bg-indigo-700 text-white text-sm font-semibold hover:bg-indigo-800">Conferir</button>
+          <button onClick={() => setOpen((o) => !o)} className="px-4 py-1.5 rounded bg-neutral-200 text-neutral-800 text-sm font-semibold hover:bg-neutral-300">{open ? "Esconder gabarito" : "Ver gabarito e passo a passo"}</button>
+          <button onClick={clear} className="px-3 py-1.5 rounded text-neutral-500 text-sm hover:text-neutral-800">Limpar</button>
+          {checked && (
+            <span className={"text-sm font-semibold " + (allOk ? "text-emerald-700" : "text-amber-700")}>
+              {allOk ? "Tudo certo!" : nOk + " de " + graded.length + " campos corretos" + (open ? "" : " — tente de novo antes de abrir o gabarito")}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {open && (
+        <div className="mt-4 border-l-4 border-emerald-500 bg-emerald-50/40 rounded p-4 text-sm leading-relaxed space-y-2 fadein">
+          <p className="text-xs uppercase tracking-wide text-emerald-800 font-bold">Gabarito</p>
+          {ex.solution}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- página de exercícios ----------
+function ExercisePage({ title, subtitle, conventions, exercises }) {
+  const [done, setDone] = useState({});
+  const nDone = Object.values(done).filter(Boolean).length;
+  const onResult = (id, ok) => setDone((d) => ({ ...d, [id]: ok }));
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+      <p className="text-sm text-neutral-600 mb-4">{subtitle}</p>
+      <Box kind="def" label="Como usar">Resolva <b>no papel</b>, como na prova. Digite as respostas (vírgula ou ponto; frações como 1/2 também valem) e clique em <b>Conferir</b>. Só abra o gabarito depois de tentar. As bolinhas ●○○ indicam o nível de dificuldade.</Box>
+      {conventions}
+      <div className="sticky top-0 z-10 bg-neutral-50/95 backdrop-blur border-b border-neutral-200 py-2 mb-6 text-sm flex items-center gap-3">
+        <span className="font-semibold text-indigo-950">Acertos completos: {nDone} de {exercises.length}</span>
+        <div className="flex gap-1">{exercises.map((e) => <a key={e.id} href={"#" + e.id} title={e.title} className={"w-3 h-3 rounded-full " + (done[e.id] ? "bg-emerald-500" : "bg-neutral-300")}></a>)}</div>
+      </div>
+      {exercises.map((ex, i) => <ExerciseCard key={ex.id} ex={ex} index={i} onResult={onResult} />)}
+    </div>
+  );
+}
+
+// ---------- blocos de gabarito ----------
+function Eq({ children }) {
+  return <p className="font-mono text-[13px] bg-white border border-neutral-200 rounded px-2 py-1 overflow-x-auto">{children}</p>;
+}
+
+// tabela da saída de um neurônio para uma lista de padrões. rule: "bias" (z >= 0) ou "limiar" (u > w0)
+function OutputTable({ patterns, w, b = 0, w0 = null, targets = null, showTarget = false, dec = null }) {
+  const fp = (v) => (dec === null ? fmt(v) : v.toFixed(dec).replace(".", ","));    // dec: casas fixas nos padrões (ex.: 1,0)
+  const rows = patterns.map((p, i) => {
+    const z = clean(p.reduce((s, xi, j) => s + w[j] * xi, 0) + (w0 === null ? b : 0));
+    const y = w0 === null ? stepFn(z) : (z > w0 ? 1 : 0);
+    const expr = p.map((xi, j) => pn(w[j]) + "·" + fp(xi)).join(" + ") + (w0 === null ? " + " + pn(b) : "");
+    const t = targets ? targets[i] : null;
+    return {
+      x: "(" + p.map((v) => fp(v)).join(dec === null ? ", " : "; ") + ")",
+      expr, z: fmt(z, 3), cmp: w0 === null ? (z >= 0 ? "z ≥ 0" : "z < 0") : (z > w0 ? "u > " + fmt(w0) : "u ≤ " + fmt(w0)),
+      y: <b>{y}</b>,
+      t: t === null ? "" : t,
+      ok: t === null ? "" : (t === y ? "✓" : "✗"),
+    };
+  });
+  const cols = [{ label: "Padrão", key: "x" }, { label: "Conta", key: "expr" }, { label: w0 === null ? "z" : "u", key: "z" }, { label: "Teste", key: "cmp" }, { label: "Saída y", key: "y" }];
+  if (showTarget) { cols.push({ label: "Alvo", key: "t" }); cols.push({ label: "", key: "ok" }); }
+  return <SimpleTable columns={cols} rows={rows} />;
+}
+
+// tabela de épocas: erros e pesos no fim de cada uma
+function EpochTable({ epochs }) {
+  return <SimpleTable columns={[{ label: "Época", key: "e" }, { label: "Erros", key: "n" }, { label: "w₁", key: "w1" }, { label: "w₂", key: "w2" }, { label: "b", key: "b" }]}
+    rows={epochs.map((e) => ({ e: e.epoch, n: e.errors, w1: fmt(e.end.w1, 3), w2: fmt(e.end.w2, 3), b: fmt(e.end.b, 3) }))} />;
+}
+
+// texto de um passo de treino, gerado do registro da simulação
+function explainStep(s, eta) {
+  const { x1, x2, t, z, y, e, before: B, after: A } = s;
+  const etaT = fmt(eta, 4);
+  const lines = [];
+  lines.push(<span key="a"><b>Época {s.epoch}, padrão ({x1}, {x2}), alvo t = {t}.</b></span>);
+  lines.push(<span key="b">z = w₁·x₁ + w₂·x₂ + b = {pn(B.w1)}·{x1} + {pn(B.w2)}·{x2} + {pn(B.b)} = <b>{fmt(z, 3)}</b> → {z >= 0 ? "z ≥ 0" : "z < 0"} → <b>y = {y}</b>.</span>);
+  if (e === 0) {
+    lines.push(<span key="c">Erro e = t − y = {t} − {y} = <b>0</b> → acertou, nada muda: w = ({fmt(B.w1, 3)}; {fmt(B.w2, 3)}), b = {fmt(B.b, 3)}.</span>);
+  } else {
+    lines.push(<span key="c">Erro e = t − y = {t} − {y} = <b className={e > 0 ? "text-emerald-700" : "text-red-700"}>{e > 0 ? "+1" : "−1"}</b> → {e > 0 ? "previu 0, devia ser 1: z precisa subir" : "previu 1, devia ser 0: z precisa descer"}.</span>);
+    lines.push(<span key="d">w₁ ← {pn(B.w1)} + {etaT}·{pn(e)}·{x1} = <b>{fmt(A.w1, 3)}</b>{x1 === 0 ? " (x₁ = 0: w₁ não muda)" : ""}</span>);
+    lines.push(<span key="e">w₂ ← {pn(B.w2)} + {etaT}·{pn(e)}·{x2} = <b>{fmt(A.w2, 3)}</b>{x2 === 0 ? " (x₂ = 0: w₂ não muda)" : ""}</span>);
+    lines.push(<span key="f">b ← {pn(B.b)} + {etaT}·{pn(e)} = <b>{fmt(A.b, 3)}</b></span>);
+  }
+  return lines;
+}
+
+// passo a passo animado de um treino: setas, "tocar" e tabela que cresce a cada padrão
+function TraceStepper({ data, w1, w2, b, eta, maxEpochs = 12, limit = null, plot = true }) {
+  const run = trainPerceptron(data, w1, w2, b, eta, maxEpochs);
+  const steps = limit ? run.steps.slice(0, limit) : run.steps;
+  const n = steps.length;
+  const [k, setK] = useState(REVEAL_ALL ? n : 0);
+  const [playing, setPlaying] = useState(false);
+  const [full, setFull] = useState(REVEAL_ALL);
+  React.useEffect(() => {
+    if (!playing) return undefined;
+    if (k >= n) { setPlaying(false); return undefined; }
+    const id = setTimeout(() => setK((v) => Math.min(n, v + 1)), 1200);
+    return () => clearTimeout(id);
+  }, [playing, k, n]);
+  const cur = k === 0 ? { w1, w2, b } : steps[k - 1].after;
+  const shown = full ? steps : steps.slice(0, k);
+  const last = k === n ? steps[n - 1] : null;
+  const epochEnd = k > 0 && steps[k - 1].idx === data.length - 1;
+  const epochInfo = epochEnd ? run.epochs.find((ep) => ep.epoch === steps[k - 1].epoch) : null;
+  return (
+    <div className="border border-indigo-200 rounded-lg p-3 bg-white my-2">
+      <div className="flex items-center gap-2 flex-wrap mb-2">
+        <button onClick={() => { setPlaying(false); setK((v) => Math.max(0, v - 1)); }} disabled={k === 0} className="px-3 py-1 rounded bg-neutral-200 text-sm font-semibold disabled:opacity-40">← Anterior</button>
+        <button onClick={() => { setPlaying(false); setK((v) => Math.min(n, v + 1)); }} disabled={k === n} className="px-3 py-1 rounded bg-indigo-700 text-white text-sm font-semibold disabled:opacity-40">Próximo →</button>
+        <button onClick={() => { if (k >= n) setK(0); setPlaying((p) => !p); }} className="px-3 py-1 rounded bg-amber-200 text-amber-900 text-sm font-semibold">{playing ? "⏸ Pausar" : "▶ Tocar"}</button>
+        <button onClick={() => setFull((f) => !f)} className="px-3 py-1 rounded text-neutral-600 text-sm hover:text-neutral-900">{full ? "Tabela passo a passo" : "Mostrar tabela completa"}</button>
+        <span className="text-xs text-neutral-500 ml-auto">Apresentação {k} de {n}</span>
+      </div>
+      <div className="flex gap-4 flex-wrap items-start">
+        <div className="flex-1 min-w-[300px]">
+          <div className="bg-neutral-50 border border-neutral-200 rounded p-2 text-[13px] leading-relaxed space-y-0.5 min-h-[7rem]">
+            {k === 0
+              ? <p>Estado inicial: w₁ = {fmt(w1, 3)}, w₂ = {fmt(w2, 3)}, b = {fmt(b, 3)}, η = {fmt(eta, 4)}. Clique em <b>Próximo</b> (ou ▶) para apresentar o primeiro padrão.</p>
+              : explainStep(steps[k - 1], eta).map((l, i) => <div key={i}>{l}</div>)}
+            {epochInfo && <div className="mt-1 font-semibold text-indigo-900">Fim da época {epochInfo.epoch}: {epochInfo.errors} erro(s) · w = ({fmt(epochInfo.end.w1, 3)}; {fmt(epochInfo.end.w2, 3)}), b = {fmt(epochInfo.end.b, 3)}{epochInfo.errors === 0 ? " → época sem erro: o treino para." : ""}</div>}
+          </div>
+        </div>
+        {plot && (
+          <div className="shrink-0">
+            <BoundaryPlot points={toPoints(data)} w1={cur.w1} w2={cur.w2} b={cur.b} highlight={k > 0 ? steps[k - 1].idx : -1} size={210} caption={"Reta atual: w = (" + fmt(cur.w1, 2) + "; " + fmt(cur.w2, 2) + "), b = " + fmt(cur.b, 2)} />
+          </div>
+        )}
+      </div>
+      <div className="overflow-x-auto mt-2">
+        <SimpleTable highlightRow={shown.length - 1}
+          columns={[{ label: "Época", key: "ep" }, { label: "Padrão", key: "p" }, { label: "Alvo", key: "t" }, { label: "z", key: "z" }, { label: "y", key: "y" }, { label: "e", key: "e" }, { label: "w₁", key: "w1" }, { label: "w₂", key: "w2" }, { label: "b", key: "b" }]}
+          rows={shown.map((s) => ({ ep: s.epoch, p: "(" + s.x1 + ", " + s.x2 + ")", t: s.t, z: fmt(s.z, 3), y: s.y, e: s.e > 0 ? "+1" : (s.e < 0 ? "−1" : "0"), w1: fmt(s.after.w1, 3), w2: fmt(s.after.w2, 3), b: fmt(s.after.b, 3) }))} />
+      </div>
+      {last && <p className="text-xs text-neutral-500">Últimas colunas = pesos <i>depois</i> de cada apresentação.</p>}
+    </div>
+  );
+}
+
+// ---------- utilidades de verificação por tabela-verdade ----------
+const PATTERNS = [[0, 0], [0, 1], [1, 0], [1, 1]];
+const GATES = { AND: [0, 0, 0, 1], OR: [0, 1, 1, 1], NAND: [1, 1, 1, 0], NOR: [1, 0, 0, 0], XOR: [0, 1, 1, 0] };
+const outputsOf = (w1, w2, b) => PATTERNS.map(([x1, x2]) => stepFn(clean(w1 * x1 + w2 * x2 + b)));
+const sameVec = (a, c) => a.length === c.length && a.every((v, i) => v === c[i]);
+const gateOf = (w1, w2, b) => { const o = outputsOf(w1, w2, b); return Object.keys(GATES).find((g) => sameVec(GATES[g], o)) || null; };
+const countHits = (out, target) => out.reduce((s, v, i) => s + (v === target[i] ? 1 : 0), 0);
+
+// tabela-verdade de uma porta calculada por um neurônio (bias, z >= 0)
+function GateTable({ w1, w2, b, target = null }) {
+  const rows = PATTERNS.map(([x1, x2], i) => {
+    const z = clean(w1 * x1 + w2 * x2 + b);
+    const y = stepFn(z);
+    return { x: "(" + x1 + ", " + x2 + ")", conta: pn(w1) + "·" + x1 + " + " + pn(w2) + "·" + x2 + " + " + pn(b), z: fmt(z, 3), y: <b>{y}</b>, t: target ? target[i] : "", ok: target ? (target[i] === y ? "✓" : "✗") : "" };
+  });
+  const cols = [{ label: "Padrão", key: "x" }, { label: "Conta", key: "conta" }, { label: "z", key: "z" }, { label: "y", key: "y" }];
+  if (target) { cols.push({ label: "Alvo", key: "t" }); cols.push({ label: "", key: "ok" }); }
+  return <SimpleTable columns={cols} rows={rows} />;
+}
+
+const GATE_OPTIONS = ["AND", "OR", "NAND", "NOR", "XOR"].map((g) => ({ value: g, label: g }));
+const BIN = [{ value: 0, label: "0" }, { value: 1, label: "1" }];
+const VF = [{ value: "V", label: "Verdadeiro" }, { value: "F", label: "Falso" }];
+
+
+
+// ===================== MOTOR DE REDES NEURAIS — Aulas 24 e 25 (MLP e Backpropagation) =====================
+// Convenção do slide da Aula 25 (slide 13): o bias é uma ENTRADA FIXA igual a net.biasSign (−1 no slide) com peso B[j]:
+//   z_j = Σ_i W[j][i]·a_i + biasSign·B[j]          (biasSign = +1 equivale ao "+ b" da Aula 22)
+// Backpropagation (slide 13): δ_saída = f'(z)·(t − y);  δ_oculto = f'(z)·Σ_k W_próxima[k][i]·δ_k (pesos ANTES da atualização)
+// Atualização: W[j][i] += η·δ_j·entrada_i  e  B[j] += η·δ_j·biasSign.   (slide 10 usa δ = (ŷ − y)·f' e w ← w − η·δ·entrada: mesma conta, sinal trocado)
+
+// Tabela de σ(u) do slide 12 da Aula 25 (valores inteiros de u; o slide usa o valor mais próximo)
+const SIG_TAB_U = [-8, -4, -2, -1, 0, 1, 2, 4, 8];
+const SIG_TAB_F = [0.00, 0.02, 0.12, 0.27, 0.50, 0.73, 0.88, 0.98, 1.00];
+// devolve { f, u, tie }: tie = true quando z cai exatamente no meio de dois valores da tabela (ambíguo: evite em enunciados)
+function sigTable(z) {
+  let best = 0, tie = false;
+  for (let i = 1; i < SIG_TAB_U.length; i++) {
+    const di = Math.abs(z - SIG_TAB_U[i]), db = Math.abs(z - SIG_TAB_U[best]);
+    if (Math.abs(di - db) < 1e-9) tie = true;
+    else if (di < db) { best = i; tie = false; }
+  }
+  return { f: SIG_TAB_F[best], u: SIG_TAB_U[best], tie };
+}
+
+const ACT = {
+  sigmoid: { f: (z) => 1 / (1 + Math.exp(-z)), d: (z, a) => a * (1 - a), name: "sigmoide", range: "(0, 1)" },
+  tanh: { f: (z) => Math.tanh(z), d: (z, a) => 1 - a * a, name: "tanh", range: "(−1, 1)" },
+  relu: { f: (z) => Math.max(0, z), d: (z, a) => (z > 0 ? 1 : 0), name: "ReLU", range: "[0, +∞)" },
+  linear: { f: (z) => z, d: () => 1, name: "linear", range: "(−∞, +∞)" },
+};
+// opts.table = true → a sigmoide usa a tabela do slide (valor mais próximo)
+const activate = (name, z, opts) => (name === "sigmoid" && opts && opts.table ? sigTable(z).f : ACT[name].f(z));
+// arredonda para d casas "como se faz no papel": meio-caso sempre se afasta do zero (0,125 → 0,13; −0,125 → −0,13)
+const roundTo = (v, d) => {
+  if (d === null || d === undefined) return v;
+  const m = Math.pow(10, d);
+  return (v < 0 ? -1 : 1) * Math.round(Math.abs(v) * m + 1e-9) / m;
+};
+
+// net = { biasSign, layers: [{ W: [[...]], B: [...], act }] }  (W[j] = pesos do neurônio j; uma linha por neurônio)
+function mlpForward(net, x, opts = {}) {
+  let a = x;
+  const layers = [];
+  net.layers.forEach((L) => {
+    const z = L.W.map((row, j) => clean(row.reduce((s, w, i) => s + w * a[i], 0) + net.biasSign * L.B[j]));
+    const out = z.map((zj) => activate(L.act, zj, opts));
+    layers.push({ input: a, z, a: out });
+    a = out;
+  });
+  return { layers, y: a };
+}
+
+// um passo de backpropagation para um padrão. opts.roundDelta = casas decimais para arredondar cada δ (o slide usa 2)
+function mlpBackward(net, fwd, t, eta, opts = {}) {
+  const n = net.layers.length;
+  const rd = (v) => roundTo(v, opts.roundDelta);
+  const deltas = new Array(n);
+  const last = fwd.layers[n - 1];
+  deltas[n - 1] = last.a.map((ak, j) => rd(clean(ACT[net.layers[n - 1].act].d(last.z[j], ak) * (t[j] - ak))));
+  for (let l = n - 2; l >= 0; l--) {
+    const f = fwd.layers[l], Wn = net.layers[l + 1].W;
+    deltas[l] = f.a.map((ai, i) => rd(clean(ACT[net.layers[l].act].d(f.z[i], ai) * Wn.reduce((s, row, k) => s + row[i] * deltas[l + 1][k], 0))));
+  }
+  const newNet = {
+    biasSign: net.biasSign,
+    layers: net.layers.map((L, l) => ({
+      act: L.act,
+      W: L.W.map((row, j) => row.map((w, i) => clean(w + eta * deltas[l][j] * fwd.layers[l].input[i]))),
+      B: L.B.map((b, j) => clean(b + eta * deltas[l][j] * net.biasSign)),
+    })),
+  };
+  return { deltas, newNet };
+}
+
+const mseHalf = (t, y) => 0.5 * t.reduce((s, tk, k) => s + (tk - y[k]) * (tk - y[k]), 0);   // L = ½ Σ (t − y)²  (a convenção que "some" o 2 da derivada)
+const mseMean = (t, y) => t.reduce((s, tk, k) => s + (tk - y[k]) * (tk - y[k]), 0) / t.length;  // L = 1/n Σ (y − ŷ)²  (slide 5)
+
+// número de parâmetros de uma MLP totalmente conectada com bias: sizes = [entradas, oculta1, ..., saída]
+const countParams = (sizes) => sizes.slice(1).reduce((s, n, i) => s + n * sizes[i] + n, 0);
+
+// a rede do exemplo do slide 12 da Aula 25 (XOR, bias = entrada −1, ativação sigmoide)
+const SLIDE_NET = {
+  biasSign: -1,
+  layers: [
+    { W: [[0.3, 0.4], [0.2, 0.5]], B: [0.6, 0.7], act: "sigmoid" },
+    { W: [[0.1, 0.9]], B: [1.0], act: "sigmoid" },
+  ],
+};
+const XOR_PATTERNS = [{ x: [0, 0], t: [0] }, { x: [0, 1], t: [1] }, { x: [1, 0], t: [1] }, { x: [1, 1], t: [0] }];
+
+// ---------- diagrama de rede em camadas (SVG) ----------
+// sizes: [2, 4, 4, 2]. net (opcional, mesma forma de SLIDE_NET): mostra o valor de cada peso na aresta (use só em redes pequenas).
+// fwd (opcional, resultado de mlpForward): escreve a ativação dentro de cada neurônio. showBias: desenha o nó de bias (−1/+1) de cada camada.
+function NetGraph({ sizes, net = null, fwd = null, deltas = null, showBias = false, width = 560, height = 300, labels = null }) {
+  const L = sizes.length;
+  const xs = sizes.map((_, l) => 70 + (l * (width - 140)) / Math.max(1, L - 1));
+  const pos = sizes.map((n, l) => Array.from({ length: n }, (_, i) => ({ x: xs[l], y: 40 + ((i + 0.5) * (height - 100)) / n })));
+  const edges = [];
+  for (let l = 0; l < L - 1; l++) {
+    pos[l].forEach((p, i) => pos[l + 1].forEach((q, j) => {
+      const w = net ? net.layers[l].W[j][i] : null;
+      edges.push(
+        <g key={l + "-" + i + "-" + j}>
+          <line x1={p.x + 16} y1={p.y} x2={q.x - 16} y2={q.y} stroke="#94a3b8" strokeWidth="1.2" />
+          {w !== null && <text x={p.x + 16 + (q.x - p.x - 32) * 0.3} y={p.y + (q.y - p.y) * 0.3 - 3} fontSize="10" fill="#1e3a8a" textAnchor="middle" stroke="#fff" strokeWidth="3" paintOrder="stroke">{fmt(w, 2)}</text>}
+        </g>
+      );
+    }));
+  }
+  return (
+    <svg viewBox={"0 0 " + width + " " + height} width="100%" style={{ maxWidth: width }} className="bg-white border border-neutral-200 rounded my-2">
+      {edges}
+      {pos.map((col, l) => col.map((p, i) => {
+        const v = fwd && l > 0 ? fwd.layers[l - 1].a[i] : (fwd && l === 0 ? fwd.layers[0].input[i] : null);
+        const dl = deltas && l > 0 ? deltas[l - 1][i] : null;
+        const fill = l === 0 ? "#dbeafe" : (l === L - 1 ? "#fed7aa" : "#e5e7eb");
+        return (
+          <g key={l + "-" + i}>
+            <circle cx={p.x} cy={p.y} r="16" fill={fill} stroke="#334155" strokeWidth="1.3" />
+            <text x={p.x} y={p.y + 4} textAnchor="middle" fontSize="10" fill="#0f172a">{v !== null ? fmt(v, 2) : (labels ? labels[l][i] : "")}</text>
+            {dl !== null && <text x={p.x} y={p.y + 30} textAnchor="middle" fontSize="9" fill="#b91c1c">{"δ = " + fmt(dl, 3)}</text>}
+          </g>
+        );
+      }))}
+      {showBias && pos.slice(0, L - 1).map((col, l) => (
+        <g key={"b" + l}>
+          <rect x={xs[l] - 13} y={height - 38} width="26" height="20" rx="4" fill="#bbf7d0" stroke="#334155" strokeWidth="1.2" />
+          <text x={xs[l]} y={height - 24} textAnchor="middle" fontSize="10" fill="#0f172a">{net ? fmt(net.biasSign, 0) : "±1"}</text>
+        </g>
+      ))}
+      {["Entrada", ...Array.from({ length: Math.max(0, L - 2) }, (_, i) => (L > 3 ? "Oculta " + (i + 1) : "Oculta")), "Saída"].map((t, l) => (
+        <text key={"t" + l} x={xs[l]} y="16" textAnchor="middle" fontSize="11" fill="#475569" fontWeight="600">{t}</text>
+      ))}
+    </svg>
+  );
+}
+
+
+
+
+// ===================== MOTOR DE AGRUPAMENTO — Aula 26 (k-means, WCSS, linkage, silhueta, fuzzy) =====================
+// points: [[x, y, ...], ...]. Convenções da Lista 6: distância euclidiana; empate vai para o centróide de MENOR índice;
+// o k-means de Lloyd para quando nenhum exemplo troca de grupo (a iteração que só confirma conta); centróide = média do grupo.
+const dist2 = (a, b) => clean(a.reduce((s, v, i) => s + (v - b[i]) * (v - b[i]), 0));
+const dist = (a, b) => Math.sqrt(dist2(a, b));
+const meanPt = (pts) => pts[0].map((_, j) => clean(pts.reduce((s, p) => s + p[j], 0) / pts.length));
+const wcssOf = (points, assign, cents) => clean(points.reduce((s, p, i) => s + dist2(p, cents[assign[i]]), 0));
+
+// k-means de Lloyd. init: lista de centróides iniciais. Devolve cada iteração (distâncias², grupos, centróides novos, WCSS).
+function kmeansRun(points, init, maxIter = 100) {
+  let cents = init.map((c) => c.slice());
+  let prev = null;
+  const iters = [];
+  for (let it = 1; it <= maxIter; it++) {
+    const d2 = points.map((p) => cents.map((c) => dist2(p, c)));
+    const assign = d2.map((row) => row.indexOf(Math.min(...row)));          // empate → menor índice
+    const changed = prev === null ? points.length : assign.filter((g, i) => g !== prev[i]).length;
+    const after = cents.map((c, j) => { const m = points.filter((_, i) => assign[i] === j); return m.length ? meanPt(m) : c; });
+    iters.push({ iter: it, before: cents, d2, assign, changed, after, wcssBefore: wcssOf(points, assign, cents), wcssAfter: wcssOf(points, assign, after) });
+    prev = assign; cents = after;
+    if (changed === 0) break;
+  }
+  const last = iters[iters.length - 1];
+  return { iters, assign: last.assign, centroids: last.after, wcss: last.wcssAfter, nIter: iters.length };
+}
+
+// silhueta (distância euclidiana). Cluster de 1 ponto → s = 0 (como o scikit-learn). Devolve a, b, s por ponto e a média.
+function silhouetteAll(points, labels) {
+  const ks = Array.from(new Set(labels)).sort((a, b) => a - b);
+  const res = points.map((p, i) => {
+    const own = points.map((q, j) => (labels[j] === labels[i] && j !== i ? dist(p, q) : null)).filter((v) => v !== null);
+    const a = own.length ? clean(own.reduce((s, v) => s + v, 0) / own.length) : 0;
+    let b = Infinity, nearest = null;
+    ks.filter((k) => k !== labels[i]).forEach((k) => {
+      const ds = points.map((q, j) => (labels[j] === k ? dist(p, q) : null)).filter((v) => v !== null);
+      const m = ds.reduce((s, v) => s + v, 0) / ds.length;
+      if (m < b) { b = m; nearest = k; }
+    });
+    const s = own.length === 0 ? 0 : (b - a) / Math.max(a, b);
+    return { a, b: clean(b), s, nearest };
+  });
+  return { per: res, mean: res.reduce((s, r) => s + r.s, 0) / res.length };
+}
+
+// distância entre dois clusters (listas de pontos): min (single), max (complete), média dos pares, entre centróides
+function clusterDistances(A, B) {
+  const all = A.flatMap((p) => B.map((q) => dist(p, q)));
+  return { single: Math.min(...all), complete: Math.max(...all), average: all.reduce((s, v) => s + v, 0) / all.length, centroid: dist(meanPt(A), meanPt(B)), pairs: all };
+}
+
+// fuzzy → hard: grupo de maior pertinência; ties = grupos empatados no máximo (regra ambígua)
+function fuzzyToHard(row) {
+  const mx = Math.max(...row);
+  const idx = row.map((v, i) => (Math.abs(v - mx) < 1e-9 ? i : -1)).filter((i) => i >= 0);
+  return { group: idx[0], ties: idx };
+}
+
+const GROUP_COLORS = ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#ea580c", "#0891b2"];
+const cname = (i) => "z" + (i + 1);
+
+// ---------- gráfico de dispersão (SVG) ----------
+// pts: [{ x, y, label, g }]  g = índice do grupo (cor) ou null. cents: [{ x, y, g }]. links: [{ from:[x,y], to:[x,y], g }] (linhas ponto→centróide)
+// oneD: desenha só o eixo x (dados unidimensionais). hulls: não usado. extra: SVG livre em coordenadas do gráfico via fn(sx, sy).
+function ScatterPlot({ pts, cents = [], links = [], xlim = [0, 10], ylim = [0, 10], width = 360, height = 300, oneD = false, caption = "", extra = null, grid = true }) {
+  const PAD = 34, W = width, H = oneD ? 110 : height;
+  const sx = (v) => PAD + ((v - xlim[0]) / (xlim[1] - xlim[0])) * (W - 2 * PAD);
+  const sy = (v) => (oneD ? H / 2 : H - PAD - ((v - ylim[0]) / (ylim[1] - ylim[0])) * (H - 2 * PAD));
+  const ticksX = []; const stepX = Math.max(1, Math.ceil((xlim[1] - xlim[0]) / 10));
+  for (let v = Math.ceil(xlim[0]); v <= xlim[1]; v += stepX) ticksX.push(v);
+  const ticksY = []; const stepY = Math.max(1, Math.ceil((ylim[1] - ylim[0]) / 10));
+  if (!oneD) for (let v = Math.ceil(ylim[0]); v <= ylim[1]; v += stepY) ticksY.push(v);
+  const col = (g) => (g === null || g === undefined ? "#64748b" : GROUP_COLORS[g % GROUP_COLORS.length]);
+  return (
+    <div className="inline-block">
+      <svg viewBox={"0 0 " + W + " " + H} width="100%" style={{ maxWidth: W }} className="bg-white border border-neutral-200 rounded">
+        {grid && ticksX.map((v) => <line key={"gx" + v} x1={sx(v)} y1={oneD ? H / 2 - 8 : PAD / 2} x2={sx(v)} y2={oneD ? H / 2 + 8 : H - PAD} stroke="#e5e7eb" strokeWidth="1" />)}
+        {grid && !oneD && ticksY.map((v) => <line key={"gy" + v} x1={PAD} y1={sy(v)} x2={W - PAD / 2} y2={sy(v)} stroke="#e5e7eb" strokeWidth="1" />)}
+        <line x1={PAD} y1={oneD ? H / 2 : H - PAD} x2={W - PAD / 2} y2={oneD ? H / 2 : H - PAD} stroke="#334155" strokeWidth="1.3" />
+        {!oneD && <line x1={PAD} y1={PAD / 2} x2={PAD} y2={H - PAD} stroke="#334155" strokeWidth="1.3" />}
+        {ticksX.map((v) => <text key={"tx" + v} x={sx(v)} y={oneD ? H / 2 + 24 : H - PAD + 14} fontSize="10" textAnchor="middle" fill="#475569">{v}</text>)}
+        {ticksY.map((v) => <text key={"ty" + v} x={PAD - 6} y={sy(v) + 3} fontSize="10" textAnchor="end" fill="#475569">{v}</text>)}
+        {links.map((l, i) => <line key={"l" + i} x1={sx(l.from[0])} y1={sy(l.from[1])} x2={sx(l.to[0])} y2={sy(l.to[1])} stroke={col(l.g)} strokeWidth="1" strokeDasharray="4 3" opacity="0.65" />)}
+        {extra && extra(sx, sy)}
+        {pts.map((p, i) => (
+          <g key={"p" + i}>
+            <circle cx={sx(p.x)} cy={sy(p.y)} r="5.5" fill={col(p.g)} stroke="#fff" strokeWidth="1.2" opacity="0.92" />
+            {p.label && <text x={sx(p.x) + 7} y={sy(p.y) - 7} fontSize="10" fill="#0f172a">{p.label}</text>}
+          </g>
+        ))}
+        {cents.map((c, i) => (
+          <g key={"c" + i}>
+            <path d={"M " + (sx(c.x) - 7) + " " + (sy(c.y) - 7) + " L " + (sx(c.x) + 7) + " " + (sy(c.y) + 7) + " M " + (sx(c.x) + 7) + " " + (sy(c.y) - 7) + " L " + (sx(c.x) - 7) + " " + (sy(c.y) + 7)} stroke={col(c.g)} strokeWidth="3" />
+            <text x={sx(c.x) + 9} y={sy(c.y) + 14} fontSize="10" fontWeight="700" fill={col(c.g)}>{c.label || cname(c.g)}</text>
+          </g>
+        ))}
+      </svg>
+      {caption && <p className="text-[11px] text-neutral-500 text-center">{caption}</p>}
+    </div>
+  );
+}
+
+// converte pontos [[x,y]...] + rótulos + grupos em itens do ScatterPlot
+const toScatter = (points, names, assign, oneD = false) => points.map((p, i) => ({ x: p[0], y: oneD ? 0 : p[1], label: names ? names[i] : null, g: assign ? assign[i] : null }));
+const toCents = (cents, oneD = false) => cents.map((c, j) => ({ x: c[0], y: oneD ? 0 : c[1], g: j }));
+const fmtPt = (p, d = 2) => "(" + p.map((v) => fmt(v, d)).join("; ") + ")";
+
+// ---------- cálculo do WCSS passo a passo (opcional no KMeansPlayer: prop showWcss) ----------
+// Para cada ponto: distância² até o centróide do SEU grupo; soma por grupo; soma total (a fórmula do slide 22).
+function KmWcssBlock({ points, nm, assign, cents, kind, seq, curIdx }) {
+  const nG = cents.length;
+  const rows = [];
+  const subs = [];
+  for (let j = 0; j < nG; j++) {
+    const mem = points.map((p, i) => i).filter((i) => assign[i] === j);
+    if (mem.length === 0) continue;
+    let sub = 0;
+    mem.forEach((i) => {
+      const p = points[i], c = cents[j];
+      const d2v = dist2(p, c);
+      sub += d2v;
+      rows.push({ p: nm[i] + " " + fmtPt(p), c: cname(j) + " " + fmtPt(c, 3), conta: p.map((v, t) => "(" + fmt(v, 3) + "−" + fmt(c[t], 3) + ")²").join(" + "), d: fmt(d2v, 3) });
+    });
+    sub = clean(sub);
+    subs.push(sub);
+    rows.push({ p: <b>Soma do grupo {cname(j)}</b>, c: "", conta: mem.map((i) => fmt(dist2(points[i], cents[j]), 3)).join(" + "), d: <b>{fmt(sub, 3)}</b> });
+  }
+  const total = clean(subs.reduce((t, v) => t + v, 0));
+  const prev = curIdx > 0 ? seq[curIdx - 1].v : null;
+  const title = kind === "assign"
+    ? "WCSS logo depois da atribuição: os grupos novos, medidos com os centróides ATUAIS (ainda os antigos)"
+    : "WCSS depois da atualização: os mesmos grupos, medidos com os centróides NOVOS (as médias)";
+  return (
+    <div className="mt-3 border-t border-neutral-200 pt-2">
+      <p className="text-sm font-bold text-emerald-900 mb-1">{title}</p>
+      <div className="overflow-x-auto">
+        <SimpleTable columns={[{ label: "Ponto", key: "p" }, { label: "Centróide do seu grupo", key: "c" }, { label: "Conta: (x − μ)² em cada coordenada", key: "conta" }, { label: "d²", key: "d" }]} rows={rows} />
+      </div>
+      <p className="text-sm">WCSS = {subs.map((v) => fmt(v, 3)).join(" + ")} = <b>{fmt(total, 3)}</b>
+        {prev === null ? " (primeira medida)" : (Math.abs(prev - total) < 1e-9 ? ". Igual ao valor anterior (" + fmt(prev, 3) + "): nada mudou." : ". Caiu de " + fmt(prev, 3) + " para " + fmt(total, 3) + " (queda de " + fmt(prev - total, 3) + ").")}
+      </p>
+      <p className="text-xs text-neutral-600 mt-1">Fórmula do slide 22: soma, sobre os grupos, da distância² de cada ponto ao centróide do grupo dele. Cada medida abaixo usa os mesmos grupos e só muda quem são os centróides.</p>
+      <KmWcssProgress seq={seq} curIdx={curIdx} />
+    </div>
+  );
+}
+
+// Progressão do WCSS ao longo das etapas já mostradas (barras) + a cadeia de valores
+function KmWcssProgress({ seq, curIdx }) {
+  const W = 420, H = 120, padL = 10, padB = 28, padT = 16;
+  const mx = Math.max(...seq.map((e) => e.v), 1e-9);
+  const bw = Math.min(46, (W - padL * 2) / seq.length - 8);
+  return (
+    <div className="mt-2">
+      <p className="text-xs font-semibold text-neutral-700 mb-1">Progressão do WCSS (cada barra é uma medida; a destacada é a etapa atual)</p>
+      <svg viewBox={"0 0 " + W + " " + H} width="100%" style={{ maxWidth: W }} className="bg-white border border-neutral-200 rounded">
+        {seq.map((e, i) => {
+          const x = padL + 4 + i * ((W - padL * 2) / seq.length);
+          const h = Math.max(1.5, ((H - padB - padT) * e.v) / mx);
+          const reached = i <= curIdx;
+          return (
+            <g key={i}>
+              <rect x={x} y={H - padB - h} width={bw} height={h} rx="2" fill={i === curIdx ? "#059669" : (reached ? "#93c5fd" : "#e5e7eb")} stroke={i === curIdx ? "#065f46" : "none"} />
+              {reached && <text x={x + bw / 2} y={H - padB - h - 3} textAnchor="middle" fontSize="9.5" fill="#0f172a">{fmt(e.v, 3)}</text>}
+              <text x={x + bw / 2} y={H - 14} textAnchor="middle" fontSize="9" fill="#475569">{"it " + e.iter}</text>
+              <text x={x + bw / 2} y={H - 4} textAnchor="middle" fontSize="9" fill="#475569">{e.kind === "assign" ? "atribuição" : "atualização"}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <p className="text-sm mt-1">{seq.slice(0, curIdx + 1).map((e, i) => (i === curIdx ? <b key={i}>{fmt(e.v, 3)}</b> : <span key={i}>{fmt(e.v, 3)}</span>)).reduce((acc, el, i) => (i === 0 ? [el] : acc.concat([" → ", el])), [])}</p>
+    </div>
+  );
+}
+
+// ---------- passo a passo animado do k-means ----------
+// Cada iteração tem 2 passos: atribuição (tabela de d², grupos, linhas) e atualização (novos centróides = média, WCSS).
+function KMeansPlayer({ points, names = null, init, xlim, ylim, oneD = false, d2Label = "d²", maxIter = 30, width = 340, showWcss = false }) {
+  const run = kmeansRun(points, init, maxIter);
+  const steps = [{ kind: "init" }];
+  run.iters.forEach((it) => { steps.push({ kind: "assign", it }); steps.push({ kind: "update", it }); });
+  const n = steps.length - 1;
+  const wcssSeq = steps.filter((st) => st.kind !== "init").map((st) => ({ iter: st.it.iter, kind: st.kind, v: st.kind === "assign" ? st.it.wcssBefore : st.it.wcssAfter }));
+  const [k, setK] = useState(REVEAL_ALL ? n : 0);
+  const [playing, setPlaying] = useState(false);
+  React.useEffect(() => {
+    if (!playing) return undefined;
+    if (k >= n) { setPlaying(false); return undefined; }
+    const id = setTimeout(() => setK((v) => Math.min(n, v + 1)), 1500);
+    return () => clearTimeout(id);
+  }, [playing, k, n]);
+  const s = steps[k];
+  const nm = names || points.map((_, i) => "P" + (i + 1));
+  const K = init.length;
+  let cents = init, assign = null, links = [];
+  if (s.kind === "assign") { cents = s.it.before; assign = s.it.assign; links = points.map((p, i) => ({ from: p, to: cents[assign[i]], g: assign[i] })); }
+  if (s.kind === "update") { cents = s.it.after; assign = s.it.assign; }
+  const header = s.kind === "init" ? "Centróides iniciais" : "Iteração " + s.it.iter + (s.kind === "assign" ? " — atribuição ao centróide mais próximo" : " — atualização: cada centróide vira a média do seu grupo");
+  return (
+    <div className="border border-indigo-200 rounded-lg p-3 bg-white my-2">
+      <div className="flex items-center gap-2 flex-wrap mb-2">
+        <button onClick={() => { setPlaying(false); setK((v) => Math.max(0, v - 1)); }} disabled={k === 0} className="px-3 py-1 rounded bg-neutral-200 text-sm font-semibold disabled:opacity-40">← Anterior</button>
+        <button onClick={() => { setPlaying(false); setK((v) => Math.min(n, v + 1)); }} disabled={k === n} className="px-3 py-1 rounded bg-indigo-700 text-white text-sm font-semibold disabled:opacity-40">Próxima etapa →</button>
+        <button onClick={() => { if (k >= n) setK(0); setPlaying((p) => !p); }} className="px-3 py-1 rounded bg-amber-200 text-amber-900 text-sm font-semibold">{playing ? "⏸ Pausar" : "▶ Tocar"}</button>
+        <span className="text-xs text-neutral-500 ml-auto">Etapa {k} de {n}</span>
+      </div>
+      <p className="text-sm font-bold text-indigo-950 mb-1">{header}</p>
+      <div className="flex gap-4 flex-wrap items-start">
+        <ScatterPlot pts={toScatter(points, nm, assign, oneD)} cents={toCents(cents, oneD)} links={oneD ? [] : links} xlim={xlim} ylim={ylim} oneD={oneD} width={width}
+          caption={s.kind === "assign" ? "linhas tracejadas: ponto → centróide mais próximo" : (s.kind === "update" ? "× = centróides já atualizados (médias)" : "× = centróides iniciais")} />
+        <div className="flex-1 min-w-[280px] text-sm">
+          {s.kind === "init" && <p>{init.map((c, j) => cname(j) + " = " + fmtPt(c)).join(" · ")}. Ainda nenhum ponto foi atribuído.</p>}
+          {s.kind === "assign" && (
+            <div>
+              <SimpleTable columns={[{ label: "Ponto", key: "p" }, ...s.it.before.map((c, j) => ({ label: d2Label + " a " + cname(j) + " " + fmtPt(c), key: "d" + j })), { label: "Grupo", key: "g" }]}
+                rows={points.map((p, i) => { const r = { p: nm[i] + " " + fmtPt(p), g: <b style={{ color: GROUP_COLORS[s.it.assign[i] % 6] }}>{cname(s.it.assign[i])}</b> }; s.it.d2.forEach((row, _) => {}); s.it.before.forEach((c, j) => { r["d" + j] = fmt(s.it.d2[i][j], 3); }); return r; })} />
+              <p className="text-xs text-neutral-600">{s.it.changed === 0 ? "Ninguém trocou de grupo: o algoritmo para (esta iteração só confirmou)." : (s.it.iter === 1 ? "Primeira atribuição." : s.it.changed + " ponto(s) trocou(aram) de grupo.")} Empate vai para o menor índice.</p>
+            </div>
+          )}
+          {s.kind === "update" && (
+            <div>
+              {s.it.after.map((c, j) => {
+                const m = points.map((p, i) => (s.it.assign[i] === j ? nm[i] : null)).filter(Boolean);
+                return <p key={j}><b style={{ color: GROUP_COLORS[j % 6] }}>{cname(j)}</b> = média de {"{" + m.join(", ") + "}"} = <b>{fmtPt(c, 3)}</b></p>;
+              })}
+              <p className="mt-1">WCSS com esses grupos e centróides: <b>{fmt(s.it.wcssAfter, 3)}</b>{s.it.iter > 1 ? " (antes da atualização: " + fmt(s.it.wcssBefore, 3) + ")" : ""}</p>
+              {s.it.changed === 0 && <p className="text-xs text-emerald-700 font-semibold">Centróides iguais aos anteriores: convergiu.</p>}
+            </div>
+          )}
+        </div>
+      </div>
+      {showWcss && s.kind === "init" && <p className="mt-2 text-xs text-neutral-600">WCSS: ainda não existe, porque nenhum ponto foi atribuído a um grupo. Ele aparece a partir da primeira atribuição.</p>}
+      {showWcss && s.kind !== "init" && <KmWcssBlock points={points} nm={nm} assign={assign} cents={cents} kind={s.kind} seq={wcssSeq} curIdx={k - 1} />}
+    </div>
+  );
+}
+
+
+// ===================== FRAMEWORK DE GABARITOS ANIMADOS (Listas 5 e 6) =====================
+// Página = GabaritoPage com QUESTIONS: [{ num, title, statement: JSX (SÓ o texto do enunciado, copiado da lista, sem "Perguntas:"), data: JSX opcional (tabelas/figuras),
+//   parts: [{ label: "a", prompt: JSX (texto do item, copiado da lista), steps: [{ title, body }], answer: JSX }], steps/answer no nível da questão se não houver itens }]
+const GabCtx = React.createContext({ open: 0, close: 0 });
+
+function StepPlayer({ steps, answer }) {
+  const ctx = React.useContext(GabCtx);
+  const n = steps.length;
+  const [k, setK] = useState(REVEAL_ALL ? n : 0);
+  const [playing, setPlaying] = useState(false);
+  React.useEffect(() => { if (ctx.open > 0) setK(n); }, [ctx.open]);
+  React.useEffect(() => { if (ctx.close > 0) { setK(0); setPlaying(false); } }, [ctx.close]);
+  React.useEffect(() => {
+    if (!playing) return undefined;
+    if (k >= n) { setPlaying(false); return undefined; }
+    const id = setTimeout(() => setK((v) => Math.min(n, v + 1)), 1800);
+    return () => clearTimeout(id);
+  }, [playing, k, n]);
+  return (
+    <div className="border border-indigo-200 rounded-lg bg-white p-3 my-2">
+      <div className="flex items-center gap-2 flex-wrap mb-2">
+        <button onClick={() => { setPlaying(false); setK((v) => Math.max(0, v - 1)); }} disabled={k === 0} className="px-3 py-1 rounded bg-neutral-200 text-sm font-semibold disabled:opacity-40">← Voltar</button>
+        <button onClick={() => { setPlaying(false); setK((v) => Math.min(n, v + 1)); }} disabled={k === n} className="px-3 py-1 rounded bg-indigo-700 text-white text-sm font-semibold disabled:opacity-40">Próximo passo →</button>
+        <button onClick={() => { if (k >= n) setK(0); setPlaying((p) => !p); }} className="px-3 py-1 rounded bg-amber-200 text-amber-900 text-sm font-semibold">{playing ? "⏸ Pausar" : "▶ Tocar"}</button>
+        <button onClick={() => { setPlaying(false); setK(n); }} className="px-3 py-1 rounded text-neutral-600 text-sm hover:text-neutral-900">Mostrar tudo</button>
+        <button onClick={() => { setPlaying(false); setK(0); }} className="px-3 py-1 rounded text-neutral-600 text-sm hover:text-neutral-900">Recomeçar</button>
+        <span className="text-xs text-neutral-500 ml-auto">Passo {k} de {n}</span>
+      </div>
+      {k === 0 && <p className="text-sm text-neutral-500">Tente resolver no papel primeiro. Depois clique em <b>Próximo passo</b> para ver a solução se construir.</p>}
+      {steps.slice(0, k).map((s, i) => (
+        <div key={i} className={"border-l-4 rounded px-3 py-2 my-2 text-sm leading-relaxed " + (i === k - 1 && k < n ? "border-indigo-600 bg-indigo-50/60 fadein" : "border-neutral-300 bg-neutral-50")}>
+          <p className="text-xs font-bold text-indigo-900 mb-1">Passo {i + 1} — {s.title}</p>
+          <div className="space-y-1.5">{s.body}</div>
+        </div>
+      ))}
+      {k === n && answer && <div className="border-l-4 border-emerald-600 bg-emerald-50 rounded px-3 py-2 my-2 text-sm fadein"><b>Resposta:</b> {answer}</div>}
+    </div>
+  );
+}
+
+function QuestionBlock({ q }) {
+  return (
+    <div id={"q" + q.num} className="border border-neutral-300 rounded-xl p-5 bg-white mb-8">
+      <h2 className="text-lg font-bold text-indigo-950 mb-2">Questão {q.num}{q.title ? " — " + q.title : ""}</h2>
+      <div className="border-l-4 border-neutral-400 bg-neutral-50 rounded px-3 py-2 text-sm leading-relaxed mb-3">{q.statement}</div>
+      {q.data}
+      {(q.parts || []).map((p) => (
+        <div key={p.label} className="mt-4">
+          <p className="text-sm"><span className="inline-block bg-indigo-700 text-white text-xs font-bold rounded px-2 py-0.5 mr-2">{p.label})</span>{p.prompt}</p>
+          <StepPlayer steps={p.steps} answer={p.answer} />
+        </div>
+      ))}
+      {!q.parts && q.steps && <StepPlayer steps={q.steps} answer={q.answer} />}
+    </div>
+  );
+}
+
+function GabaritoPage({ title, subtitle, intro = null, questions }) {
+  const [ctx, setCtx] = useState({ open: 0, close: 0 });
+  return (
+    <GabCtx.Provider value={ctx}>
+      <div className="max-w-4xl mx-auto px-6 py-10">
+        <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+        <p className="text-sm text-neutral-600 mb-4">{subtitle}</p>
+        <Box kind="def" label="Como usar">Cada item tem um <b>passo a passo animado</b>: tente no papel, depois use <b>Próximo passo</b> (ou ▶ Tocar) para ver a solução se construir, passo por passo. A <b>Resposta</b> final aparece no fim. Enunciados copiados da lista do professor.</Box>
+        {intro}
+        <div className="sticky top-0 z-10 bg-neutral-50/95 backdrop-blur border-b border-neutral-200 py-2 mb-6 text-sm flex items-center gap-2 flex-wrap">
+          <span className="font-semibold text-indigo-950">Questões:</span>
+          {questions.map((q) => <a key={q.num} href={"#q" + q.num} className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 font-semibold hover:bg-indigo-200">{q.num}</a>)}
+          <button onClick={() => setCtx((c) => ({ open: c.open + 1, close: 0 }))} className="ml-auto px-3 py-1 rounded bg-neutral-200 text-xs font-semibold">Abrir todos os passos</button>
+          <button onClick={() => setCtx((c) => ({ open: 0, close: c.close + 1 }))} className="px-3 py-1 rounded bg-neutral-200 text-xs font-semibold">Fechar todos</button>
+        </div>
+        {questions.map((q) => <QuestionBlock key={q.num} q={q} />)}
+      </div>
+    </GabCtx.Provider>
+  );
+}
+
+
+const saPts = (v) => fmt(v, 2);
+const saLetters = ["A", "B", "C", "D", "E"];
+const saSeq = (t) => t.map((v) => (v ? "V" : "F")).join(" ");
+
+// alternativas A–E: a correta na posição `at`; cada distrator é a correta com os índices de `flips[i]` invertidos; garante 5 sequências distintas
+function saAlternatives(truth, at, flips) {
+  const wrong = flips.map((f) => truth.map((v, i) => (f.includes(i) ? !v : v)));
+  const all = wrong.slice(0, at).concat([truth], wrong.slice(at));
+  const keys = all.map(saSeq);
+  if (new Set(keys).size !== 5) throw new Error("alternativas repetidas: " + keys.join(" | "));
+  return { list: all, correct: at };
+}
+
+// ---------- componentes da prova ----------
+function SaRubric({ rows }) {
+  return <SimpleTable columns={[{ label: "Item", key: "i" }, { label: "Pontos", key: "p" }, { label: "O que precisa estar escrito para ganhar", key: "t" }]} rows={rows} />;
+}
+function SaTypical({ items }) {
+  return <Box kind="warn" label="Erros típicos"><ul className="list-disc pl-5">{items.map((t, i) => <li key={i}>{t}</li>)}</ul></Box>;
+}
+function SaAlternativeBox({ q }) {
+  const [pick, setPick] = useState(null);
+  const [checked, setChecked] = useState(false);
+  return (
+    <div className="bg-white border border-neutral-300 rounded p-3 mb-3">
+      <p className="text-sm font-bold mb-1">A resposta correta é:</p>
+      <div className="flex flex-wrap gap-4 text-sm">
+        {q.alt.list.map((seq, i) => (
+          <label key={i} className="flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name={q.id + "-alt"} value={i} checked={pick === i} onChange={() => { setPick(i); setChecked(false); }} />
+            <span><b>{saLetters[i]})</b> {saSeq(seq)}</span>
+          </label>
+        ))}
+      </div>
+      <div className="mt-2 flex items-center gap-3">
+        <button type="button" onClick={() => setChecked(true)} disabled={pick === null} className="bg-indigo-700 text-white text-xs px-3 py-1 rounded disabled:opacity-40">Corrigir</button>
+        {checked && (pick === q.alt.correct
+          ? <span className="text-sm font-semibold text-emerald-700">✓ Sequência correta. Mas só vale se você tiver mostrado o cálculo de cada afirmativa: confira no gabarito.</span>
+          : <span className="text-sm font-semibold text-red-700">✗ Sequência incorreta. Refaça os cálculos das afirmações antes de abrir o gabarito.</span>)}
+      </div>
+    </div>
+  );
+}
+function SaQuestion({ q, index, open, toggle }) {
+  return (
+    <div className="border border-neutral-300 rounded p-4 bg-white">
+      <p className="font-bold mb-2">QUESTÃO {index + 1} — ({saPts(q.pts)} {q.pts === 1 ? "ponto" : "pontos"})</p>
+      <div className="text-sm space-y-2 mb-3">{q.statement}</div>
+      {q.items && <ol className="list-decimal pl-6 text-sm space-y-1.5 mb-3">{q.items.map((t, i) => <li key={i}>{t}</li>)}</ol>}
+      {q.parts && <div className="text-sm space-y-1.5 mb-3">{q.parts.map((p, i) => <p key={i}><b>{String.fromCharCode(97 + i)}) ({saPts(p.pts)})</b> {p.text}</p>)}</div>}
+      {q.alt && <SaAlternativeBox q={q} />}
+      <button type="button" onClick={toggle} className="bg-neutral-800 text-white text-xs px-3 py-1 rounded">{open ? "Esconder gabarito" : "Revelar gabarito"}</button>
+      {open && <div className="mt-3 text-sm bg-neutral-100 p-3 rounded space-y-2 fadein">{q.gab}</div>}
+    </div>
+  );
+}
+
+
+// ===================== SIMULADO T — Treino do Perceptron (só questões como a Q1 do Simulado A) =====================
+// Formato: V/F com alternativas A–E; cada afirmativa exige TREINAR o perceptron (tabela de épocas). Toda verdade é calculada por código
+// e conferida contra o gabarito pretendido (o módulo lança erro se divergir). Notação da Lista 5 do professor: y = alvo, ŷ = saída.
+const stNOR = [[0, 0, 1], [0, 1, 0], [1, 0, 0], [1, 1, 0]];
+const stNAND = [[0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 0]];
+const stRev = (d) => d.slice().reverse();
+const stRun = (data, w1, w2, b, eta) => trainPerceptron(data, w1, w2, b, eta, 60);
+const stSame = (a, c) => a.w1 === c.w1 && a.w2 === c.w2 && a.b === c.b;
+const stOrdText = (d) => d.map((r) => "(" + r[0] + "," + r[1] + ")").join(", ");
+const stZ = (w, x) => clean(w.w1 * x[0] + w.w2 * x[1] + w.b);
+const stClassifies = (data, w) => data.every(([x1, x2, t]) => stepFn(stZ(w, [x1, x2])) === t);
+
+// tabela de treino no formato da Lista 5 (Época | Padrão | y | z | ŷ | y − ŷ | w₁ | w₂ | b), com a conta de z e o fim de cada época
+function StTable({ data, w1, w2, b, eta, maxEpochs = 60 }) {
+  const run = trainPerceptron(data, w1, w2, b, eta, maxEpochs);
+  const th = "px-1.5 py-1 text-left border border-neutral-300";
+  const td = "px-1.5 py-0.5 border border-neutral-200";
+  return (
+    <div className="overflow-x-auto my-2">
+      <table className="w-full text-xs border-collapse bg-white">
+        <thead><tr className="bg-neutral-800 text-white">
+          {["Época", "Padrão", "y (alvo)", "Conta de z", "z", "ŷ", "y − ŷ", "w₁", "w₂", "b"].map((c) => <th key={c} className={th}>{c}</th>)}
+        </tr></thead>
+        <tbody>
+          <tr className="bg-neutral-100"><td className={td}>—</td><td className={td} colSpan="5"><b>início</b></td><td className={td}></td><td className={td}>{fmt(w1, 3)}</td><td className={td}>{fmt(w2, 3)}</td><td className={td}>{fmt(b, 3)}</td></tr>
+          {run.steps.map((s) => (
+            <React.Fragment key={s.n}>
+              <tr className={s.e !== 0 ? "bg-red-50" : ""}>
+                <td className={td}>{s.epoch}</td><td className={td}>({s.x1}, {s.x2})</td><td className={td}>{s.t}</td>
+                <td className={td + " font-mono"}>{pn(s.before.w1)}·{s.x1} + {pn(s.before.w2)}·{s.x2} + {pn(s.before.b)}</td>
+                <td className={td}>{fmt(s.z, 3)}</td><td className={td}>{s.y}</td>
+                <td className={td + " font-bold"}>{s.e > 0 ? "+1" : (s.e < 0 ? "−1" : "0")}</td>
+                <td className={td}>{fmt(s.after.w1, 3)}</td><td className={td}>{fmt(s.after.w2, 3)}</td><td className={td}>{fmt(s.after.b, 3)}</td>
+              </tr>
+              {s.idx === data.length - 1 && (
+                <tr className="bg-indigo-50 font-semibold"><td className={td}></td><td className={td} colSpan="9">Fim da época {s.epoch}: {run.epochs[s.epoch - 1].errors} erro(s){run.epochs[s.epoch - 1].errors === 0 ? " → época sem erro: o treino para (e essa época conta no total)." : "."}</td></tr>
+              )}
+            </React.Fragment>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ---------- Q1: OR, w = (0,5; −0,5), b = 0, η = 0,5 ----------
+const st1 = { name: "OR", data: OR_DATA, w1: 0.5, w2: -0.5, b: 0, eta: 0.5 };
+const st1Run = stRun(st1.data, st1.w1, st1.w2, st1.b, st1.eta);
+const st1Eta1 = stRun(st1.data, st1.w1, st1.w2, st1.b, 1);
+const st1Truth = [
+  st1Run.epochs[0].errors === 3,                                                    // 1: época 1 tem 3 erros
+  st1Run.epochs[0].end.w2 === 0 && st1Run.epochs[0].end.b === 0,                    // 2: fim da época 1: w₂ = 0 e b = 0
+  st1Run.epochs.length === 4,                                                       // 3: termina em 4 épocas
+  stSame(st1Eta1.final, st1Run.final),                                              // 4: com η = 1 os mesmos pesos finais
+];
+if (st1Truth.join() !== [false, true, true, false].join()) throw new Error("Q1: verdades inesperadas " + saSeq(st1Truth));
+const st1Alt = saAlternatives(st1Truth, 2, [[0], [1, 2], [3], [0, 3]]);
+
+// ---------- Q2: AND com a ordem invertida, w = (−1; 2), b = 0,5, η = 1 ----------
+const st2 = { name: "AND", data: stRev(AND_DATA), w1: -1, w2: 2, b: 0.5, eta: 1 };
+const st2Run = stRun(st2.data, st2.w1, st2.w2, st2.b, st2.eta);
+const st2Std = stRun(AND_DATA, st2.w1, st2.w2, st2.b, st2.eta);
+const st2Truth = [
+  st2Run.epochs[0].errors === 1,                                                    // 1: época 1 tem 1 erro
+  st2Run.epochs.length === 7,                                                       // 2: 7 épocas
+  stSame(st2Run.final, { w1: 1, w2: 1, b: -1.5 }),                                  // 3: finais (1; 1), −1,5 (são os da ordem normal!)
+  stSame(st2Std.final, st2Run.final),                                               // 4: ordem normal dá os mesmos pesos finais
+];
+if (st2Truth.join() !== [true, true, false, false].join()) throw new Error("Q2: verdades inesperadas " + saSeq(st2Truth));
+if (!stSame(st2Std.final, { w1: 1, w2: 1, b: -1.5 })) throw new Error("Q2: a armadilha (finais da ordem normal) mudou");
+const st2Alt = saAlternatives(st2Truth, 0, [[1], [0, 3], [2], [0, 1, 2]]);
+
+// ---------- Q3: NAND a partir de zero, η = 0,5 contra η = 1 ----------
+const st3 = { name: "NAND", data: stNAND, w1: 0, w2: 0, b: 0, eta: 0.5 };
+const st3Run = stRun(st3.data, 0, 0, 0, 0.5);
+const st3Eta1 = stRun(st3.data, 0, 0, 0, 1);
+const st3Truth = [
+  st3Run.steps[0].z === 0 && st3Run.steps[0].y === 1 && st3Run.steps[0].e === 0,    // 1: primeira apresentação sem erro
+  st3Eta1.epochs.length < st3Run.epochs.length,                                     // 2: η = 1 termina em menos épocas
+  stSame(st3Run.final, { w1: -1, w2: -1, b: 1 }),                                   // 3: finais (−1; −1), 1 com η = 0,5
+  stSame(st3Eta1.final, { w1: st3Run.final.w1 * 2, w2: st3Run.final.w2 * 2, b: st3Run.final.b * 2 }),   // 4: finais com η = 1 = dobro
+];
+if (st3Truth.join() !== [true, false, false, true].join()) throw new Error("Q3: verdades inesperadas " + saSeq(st3Truth));
+const st3Alt = saAlternatives(st3Truth, 4, [[0, 1], [3], [1, 2], [2, 3]]);
+
+// ---------- Q4: XOR, w = (1; 1), b = −1, η = 0,5 ----------
+const st4 = { name: "XOR", data: XOR_DATA, w1: 1, w2: 1, b: -1, eta: 0.5 };
+const st4Run = trainPerceptron(st4.data, st4.w1, st4.w2, st4.b, st4.eta, 8);        // só as 8 primeiras épocas (nunca converge)
+const st4Long = stRun(st4.data, st4.w1, st4.w2, st4.b, st4.eta);                    // até 60 épocas
+// melhor acurácia possível com um único neurônio (busca em grade de pesos e bias)
+const st4Best = (() => {
+  let best = 0;
+  for (let a = -3; a <= 3; a += 0.5) for (let c = -3; c <= 3; c += 0.5) for (let d = -3; d <= 3; d += 0.5) {
+    const hits = XOR_DATA.filter(([x1, x2, t]) => stepFn(clean(a * x1 + c * x2 + d)) === t).length;
+    if (hits > best) best = hits;
+  }
+  return best;
+})();
+const st4Truth = [
+  st4Long.epochs.slice(0, 5).some((e) => e.errors === 0),                          // 1: converge em até 5 épocas
+  st4Run.epochs[1].errors === 2,                                                    // 2: época 2 tem 2 erros
+  stSame(st4Run.epochs[0].end, { w1: 0.5, w2: 0.5, b: -1.5 }),                      // 3: fim da época 1
+  st4Best === 3,                                                                    // 4: melhor acurácia = 3 de 4
+];
+if (st4Truth.join() !== [false, false, true, true].join()) throw new Error("Q4: verdades inesperadas " + saSeq(st4Truth));
+if (st4Long.converged) throw new Error("Q4: o XOR não deveria convergir");
+const st4Alt = saAlternatives(st4Truth, 1, [[2], [0, 1], [3], [1, 2]]);
+
+// ---------- Q5: AND, w = (0,4; −0,3), b = 0,2, η = 1 contra η = 0,1 ----------
+const st5 = { name: "AND", data: AND_DATA, w1: 0.4, w2: -0.3, b: 0.2, eta: 1 };
+const st5Run = stRun(st5.data, st5.w1, st5.w2, st5.b, 1);
+const st5Small = stRun(st5.data, st5.w1, st5.w2, st5.b, 0.1);
+const st5Truth = [
+  st5Run.epochs.length === 4,                                                       // 1: η = 1 termina em 4 épocas
+  st5Small.epochs.length < st5Run.epochs.length,                                    // 2: η = 0,1 termina em menos épocas
+  stSame(st5Run.final, { w1: 1.4, w2: 0.7, b: -1.8 }) && stClassifies(AND_DATA, st5Run.final),   // 3: finais (1,4; 0,7), −1,8 e classificam o AND
+  stSame(st5Small.final, { w1: 0.2, w2: 0.1, b: -0.3 }),                            // 4: finais com η = 0,1
+];
+if (st5Truth.join() !== [true, false, true, true].join()) throw new Error("Q5: verdades inesperadas " + saSeq(st5Truth));
+const st5Alt = saAlternatives(st5Truth, 3, [[0], [1, 3], [2], [0, 1]]);
+
+// ---------- Q6: OR, w = (−1; −1), b = 1, η = 1 ----------
+const st6 = { name: "OR", data: OR_DATA, w1: -1, w2: -1, b: 1, eta: 1 };
+const st6Run = stRun(st6.data, st6.w1, st6.w2, st6.b, st6.eta);
+const st6Truth = [
+  st6Run.epochs[0].errors === 3,                                                    // 1: época 1 tem 3 erros
+  st6Run.epochs.length === 7,                                                       // 2: 7 épocas
+  stSame(st6Run.epochs[2].end, { w1: 0, w2: 0, b: 1 }),                             // 3: fim da época 3: (0; 0), b = 1
+  stSame(st6Run.final, { w1: 1, w2: 1, b: -1 }) && stClassifies(OR_DATA, st6Run.final),   // 4: finais (1; 1), −1 e classificam o OR
+];
+if (st6Truth.join() !== [false, true, false, true].join()) throw new Error("Q6: verdades inesperadas " + saSeq(st6Truth));
+const st6Alt = saAlternatives(st6Truth, 1, [[1], [0, 3], [2], [2, 3]]);
+
+// ---------- texto comum de cada enunciado ----------
+const stIntro = (s, gateTargets) => (
+  <>
+    <p>Um perceptron com bias, z = w₁x₁ + w₂x₂ + b, e ativação degrau (ŷ = 1 se z ≥ 0; ŷ = 0 caso contrário), é treinado para a porta lógica <b>{s.name}</b> (alvos y = {gateTargets} para (0,0), (0,1), (1,0), (1,1)). Pesos iniciais w₁ = {fmt(s.w1, 2)}, w₂ = {fmt(s.w2, 2)} e b = {fmt(s.b, 2)}; taxa de aprendizagem <b>η = {fmt(s.eta, 2)}</b>; regra wᵢ ← wᵢ + η(y − ŷ)xᵢ e b ← b + η(y − ŷ), com atualização após <b>cada</b> padrão, na ordem <b>{stOrdText(s.data)}</b>. O treino para na primeira época <b>sem nenhum erro</b> (essa época conta no total).</p>
+    <p>Julgue as afirmações a seguir com V ou F e assinale a alternativa correta. <b>Importante!</b> Para que a resposta seja considerada válida, deve ser indicado o cálculo que justifica cada afirmativa.</p>
+  </>
+);
+const stRubric = (extra) => <SaRubric rows={[0, 1, 2, 3].map((i) => ({ i: "Afirmativa " + (i + 1), p: "0,25", t: extra[i] }))} />;
+
+// ---------- gabaritos ----------
+const stGab1 = (
+  <>
+    <p><b>Alternativa correta: {saLetters[st1Alt.correct]}) {saSeq(st1Truth)}.</b> Tabela de treino completa (η = 0,5):</p>
+    <StTable data={st1.data} w1={st1.w1} w2={st1.w2} b={st1.b} eta={st1.eta} />
+    <StepPlayer steps={[
+      { title: "Afirmativa 1 — erros da época 1", body: <div><p>Linhas da época 1 com y − ŷ ≠ 0 na tabela:</p><ul className="list-disc pl-6">{st1Run.steps.filter((x) => x.epoch === 1 && x.e !== 0).map((x) => <li key={x.n}>({x.x1}, {x.x2}): z = {fmt(x.z, 2)} → ŷ = {x.y}, alvo y = {x.t}</li>)}</ul><p>São <b>{st1Run.epochs[0].errors} erros</b>, não 3: afirmativa <b>F</b>.</p></div> },
+      { title: "Afirmativa 2 — pesos ao fim da época 1", body: <p>Fim da época 1: w = ({fmt(st1Run.epochs[0].end.w1, 2)}; {fmt(st1Run.epochs[0].end.w2, 2)}), b = {fmt(st1Run.epochs[0].end.b, 2)}. Então w₂ = 0 e b = 0: <b>V</b>.</p> },
+      { title: "Afirmativa 3 — número de épocas", body: <p>Erros por época: {st1Run.epochs.map((e) => e.errors).join(", ")}. A primeira época sem erro é a {st1Run.epochs.length}ª, que conta no total: <b>{st1Run.epochs.length} épocas</b>. Afirmativa <b>V</b>.</p> },
+      { title: "Afirmativa 4 — η = 1", body: <div><p>Refazendo o treino com η = 1 (mesmos pesos iniciais e ordem):</p><EpochTable epochs={st1Eta1.epochs} /><p>{st1Eta1.epochs.length} épocas e pesos finais ({fmt(st1Eta1.final.w1, 2)}; {fmt(st1Eta1.final.w2, 2)}), b = {fmt(st1Eta1.final.b, 2)}; com η = 0,5 foram ({fmt(st1Run.final.w1, 2)}; {fmt(st1Run.final.w2, 2)}), b = {fmt(st1Run.final.b, 2)}. Diferentes: <b>F</b>.</p></div> },
+    ]} answer={<span>F, V, V, F → alternativa {saLetters[st1Alt.correct]}). Pesos finais w = (0,5; 0,5), b = −0,5; confira no OR: z = −0,5; 0; 0; 0,5 → 0, 1, 1, 1.</span>} />
+    {stRubric(["Contar os erros da época 1 na tabela (2) e não estimar.", "Pesos ao fim da época 1 lidos da tabela (w₂ = 0, b = 0).", "Lembrar que a época sem erros conta: 4 épocas.", "Treino completo com η = 1 (ou ao menos os pesos finais) e a comparação."])}
+    <SaTypical items={["Esquecer a época de verificação (sem erros) e responder 3 épocas.", "Copiar os pesos da linha errada: o z de uma linha usa os pesos DEPOIS da atualização da linha de cima.", "Chutar V/F sem a tabela: sem demonstração o item não vale."]} />
+  </>
+);
+const stGab2 = (
+  <>
+    <p><b>Alternativa correta: {saLetters[st2Alt.correct]}) {saSeq(st2Truth)}.</b> Atenção à <b>ordem invertida</b> {stOrdText(st2.data)}. Tabela de treino:</p>
+    <StTable data={st2.data} w1={st2.w1} w2={st2.w2} b={st2.b} eta={st2.eta} />
+    <StepPlayer steps={[
+      { title: "Afirmativa 1 — erros da época 1", body: <p>Erros por época: {st2Run.epochs.map((e) => e.errors).join(", ")}. Na época 1 há <b>{st2Run.epochs[0].errors} erro</b>: <b>V</b>.</p> },
+      { title: "Afirmativa 2 — épocas", body: <p>A primeira época sem erro é a {st2Run.epochs.length}ª e ela conta: <b>{st2Run.epochs.length} épocas</b>: <b>V</b>.</p> },
+      { title: "Afirmativa 3 — pesos finais", body: <p>Pesos finais desta ordem: w = ({fmt(st2Run.final.w1, 2)}; {fmt(st2Run.final.w2, 2)}), b = {fmt(st2Run.final.b, 2)}. A afirmativa cita (1; 1) e −1,5, que são os pesos finais da <i>outra</i> ordem (veja a afirmativa 4): <b>F</b>.</p> },
+      { title: "Afirmativa 4 — ordem normal", body: <div><p>Mesmo treino na ordem (0,0), (0,1), (1,0), (1,1):</p><EpochTable epochs={st2Std.epochs} /><p>Termina em {st2Std.epochs.length} épocas com w = ({fmt(st2Std.final.w1, 2)}; {fmt(st2Std.final.w2, 2)}), b = {fmt(st2Std.final.b, 2)}: pesos diferentes dos {fmt(st2Run.final.w1, 0)}; {fmt(st2Run.final.w2, 0)} e {fmt(st2Run.final.b, 1)} desta ordem. <b>F</b>: a resposta do AND depende da ordem.</p></div> },
+    ]} answer={<span>V, V, F, F → alternativa {saLetters[st2Alt.correct]}). Final desta ordem: w = (1; 2), b = −2,5; confira no AND: z = −2,5; −0,5; −1,5; 0,5 (padrões (0,0),(0,1),(1,0),(1,1)) → 0, 0, 0, 1.</span>} />
+    {stRubric(["Tabela na ordem invertida e contagem dos erros da época 1.", "Contar a época de verificação: 7 épocas.", "Ler os pesos finais da tabela e notar que (1; 1), −1,5 não são os desta ordem.", "Treinar também na ordem normal e comparar."])}
+    <SaTypical items={["Usar a ordem normal sem perceber a inversão pedida no enunciado.", "Conferir só um padrão para dizer que os pesos 'servem': cheque os quatro.", "Concluir que 'se o AND tem infinitas soluções, a ordem não importa': o treino para numa solução que depende da ordem."]} />
+  </>
+);
+const stGab3 = (
+  <>
+    <p><b>Alternativa correta: {saLetters[st3Alt.correct]}) {saSeq(st3Truth)}.</b> Com pesos iniciais <b>nulos</b>, z = 0 na primeira apresentação. Tabela (η = 0,5):</p>
+    <StTable data={st3.data} w1={0} w2={0} b={0} eta={0.5} />
+    <StepPlayer steps={[
+      { title: "Afirmativa 1 — primeira apresentação", body: <p>Padrão (0,0), alvo y = 1: z = 0·0 + 0·0 + 0 = 0. Como z ≥ 0, ŷ = 1 = alvo: y − ŷ = 0, <b>sem erro</b> e nada muda. <b>V</b>.</p> },
+      { title: "Afirmativa 2 — η = 1", body: <div><p>Com η = 1:</p><EpochTable epochs={st3Eta1.epochs} /><p>{st3Eta1.epochs.length} épocas, igual às {st3Run.epochs.length} com η = 0,5. Com pesos iniciais nulos o η só escala os pesos: a sequência de acertos e erros é a mesma. <b>F</b>.</p></div> },
+      { title: "Afirmativa 3 — finais com η = 0,5", body: <p>Pesos finais: w = ({fmt(st3Run.final.w1, 2)}; {fmt(st3Run.final.w2, 2)}), b = {fmt(st3Run.final.b, 2)}. A afirmativa diz w₂ = −1; o valor é −0,5: <b>F</b>.</p> },
+      { title: "Afirmativa 4 — o dobro", body: <p>Com η = 1: w = ({fmt(st3Eta1.final.w1, 2)}; {fmt(st3Eta1.final.w2, 2)}), b = {fmt(st3Eta1.final.b, 2)}, exatamente 2 × ({fmt(st3Run.final.w1, 2)}; {fmt(st3Run.final.w2, 2)}; {fmt(st3Run.final.b, 2)}). <b>V</b>.</p> },
+    ]} answer={<span>V, F, F, V → alternativa {saLetters[st3Alt.correct]}). Finais (η = 0,5): w = (−1; −0,5), b = 1; confira no NAND: z = 1; 0,5; 0; −0,5 → 1, 1, 1, 0.</span>} />
+    {stRubric(["Conta de z = 0 na primeira linha e a conclusão 'sem erro'.", "Treino completo com η = 1 e comparação do número de épocas (6 = 6).", "Pesos finais lidos da tabela (w₂ = −0,5).", "Comparar os finais de η = 1 e η = 0,5 coordenada a coordenada (proporção 2)."])}
+    <SaTypical items={["Achar que η maior termina em menos épocas: com pesos iniciais nulos não muda a contagem.", "Dizer que z = 0 dá saída 0: nesta disciplina z ≥ 0 dá 1.", "Arredondar −0,5 para −1 ao copiar a tabela."]} />
+  </>
+);
+const stGab4 = (
+  <>
+    <p><b>Alternativa correta: {saLetters[st4Alt.correct]}) {saSeq(st4Truth)}.</b> XOR com um único perceptron nunca converge. Tabela das 4 primeiras épocas (η = 0,5):</p>
+    <StTable data={st4.data} w1={st4.w1} w2={st4.w2} b={st4.b} eta={st4.eta} maxEpochs={4} />
+    <p className="text-xs text-neutral-600">A tabela acima mostra as 4 primeiras épocas; erros nas {st4Run.epochs.length} primeiras: {st4Run.epochs.map((e) => e.errors).join(", ")}.</p>
+    <StepPlayer steps={[
+      { title: "Afirmativa 1 — convergência", body: <p>Erros por época: {st4Run.epochs.map((e) => e.errors).join(", ")}, … e nunca chega a 0 (rodando até 60 épocas, nenhuma época passa sem erro). O XOR não é linearmente separável: <b>F</b>.</p> },
+      { title: "Afirmativa 2 — época 2", body: <p>Na época 2 ocorrem <b>{st4Run.epochs[1].errors} erros</b>, não 2: <b>F</b>.</p> },
+      { title: "Afirmativa 3 — fim da época 1", body: <p>Só (1,1) erra (z = 1 → ŷ = 1, alvo 0, y − ŷ = −1): w₁ = 1 − 0,5 = 0,5; w₂ = 1 − 0,5 = 0,5; b = −1 − 0,5 = −1,5. <b>V</b>.</p> },
+      { title: "Afirmativa 4 — melhor acurácia", body: <p>Com uma reta só, no máximo 3 dos 4 padrões do XOR ficam do lado certo (busca em grade de pesos e bias: máximo {st4Best} de 4). A soma das desigualdades dos padrões (0,1) e (1,0) contradiz a de (1,1). <b>V</b>.</p> },
+    ]} answer={<span>F, F, V, V → alternativa {saLetters[st4Alt.correct]}). O treino cicla sem zerar os erros; acurácia máxima 3/4.</span>} />
+    {stRubric(["Mostrar que nenhuma época zera os erros e relacionar com a não separabilidade.", "Contagem dos erros da época 2 a partir da tabela (3).", "Atualização da época 1 padrão a padrão: (0,5; 0,5; −1,5).", "As quatro desigualdades do XOR (ou o argumento da reta) para 3/4."])}
+    <SaTypical items={["Afirmar que 'mais épocas resolvem': o XOR não converge para nenhum η, ordem ou peso inicial.", "Errar a época 2 por usar os pesos iniciais em vez dos do fim da época 1.", "Responder 4/4 ou 2/4 para a melhor acurácia sem justificar."]} />
+  </>
+);
+const stGab5 = (
+  <>
+    <p><b>Alternativa correta: {saLetters[st5Alt.correct]}) {saSeq(st5Truth)}.</b> AND com pesos iniciais não nulos. Tabela com η = 1:</p>
+    <StTable data={st5.data} w1={st5.w1} w2={st5.w2} b={st5.b} eta={1} />
+    <StepPlayer steps={[
+      { title: "Afirmativa 1 — épocas com η = 1", body: <p>Erros por época: {st5Run.epochs.map((e) => e.errors).join(", ")}. Terminam em <b>{st5Run.epochs.length} épocas</b> (a última, sem erro, conta): <b>V</b>.</p> },
+      { title: "Afirmativa 2 — η = 0,1", body: <div><p>Com η = 0,1 (mesmos pesos iniciais):</p><EpochTable epochs={st5Small.epochs} /><p>Leva {st5Small.epochs.length} épocas, mais que as {st5Run.epochs.length} do η = 1: passos pequenos andam devagar quando o ponto inicial está longe da solução. <b>F</b>.</p></div> },
+      { title: "Afirmativa 3 — pesos finais com η = 1", body: <div><p>Finais: w = ({fmt(st5Run.final.w1, 2)}; {fmt(st5Run.final.w2, 2)}), b = {fmt(st5Run.final.b, 2)}. Conferência no AND:</p><GateTable w1={st5Run.final.w1} w2={st5Run.final.w2} b={st5Run.final.b} target={GATES.AND} /><p>Os quatro padrões batem: <b>V</b>.</p></div> },
+      { title: "Afirmativa 4 — pesos finais com η = 0,1", body: <p>Finais: w = ({fmt(st5Small.final.w1, 2)}; {fmt(st5Small.final.w2, 2)}), b = {fmt(st5Small.final.b, 2)}, como na afirmativa: <b>V</b>.</p> },
+    ]} answer={<span>V, F, V, V → alternativa {saLetters[st5Alt.correct]}). η = 1: w = (1,4; 0,7), b = −1,8 em 4 épocas; η = 0,1: w = (0,2; 0,1), b = −0,3 em 9 épocas.</span>} />
+    {stRubric(["Tabela com η = 1 e contagem de 4 épocas.", "Treino com η = 0,1 até uma época sem erros (9 épocas) e comparação.", "Pesos finais da tabela e verificação nos 4 padrões do AND.", "Pesos finais do treino com η = 0,1."])}
+    <SaTypical items={["Parar na época 3 por achar que 'já está certo' sem a época de verificação.", "Conferir os pesos finais em um único padrão.", "Concluir que η pequeno é sempre mais rápido: aqui, partindo longe da solução, é mais lento."]} />
+  </>
+);
+const stGab6 = (
+  <>
+    <p><b>Alternativa correta: {saLetters[st6Alt.correct]}) {saSeq(st6Truth)}.</b> OR começando de pesos que acertam o oposto. Tabela (η = 1):</p>
+    <StTable data={st6.data} w1={st6.w1} w2={st6.w2} b={st6.b} eta={st6.eta} />
+    <StepPlayer steps={[
+      { title: "Afirmativa 1 — erros da época 1", body: <p>Erros por época: {st6Run.epochs.map((e) => e.errors).join(", ")}. A época 1 tem <b>{st6Run.epochs[0].errors} erros</b>, não 3: <b>F</b>.</p> },
+      { title: "Afirmativa 2 — épocas", body: <p>A primeira época sem erro é a {st6Run.epochs.length}ª, e conta: <b>{st6Run.epochs.length} épocas</b>. <b>V</b>.</p> },
+      { title: "Afirmativa 3 — fim da época 3", body: <p>Fim da época 3: w = ({fmt(st6Run.epochs[2].end.w1, 2)}; {fmt(st6Run.epochs[2].end.w2, 2)}), b = {fmt(st6Run.epochs[2].end.b, 2)}. A afirmativa diz b = 1; o valor é {fmt(st6Run.epochs[2].end.b, 2)}: <b>F</b>.</p> },
+      { title: "Afirmativa 4 — pesos finais", body: <div><p>Finais: w = ({fmt(st6Run.final.w1, 2)}; {fmt(st6Run.final.w2, 2)}), b = {fmt(st6Run.final.b, 2)}. Conferência no OR:</p><GateTable w1={st6Run.final.w1} w2={st6Run.final.w2} b={st6Run.final.b} target={GATES.OR} /><p><b>V</b>.</p></div> },
+    ]} answer={<span>F, V, F, V → alternativa {saLetters[st6Alt.correct]}). Finais: w = (1; 1), b = −1; é o neurônio do Problema 2 do slide (calcula OR).</span>} />
+    {stRubric(["Contar os erros da época 1 na tabela (2).", "Contar a época de verificação: 7 épocas.", "Ler w e b ao fim da época 3 na tabela.", "Pesos finais e conferência pela tabela-verdade do OR."])}
+    <SaTypical items={["Trocar y (alvo) por ŷ ao calcular y − ŷ: o sinal da atualização inverte.", "Esquecer que x₂ = 0 não altera w₂ naquela linha (só o bias muda).", "Fazer a conta de z com os pesos antigos da mesma linha em vez dos da linha anterior."]} />
+  </>
+);
+
+// ---------- Como montar a tabela na prova ----------
+function StModelo() {
+  const [open, setOpen] = useState(REVEAL_ALL);
+  const P3 = { w1: 1, w2: 1, b: -1, eta: 1 };
+  return (
+    <div className="border border-emerald-300 bg-emerald-50 rounded p-3 mb-6 text-sm">
+      <p className="font-bold text-emerald-900 mb-1">Como montar a tabela de treino na prova (formato da Lista 5 do professor, Q3 e Q6)</p>
+      <ol className="list-decimal pl-6 space-y-0.5 mb-2">
+        <li><b>Cabeçalho:</b> escreva a porta e os alvos, os pesos iniciais, η, a ordem dos padrões, a regra de ativação (ŷ = 1 se z ≥ 0), a regra de atualização e o critério de parada. O slide não fixa η nem a ordem: se faltar no enunciado, declare o que adotou.</li>
+        <li><b>Uma linha por padrão apresentado</b>, nas colunas: Época | Padrão | y (alvo) | z | ŷ | y − ŷ | w₁ | w₂ | b. Acrescente a <b>conta de z</b> com os números (é ela que mostra o raciocínio; "Não demonstrado como chegou a esta resposta!" foi o comentário do professor numa prova).</li>
+        <li><b>w₁, w₂, b da linha = valores DEPOIS da atualização.</b> O z da linha seguinte usa os da linha de cima. Use a primeira linha "início" para os pesos iniciais.</li>
+        <li><b>Se y − ŷ = 0, copie os pesos.</b> Se xᵢ = 0, wᵢ não muda (só o bias muda quando há erro).</li>
+        <li><b>Fim de cada época:</b> escreva quantos erros houve. Pare na <b>primeira época com 0 erros</b> (ela conta no total).</li>
+        <li><b>Confira</b> os pesos finais nos 4 padrões (tabela-verdade) antes de dar a resposta.</li>
+      </ol>
+      <p className="text-xs text-neutral-700 mb-2">Notação: a Lista 5 chama o alvo de <b>y</b> e a saída do neurônio de <b>ŷ</b> (regra wᵢ ← wᵢ + η(y − ŷ)xᵢ); o slide da Aula 22 usa y_true e y_pred; as lições deste material usam t (alvo) e y (saída). É a mesma conta: sempre alvo menos saída.</p>
+      <button type="button" onClick={() => setOpen((o) => !o)} className="bg-emerald-800 text-white text-xs px-3 py-1 rounded">{open ? "Esconder o exemplo preenchido" : "Ver o exemplo preenchido (Problema 3 do slide, η = 1)"}</button>
+      {open && (
+        <div className="mt-2">
+          <p className="mb-1">AND (alvos 0, 0, 0, 1), w₁ = 1, w₂ = 1, b = −1, η = 1, ordem (0,0), (0,1), (1,0), (1,1):</p>
+          <StTable data={AND_DATA} w1={P3.w1} w2={P3.w2} b={P3.b} eta={P3.eta} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- enunciados ----------
+const ST_QUESTIONS = [
+  { id: "st1", pts: 1, alt: st1Alt, gab: stGab1, statement: stIntro(st1, "0, 1, 1, 1"),
+    items: [
+      <>Na época 1 ocorrem 3 erros.</>,
+      <>Ao fim da época 1, w₂ = 0 e b = 0.</>,
+      <>O treinamento termina em 4 épocas, contando a que apenas confirma que não há mais erros.</>,
+      <>Com η = 1 (mesmos pesos iniciais e mesma ordem) o treinamento terminaria exatamente nos mesmos pesos finais.</>,
+    ] },
+  { id: "st2", pts: 1, alt: st2Alt, gab: stGab2, statement: stIntro(st2, "0, 0, 0, 1"),
+    items: [
+      <>Na época 1 ocorre apenas 1 erro.</>,
+      <>O treinamento termina em 7 épocas, contando a que apenas confirma que não há mais erros.</>,
+      <>Os pesos finais são w₁ = 1, w₂ = 1 e b = −1,5.</>,
+      <>Se os padrões fossem apresentados na ordem (0,0), (0,1), (1,0), (1,1), o treinamento terminaria nos mesmos pesos finais.</>,
+    ] },
+  { id: "st3", pts: 1, alt: st3Alt, gab: stGab3, statement: stIntro(st3, "1, 1, 1, 0"),
+    items: [
+      <>Na primeira apresentação, (0,0), não há erro: z = 0 e ŷ = 1 coincide com o alvo.</>,
+      <>Com η = 1 (mesmos pesos iniciais e mesma ordem), o treinamento terminaria em menos épocas do que com η = 0,5.</>,
+      <>Com η = 0,5, os pesos finais são w₁ = −1, w₂ = −1 e b = 1.</>,
+      <>Com η = 1, os pesos finais são exatamente o dobro dos pesos finais obtidos com η = 0,5.</>,
+    ] },
+  { id: "st4", pts: 1, alt: st4Alt, gab: stGab4, statement: stIntro(st4, "0, 1, 1, 0"),
+    items: [
+      <>O treinamento converge, isto é, alguma época passa sem erros, em até 5 épocas.</>,
+      <>Na época 2 ocorrem apenas 2 erros.</>,
+      <>Ao fim da época 1, w₁ = 0,5, w₂ = 0,5 e b = −1,5.</>,
+      <>Mesmo que o treino continuasse indefinidamente, a melhor acurácia que um único perceptron obtém nos 4 padrões do XOR é 3/4.</>,
+    ] },
+  { id: "st5", pts: 1, alt: st5Alt, gab: stGab5, statement: stIntro(st5, "0, 0, 0, 1"),
+    items: [
+      <>O treinamento termina em 4 épocas, contando a que apenas confirma que não há mais erros.</>,
+      <>Com η = 0,1 (mesmos pesos iniciais e mesma ordem), o treinamento terminaria em menos épocas do que com η = 1.</>,
+      <>Os pesos finais, w₁ = 1,4, w₂ = 0,7 e b = −1,8, classificam corretamente os quatro padrões do AND.</>,
+      <>Com η = 0,1, os pesos finais são w₁ = 0,2, w₂ = 0,1 e b = −0,3.</>,
+    ] },
+  { id: "st6", pts: 1, alt: st6Alt, gab: stGab6, statement: stIntro(st6, "0, 1, 1, 1"),
+    items: [
+      <>Na época 1 ocorrem 3 erros.</>,
+      <>O treinamento termina em 7 épocas, contando a que apenas confirma que não há mais erros.</>,
+      <>Ao fim da época 3, w₁ = 0, w₂ = 0 e b = 1.</>,
+      <>Os pesos finais, w₁ = 1, w₂ = 1 e b = −1, classificam corretamente os quatro padrões do OR.</>,
+    ] },
+];
+const ST_TOTAL = ST_QUESTIONS.reduce((s, q) => s + q.pts, 0);
+
+function App() {
+  const [started, setStarted] = useState(false);
+  const [timed, setTimed] = useState(false);
+  const [seconds, setSeconds] = useState(2 * 60 * 60);
+  const [open, setOpen] = useState({});
+  React.useEffect(() => {
+    if (!started || !timed) return undefined;
+    const id = setInterval(() => setSeconds((s) => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(id);
+  }, [started, timed]);
+  const clock = String(Math.floor(seconds / 3600)) + ":" + String(Math.floor((seconds % 3600) / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
+  const showAll = () => { const o = {}; ST_QUESTIONS.forEach((q) => { o[q.id] = true; }); setOpen(o); setStarted(true); };
+  return (
+    <div className="max-w-5xl mx-auto px-6 py-10">
+      <table className="w-full border border-neutral-400 text-sm mb-6">
+        <tbody>
+          <tr className="bg-neutral-200">
+            <td className="border border-neutral-400 px-2 py-1 font-bold" colSpan="2">AV 2 — SIMULADO T (Treino do Perceptron)</td>
+            <td className="border border-neutral-400 px-2 py-1 font-bold">PERÍODO: 2026.2</td>
+          </tr>
+          <tr>
+            <td className="border border-neutral-400 px-2 py-1" colSpan="2"><b>DISCIPLINA:</b> Aprendizado de Máquina &nbsp; <b>PROFESSOR(A):</b> Diego Bezerra</td>
+            <td className="border border-neutral-400 px-2 py-1"><b>NOTA MÁXIMA:</b> {saPts(ST_TOTAL)} pontos</td>
+          </tr>
+        </tbody>
+      </table>
+      <div className="text-sm mb-6 space-y-1">
+        <p className="font-bold">Atenção:</p>
+        <ul className="list-disc pl-6">
+          <li>{ST_QUESTIONS.length} questões de 1,0 ponto, todas no formato da Questão 1 do Simulado A: V/F com alternativas A–E, em que <b>cada afirmativa exige treinar o perceptron</b>.</li>
+          <li>Não é permitida consulta de materiais. Apenas o uso de <b>calculadora</b> será permitido.</li>
+          <li>Use os espaços em branco para respostas e justificativas. A resposta final deve estar em caneta. Boa prova!</li>
+          <li><b>Duração:</b> 2h (o cronômetro abaixo é opcional).</li>
+        </ul>
+        <Box kind="warn" label="Simulado criado por inferência">Este simulado NÃO é a prova real. Foi montado a partir da Questão 1 do Simulado A (que por sua vez vem do formato das suas provas anteriores) e das Questões 3 a 6 da Lista 5 do professor. O professor não confirmou o conteúdo da AV2. Cenários e números são fictícios. Lembre: resposta certa sem demonstração perde pontos.</Box>
+      </div>
+      <StModelo />
+      {!started && (
+        <div className="mb-8 flex flex-wrap gap-3 justify-center">
+          <button onClick={() => { setStarted(true); setTimed(true); }} className="bg-red-800 text-white px-6 py-2 rounded font-bold hover:bg-red-900">Começar simulado (2h00)</button>
+          <button onClick={() => { setStarted(true); setTimed(false); }} className="bg-neutral-700 text-white px-5 py-2 rounded font-bold hover:bg-neutral-800 text-sm">Ver questões sem cronômetro</button>
+          <button onClick={showAll} className="bg-amber-700 text-white px-5 py-2 rounded font-bold hover:bg-amber-800 text-sm">Ver gabarito completo (todas as questões)</button>
+        </div>
+      )}
+      {started && (
+        <>
+          <div className="sticky top-0 bg-neutral-50 border-b border-neutral-300 py-2 mb-6 flex justify-between items-center z-10">
+            {timed ? <span className={"font-mono text-lg " + (seconds === 0 ? "text-red-700" : "")}>{clock}</span> : <span className="text-sm text-neutral-500">Sem cronômetro</span>}
+            <span className="text-sm text-neutral-500">Resolva no papel; use os botões para se corrigir</span>
+            <button onClick={showAll} className="text-xs bg-amber-700 text-white px-3 py-1 rounded">Abrir todos os gabaritos</button>
+          </div>
+          <div className="space-y-8">
+            {ST_QUESTIONS.map((q, i) => <SaQuestion key={q.id} q={q} index={i} open={!!open[q.id]} toggle={() => setOpen((o) => ({ ...o, [q.id]: !o[q.id] }))} />)}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Vazamento de dados, regressão e séries temporais</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 1 · 02/09/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 03 — KNN</p>
+  <a href="conceito-knn-distancia-normalizacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN: distância e normalização</a>
+  <a href="calculo-knn-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 04 — Validação</p>
+  <a href="conceito-validacao-holdout.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Hold-out</a>
+  <a href="conceito-validacao-kfold-loo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">K-Fold e Leave-one-out</a>
+  <a href="conceito-validacao-vazamento-temporal.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Vazamento, regressão, séries</a>
+  <a href="calculo-validacao-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Validação: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 05 — Métricas</p>
+  <a href="conceito-metricas-matriz-confusao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Matriz de confusão</a>
+  <a href="conceito-metricas-acuracia-precisao-recall-f1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Acurácia, precisão, recall, F1</a>
+  <a href="conceito-metricas-multiclasse-averaging.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Multiclasse: macro/micro/ponderada</a>
+  <a href="calculo-metricas-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Métricas: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 07 — Árvore de Decisão</p>
+  <a href="conceito-arvore-estrutura.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Estrutura, nós e folhas</a>
+  <a href="conceito-arvore-impureza-gini.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Impureza e Gini</a>
+  <a href="conceito-arvore-entropia-ganho.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Entropia e ganho</a>
+  <a href="calculo-arvore-gini-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Árvore: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 1 — Treino e prova</p>
+  <a href="gabarito-av1-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (validação)</a>
+  <a href="gabarito-av1-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (árvore Gini)</a>
+  <a href="gabarito-av1-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (métricas)</a>
+  <a href="treino-av1p1-validacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Validação</a>
+  <a href="treino-av1p1-arvore-gini.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore e Gini</a>
+  <a href="treino-av1p1-metricas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Métricas</a>
+  <a href="simulado-av1p1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado AV1 Parte 1</a>
+  <a href="cheatsheet-av1p1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet AV1 Parte 1</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 2 · 05/10/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+// ===================== BIBLIOTECA COMPARTILHADA — Aula 04 (validação) =====================
+// ===MATH-START===
+const clean = (v) => Math.round(v * 1e9) / 1e9;
+const fmt = (v, d = 2) => {
+  if (v === null || v === undefined || !isFinite(v)) return "?";
+  const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  return String(r).replace("-", "−").replace(".", ",");
+};
+const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+const ssq = (a) => { const m = mean(a); return a.reduce((s, x) => s + (x - m) * (x - m), 0); };
+const varS = (a) => ssq(a) / (a.length - 1);
+const varP = (a) => ssq(a) / a.length;
+const stdS = (a) => Math.sqrt(varS(a));
+const stdP = (a) => Math.sqrt(varP(a));
+const amp = (a) => Math.max(...a) - Math.min(...a);
+// hold-out: o teste é arredondado para CIMA (regra do train_test_split)
+const holdoutSizes = (N, testFrac) => { const t = Math.ceil(clean(N * testFrac)); return { train: N - t, test: t }; };
+// K-Fold sem embaralhar tamanhos: os primeiros N mod k folds ficam com 1 elemento a mais
+const kfoldTests = (N, k) => Array.from({ length: k }, (_, i) => Math.floor(N / k) + (i < N % k ? 1 : 0));
+// TimeSeriesSplit: test_size = N // (n_splits + 1); o primeiro treino é o que sobra
+const tssSizes = (N, s) => { const t = Math.floor(N / (s + 1)); const first = N - s * t; return Array.from({ length: s }, (_, i) => ({ train: first + i * t, test: t })); };
+// ===MATH-END===
+
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300">← Anterior</button>
+      <div className="flex gap-1.5 flex-wrap justify-center max-w-xs">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button onClick={() => setStep((s) => Math.min(total - 1, s + 1))} disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800">Próximo →</button>
+    </div>
+  );
+}
+
+// Caixas: def (verde) | warn (vermelho) | conn (azul) | formula (amarelo) | extra (cinza: complemento)
+const BOX_STYLES = {
+  def: ["border-emerald-500 bg-emerald-50", "Definição"],
+  warn: ["border-red-500 bg-red-50", "Pegadinha"],
+  conn: ["border-blue-500 bg-blue-50", "Conexão"],
+  formula: ["border-amber-500 bg-amber-50", "Fórmula"],
+  extra: ["border-neutral-400 bg-neutral-100", "(complemento)"],
+};
+function Box({ kind, label, children }) {
+  const [cls, defaultLabel] = BOX_STYLES[kind];
+  return (<div className={"border-l-4 p-3 rounded text-sm my-2 " + cls}><b>{label || defaultLabel}:</b> {children}</div>);
+}
+
+function SimpleTable({ columns, rows, highlightRow = -1, small = false }) {
+  return (
+    <table className={"w-full border-collapse my-2 " + (small ? "text-xs" : "text-sm")}>
+      <thead><tr className="bg-neutral-800 text-white">
+        {columns.map((c, i) => <th key={i} className="px-2 py-1.5 text-left">{c.label}</th>)}
+      </tr></thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i} className={"border-b border-neutral-200 align-top " + (i === highlightRow ? "bg-amber-100" : "")}>
+            {columns.map((c, j) => <td key={j} className="px-2 py-1.5">{r[c.key]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Code({ children }) {
+  return <pre className="bg-neutral-900 text-neutral-100 text-xs rounded p-3 my-2 overflow-x-auto">{children}</pre>;
+}
+function Origin({ children }) {
+  return <span className="inline-block text-[11px] bg-indigo-100 text-indigo-800 rounded px-1.5 py-0.5 ml-1 align-middle">{children}</span>;
+}
+function NumInput({ label, value, onChange, min = 1, max = 1000, step = 1 }) {
+  return (
+    <label className="text-sm inline-flex items-center gap-2 mr-4 my-1">
+      <span className="text-neutral-700">{label}</span>
+      <input type="number" value={value} min={min} max={max} step={step}
+        onChange={(e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) onChange(v); }}
+        className="w-24 border border-neutral-300 rounded px-2 py-1 bg-white" />
+    </label>
+  );
+}
+// barra proporcional treino / validação / teste
+function SplitBar({ parts }) {
+  const total = parts.reduce((s, p) => s + p.n, 0) || 1;
+  return (
+    <div className="flex w-full h-8 rounded overflow-hidden border border-neutral-300 my-2 text-xs text-white">
+      {parts.map((p, i) => (
+        <div key={i} style={{ width: (100 * p.n / total) + "%", background: p.color }} className="flex items-center justify-center overflow-hidden whitespace-nowrap">
+          {p.n > 0 ? p.label + " " + p.n : ""}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function LessonShell({ title, subtitle, steps }) {
+  const [step, setStep] = useState(0);
+  React.useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowRight") setStep((s) => Math.min(steps.length - 1, s + 1));
+      if (e.key === "ArrowLeft") setStep((s) => Math.max(0, s - 1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [steps.length]);
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{subtitle}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+      <p className="text-xs text-neutral-400 mt-3 text-center">Dica: use as setas ← → do teclado para navegar. Origem dos dados: slides da Aula 04; o que não está no slide vem marcado como (complemento).</p>
+    </div>
+  );
+}
+
+// ===================== PÁGINA =====================
+function LeakDemo() {
+  const treino = [10, 12, 14];
+  const teste = [30];
+  const todos = treino.concat(teste);
+  const mT = mean(treino), sT = stdP(treino);
+  const mA = mean(todos), sA = stdP(todos);
+  const zCerto = (teste[0] - mT) / sT;
+  const zErrado = (teste[0] - mA) / sA;
+  return (
+    <div className="border border-neutral-200 rounded p-3 bg-neutral-50 my-3 text-sm">
+      <p className="font-semibold mb-1">Exemplo numérico (complemento): um atributo com treino = 10, 12, 14 e teste = 30</p>
+      <SimpleTable small columns={[{ key: "a", label: "" }, { key: "m", label: "média" }, { key: "s", label: "desvio (populacional, como o StandardScaler)" }, { key: "z", label: "teste padronizado = (30 − média) ÷ desvio" }]} rows={[
+        { a: "Correto: só o treino", m: fmt(mT), s: fmt(sT, 3), z: fmt(zCerto, 2) },
+        { a: "Vazamento: treino + teste", m: fmt(mA), s: fmt(sA, 3), z: fmt(zErrado, 2) },
+      ]} />
+      <p>No caso errado o teste participou do cálculo da média e do desvio, então o valor extremo aparece "mais normal" ({fmt(zErrado, 2)} contra {fmt(zCerto, 2)}). Na vida real o modelo não terá o futuro para calcular estatísticas.</p>
+    </div>
+  );
+}
+
+function TssDemo() {
+  const [N, setN] = useState(30);
+  const [s, setS] = useState(5);
+  const sp = Math.max(2, Math.min(N - 1, Math.round(s)));
+  const rows = tssSizes(N, sp);
+  return (
+    <div className="border border-neutral-200 rounded p-3 bg-neutral-50 my-3">
+      <p className="text-sm font-semibold mb-1">Calculadora do TimeSeriesSplit (parametrizável)</p>
+      <NumInput label="N (pontos no tempo)" value={N} onChange={setN} min={3} max={100000} />
+      <NumInput label="n_splits" value={s} onChange={setS} min={2} max={100} />
+      {rows.map((r, i) => (
+        <div key={i} className="flex items-center gap-2 text-xs my-0.5">
+          <span className="w-14 text-neutral-600">Fold {i + 1}</span>
+          <div className="flex-1"><SplitBar parts={[{ n: r.train, label: "treino (passado)", color: "#4338ca" }, { n: r.test, label: "teste", color: "#dc2626" }, { n: N - r.train - r.test, label: "", color: "#e5e5e5" }]} /></div>
+        </div>
+      ))}
+      <p className="text-sm mt-1">Tamanho do teste = N ÷ (n_splits + 1) arredondado para baixo = ⌊{N} ÷ {sp + 1}⌋ = <b>{rows[0].test}</b>. O primeiro treino é o que sobra: {N} − {sp} × {rows[0].test} = <b>{rows[0].train}</b>, e cresce {rows[0].test} a cada fold. A faixa cinza é o futuro ainda não usado.</p>
+      <Box kind="extra">a regra N ÷ (n_splits + 1) é o comportamento padrão do scikit-learn; o slide só mostra o código <code>TimeSeriesSplit(n_splits=5)</code>.</Box>
+    </div>
+  );
+}
+
+function App() {
+  const steps = [
+    {
+      title: "Data leakage: usar informação do teste no treino (slide 19)",
+      body: (
+        <div>
+          <Box kind="warn">erro crítico. Dá <b>desempenho artificialmente alto</b>, porque o modelo "viu" algo do teste.</Box>
+          <p className="text-sm mb-1">Exemplos do slide: <b>normalizar antes da divisão</b> e <b>ajustar o modelo usando o teste</b>.</p>
+          <p className="text-sm mb-1">Forma correta (slide):</p>
+          <Code>{`X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3)
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)  # aprende só no treino
+X_test  = scaler.transform(X_test)       # aplica no teste`}</Code>
+          <p className="text-sm">Regra de ouro: <b>fit só no treino, transform no teste</b>. Primeiro divide, depois normaliza.</p>
+          <LeakDemo />
+        </div>
+      ),
+    },
+    {
+      title: "E se eu prevejo um número? Regressão (slides 20 a 22)",
+      body: (
+        <div>
+          <ul className="list-disc ml-5 text-sm space-y-1 mb-2">
+            <li>Hold-out, K-Fold e LOO funcionam do <b>mesmo jeito</b>: a lógica de dividir não depende do tipo de problema.</li>
+            <li><code>stratify=y</code> <b>não funciona direto</b>: y é contínuo e não existe "a classe 3,7".</li>
+            <li>As métricas mudam: em vez de acurácia, <b>RMSE, MAE ou R²</b>.</li>
+            <li>Dá para "estratificar" por faixas: agrupe y em <b>bins</b> antes de dividir.</li>
+          </ul>
+          <Code>{`y_bins = pd.cut(y, bins=5, labels=False)
+train_test_split(X, y, test_size=0.2, stratify=y_bins, random_state=42)`}</Code>
+          <p className="text-sm">Use isso quando y é muito assimétrico.</p>
+        </div>
+      ),
+    },
+    {
+      title: "Dados com linha do tempo: vazamento temporal (slide 24)",
+      body: (
+        <div>
+          <Box kind="warn">hold-out e K-Fold tradicionais <b>embaralham</b> os dados antes de dividir. Em séries temporais isso gera <b>look-ahead bias</b>: o modelo aprende com o futuro para prever o passado.</Box>
+          <p className="text-sm mb-1">Exemplo do slide: prever a demanda de amanhã com um modelo treinado com dados da semana que vem. Na prática, impossível.</p>
+          <Box kind="def">regra de ouro: <b>treino no passado, teste no futuro</b>.</Box>
+        </div>
+      ),
+    },
+    {
+      title: "Hold-out temporal (slide 25)",
+      body: (
+        <div>
+          <ul className="list-disc ml-5 text-sm space-y-1">
+            <li>Divisão cronológica simples: um <b>ponto de corte</b> no tempo separa treino (mais antigo) de teste (mais recente).</li>
+            <li><b>Não embaralha</b> e <b>não usa random_state</b>.</li>
+            <li>Sofre do mesmo problema do hold-out clássico: <b>uma única divisão pode enganar</b>.</li>
+          </ul>
+        </div>
+      ),
+    },
+    {
+      title: "Validação cruzada temporal: TimeSeriesSplit (slides 26 e 27)",
+      body: (
+        <div>
+          <p className="text-sm mb-2">Em vez de k grupos aleatórios, cada fold <b>treina com tudo até um ponto e testa no bloco seguinte</b>. O treino cresce a cada fold (<i>walk-forward validation</i>) e o teste nunca usa dados anteriores ao próprio treino.</p>
+          <Code>{`tscv = TimeSeriesSplit(n_splits=5)
+for train_index, test_index in tscv.split(X):
+    ...`}</Code>
+          <TssDemo />
+        </div>
+      ),
+    },
+    {
+      title: "Resumo: qual estratégia usar? (slide 28)",
+      body: (
+        <div>
+          <SimpleTable columns={[{ key: "c", label: "Cenário" }, { key: "e", label: "Estratégia recomendada" }]} rows={[
+            { c: "Classificação, dados balanceados", e: "Hold-out ou K-Fold" },
+            { c: "Classificação, dados desbalanceados", e: "Hold-out ou K-Fold estratificado" },
+            { c: "Regressão", e: "Hold-out/K-Fold (estratificar por bins se y for assimétrico)" },
+            { c: "Dataset muito pequeno", e: "Leave-one-out (LOO)" },
+            { c: "Dados com ordem temporal", e: "Hold-out temporal ou TimeSeriesSplit, sem embaralhar" },
+          ]} />
+          <Box kind="conn">a Q1 da prova (30 registros e evento raro) mistura duas linhas desta tabela: dataset pequeno e desbalanceado. Veja como argumentar em <b>gabarito-av1-q1.html</b>.</Box>
+        </div>
+      ),
+    },
+  ];
+  return <LessonShell title="Vazamento de dados, regressão e séries temporais" subtitle="Aula 04 · Data leakage, bins e TimeSeriesSplit" steps={steps} />;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

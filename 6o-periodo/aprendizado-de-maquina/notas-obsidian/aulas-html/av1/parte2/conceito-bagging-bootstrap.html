@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Bagging e Bootstrap</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function Card({ letter, dimmed }) {
+  const colors = {
+    A: "bg-indigo-600", B: "bg-emerald-600", C: "bg-amber-600",
+    D: "bg-rose-600", E: "bg-sky-600"
+  };
+  return (
+    <div className={"w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm " + colors[letter] + (dimmed ? " opacity-30" : "")}>
+      {letter}
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "O problema: um modelo instável sofre com pequenas mudanças",
+      body: (
+        <div>
+          <p className="mb-2">Uma árvore de decisão profunda (sem limite de profundidade) é um modelo de <b>alta variância</b>: se você mudar só alguns exemplos do conjunto de treino, a árvore inteira pode mudar — divisões diferentes, estrutura diferente, previsões diferentes.</p>
+          <p className="mb-2">Isso é um problema porque o modelo está "memorizando" peculiaridades específicas daqueles dados, em vez de aprender o padrão geral.</p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> a ideia central do <b>Bagging</b> (Bootstrap Aggregating) é treinar várias versões do mesmo tipo de modelo em "visões" levemente diferentes dos mesmos dados, e depois combinar (agregar) as previsões de todas elas. Modelos individuais instáveis, combinados, geram um conjunto estável.
+          </div>
+          <p className="text-sm text-neutral-600">A pergunta que falta responder: como criar essas "visões levemente diferentes" a partir de UM único dataset? É aí que entra o bootstrap — próximo passo.</p>
+        </div>
+      )
+    },
+    {
+      title: "O que é uma amostra bootstrap",
+      body: (
+        <div>
+          <p className="mb-2"><b>Bootstrap</b> = sortear n exemplos <b>com reposição</b> de um dataset original de tamanho n. "Com reposição" significa: depois de sortear um exemplo, ele volta pro conjunto e pode ser sorteado de novo.</p>
+          <p className="mb-2">Dataset original (n = 5 exemplos):</p>
+          <div className="flex gap-2 mb-3">
+            <Card letter="A" /><Card letter="B" /><Card letter="C" /><Card letter="D" /><Card letter="E" />
+          </div>
+          <p className="mb-2">Uma amostra bootstrap sorteada desse dataset (também tamanho n = 5):</p>
+          <div className="flex gap-2 mb-3">
+            <Card letter="B" /><Card letter="A" /><Card letter="A" /><Card letter="D" /><Card letter="E" />
+          </div>
+          <p className="text-sm text-neutral-600 mb-2">Note: A apareceu 2 vezes, C não apareceu nenhuma vez, e o tamanho total continua 5.</p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> bootstrap NÃO é dividir o dataset em pedaços menores e disjuntos (como fatiar um bolo). Cada amostra bootstrap tem o <b>mesmo tamanho n</b> do original, e amostras diferentes <b>se sobrepõem</b> — não formam uma partição.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Por que precisa da reposição?",
+      body: (
+        <div>
+          <p className="mb-2">Pergunta que todo iniciante deveria fazer: por que sortear <i>com</i> reposição, e não sem?</p>
+          <p className="mb-2">Experimento mental: se você sorteia 5 exemplos <b>sem reposição</b> de um universo de 5 exemplos, o resultado é sempre A, B, C, D, E — só a ordem muda. Zero diversidade real, porque cada exemplo só pode ser escolhido uma vez e todos têm que ser escolhidos.</p>
+          <div className="flex items-center gap-3 mb-3 flex-wrap">
+            <div>
+              <p className="text-xs text-neutral-500 mb-1">Sem reposição (n=5 de 5)</p>
+              <div className="flex gap-2"><Card letter="A"/><Card letter="B"/><Card letter="C"/><Card letter="D"/><Card letter="E"/></div>
+            </div>
+            <div>
+              <p className="text-xs text-neutral-500 mb-1">Com reposição (bootstrap)</p>
+              <div className="flex gap-2"><Card letter="B"/><Card letter="A"/><Card letter="A"/><Card letter="D"/><Card letter="E"/></div>
+            </div>
+          </div>
+          <p className="mb-2">A reposição é exatamente o que permite que A seja sorteado duas vezes e que C fique de fora. Isso cria amostras genuinamente diferentes entre si — e é essa diferença entre amostras que vai gerar árvores diferentes, que é o ingrediente que o Bagging precisa pra funcionar.</p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> a reposição existe especificamente para criar diversidade entre as amostras. Sem ela, bootstrap seria só reembaralhar o mesmo dataset — inútil para o Bagging.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "O número mágico: ≈63,2% / ≈36,8%",
+      body: (
+        <div>
+          <p className="mb-2">Pergunta natural: num sorteio de n itens com reposição de um universo de n, qual a chance de um exemplo específico (diga, o exemplo A) <b>nunca</b> ser sorteado?</p>
+          <p className="mb-2">Em um único sorteio, a chance de A ser escolhido é 1/n, logo a chance de A <b>não</b> ser escolhido é (1 − 1/n). Como são n sorteios independentes (com reposição), multiplicamos essa chance n vezes:</p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> P(exemplo específico NÃO aparecer na amostra bootstrap) = (1 − 1/n)ⁿ
+          </div>
+          <p className="mb-2">Calculando para n crescente:</p>
+          <ul className="list-disc list-inside text-sm mb-2 space-y-1">
+            <li>n = 5 → (1 − 1/5)⁵ = (0,8)⁵ ≈ 0,328</li>
+            <li>n = 50 → (1 − 1/50)⁵⁰ ≈ 0,364</li>
+            <li>n → ∞ → (1 − 1/n)ⁿ → e⁻¹ ≈ 0,368</li>
+          </ul>
+          <p className="mb-2">Esse valor se estabiliza rapidamente em torno de <b>36,8%</b>. Ou seja: em média, 36,8% dos exemplos originais ficam de fora de uma amostra bootstrap específica — e, por consequência, ≈63,2% aparecem pelo menos uma vez.</p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> os exemplos que ficaram de fora de uma amostra são chamados de <b>Out-of-Bag (OOB)</b> para aquela árvore específica. Como cada árvore tem seu próprio conjunto OOB, isso permite estimar o erro do modelo "de graça" (sem precisar separar um conjunto de validação à parte) — testando cada árvore nos exemplos que ela nunca viu.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Pegadinha: exemplo repetido = peso maior no treino",
+      body: (
+        <div>
+          <p className="mb-2">Se o exemplo A aparece 2 vezes na amostra bootstrap usada para treinar uma árvore, isso não é um "bug" nem é descartado — é matematicamente equivalente a dar <b>peso 2</b> a A no treino daquela árvore específica.</p>
+          <p className="mb-2">Na prática, isso significa: ao calcular impureza (classificação) ou MSE (regressão) para decidir as divisões daquela árvore, A entra duas vezes nas contas — conta em dobro. Já C, que não apareceu, conta com peso 0 (não influencia em nada essa árvore).</p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> esse "peso" é local a cada árvore. A mesma A pode ter peso 2 numa árvore, peso 0 em outra (se ficou fora da amostra OOB dela) e peso 1 em uma terceira. Não existe um peso global de A — cada árvore vê sua própria amostra bootstrap independente.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Treino em paralelo: cada árvore é independente",
+      body: (
+        <div>
+          <p className="mb-2">Depois de sortear B amostras bootstrap (uma para cada árvore que você quer no ensemble), treina-se <b>um modelo em cada amostra</b>, totalmente separado dos outros.</p>
+          <div className="flex gap-4 flex-wrap mb-3">
+            {["Amostra 1 → Árvore 1", "Amostra 2 → Árvore 2", "Amostra 3 → Árvore 3"].map((t, i) => (
+              <div key={i} className="border border-neutral-300 rounded p-2 text-xs text-center bg-neutral-50">{t}</div>
+            ))}
+          </div>
+          <p className="mb-2">Nenhuma árvore depende do resultado de outra — todas podem ser treinadas <b>ao mesmo tempo</b>, em paralelo, em máquinas diferentes se for o caso. A ordem de treino não importa.</p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> essa independência é exatamente o que diferencia Bagging de <b>Boosting</b>. No Boosting, o treino é sequencial — cada modelo novo é treinado prestando atenção especial nos erros do modelo anterior, então um depende do outro e não pode ser paralelizado da mesma forma.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Resumo: agregação final e o que o Bagging realmente corrige",
+      body: (
+        <div>
+          <p className="mb-2">Depois que todas as árvores (treinadas em amostras bootstrap diferentes, em paralelo) terminam, a previsão final do ensemble é:</p>
+          <ul className="list-disc list-inside text-sm mb-2 space-y-1">
+            <li><b>Classificação:</b> votação majoritária entre as previsões de todas as árvores.</li>
+            <li><b>Regressão:</b> média das previsões de todas as árvores.</li>
+          </ul>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> Bagging = Bootstrap (criar diversidade sorteando amostras com reposição) + Aggregating (combinar as previsões por voto ou média). O nome já descreve o algoritmo inteiro.
+          </div>
+          <p className="mb-2">Por que isso funciona? Cada árvore individual tem alta variância — comete erros "aleatórios" diferentes dependendo da amostra que viu. Ao fazer a média/voto de muitas árvores, esses erros aleatórios tendem a se cancelar.</p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão (ponto mais importante pra prova):</b> Bagging reduz <b>variância</b>, não viés. Se todas as árvores compartilham o mesmo erro sistemático (viés), a média delas vai manter esse mesmo viés — Bagging não corrige isso. É por isso que Bagging funciona tão bem com modelos de alta variância e baixo viés, como árvores profundas.
+          </div>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">Bagging e Bootstrap</h1>
+      <p className="text-sm text-neutral-600 mb-6">Como criar diversidade a partir de um único dataset e combinar modelos instáveis num ensemble estável.</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

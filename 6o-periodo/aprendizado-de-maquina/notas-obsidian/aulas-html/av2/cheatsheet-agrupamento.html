@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Cheatsheet — Agrupamento (AV2 · Aula 26)</title>
+<style>
+  :root {
+    --ink: #1b2a4a;
+    --red: #b3261e;
+    --green: #2e7d32;
+    --gold: #8a6d00;
+    --gray: #6b6b6b;
+    --rule: #c9c9c9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: #111;
+    font-size: 11.5px;
+    line-height: 1.35;
+    margin: 0;
+    padding: 18px 22px;
+  }
+  h1 { font-size: 17px; color: var(--ink); margin: 0 0 2px 0; }
+  .subtitle { font-size: 11px; color: var(--gray); margin: 0 0 14px 0; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+  section.block {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 7px 9px;
+    margin-bottom: 9px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  section.block > h3 {
+    font-size: 12px;
+    color: var(--ink);
+    margin: 0 0 4px 0;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 2px;
+  }
+  .aula-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 2px 0 8px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  ul { margin: 0; padding-left: 15px; }
+  li { margin-bottom: 2px; }
+  ol { margin: 0; padding-left: 17px; }
+  ol li { margin-bottom: 2px; }
+  .def { color: var(--green); font-weight: 600; }
+  .warn { color: var(--red); font-weight: 600; }
+  .conn { color: #1565c0; font-weight: 600; }
+  .formula {
+    background: #f5f5f5;
+    border-left: 3px solid var(--ink);
+    padding: 3px 6px;
+    margin: 3px 0;
+    display: block;
+  }
+  .num { font-weight: 700; }
+  .small { font-size: 10px; color: var(--gray); }
+  code { font-family: Menlo, Consolas, monospace; font-size: 0.95em; }
+  table.mini { width: 100%; border-collapse: collapse; margin: 3px 0; font-size: 10.5px; }
+  table.mini td, table.mini th { border: 1px solid var(--rule); padding: 2px 5px; text-align: left; }
+  table.mini th { background: #f0f2f7; }
+  footer {
+    margin-top: 10px;
+    font-size: 9.5px;
+    color: var(--gray);
+    border-top: 1px solid var(--rule);
+    padding-top: 4px;
+  }
+  @media print {
+    body { padding: 0; font-size: 9.6px; line-height: 1.28; margin-left: 0 !important; }
+    h1 { font-size: 15px; }
+    .subtitle { margin-bottom: 8px; font-size: 9.5px; }
+    .aula-title { font-size: 12px; margin-bottom: 5px; }
+    section.block { padding: 5px 7px; margin-bottom: 6px; }
+    section.block > h3 { font-size: 10.5px; }
+    table.mini { font-size: 9.2px; }
+    table.mini td, table.mini th { padding: 1px 4px; }
+    a { color: inherit; text-decoration: none; }
+    .sidebar-nav { display: none !important; }
+    .calc-section { page-break-before: always; break-before: page; }
+  }
+  @page { margin: 10mm; size: A4; }
+
+  body { margin-left: 212px; }
+  .sidebar-nav { position: fixed; top: 0; left: 0; height: 100vh; width: 200px; background: #171717; color: #d4d4d4; padding: 16px; overflow-y: auto; z-index: 20; font-size: 11px; box-sizing: border-box; }
+  .sidebar-nav p.cat { font-size: 10px; text-transform: uppercase; letter-spacing: .03em; color: #888; margin: 14px 0 6px 0; }
+  .sidebar-nav p.cat:first-child { margin-top: 0; }
+  .sidebar-nav a { display: block; padding: 5px 7px; border-radius: 5px; margin-bottom: 2px; color: #d4d4d4; text-decoration: none; }
+  .sidebar-nav a:hover { background: #333; }
+  .sidebar-nav a.current { background: #b3261e; color: #fff; }
+
+  /* --- seção de cálculos detalhados: respira mais, não é "enxuta" --- */
+  .calc-section { margin-top: 18px; border-top: 3px double var(--ink); padding-top: 10px; }
+  .calc-section > h2 { font-size: 16px; color: var(--ink); margin: 0 0 10px 0; }
+  .calc-block {
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .calc-block > h3 { font-size: 13.5px; color: var(--ink); margin: 0 0 6px 0; }
+  .calc-block .step-label { font-weight: 700; color: var(--ink); }
+  .calc-block p { margin: 6px 0; }
+  .calc-block table.mini { font-size: 11.5px; margin: 6px 0; }
+  .calc-block .result {
+    background: #f0f4ff;
+    border-left: 3px solid #1565c0;
+    padding: 4px 8px;
+    display: inline-block;
+    margin: 4px 0;
+  }
+  /* tabelas de treino: erro em vermelho claro, fim de época com traço grosso, ciclo do XOR em cinza */
+  table.trace td, table.trace th { text-align: center; }
+  table.trace tr.err td { background: #fdecea; }
+  table.trace tr.endep td { border-bottom: 2px solid var(--ink); }
+  table.trace tr.cyc td { color: #444; font-style: italic; }
+  table.trace td:nth-child(n+7) { font-weight: 600; }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+
+</style>
+</head>
+<body>
+
+<nav class="sidebar-nav">
+  <a href="../index.html">← Todas as provas</a>
+  <p class="cat">AV2 · 02/12/2026</p>
+  <a href="index.html">Visão geral e ordem de estudo</a>
+  <p class="cat">Aula 22 — Perceptron</p>
+  <a href="conceito-perceptron-historia.html">Do neurônio ao Perceptron</a>
+  <a href="conceito-perceptron-entradas-pesos.html">Entradas e pesos</a>
+  <a href="conceito-perceptron-bias.html">Bias</a>
+  <a href="conceito-perceptron-ativacao.html">Função de ativação</a>
+  <a href="conceito-perceptron-calculo-saida.html">Calculando a saída</a>
+  <a href="conceito-perceptron-treinamento.html">Treinamento (regra)</a>
+  <a href="conceito-perceptron-xor.html">XOR e separabilidade</a>
+  <a href="conceito-perceptron-mlp.html">Múltiplas camadas (MLP)</a>
+  <a href="conceito-perceptron-taxa-aprendizagem.html">Taxa de aprendizagem</a>
+  <a href="conceito-perceptron-epocas-convergencia.html">Épocas e convergência</a>
+  <p class="cat">Aula 22 — Treinos</p>
+  <a href="treino-perceptron-calculo-saida.html">Treino: calcular a saída</a>
+  <a href="treino-perceptron-treinamento.html">Treino: treinar à mão</a>
+  <a href="treino-perceptron-xor-mlp.html">Treino: XOR e 2 camadas</a>
+  <p class="cat">Aula 24 — MLP</p>
+  <a href="conceito-mlp-perceptron-para-mlp.html">Do Perceptron à MLP</a>
+  <a href="conceito-mlp-camadas-parametros.html">Camadas e parâmetros</a>
+  <a href="conceito-mlp-profundidade.html">Quantas camadas?</a>
+  <a href="conceito-mlp-forward.html">Forward passo a passo</a>
+  <a href="conceito-mlp-por-que-ativacao.html">Por que ativação?</a>
+  <a href="conceito-mlp-sigmoide.html">Sigmoide</a>
+  <a href="conceito-mlp-tanh.html">Tangente hiperbólica</a>
+  <a href="conceito-mlp-relu.html">ReLU e comparação</a>
+  <p class="cat">Aula 25 — Backpropagation</p>
+  <a href="conceito-backprop-forward-loss.html">Forward e Loss</a>
+  <a href="conceito-backprop-gradiente-descendente.html">Gradiente descendente</a>
+  <a href="conceito-backprop-regra-cadeia.html">Regra da cadeia</a>
+  <a href="conceito-backprop-camada-saida.html">Camada de saída (δ)</a>
+  <a href="conceito-backprop-camadas-ocultas.html">Camadas ocultas</a>
+  <a href="conceito-backprop-ciclo-treino.html">Ciclo de treino</a>
+  <a href="conceito-backprop-exemplo-slide.html">Exemplo do slide (XOR)</a>
+  <a href="calculo-backprop-completo.html">Cálculo completo (sem derivada)</a>
+  <a href="conceito-backprop-derivacao.html">Derivadas: o mínimo (Q27, Q39)</a>
+  <a href="conceito-backprop-derivada-sigmoide.html">Derivada da sigmoide</a>
+  <p class="cat">Treinos (Aulas 24–25)</p>
+  <a href="treino-mlp-camadas-ativacao.html">Treino: camadas e ativação</a>
+  <a href="treino-backprop-calculo.html">Treino: backpropagation</a>
+  <p class="cat">Aula 26 — Agrupamento</p>
+  <a href="conceito-agrup-o-que-e.html">O que é agrupamento</a>
+  <a href="conceito-agrup-distancia.html">Distância e similaridade</a>
+  <a href="conceito-agrup-hard-fuzzy.html">Hard x Fuzzy</a>
+  <a href="conceito-agrup-dimensionalidade.html">Maldição da dimensionalidade</a>
+  <a href="conceito-kmeans-algoritmo.html">k-means: o algoritmo</a>
+  <a href="conceito-kmeans-media-centroide.html">Por que a média?</a>
+  <a href="conceito-kmeans-exemplos-slide.html">k-means: exemplos do slide</a>
+  <a href="conceito-kmeans-wcss-cotovelo.html">WCSS e cotovelo</a>
+  <a href="conceito-agrup-linkage.html">Distância entre clusters</a>
+  <a href="conceito-agrup-silhueta.html">Silhueta</a>
+  <a href="treino-kmeans-algoritmo.html">Treino: o algoritmo k-means</a>
+  <p class="cat">Gabaritos animados (Listas 5 e 6)</p>
+  <a href="gabarito-lista5-a.html">Lista 5 · Q1–6 (neurônio e treino)</a>
+  <a href="gabarito-lista5-b.html">Lista 5 · Q7–13 (XOR, η, épocas)</a>
+  <a href="gabarito-lista5-c.html">Lista 5 · Q14–18 (camadas)</a>
+  <a href="gabarito-lista5-d.html">Lista 5 · Q19–26 (ativações)</a>
+  <a href="gabarito-lista5-e.html">Lista 5 · Q27–30 (cadeia, GD)</a>
+  <a href="gabarito-lista5-f.html">Lista 5 · Q31–34 (backprop)</a>
+  <a href="gabarito-lista5-g.html">Lista 5 · Q35–38 (backprop)</a>
+  <a href="gabarito-lista5-h.html">Lista 5 · Q39–45 (teoria)</a>
+  <a href="gabarito-lista6-a.html">Lista 6 · Q1–4 (conceitos)</a>
+  <a href="gabarito-lista6-b.html">Lista 6 · Q5–9 (k-means)</a>
+  <a href="gabarito-lista6-c.html">Lista 6 · Q10–13 (cotovelo, linkage)</a>
+  <a href="gabarito-lista6-d.html">Lista 6 · Q14–20 (silhueta)</a>
+  <p class="cat">Cheatsheets</p>
+  <a href="cheatsheet-perceptron.html">Cheatsheet: Perceptron</a>
+  <a href="cheatsheet-mlp-backprop.html">Cheatsheet: MLP e Backprop</a>
+  <a href="cheatsheet-agrupamento.html" class="current">Cheatsheet: Agrupamento</a>
+  <p class="cat">Simulados (AV2)</p>
+  <a href="simulado-perceptron.html">Perceptron (estilo prova)</a>
+  <a href="simulado-redes-neurais.html">Redes Neurais (estilo prova)</a>
+  <a href="simulado-av2-a.html">AV2 · Simulado A (Perceptron e MLP)</a>
+  <a href="simulado-av2-b.html">AV2 · Simulado B (Backpropagation)</a>
+  <a href="simulado-av2-c.html">AV2 · Simulado C (Agrupamento)</a>
+  <a href="simulado-av2-d.html">AV2 · Simulado D (misto)</a>
+  <a href="simulado-av2-treino-perceptron.html">AV2 · Simulado T (treino do Perceptron)</a>
+  <p class="cat">Outras provas</p>
+  <a href="../av1/parte1/index.html">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../av1/parte2/index.html">AV1 · Parte 2 · 05/10/2026</a>
+</nav>
+
+  <h1>Cheatsheet — Agrupamento (AV2 · Aula 26)</h1>
+  <p class="subtitle">Aprendizado de Máquina · Prof. Diego Bezerra · CESAR School 2026.2 — <span class="def">verde</span> = definição · <span class="warn">vermelho</span> = pegadinha · <span class="conn">azul</span> = conexão entre aulas · <i>(complemento)</i> = não está no slide · <i>(slide N)</i> = número do slide da aula</p>
+
+  <div class="cols">
+
+  <!-- ============ COLUNA 1 ============ -->
+  <div>
+  <p class="aula-title">Problema, distância e k-means</p>
+
+  <section class="block">
+    <h3>1 · O que é agrupamento (clustering)</h3>
+    <ul>
+      <li><span class="def">Tarefa do aprendizado não supervisionado</span>: formar grupos a partir dos exemplos, <b>sem rótulos</b>. Também chamado <b>quantização de vetores</b> (slide 3).</li>
+      <li>Objetivo (slide 4): membros do mesmo cluster <b>próximos/similares</b>; de clusters diferentes, <b>dissimilares</b>. Similaridade = <b>medida de distância</b>.</li>
+      <li class="warn">“Cada algoritmo tem um viés diferente”: k-means e hierárquico, nos mesmos dados, podem formar grupos diferentes (slide 3).</li>
+      <li><b>Classificação</b> = classes conhecidas (rótulos); <b>agrupamento</b> = sem rótulos (slide 5).</li>
+      <li>Aplicações (slide 8): clientes com mesmo comportamento, taxonomia, reduzir cores de uma imagem, atributos redundantes, usuários com mesmo interesse.</li>
+      <li>Algoritmos (slide 12): <b>k-médias</b>, k-medóides, <b>hierárquico</b> (aglomerativo, divisivo), SOM (rede neural).</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>2 · Distância e dimensionalidade</h3>
+    <ul>
+      <li><span class="formula">d(x, y) = √( Σ<sub>i</sub> (y<sub>i</sub> − x<sub>i</sub>)² )</span> euclidiana, em espaço d-dimensional (slide 18). Ex.: (1,2,3) e (4,6,3) → √(9+16+0) = <span class="num">5</span>.</li>
+      <li>Outras (slide 4): <b>cosseno</b>, <b>Jaccard</b>, <b>distância de edição</b>.</li>
+      <li>Spotify (slide 6): música = vetor 0/1, x<sub>i</sub> = 1 se o usuário i a ouviu; uma dimensão por usuário.</li>
+      <li class="warn">Maldição da dimensionalidade (slide 11): em alta dimensão quase todos os pares de pontos ficam longe. Vetores todos 0 × todos 1: d = <span class="num">√d</span> → 1,414 (d=2); 3,162 (10); 10 (100); 100 (10.000) <i>(complemento)</i>.</li>
+      <li class="warn">Prefira o <b>quadrado</b> da distância para comparar: a ordem é a mesma, sem raiz.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>3 · Hard × Fuzzy</h3>
+    <ul>
+      <li><span class="def">Hard (rígido)</span>: cada exemplo em <b>um único</b> grupo. <span class="def">Fuzzy (nebuloso)</span>: pertence a <b>todos</b> com um <b>grau de pertinência</b> (slide 9).</li>
+      <li>Fuzzy → hard: atribuir ao grupo de <b>maior pertinência</b>. Ex.: (0,70; 0,20; 0,10) → grupo A.</li>
+      <li class="warn">Empate no maior grau (ex.: 0,45 e 0,45) deixa a regra ambígua; e a conversão <b>perde</b> a informação do “quanto” pertence.</li>
+      <li>“Pessoa alta” (slide 10): hard 1,80 m → 100%, 1,60 m → 0%; fuzzy 1,80 m → 0,9 e 1,60 m → 0,4.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>4 · k-means (Lloyd, k-médias, nuvens móveis)</h3>
+    <ul>
+      <li>É uma <b>formulação do problema</b> (minimizar a soma dos quadrados das distâncias de cada ponto ao seu centro); o algoritmo de Lloyd é uma forma de resolver (slide 13).</li>
+      <li><b>Centróide</b> = representante do grupo = <b>média</b> dos elementos (a média minimiza a distância euclidiana ao grupo, slide 18).</li>
+      <li>Algoritmo (slide 14):
+        <ol>
+          <li>escolher k centróides aleatórios do conjunto de treino;</li>
+          <li><b>enquanto</b> algum exemplo trocar de grupo:</li>
+          <li>atribuir cada x<sub>i</sub> ao centróide <b>mais próximo</b>;</li>
+          <li>recalcular cada centróide = <b>média</b> do grupo;</li>
+          <li>devolver o vetor de grupos g.</li>
+        </ol></li>
+      <li><b>Parada</b> (slide 17): nenhum exemplo troca de grupo, <i>ou</i> erro mínimo centróide–exemplos (quantização de vetores).</li>
+      <li><b>Centróides iniciais</b> (slide 17): k pontos do treino sem repetição; ou k vetores aleatórios; ou estratégia determinística (mesmo resultado sempre).</li>
+      <li><span class="def">Vantagens</span> (slide 28): simples, rápido, pouca memória (só guarda centróides). <span class="warn">Desvantagens</span>: depende dos centróides iniciais; recalcula distâncias a cada iteração; <b>k definido antes</b>.</li>
+    </ul>
+  </section>
+  </div>
+
+  <!-- ============ COLUNA 2 ============ -->
+  <div>
+  <p class="aula-title">Receita, k, clusters e qualidade</p>
+
+  <section class="block">
+    <h3>5 · Receita para fazer à mão</h3>
+    <ol>
+      <li>Escreva os pontos e os centróides iniciais z<sub>1</sub>…z<sub>k</sub> (o enunciado diz quais).</li>
+      <li>Tabela: para cada ponto, <b>d² a cada z</b>; grupo = menor d². <span class="warn">Empate → centróide de menor índice</span> (declare isso).</li>
+      <li>Novo centróide = <b>média</b> de cada coordenada do grupo.</li>
+      <li>Repita 2–3 com os novos centróides, até <b>ninguém trocar</b> de grupo.</li>
+      <li><span class="warn">A iteração que só confirma (nenhuma troca) conta</span> no total de iterações.</li>
+      <li>WCSS final = Σ d²(ponto, centróide do seu grupo).</li>
+    </ol>
+    <p class="small">Cuidado: a 1ª iteração sempre “troca” todos (ainda não havia grupo). Grupo vazio: o centróide fica onde estava <i>(complemento)</i>.</p>
+  </section>
+
+  <section class="block">
+    <h3>6 · WCSS e método do cotovelo</h3>
+    <ul>
+      <li><span class="formula">WCSS = Σ<sub>i=1..k</sub> Σ<sub>x∈C<sub>i</sub></sub> ‖x − μ<sub>i</sub>‖²</span> (slide 22). No sklearn: <code>inertia_</code> <i>(complemento)</i>.</li>
+      <li>Aumentando k o WCSS <b>sempre diminui</b> (nunca sobe, com a melhor solução). <b>k = 1</b>: WCSS muito alto; <b>k = n</b>: WCSS = 0.</li>
+      <li><span class="def">Cotovelo</span>: curva decrescente e convexa; escolha o k onde a queda <b>deixa de compensar</b> (slides 21–23). Calcule as reduções absoluta e % a cada k.</li>
+      <li class="warn">Limitações (slide 27): o cotovelo pode ser <b>subjetivo</b>/inexistente; o k do cotovelo nem sempre coincide com a estrutura real. Menor WCSS (k alto) <b>não</b> é melhor.</li>
+      <li>E-commerce (slide 24): k=2 barato × caro; k=3 + intermediário (cotovelo); k=4–5 só variações pequenas.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>7 · Inter × intra e linkage</h3>
+    <ul>
+      <li>Bom agrupamento: <b>minimiza a distância intra-cluster</b> e <b>maximiza a inter-cluster</b> (slide 29).</li>
+      <li>Distância entre clusters (slide 31): <b>mínima</b>, <b>máxima</b>, <b>média do grupo</b>, <b>entre centroides</b>.</li>
+      <li><span class="def">Single linkage</span> (mínima, vizinho mais próximo): atua bem em clusters <i>não elípticos</i>; <span class="warn">sensível a ruído e outliers</span> (slide 32).</li>
+      <li><span class="def">Complete linkage</span> (máxima, vizinho mais distante): <b>menos sensível</b> a ruído; <span class="warn">tende a clusters muito grandes</span> (slide 33).</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>8 · Silhueta</h3>
+    <ul>
+      <li><span class="formula">s(i) = (b<sub>i</sub> − a<sub>i</sub>) / max(a<sub>i</sub>, b<sub>i</sub>)</span> ∈ [−1, 1] (slide 35).</li>
+      <li><b>a<sub>i</sub></b> = dissimilaridade média de i aos <b>outros do seu cluster</b>; <b>b<sub>i</sub></b> = média aos pontos do <b>cluster vizinho mais próximo</b>.</li>
+      <li>≈ <b>1</b>: bem agrupado e longe dos outros · ≈ <b>0</b>: na <b>fronteira</b> (a ≈ b) · ≈ <b>−1</b>: possivelmente no cluster <b>errado</b>.</li>
+      <li><b>Silhueta média</b> = média dos s(i); no sklearn: <code>silhouette_score(X, preds)</code> com <code>preds = KMeans(n_clusters=k).fit_predict(X)</code> (slide 36).</li>
+      <li><b>Exemplo do slide 36 (3 clusters):</b> a = (3+5)/2 = 4; b = min((6+8)/2; (10+12)/2) = min(7; 11) = 7; s = (7−4)/7 = 3/7 ≈ 0,43. O <b>b</b> é a <i>menor</i> média entre os outros clusters (não a média de todos: daria 9 e s ≈ 0,56, errado).</li>
+      <li class="warn">Silhueta média alta <b>não garante</b> que o k coincide com a estrutura real. Cluster de 1 ponto: s = 0 <i>(complemento, sklearn)</i>.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>9 · Pegadinhas e conexões</h3>
+    <ul>
+      <li class="warn">Resultado do k-means depende dos centróides iniciais: rodar de novo ou usar inicialização determinística.</li>
+      <li class="warn">Normalizar os atributos antes (um atributo em escala grande domina a distância).</li>
+      <li class="warn">Média, não mediana: o centróide é a <b>média</b> (minimiza a soma dos quadrados), não a mediana.</li>
+      <li class="conn">WCSS = soma de quadrados, a mesma ideia do <b>MSE</b> (Aula 15): erro² em relação a um representante (a média).</li>
+      <li class="conn">k é um <b>hiperparâmetro</b> (como η, nº de camadas e as buscas Grid/Random da Aula 15): você escolhe; cotovelo e silhueta ajudam.</li>
+      <li class="conn">Normalizar por causa da distância: o mesmo motivo do <b>KNN</b> (Aula 15). Sem rótulos: diferente de Aulas 14–15 e 22–25 (supervisionadas).</li>
+    </ul>
+  </section>
+  </div>
+  </div>
+
+  <section class="calc-section">
+    <h2>Cálculos detalhados — passo a passo</h2>
+
+    <div class="calc-block">
+      <h3>1. k-means do slide (Exercício 4): 8 clientes, k = 2, z₁ = A, z₂ = E</h3>
+      <p>A(1; 2), B(2; 1), C(2; 3), D(3; 2), E(8; 8), F(9; 7), G(9; 9), H(10; 8). Distância² ao centróide mais próximo.</p>
+      <p><span class="step-label">Iteração 1 — atribuição</span> (z₁ = (1; 2), z₂ = (8; 8)):</p>
+      <table class="mini"><tr><th>Ponto</th><th>d² a z₁ (1; 2)</th><th>d² a z₂ (8; 8)</th><th>Grupo</th></tr><tr><td>A (1; 2)</td><td>0</td><td>85</td><td>z1</td></tr><tr><td>B (2; 1)</td><td>2</td><td>85</td><td>z1</td></tr><tr><td>C (2; 3)</td><td>2</td><td>61</td><td>z1</td></tr><tr><td>D (3; 2)</td><td>4</td><td>61</td><td>z1</td></tr><tr><td>E (8; 8)</td><td>85</td><td>0</td><td>z2</td></tr><tr><td>F (9; 7)</td><td>89</td><td>2</td><td>z2</td></tr><tr><td>G (9; 9)</td><td>113</td><td>2</td><td>z2</td></tr><tr><td>H (10; 8)</td><td>117</td><td>4</td><td>z2</td></tr></table>
+      <p><span class="step-label">Atualização:</span> z₁ = média de A,B,C,D = (2; 2); z₂ = média de E,F,G,H = (9; 8).</p>
+      <p><span class="step-label">Iteração 2 — atribuição</span> (z₁ = (2; 2), z₂ = (9; 8)):</p>
+      <table class="mini"><tr><th>Ponto</th><th>d² a z₁ (2; 2)</th><th>d² a z₂ (9; 8)</th><th>Grupo</th></tr><tr><td>A</td><td>1</td><td>100</td><td>z1</td></tr><tr><td>B</td><td>1</td><td>98</td><td>z1</td></tr><tr><td>C</td><td>1</td><td>74</td><td>z1</td></tr><tr><td>D</td><td>1</td><td>72</td><td>z1</td></tr><tr><td>E</td><td>72</td><td>1</td><td>z2</td></tr><tr><td>F</td><td>74</td><td>1</td><td>z2</td></tr><tr><td>G</td><td>98</td><td>1</td><td>z2</td></tr><tr><td>H</td><td>100</td><td>1</td><td>z2</td></tr></table>
+      <p>Ninguém trocou de grupo: o algoritmo <b>para</b> (a iteração 2 só confirma e <b>conta</b>: 2 iterações). Centróides finais (2; 2) e (9; 8).</p>
+      <p><span class="step-label">WCSS final:</span> grupo 1 = 4 (1+1+1+1) · grupo 2 = 4 (1+1+1+1) → <span class="result">WCSS = 8</span>. Com k = 1 (centróide = média geral): <span class="result">WCSS = 178</span>. Cair de 178 para 8 mostra que k = 2 descreve bem os dados.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>2. WCSS do Exercício 3 do slide</h3>
+      <p>P1(1; 2), P2(2; 2), P3(3; 3) no cluster 1; P4(8; 8), P5(9; 8) no cluster 2.</p>
+      <p>Centróide 1 = ((1+2+3)/3 ; (2+2+3)/3) = (2; 2,33) · centróide 2 = ((8+9)/2 ; 8) = (8,5; 8).</p>
+      <p>d² do cluster 1: 1,11, 0,11, 1,44 → soma 2,67 · d² do cluster 2: 0,25, 0,25 → soma 0,5.</p>
+      <p><span class="result">WCSS = 3,17</span>. Com k = 3 o WCSS <b>diminuiria</b> (por exemplo, separar P3 num cluster próprio zera a contribuição dele); no extremo k = 5, WCSS = 0.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>3. Silhueta do exercício do slide 37</h3>
+      <p>P1(1; 1), P2(2; 1), P3(2; 2) no cluster A; P4(8; 8), P5(9; 8) no cluster B. Para P2 = (2; 1):</p>
+      <p>a = (d(P2,P1) + d(P2,P3)) / 2 = (1 + 1) / 2 = <b>1</b> · b = (d(P2,P4) + d(P2,P5)) / 2 = (√85 + √98)/2 = <b>9,56</b>.</p>
+      <p><span class="result">s(P2) = (b − a) / max(a, b) = 0,895</span> → perto de 1: P2 está bem agrupado e longe do cluster B.</p>
+      <table class="mini"><tr><th>Ponto</th><th>a</th><th>b</th><th>s</th></tr><tr><td>P1 (1; 1)</td><td>1,207</td><td>10,265</td><td>0,882</td></tr><tr><td>P2 (2; 1)</td><td>1</td><td>9,56</td><td>0,895</td></tr><tr><td>P3 (2; 2)</td><td>1,207</td><td>8,852</td><td>0,864</td></tr><tr><td>P4 (8; 8)</td><td>1</td><td>9,201</td><td>0,891</td></tr><tr><td>P5 (9; 8)</td><td>1</td><td>9,916</td><td>0,899</td></tr></table>
+      <p>Silhueta média do agrupamento = <b>0,886</b> (valor de <code>silhouette_score</code>) <i>(complemento: média dos cinco pontos)</i>.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>4. Distância entre clusters (linkage): A = {(1;1), (2;1), (2;2)}, B = {(8;8), (9;8)}</h3>
+      <table class="mini"><tr><th>Par (A → B)</th><th>Distância</th></tr><tr><td>(1; 1) → (8; 8)</td><td>9,899</td></tr><tr><td>(1; 1) → (9; 8)</td><td>10,63</td></tr><tr><td>(2; 1) → (8; 8)</td><td>9,22</td></tr><tr><td>(2; 1) → (9; 8)</td><td>9,899</td></tr><tr><td>(2; 2) → (8; 8)</td><td>8,485</td></tr><tr><td>(2; 2) → (9; 8)</td><td>9,22</td></tr></table>
+      <p><b>Single (mínima)</b> = <span class="result">8,485</span> (par (2;2)→(8;8) = √72) · <b>Complete (máxima)</b> = <span class="result">10,63</span> (par (1;1)→(9;8) = √113) · <b>Média do grupo</b> (média dos 6 pares) = <span class="result">9,559</span> · <b>Entre centroides</b> (7/3 ; 4/3 → 8,5 ; 8) = <span class="result">9,547</span>.</p>
+      <p class="small">Um ponto ruidoso O = (5; 5) em B derrubaria o single linkage para d((2;2),(5;5)) = 4,243, e o complete quase não mudaria: por isso o single é o mais sensível a outliers.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>5. Cotovelo: WCSS fictícios do e-commerce (Lista 6, Q10)</h3>
+      <table class="mini"><tr><th>k</th><th>WCSS</th><th>Redução absoluta</th><th>Redução %</th></tr><tr><td>2</td><td>250</td><td>230</td><td>47,9%</td></tr><tr><td>3</td><td>110</td><td>140</td><td>56%</td></tr><tr><td>4</td><td>92</td><td>18</td><td>16,4%</td></tr><tr><td>5</td><td>80</td><td>12</td><td>13%</td></tr><tr><td>6</td><td>71</td><td>9</td><td>11,2%</td></tr><tr><td>7</td><td>64</td><td>7</td><td>9,9%</td></tr><tr><td>8</td><td>58</td><td>6</td><td>9,4%</td></tr></table>
+      <p>As reduções despencam de k=3 para k=4 (de 140 para 18) e ficam pequenas depois: o <b>cotovelo está em k = 3</b>, o mesmo do exemplo do e-commerce (slide 24). Escolher k = 8 (menor WCSS) <span class="warn">não</span> é boa ideia: cada cluster extra só explica variações pequenas.</p>
+    </div>
+  </section>
+
+  <footer>
+    Gerado a partir do slide real <code>[CESAR School] - Aula 26 - AM - Agrupamento.pptx</code> e das contas da Lista 6. Todas as tabelas numéricas foram geradas por script Python com asserts contra uma implementação independente (k-means em frações exatas, silhueta e linkage). Itens marcados <i>(complemento)</i> não estão no slide. Este cheatsheet é resumo, não substitui as notas completas.
+  </footer>
+
+</body>
+</html>

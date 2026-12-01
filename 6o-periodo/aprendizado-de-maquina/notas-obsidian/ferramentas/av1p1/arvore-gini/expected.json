@@ -1,0 +1,48 @@
+{
+ "spam": {
+  "Palavras-chave": {
+   "wgini": "8/25",
+   "dgini": "9/50",
+   "ganho": 0.278072
+  },
+  "Links Externos": {
+   "wgini": "10/21",
+   "dgini": "1/42",
+   "ganho": 0.034852
+  },
+  "Domínio": {
+   "wgini": "5/12",
+   "dgini": "1/12",
+   "ganho": 0.124511
+  }
+ },
+ "esporte": {
+  "Tempo": {
+   "wgini": "1/5",
+   "dgini": "7/25",
+   "ganho": 0.570951
+  },
+  "Umidade": {
+   "wgini": "3/10",
+   "dgini": "9/50",
+   "ganho": 0.321928
+  },
+  "Vento": {
+   "wgini": "4/15",
+   "dgini": "16/75",
+   "ganho": 0.419973
+  }
+ },
+ "enchente": {
+  "Nível": {
+   "wgini": "1/3",
+   "dgini": "1/9",
+   "ganho": 0.251629
+  },
+  "Chuva": {
+   "wgini": "2/9",
+   "dgini": "2/9",
+   "ganho": 0.459148
+  }
+ }
+}

@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Perceptron — função de ativação</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV2 · 02/12/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Perceptron</p>
+  <a href="conceito-perceptron-historia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do neurônio ao Perceptron</a>
+  <a href="conceito-perceptron-entradas-pesos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Entradas e pesos</a>
+  <a href="conceito-perceptron-bias.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bias</a>
+  <a href="conceito-perceptron-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Função de ativação</a>
+  <a href="conceito-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Calculando a saída</a>
+  <a href="conceito-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treinamento (regra)</a>
+  <a href="conceito-perceptron-xor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">XOR e separabilidade</a>
+  <a href="conceito-perceptron-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Múltiplas camadas (MLP)</a>
+  <a href="conceito-perceptron-taxa-aprendizagem.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Taxa de aprendizagem</a>
+  <a href="conceito-perceptron-epocas-convergencia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Épocas e convergência</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Treinos</p>
+  <a href="treino-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: calcular a saída</a>
+  <a href="treino-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: treinar à mão</a>
+  <a href="treino-perceptron-xor-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: XOR e 2 camadas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 24 — MLP</p>
+  <a href="conceito-mlp-perceptron-para-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do Perceptron à MLP</a>
+  <a href="conceito-mlp-camadas-parametros.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas e parâmetros</a>
+  <a href="conceito-mlp-profundidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Quantas camadas?</a>
+  <a href="conceito-mlp-forward.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward passo a passo</a>
+  <a href="conceito-mlp-por-que-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que ativação?</a>
+  <a href="conceito-mlp-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Sigmoide</a>
+  <a href="conceito-mlp-tanh.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Tangente hiperbólica</a>
+  <a href="conceito-mlp-relu.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">ReLU e comparação</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 25 — Backpropagation</p>
+  <a href="conceito-backprop-forward-loss.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward e Loss</a>
+  <a href="conceito-backprop-gradiente-descendente.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradiente descendente</a>
+  <a href="conceito-backprop-regra-cadeia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Regra da cadeia</a>
+  <a href="conceito-backprop-camada-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camada de saída (δ)</a>
+  <a href="conceito-backprop-camadas-ocultas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas ocultas</a>
+  <a href="conceito-backprop-ciclo-treino.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Ciclo de treino</a>
+  <a href="conceito-backprop-exemplo-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Exemplo do slide (XOR)</a>
+  <a href="calculo-backprop-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cálculo completo (sem derivada)</a>
+  <a href="conceito-backprop-derivacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Derivadas: o mínimo (Q27, Q39)</a>
+  <a href="conceito-backprop-derivada-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Derivada da sigmoide</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treinos (Aulas 24–25)</p>
+  <a href="treino-mlp-camadas-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: camadas e ativação</a>
+  <a href="treino-backprop-calculo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: backpropagation</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 26 — Agrupamento</p>
+  <a href="conceito-agrup-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é agrupamento</a>
+  <a href="conceito-agrup-distancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância e similaridade</a>
+  <a href="conceito-agrup-hard-fuzzy.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Hard x Fuzzy</a>
+  <a href="conceito-agrup-dimensionalidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Maldição da dimensionalidade</a>
+  <a href="conceito-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: o algoritmo</a>
+  <a href="conceito-kmeans-media-centroide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que a média?</a>
+  <a href="conceito-kmeans-exemplos-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: exemplos do slide</a>
+  <a href="conceito-kmeans-wcss-cotovelo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">WCSS e cotovelo</a>
+  <a href="conceito-agrup-linkage.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância entre clusters</a>
+  <a href="conceito-agrup-silhueta.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Silhueta</a>
+  <a href="treino-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: o algoritmo k-means</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Gabaritos animados (Listas 5 e 6)</p>
+  <a href="gabarito-lista5-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q1–6 (neurônio e treino)</a>
+  <a href="gabarito-lista5-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q7–13 (XOR, η, épocas)</a>
+  <a href="gabarito-lista5-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q14–18 (camadas)</a>
+  <a href="gabarito-lista5-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q19–26 (ativações)</a>
+  <a href="gabarito-lista5-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q27–30 (cadeia, GD)</a>
+  <a href="gabarito-lista5-f.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q31–34 (backprop)</a>
+  <a href="gabarito-lista5-g.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q35–38 (backprop)</a>
+  <a href="gabarito-lista5-h.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q39–45 (teoria)</a>
+  <a href="gabarito-lista6-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q1–4 (conceitos)</a>
+  <a href="gabarito-lista6-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q5–9 (k-means)</a>
+  <a href="gabarito-lista6-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q10–13 (cotovelo, linkage)</a>
+  <a href="gabarito-lista6-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q14–20 (silhueta)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Cheatsheets</p>
+  <a href="cheatsheet-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Perceptron</a>
+  <a href="cheatsheet-mlp-backprop.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: MLP e Backprop</a>
+  <a href="cheatsheet-agrupamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Agrupamento</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados (AV2)</p>
+  <a href="simulado-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Perceptron (estilo prova)</a>
+  <a href="simulado-redes-neurais.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Redes Neurais (estilo prova)</a>
+  <a href="simulado-av2-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado A (Perceptron e MLP)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado B (Backpropagation)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado C (Agrupamento)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado D (misto)</a>
+  <a href="simulado-av2-treino-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado T (treino do Perceptron)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../av1/parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../av1/parte2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 2 · 05/10/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+// ===================== BIBLIOTECA COMPARTILHADA — Aula 22 (Perceptron) =====================
+const { useState } = React;
+
+// ---------- matemática ----------
+const clean = (v) => Math.round(v * 1e9) / 1e9;            // evita ruído de ponto flutuante (0.1 + 0.2 ...)
+const stepFn = (z) => (z >= 0 ? 1 : 0);                      // degrau: 1 se z >= 0, senão 0
+const sigmoidFn = (z) => 1 / (1 + Math.exp(-z));
+const reluFn = (z) => Math.max(0, z);
+const tanhFn = (z) => Math.tanh(z);
+
+// formata número em pt-BR (vírgula decimal, sinal de menos tipográfico)
+const fmt = (v, d = 2) => {
+  if (v === null || v === undefined || !isFinite(v)) return "?";
+  const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  return String(r).replace("-", "−").replace(".", ",");
+};
+
+// conjuntos de dados das portas lógicas: [x1, x2, alvo]
+const AND_DATA = [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 1]];
+const OR_DATA = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 1]];
+const XOR_DATA = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]];
+const toPoints = (data) => data.map(([x1, x2, t]) => ({ x1, x2, t }));
+
+// Treina o Perceptron com atualização a cada padrão (online).
+//   w_i <- w_i + eta * (t - y) * x_i        b <- b + eta * (t - y)
+// Retorna um registro por padrão apresentado ("steps") e um resumo por época ("epochs").
+// Para na primeira época sem nenhum erro (essa época de verificação também é registrada).
+function trainPerceptron(data, w1, w2, b, eta, maxEpochs) {
+  const steps = [];
+  const epochs = [];
+  let converged = false;
+  for (let epoch = 1; epoch <= maxEpochs; epoch++) {
+    let errors = 0;
+    for (let i = 0; i < data.length; i++) {
+      const [x1, x2, t] = data[i];
+      const z = clean(w1 * x1 + w2 * x2 + b);
+      const y = stepFn(z);
+      const e = t - y;
+      const nw1 = clean(w1 + eta * e * x1);
+      const nw2 = clean(w2 + eta * e * x2);
+      const nb = clean(b + eta * e);
+      steps.push({ n: steps.length + 1, epoch, idx: i, x1, x2, t, z, y, e, before: { w1, w2, b }, after: { w1: nw1, w2: nw2, b: nb } });
+      if (e !== 0) errors++;
+      w1 = nw1; w2 = nw2; b = nb;
+    }
+    epochs.push({ epoch, errors, end: { w1, w2, b } });
+    if (errors === 0) { converged = true; break; }
+  }
+  return { steps, epochs, converged, final: { w1, w2, b } };
+}
+
+// ---------- componentes de layout ----------
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep((s) => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5 flex-wrap justify-center max-w-xs">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep((s) => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+// Caixas coloridas: def (verde) | warn (vermelho) | conn (azul) | formula (amarelo)
+const BOX_STYLES = {
+  def: ["border-emerald-500 bg-emerald-50", "Definição"],
+  warn: ["border-red-500 bg-red-50", "Pegadinha"],
+  conn: ["border-blue-500 bg-blue-50", "Conexão"],
+  formula: ["border-amber-500 bg-amber-50", "Fórmula"],
+};
+function Box({ kind, label, children }) {
+  const [cls, defaultLabel] = BOX_STYLES[kind];
+  return (
+    <div className={"border-l-4 p-3 rounded text-sm my-2 " + cls}>
+      <b>{label || defaultLabel}:</b> {children}
+    </div>
+  );
+}
+
+function SimpleTable({ columns, rows, highlightRow = -1 }) {
+  return (
+    <table className="w-full text-sm border-collapse my-2">
+      <thead>
+        <tr className="bg-neutral-800 text-white">
+          {columns.map((c, i) => <th key={i} className="px-2 py-1.5 text-left">{c.label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i} className={"border-b border-neutral-200 " + (i === highlightRow ? "bg-amber-100" : "")}>
+            {columns.map((c, j) => <td key={j} className="px-2 py-1.5">{r[c.key]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+// Estrutura de toda lição: título, subtítulo e lista de passos [{ title, body }]. Setas do teclado navegam.
+function LessonShell({ title, subtitle, steps }) {
+  const [step, setStep] = useState(0);
+  React.useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowRight") setStep((s) => Math.min(steps.length - 1, s + 1));
+      if (e.key === "ArrowLeft") setStep((s) => Math.max(0, s - 1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [steps.length]);
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{subtitle}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+      <p className="text-xs text-neutral-400 mt-3 text-center">Dica: use as setas ← → do teclado para navegar.</p>
+    </div>
+  );
+}
+
+// ---------- diagrama do neurônio (SVG) ----------
+// x=[x1,x2], w=[w1,w2], b (modo bias, ativação z >= 0)  OU  threshold=w0 (modo limiar, ativação u > w0).
+// Sem valores numéricos, mostra só os símbolos.
+function NeuronDiagram({ x = null, w = null, b = null, threshold = null, maxWidth = 560 }) {
+  const modeThreshold = threshold !== null;
+  const numeric = x !== null && w !== null && (modeThreshold || b !== null);
+  let z = null;
+  let y = null;
+  if (numeric) {
+    if (modeThreshold) { z = clean(w[0] * x[0] + w[1] * x[1]); y = z > threshold ? 1 : 0; }
+    else { z = clean(w[0] * x[0] + w[1] * x[1] + b); y = stepFn(z); }
+  }
+  const lab = (sym, val) => (val === null || val === undefined ? sym : sym + " = " + fmt(val));
+  const C = { cx: 270, cy: 140, r: 44 };
+  const nodes = [
+    { sym: "x1", val: x ? x[0] : null, wsym: "w1", wval: w ? w[0] : null, y: 60 },
+    { sym: "x2", val: x ? x[1] : null, wsym: "w2", wval: w ? w[1] : null, y: 140 },
+  ];
+  if (!modeThreshold) nodes.push({ sym: "x0", val: 1, wsym: "b", wval: b, y: 220, bias: true });
+  const edge = (n) => {
+    const x0 = 70, y0 = n.y;
+    const dx = C.cx - x0, dy = C.cy - y0, L = Math.hypot(dx, dy);
+    return { x1: x0 + (dx / L) * 28, y1: y0 + (dy / L) * 28, x2: C.cx - (dx / L) * C.r, y2: C.cy - (dy / L) * C.r, mx: x0 + dx * 0.5, my: y0 + dy * 0.5 };
+  };
+  return (
+    <svg viewBox="0 0 560 280" width="100%" style={{ maxWidth: maxWidth }} className="bg-white border border-neutral-200 rounded my-2">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+      </defs>
+      {nodes.map((n) => {
+        const e = edge(n);
+        return (
+          <g key={n.sym}>
+            <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+            <text x={e.mx} y={e.my - 7} textAnchor="middle" fontSize="13" fill="#1e3a8a" fontWeight="600">{lab(n.wsym, n.wval)}</text>
+            <circle cx="70" cy={n.y} r="28" fill={n.bias ? "#bbf7d0" : "#dbeafe"} stroke="#334155" strokeWidth="1.5" />
+            <text x="70" y={n.y + 5} textAnchor="middle" fontSize={n.val !== null && !n.bias ? 14 : 15} fill="#0f172a">{n.bias ? "1" : (n.val !== null ? fmt(n.val) : n.sym)}</text>
+            {n.bias && <text x="70" y={n.y + 46} textAnchor="middle" fontSize="11" fill="#475569">x0 = 1 (bias)</text>}
+            {!n.bias && n.val !== null && <text x="70" y={n.y + 46} textAnchor="middle" fontSize="11" fill="#475569">{n.sym}</text>}
+          </g>
+        );
+      })}
+      <circle cx={C.cx} cy={C.cy} r={C.r} fill="#fed7aa" stroke="#334155" strokeWidth="1.5" />
+      <text x={C.cx} y={C.cy + 12} textAnchor="middle" fontSize="38" fill="#7c2d12">Σ</text>
+      <text x={C.cx} y={C.cy + 72} textAnchor="middle" fontSize="13" fill="#0f172a">
+        {z !== null ? (modeThreshold ? "u = " : "z = ") + fmt(z) : (modeThreshold ? "u = Σ wi·xi" : "z = Σ wi·xi + b")}
+      </text>
+      <line x1={C.cx + C.r} y1={C.cy} x2="355" y2={C.cy} stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+      <rect x="355" y="112" width="64" height="56" rx="8" fill="#fef08a" stroke="#334155" strokeWidth="1.5" />
+      <path d="M 363 150 H 387 V 130 H 411" fill="none" stroke="#713f12" strokeWidth="2.5" />
+      <text x="387" y="188" textAnchor="middle" fontSize="12" fill="#475569">degrau</text>
+      {modeThreshold && <text x="387" y="204" textAnchor="middle" fontSize="12" fill="#713f12">{"1 se u > w0 = " + fmt(threshold)}</text>}
+      {!modeThreshold && <text x="387" y="204" textAnchor="middle" fontSize="12" fill="#713f12">1 se z ≥ 0</text>}
+      <line x1="419" y1="140" x2="490" y2="140" stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+      <text x="522" y="146" textAnchor="middle" fontSize="18" fontWeight="700" fill="#0f172a">{y !== null ? "y = " + y : "y"}</text>
+    </svg>
+  );
+}
+
+// ---------- gráfico de fronteira de decisão (SVG) ----------
+// points: [{x1, x2, t}]. A reta é w1*x1 + w2*x2 + b = 0; fundo azul = região y=1, vermelho = região y=0.
+function starPath(cx, cy, r) {
+  const pts = [];
+  for (let k = 0; k < 10; k++) {
+    const ang = -Math.PI / 2 + (k * Math.PI) / 5;
+    const rad = k % 2 === 0 ? r : r * 0.45;
+    pts.push((cx + rad * Math.cos(ang)).toFixed(1) + "," + (cy + rad * Math.sin(ang)).toFixed(1));
+  }
+  return pts.join(" ");
+}
+
+function BoundaryPlot({ points, w1, w2, b, highlight = -1, size = 280, markErrors = true, showRegions = true, caption = "" }) {
+  const MIN = -0.5, MAX = 1.5, PAD = 30;
+  const sx = (v) => PAD + ((v - MIN) / (MAX - MIN)) * (size - 2 * PAD);
+  const sy = (v) => size - PAD - ((v - MIN) / (MAX - MIN)) * (size - 2 * PAD);
+  const N = 24;
+  const d = (MAX - MIN) / N;
+  const cells = [];
+  if (showRegions) {
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const c1 = MIN + (i + 0.5) * d;
+        const c2 = MIN + (j + 0.5) * d;
+        const pos = stepFn(clean(w1 * c1 + w2 * c2 + b)) === 1;
+        cells.push(
+          <rect key={i + "-" + j} x={sx(MIN + i * d)} y={sy(MIN + (j + 1) * d)}
+            width={sx(MIN + d) - sx(MIN)} height={sy(MIN) - sy(MIN + d)} fill={pos ? "#dbeafe" : "#fee2e2"} />
+        );
+      }
+    }
+  }
+  const eps = 1e-9;
+  const cands = [];
+  if (Math.abs(w2) > eps) {
+    [MIN, MAX].forEach((v1) => { const v2 = -(w1 * v1 + b) / w2; if (v2 >= MIN - eps && v2 <= MAX + eps) cands.push([v1, v2]); });
+  }
+  if (Math.abs(w1) > eps) {
+    [MIN, MAX].forEach((v2) => { const v1 = -(w2 * v2 + b) / w1; if (v1 >= MIN - eps && v1 <= MAX + eps) cands.push([v1, v2]); });
+  }
+  let seg = null;
+  let best = -1;
+  for (let i = 0; i < cands.length; i++) {
+    for (let j = i + 1; j < cands.length; j++) {
+      const dist = Math.hypot(cands[i][0] - cands[j][0], cands[i][1] - cands[j][1]);
+      if (dist > best) { best = dist; seg = [cands[i], cands[j]]; }
+    }
+  }
+  return (
+    <div className="inline-block">
+      <svg viewBox={"0 0 " + size + " " + size} width={size} height={size} className="bg-white border border-neutral-300 rounded">
+        {cells}
+        <line x1={sx(MIN)} y1={sy(0)} x2={sx(MAX)} y2={sy(0)} stroke="#94a3b8" strokeWidth="1" />
+        <line x1={sx(0)} y1={sy(MIN)} x2={sx(0)} y2={sy(MAX)} stroke="#94a3b8" strokeWidth="1" />
+        <text x={sx(MAX) - 4} y={sy(0) + 14} textAnchor="end" fontSize="12" fill="#334155">x1</text>
+        <text x={sx(0) + 6} y={sy(MAX) + 12} fontSize="12" fill="#334155">x2</text>
+        <text x={sx(1)} y={sy(0) + 14} textAnchor="middle" fontSize="10" fill="#64748b">1</text>
+        <text x={sx(0) - 8} y={sy(1) + 4} textAnchor="end" fontSize="10" fill="#64748b">1</text>
+        {seg && <line x1={sx(seg[0][0])} y1={sy(seg[0][1])} x2={sx(seg[1][0])} y2={sy(seg[1][1])} stroke="#15803d" strokeWidth="3" />}
+        {points.map((p, i) => {
+          const wrong = markErrors && stepFn(clean(w1 * p.x1 + w2 * p.x2 + b)) !== p.t;
+          const cx = sx(p.x1), cy = sy(p.x2);
+          return (
+            <g key={i}>
+              {wrong && <circle cx={cx} cy={cy} r="16" fill="none" stroke="#f59e0b" strokeWidth="3" />}
+              {highlight === i && <circle cx={cx} cy={cy} r="20" fill="none" stroke="#111827" strokeWidth="2" strokeDasharray="4 3" />}
+              {p.t === 1
+                ? <polygon points={starPath(cx, cy, 11)} fill="#2563eb" stroke="#1e3a8a" strokeWidth="1" />
+                : <circle cx={cx} cy={cy} r="9" fill="#dc2626" stroke="#7f1d1d" strokeWidth="1" />}
+              <text x={cx + 14} y={cy - 12} fontSize="10" fill="#334155">{"(" + p.x1 + "," + p.x2 + ")"}</text>
+            </g>
+          );
+        })}
+      </svg>
+      {caption && <p className="text-xs text-neutral-500 mt-1 max-w-xs">{caption}</p>}
+    </div>
+  );
+}
+
+// ---------- gráfico de uma função (curva de ativação) ----------
+function FunctionPlot({ fn, xmin = -4, xmax = 4, ymin = -1.5, ymax = 1.5, color = "#2563eb", width = 250, height = 170, title = "", ticksY = [] }) {
+  const PAD = 24;
+  const sx = (v) => PAD + ((v - xmin) / (xmax - xmin)) * (width - 2 * PAD);
+  const sy = (v) => height - PAD - ((v - ymin) / (ymax - ymin)) * (height - 2 * PAD);
+  const pts = [];
+  const N = 240;
+  for (let i = 0; i <= N; i++) {
+    const v = xmin + (i / N) * (xmax - xmin);
+    const out = Math.max(ymin, Math.min(ymax, fn(v)));
+    pts.push(sx(v).toFixed(1) + "," + sy(out).toFixed(1));
+  }
+  return (
+    <div className="inline-block m-1 align-top">
+      <svg viewBox={"0 0 " + width + " " + height} width={width} height={height} className="bg-white border border-neutral-300 rounded">
+        <line x1={sx(xmin)} y1={sy(0)} x2={sx(xmax)} y2={sy(0)} stroke="#94a3b8" strokeWidth="1" />
+        <line x1={sx(0)} y1={sy(ymin)} x2={sx(0)} y2={sy(ymax)} stroke="#94a3b8" strokeWidth="1" />
+        {ticksY.map((t) => (
+          <g key={t}>
+            <line x1={sx(0) - 3} y1={sy(t)} x2={sx(0) + 3} y2={sy(t)} stroke="#64748b" />
+            <text x={sx(0) - 6} y={sy(t) + 4} textAnchor="end" fontSize="10" fill="#475569">{fmt(t, 0)}</text>
+          </g>
+        ))}
+        <polyline points={pts.join(" ")} fill="none" stroke={color} strokeWidth="2.5" />
+      </svg>
+      {title && <p className="text-xs text-center font-semibold text-neutral-700">{title}</p>}
+    </div>
+  );
+}
+
+// ---------- treinador interativo (a peça central das aulas de treinamento) ----------
+// data: [[x1,x2,alvo],...] · w1,w2,b: pesos iniciais · etas: opções de taxa de aprendizagem
+function PerceptronTrainer({ data, w1 = 1, w2 = 1, b = -1, etas = [1, 0.5, 0.1], defaultEta = 1, maxEpochs = 12 }) {
+  const [eta, setEta] = useState(defaultEta);
+  const [idx, setIdx] = useState(-1); // -1 = estado inicial, antes de apresentar qualquer padrão
+  const run = trainPerceptron(data, w1, w2, b, eta, maxEpochs);
+  const steps = run.steps;
+  const cur = idx >= 0 ? steps[idx] : null;
+  const state = cur ? cur.after : { w1, w2, b };
+  const atEnd = idx === steps.length - 1;
+  const goEpochEnd = () => {
+    const n = data.length;
+    const epochNow = idx < 0 ? 1 : cur.epoch;
+    let target = epochNow * n - 1;                 // último padrão da época atual
+    if (idx >= target) target = (epochNow + 1) * n - 1; // já está no fim dela: vai ao fim da próxima
+    setIdx(Math.min(steps.length - 1, target));
+  };
+  const shown = steps.slice(0, idx + 1);
+  const updateText = (s) => {
+    if (s.e === 0) return "Sem erro (t − y = 0): nada muda.";
+    return "w1: " + fmt(s.before.w1) + " + " + fmt(eta) + "·(" + fmt(s.e, 0) + ")·" + s.x1 + " = " + fmt(s.after.w1) +
+      " | w2: " + fmt(s.before.w2) + " + " + fmt(eta) + "·(" + fmt(s.e, 0) + ")·" + s.x2 + " = " + fmt(s.after.w2) +
+      " | b: " + fmt(s.before.b) + " + " + fmt(eta) + "·(" + fmt(s.e, 0) + ") = " + fmt(s.after.b);
+  };
+  return (
+    <div className="border border-neutral-300 rounded-xl p-4 bg-neutral-50 my-3">
+      <div className="flex flex-wrap items-center gap-2 mb-3 text-sm">
+        <span className="font-semibold">Taxa de aprendizagem η:</span>
+        {etas.map((v) => (
+          <button key={v} onClick={() => { setEta(v); setIdx(-1); }}
+            className={"px-3 py-1 rounded border text-xs font-semibold " + (v === eta ? "bg-indigo-700 text-white border-indigo-700" : "bg-white border-neutral-400 hover:bg-neutral-100")}>
+            {fmt(v)}
+          </button>
+        ))}
+        <span className="text-neutral-500 text-xs">(mudar η reinicia o treino)</span>
+      </div>
+      <div className="flex flex-wrap gap-4 items-start">
+        <BoundaryPlot points={toPoints(data)} w1={state.w1} w2={state.w2} b={state.b} highlight={cur ? cur.idx : -1}
+          caption="Círculo vermelho = classe 0; estrela azul = classe 1; anel laranja = padrão errado; fundo azul = região em que a saída é 1." />
+        <div className="flex-1 min-w-[240px] text-sm">
+          <p className="mb-1"><b>Pesos atuais:</b> w1 = {fmt(state.w1)} · w2 = {fmt(state.w2)} · b = {fmt(state.b)}</p>
+          <p className="mb-2 text-xs text-neutral-600">Reta de decisão: {fmt(state.w1)}·x1 + {fmt(state.w2)}·x2 + ({fmt(state.b)}) = 0</p>
+          {cur ? (
+            <div className="bg-white border border-neutral-200 rounded p-2">
+              <p className="text-xs text-neutral-500 mb-1">Época {cur.epoch} · padrão {cur.idx + 1} de {data.length} · atualização nº {cur.n}</p>
+              <p>Entrada ({cur.x1}, {cur.x2}) · alvo t = {cur.t}</p>
+              <p>z = {fmt(cur.before.w1)}·{cur.x1} + {fmt(cur.before.w2)}·{cur.x2} + ({fmt(cur.before.b)}) = <b>{fmt(cur.z)}</b> → y = <b>{cur.y}</b></p>
+              <p>Erro e = t − y = {cur.t} − {cur.y} = <b className={cur.e === 0 ? "text-emerald-700" : "text-red-700"}>{fmt(cur.e, 0)}</b></p>
+              <p className="text-xs mt-1 text-neutral-700">{updateText(cur)}</p>
+            </div>
+          ) : (
+            <div className="bg-white border border-neutral-200 rounded p-2 text-neutral-600">Estado inicial. Clique em “Próximo padrão” para apresentar o primeiro exemplo à rede.</div>
+          )}
+          <div className="flex flex-wrap gap-2 mt-3">
+            <button onClick={() => setIdx((i) => Math.max(-1, i - 1))} disabled={idx < 0}
+              className="px-3 py-1.5 rounded bg-neutral-200 text-xs font-semibold disabled:opacity-40 hover:bg-neutral-300">◀ Padrão anterior</button>
+            <button onClick={() => setIdx((i) => Math.min(steps.length - 1, i + 1))} disabled={atEnd}
+              className="px-3 py-1.5 rounded bg-indigo-700 text-white text-xs font-semibold disabled:opacity-40 hover:bg-indigo-800">Próximo padrão ▶</button>
+            <button onClick={goEpochEnd} disabled={atEnd}
+              className="px-3 py-1.5 rounded bg-indigo-100 text-indigo-900 text-xs font-semibold disabled:opacity-40 hover:bg-indigo-200">Ir ao fim da época</button>
+            <button onClick={() => setIdx(steps.length - 1)} disabled={atEnd}
+              className="px-3 py-1.5 rounded bg-indigo-100 text-indigo-900 text-xs font-semibold disabled:opacity-40 hover:bg-indigo-200">Ir ao final do treino</button>
+            <button onClick={() => setIdx(-1)} disabled={idx < 0}
+              className="px-3 py-1.5 rounded bg-neutral-200 text-xs font-semibold disabled:opacity-40 hover:bg-neutral-300">Reiniciar</button>
+          </div>
+          {atEnd && (
+            <p className={"mt-3 text-sm font-semibold " + (run.converged ? "text-emerald-700" : "text-red-700")}>
+              {run.converged
+                ? "Convergiu: a época " + run.epochs.length + " passou sem nenhum erro (pesos finais: w1 = " + fmt(run.final.w1) + ", w2 = " + fmt(run.final.w2) + ", b = " + fmt(run.final.b) + ")."
+                : "Não convergiu em " + maxEpochs + " épocas: a rede continua errando (erros por época: " + run.epochs.map((e) => e.errors).join(", ") + ")."}
+            </p>
+          )}
+        </div>
+      </div>
+      {shown.length > 0 && (
+        <div className="mt-3 overflow-x-auto max-h-96 overflow-y-auto">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="bg-neutral-800 text-white">
+                {["#", "época", "(x1, x2)", "alvo t", "z", "y", "e = t − y", "w1", "w2", "b"].map((h) => <th key={h} className="px-2 py-1 text-left">{h}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((s, i) => (
+                <tr key={i} className={"border-b border-neutral-200 " + (i === idx ? "bg-amber-100" : (s.e !== 0 ? "bg-red-50" : ""))}>
+                  <td className="px-2 py-1">{s.n}</td><td className="px-2 py-1">{s.epoch}</td>
+                  <td className="px-2 py-1">({s.x1}, {s.x2})</td><td className="px-2 py-1">{s.t}</td>
+                  <td className="px-2 py-1">{fmt(s.z)}</td><td className="px-2 py-1">{s.y}</td>
+                  <td className="px-2 py-1">{fmt(s.e, 0)}</td>
+                  <td className="px-2 py-1">{fmt(s.after.w1)}</td><td className="px-2 py-1">{fmt(s.after.w2)}</td><td className="px-2 py-1">{fmt(s.after.b)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="text-[11px] text-neutral-500 mt-1">Pesos nas três últimas colunas = valores DEPOIS da atualização daquela linha. Linhas vermelhas = houve erro e os pesos mudaram.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// TITLE: Perceptron — função de ativação
+
+// ---------- helpers locais ----------
+const linearAct = (z) => z;                         // ativação linear: f(z) = z
+const camadaA = (x) => 2 * x - 2;                   // 1ª camada (linear) do exemplo do passo 8
+const camadaB = (h) => 3 * h - 1;                   // 2ª camada (linear) do exemplo do passo 8
+
+function TagComplemento() {
+  return <span className="ml-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-900 text-[11px] font-semibold">complemento</span>;
+}
+
+// ---------- sigmoide com β ajustável ----------
+function SigmoidExplorer() {
+  const [beta, setBeta] = useState(1);
+  const opcoes = [
+    { b: 0.5, nota: "β pequeno: a curva sobe devagar, bem suave e esticada." },
+    { b: 1, nota: "β = 1: a sigmoide \"padrão\"." },
+    { b: 2, nota: "β maior: a subida fica mais íngreme em volta de z = 0." },
+    { b: 5, nota: "β grande: a transição vira quase um salto, bem parecida com o degrau." },
+  ];
+  const atual = opcoes.find((o) => o.b === beta);
+  const zs = [-2, 0, 2];
+  const show = (v) => (v < 0.0005 ? "≈ 0" : v > 0.9995 ? "≈ 1" : fmt(v, 3));
+  const rows = zs.map((z) => ({
+    z: fmt(z, 0),
+    bz: fmt(beta * z),
+    calc: "1 / (1 + e^(" + fmt(-beta * z) + "))",
+    out: show(sigmoidFn(beta * z)),
+  }));
+  return (
+    <div className="border border-neutral-300 rounded-xl p-4 bg-neutral-50 my-3">
+      <div className="flex flex-wrap items-center gap-2 mb-3 text-sm">
+        <span className="font-semibold">Inclinação β:</span>
+        {opcoes.map((o) => (
+          <button key={o.b} onClick={() => setBeta(o.b)}
+            className={"px-3 py-1 rounded border text-xs font-semibold " + (o.b === beta ? "bg-indigo-700 text-white border-indigo-700" : "bg-white border-neutral-400 hover:bg-neutral-100")}>
+            {fmt(o.b)}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-start gap-2">
+        <FunctionPlot fn={(z) => sigmoidFn(beta * z)} xmin={-6} xmax={6} ymin={-0.2} ymax={1.2} ticksY={[0, 1]}
+          width={300} height={190} color="#2563eb" title={"sigmoide com β = " + fmt(beta)} />
+        <FunctionPlot fn={stepFn} xmin={-6} xmax={6} ymin={-0.2} ymax={1.2} ticksY={[0, 1]}
+          width={300} height={190} color="#9ca3af" title="degrau (para comparar)" />
+      </div>
+      <p className="text-sm mt-2"><b>{atual.nota}</b></p>
+      <p className="text-xs text-neutral-600 mt-2 mb-1">Valores calculados com β = {fmt(beta)} (o gráfico usa f(z) = sigmoide(β·z)):</p>
+      <SimpleTable
+        columns={[
+          { key: "z", label: "z" },
+          { key: "bz", label: "β·z" },
+          { key: "calc", label: "1 / (1 + e^(−β·z))" },
+          { key: "out", label: "saída f(z)" },
+        ]}
+        rows={rows}
+      />
+      <p className="text-[11px] text-neutral-500">Arredondado em 3 casas. “≈ 0” e “≈ 1” significam “tão perto que o arredondamento esconde”: a sigmoide nunca é exatamente 0 nem 1.</p>
+    </div>
+  );
+}
+
+// ---------- calculadora das 5 funções ----------
+function ActivationCalculator() {
+  const zs = [-3, -1, 0, 1, 3];
+  const [z, setZ] = useState(1);
+  const rows = [
+    { fn: "Degrau", calc: "z " + (z >= 0 ? "≥" : "<") + " 0  →  " + stepFn(z), faixa: "{0, 1}", out: fmt(stepFn(z), 3) },
+    { fn: "Sigmoide (β = 1)", calc: "1 / (1 + e^(" + fmt(-z, 0) + "))", faixa: "(0, 1)", out: fmt(sigmoidFn(z), 3) },
+    { fn: "Tangente hiperbólica", calc: "tanh(" + fmt(z, 0) + ")", faixa: "(−1, 1)", out: fmt(tanhFn(z), 3) },
+    { fn: "ReLU", calc: "max(0, " + fmt(z, 0) + ")", faixa: "[0, ∞)", out: fmt(reluFn(z), 3) },
+    { fn: "Linear", calc: "f(z) = z = " + fmt(z, 0), faixa: "(−∞, ∞)", out: fmt(linearAct(z), 3) },
+  ];
+  return (
+    <div className="border border-neutral-300 rounded-xl p-4 bg-neutral-50 my-3">
+      <div className="flex flex-wrap items-center gap-2 mb-3 text-sm">
+        <span className="font-semibold">Escolha z:</span>
+        {zs.map((v) => (
+          <button key={v} onClick={() => setZ(v)}
+            className={"px-3 py-1 rounded border text-xs font-semibold " + (v === z ? "bg-indigo-700 text-white border-indigo-700" : "bg-white border-neutral-400 hover:bg-neutral-100")}>
+            {fmt(v, 0)}
+          </button>
+        ))}
+      </div>
+      <SimpleTable
+        columns={[
+          { key: "fn", label: "Função" },
+          { key: "calc", label: "Conta" },
+          { key: "faixa", label: "Faixa da saída" },
+          { key: "out", label: "Saída f(" + fmt(z, 0) + ")" },
+        ]}
+        rows={rows}
+      />
+      <p className="text-[11px] text-neutral-500">Valores arredondados em 3 casas (o cálculo é feito em JavaScript com as fórmulas das telas anteriores).</p>
+    </div>
+  );
+}
+
+const LESSON = {
+  title: "Função de ativação",
+  subtitle: "Aula 22 — Perceptron · como a soma ponderada z vira a saída y do neurônio",
+  steps: [
+    // ------------------------------------------------------------------ 1
+    {
+      title: "O papel da ativação",
+      body: (
+        <div>
+          <p className="mb-2">
+            O neurônio faz primeiro uma conta: a <b>soma ponderada</b> z = w1·x1 + w2·x2 + b. O resultado z pode ser
+            <i> qualquer número real</i> (−7,3; 0; 42...). Mas o neurônio precisa entregar uma <b>saída</b> y. Quem
+            transforma z em y é a <b>função de ativação</b> f.
+          </p>
+          <Box kind="formula">y = f(z), com z = w1·x1 + w2·x2 + b</Box>
+          <NeuronDiagram x={[1, 0]} w={[1, 1]} b={-1} />
+          <p className="mb-1">Leia o desenho da esquerda para a direita:</p>
+          <ul className="list-disc pl-5 mb-2 space-y-1">
+            <li>
+              O círculo laranja (Σ) é a soma ponderada: z = 1·1 + 1·0 + (−1) = <b>0</b>.
+            </li>
+            <li>
+              A <b>caixa amarela é a função de ativação</b>: ela recebe z = 0 e devolve a saída <b>y = 1</b> (aqui é o
+              degrau, que dá 1 quando z ≥ 0).
+            </li>
+          </ul>
+          <Box kind="def">
+            <b>Função de ativação</b> é a função que recebe z e produz a saída do modelo. Trocar de função de ativação
+            é trocar <i>só a caixa amarela</i>: a soma ponderada continua exatamente igual.
+          </Box>
+          <p className="mb-2">
+            O slide lista as opções: <b>step (degrau), sigmoid, ReLU, tangente hiperbólica e linear</b> (entre outras).
+            Nas próximas telas vamos ver cada uma. O desenho acima usa o degrau porque ele é a ativação do Perceptron clássico.
+          </p>
+        </div>
+      ),
+    },
+    // ------------------------------------------------------------------ 2
+    {
+      title: "Degrau (step)",
+      body: (
+        <div>
+          <p className="mb-2">
+            A mais simples é o <b>degrau</b> (no slide: <i>unit step</i>, também chamado de <i>threshold</i>, “limiar”).
+            Ela só olha o sinal de z: se z chegou a 0 ou passou, a saída é 1; senão, é 0.
+          </p>
+          <Box kind="formula">f(z) = 1 se z ≥ 0 &nbsp;·&nbsp; f(z) = 0 se z &lt; 0</Box>
+          <FunctionPlot fn={stepFn} ymin={-0.3} ymax={1.3} ticksY={[0, 1]} title="degrau" />
+          <ul className="list-disc pl-5 mb-2 space-y-1">
+            <li>A saída é <b>binária</b>: só existem os valores 0 e 1 (nada no meio).</li>
+            <li>
+              O caso z = 0 conta como <b>1</b> (por causa do “≥”). Exemplos: f(−0,3) = {stepFn(-0.3)}, f(0) = {stepFn(0)}, f(5) = {stepFn(5)}.
+            </li>
+            <li>É a ativação do <b>Perceptron clássico</b>: o neurônio “dispara” (1) ou “não dispara” (0).</li>
+          </ul>
+          <Box kind="conn" label="Complemento (fora do slide)">
+            O degrau é <b>descontínuo em 0</b> (salta de 0 para 1) e a sua <b>derivada</b> (a inclinação da curva, ou seja,
+            quanto y muda quando z muda um pouquinho) é <b>0 em todos os outros pontos</b>. Mexer um pouco em z não altera y,
+            então não há “sinal” indicando para que lado ajustar os pesos usando gradiente. Esse é o motivo de existirem as
+            outras funções, que são suaves.
+          </Box>
+        </div>
+      ),
+    },
+    // ------------------------------------------------------------------ 3
+    {
+      title: "Sigmoide",
+      body: (
+        <div>
+          <p className="mb-2">
+            A <b>sigmoide</b> toma a mesma “decisão” do degrau (z negativo → perto de 0; z positivo → perto de 1), mas de
+            forma <b>suave</b>: em vez de saltar, ela sobe gradualmente. A saída fica sempre <b>entre 0 e 1</b>, sem nunca
+            tocar nesses valores.
+          </p>
+          <Box kind="formula">f(z) = 1 / (1 + e^(−β·z)) &nbsp;(o slide escreve f(x) com a mesma forma)</Box>
+          <p className="mb-1">Por que sai sempre entre 0 e 1 (e ≈ 2,718 é uma constante, e e^(algo) é sempre positivo):</p>
+          <ul className="list-disc pl-5 mb-2 space-y-1">
+            <li>z muito positivo → e^(−β·z) ≈ 0 → f ≈ 1 / (1 + 0) = <b>quase 1</b>.</li>
+            <li>z muito negativo → e^(−β·z) enorme → f ≈ 1 / enorme = <b>quase 0</b>.</li>
+            <li>z = 0 → e^0 = 1 → f = 1 / (1 + 1) = <b>0,5</b>, o ponto do meio.</li>
+          </ul>
+          <p className="mb-1">
+            O parâmetro <b>β</b> controla a inclinação. Teste os valores e compare com o degrau:
+          </p>
+          <SigmoidExplorer />
+        </div>
+      ),
+    },
+    // ------------------------------------------------------------------ 4
+    {
+      title: "ReLU, tanh e linear",
+      body: (
+        <div>
+          <p className="mb-2">
+            As outras três opções da lista do slide. No slide, só o degrau e a sigmoide têm figura e fórmula; para estas
+            três valem as definições padrão (complemento).
+          </p>
+          <div className="flex flex-wrap items-start">
+            <FunctionPlot fn={reluFn} xmin={-4} xmax={4} ymin={-1} ymax={4.5} ticksY={[2, 4]} color="#16a34a" title="ReLU: max(0, z)" />
+            <FunctionPlot fn={tanhFn} xmin={-4} xmax={4} ymin={-1.5} ymax={1.5} ticksY={[-1, 1]} color="#9333ea" title="tangente hiperbólica" />
+            <FunctionPlot fn={linearAct} xmin={-4} xmax={4} ymin={-4.5} ymax={4.5} ticksY={[-4, 4]} color="#ea580c" title="linear: f(z) = z" />
+          </div>
+          <ul className="list-disc pl-5 mb-2 space-y-1">
+            <li>
+              <b>ReLU</b>: f(z) = max(0, z). Negativo vira 0; positivo passa igual. Faixa: de 0 até +∞ (sem teto).
+            </li>
+            <li>
+              <b>Tangente hiperbólica (tanh)</b>: tem o mesmo formato de “S” da sigmoide, mas vai de <b>−1 a 1</b> e passa por
+              0 em z = 0 (tanh(z) = (e^z − e^(−z)) / (e^z + e^(−z))).
+            </li>
+            <li>
+              <b>Linear</b>: f(z) = z. Não faz nada: devolve a soma ponderada como está. Faixa: qualquer real, de −∞ a +∞.
+            </li>
+          </ul>
+          <Box kind="conn" label="Conexão com a Aula 15 (regressão)">
+            A ativação <b>linear</b> é a usada na saída de um modelo de <b>regressão</b> (Aula 15), em que o objetivo é prever um
+            valor contínuo (um preço, uma temperatura). Como a saída não pode ficar presa a um intervalo, não se “espreme” z.
+          </Box>
+        </div>
+      ),
+    },
+    // ------------------------------------------------------------------ 5
+    {
+      title: "Tabela comparativa",
+      body: (
+        <div>
+          <p className="mb-2">
+            Resumo das cinco funções do slide: nome, fórmula, <b>faixa da saída</b> e uso típico. A etiqueta{" "}
+            <TagComplemento /> marca o que <b>não está no slide</b>.
+          </p>
+          <SimpleTable
+            columns={[
+              { key: "nome", label: "Função" },
+              { key: "formula", label: "Fórmula" },
+              { key: "faixa", label: "Faixa da saída" },
+              { key: "uso", label: "Uso típico" },
+            ]}
+            rows={[
+              { nome: "Degrau (step)", formula: "1 se z ≥ 0; 0 se z < 0", faixa: "{0, 1}", uso: "Perceptron clássico" },
+              { nome: "Sigmoide", formula: "1 / (1 + e^(−β·z))", faixa: "(0, 1)", uso: "Classificação binária, com a saída em forma de probabilidade" },
+              { nome: "Tangente hiperbólica", formula: "(e^z − e^(−z)) / (e^z + e^(−z))", faixa: "(−1, 1)", uso: <span>Saída centrada em 0; alternativa à sigmoide <TagComplemento /></span> },
+              { nome: "ReLU", formula: "max(0, z)", faixa: "[0, ∞)", uso: <span>Camadas ocultas modernas <TagComplemento /></span> },
+              { nome: "Linear", formula: "f(z) = z", faixa: "(−∞, ∞)", uso: "Regressão (Aula 15)" },
+            ]}
+          />
+          <ul className="list-disc pl-5 mb-2 space-y-1">
+            <li>Parênteses “( )” = extremo <i>não incluído</i> (a sigmoide nunca chega a 0 ou 1); colchete “[ ]” = extremo incluído (a ReLU chega a 0).</li>
+            <li>{"{0, 1}"} significa “só estes dois valores” (degrau).</li>
+            <li>Só o degrau e a sigmoide têm figura e fórmula no slide; as fórmulas da tanh e da ReLU são as definições padrão.</li>
+          </ul>
+        </div>
+      ),
+    },
+    // ------------------------------------------------------------------ 6
+    {
+      title: "Cuidado com a frase do slide",
+      body: (
+        <div>
+          <p className="mb-2">
+            O slide diz que a função de ativação “<i>converte qualquer valor real em um número entre 0 e 1</i>”.
+          </p>
+          <Box kind="warn">
+            Essa frase só vale para o <b>degrau</b> (0 ou 1) e para a <b>sigmoide</b> (entre 0 e 1). A <b>ReLU</b> vai de 0 a +∞,
+            a <b>tanh</b> vai de −1 a 1 e a <b>linear</b> não limita nada. Em prova, <b>responda conforme a função citada</b>.
+          </Box>
+          <p className="mb-1">Contra-exemplos, calculados com z = 3 e z = −3:</p>
+          <SimpleTable
+            columns={[
+              { key: "fn", label: "Função" },
+              { key: "pos", label: "f(3)" },
+              { key: "neg", label: "f(−3)" },
+              { key: "ok", label: "Sempre entre 0 e 1?" },
+            ]}
+            rows={[
+              { fn: "Degrau", pos: fmt(stepFn(3), 3), neg: fmt(stepFn(-3), 3), ok: "Sim (só 0 ou 1)" },
+              { fn: "Sigmoide (β = 1)", pos: fmt(sigmoidFn(3), 3), neg: fmt(sigmoidFn(-3), 3), ok: "Sim (entre 0 e 1)" },
+              { fn: "Tangente hiperbólica", pos: fmt(tanhFn(3), 3), neg: fmt(tanhFn(-3), 3), ok: "Não (vai de −1 a 1: f(−3) é negativo)" },
+              { fn: "ReLU", pos: fmt(reluFn(3), 3), neg: fmt(reluFn(-3), 3), ok: "Não (f(3) = 3 passa de 1)" },
+              { fn: "Linear", pos: fmt(linearAct(3), 3), neg: fmt(linearAct(-3), 3), ok: "Não (devolve o próprio z)" },
+            ]}
+          />
+          <p className="mb-2">
+            Duas sutilezas: o degrau toca exatamente 0 e 1 (faixa {"{0, 1}"}), enquanto a sigmoide só chega perto (faixa aberta (0, 1)).
+            E o “produz a saída do modelo” do slide vale para todas: o que muda de uma para outra é a <i>faixa</i> da saída.
+          </p>
+        </div>
+      ),
+    },
+    // ------------------------------------------------------------------ 7
+    {
+      title: "Calculadora",
+      body: (
+        <div>
+          <p className="mb-2">
+            Escolha um valor de z e veja o que cada função devolve. A sigmoide usa β = 1.
+          </p>
+          <ActivationCalculator />
+          <p className="mb-1">O que observar:</p>
+          <ul className="list-disc pl-5 mb-2 space-y-1">
+            <li>Em <b>z = 0</b>: o degrau dá 1 (por causa do “≥”), a sigmoide dá 0,5, e tanh, ReLU e linear dão 0.</li>
+            <li>Em <b>z = −3</b>: ReLU dá 0, mas a tanh e a linear continuam negativas.</li>
+            <li>Em <b>z = 3</b>: a sigmoide (0,953) e a tanh (0,995) chegam perto de 1 sem tocar; a ReLU e a linear passam de 1.</li>
+          </ul>
+        </div>
+      ),
+    },
+    // ------------------------------------------------------------------ 8
+    {
+      title: "Por que a ativação precisa ser não linear",
+      body: (
+        <div>
+          <Box kind="conn" label="Complemento (fora do slide)">
+            Sem uma ativação <b>não linear</b>, empilhar camadas continua sendo uma função <b>linear</b>. Por isso a não
+            linearidade é essencial no <a href="conceito-perceptron-mlp.html" className="underline text-indigo-700">MLP</a> (rede
+            com várias camadas).
+          </Box>
+          <p className="mb-2">
+            Exemplo com duas “camadas” de um neurônio cada, de pesos h = 2x − 2 e y = 3h − 1:
+          </p>
+          <SimpleTable
+            columns={[
+              { key: "x", label: "x" },
+              { key: "h", label: "h = 2x − 2" },
+              { key: "yl", label: "Sem ativação: y = 3h − 1" },
+              { key: "yr", label: "ReLU em h: y = 3·max(0, h) − 1" },
+            ]}
+            rows={[-1, 0, 1, 2, 3].map((x) => {
+              const h = camadaA(x);
+              return { x: fmt(x, 0), h: fmt(h, 0), yl: fmt(camadaB(h), 0), yr: fmt(camadaB(reluFn(h)), 0) };
+            })}
+          />
+          <ul className="list-disc pl-5 mb-2 space-y-1">
+            <li>
+              <b>Sem ativação</b>: y = 3·(2x − 2) − 1 = <b>6x − 7</b>. As duas camadas colapsam em <i>uma só</i> reta (a coluna sobe
+              sempre de 6 em 6). Empilhar não trouxe poder novo.
+            </li>
+            <li>
+              <b>Com ReLU no meio</b>: a coluna fica em −1 até x = 1 e só depois sobe de 6 em 6. O gráfico “dobra”; já não é uma reta.
+            </li>
+          </ul>
+          <p className="mb-2">
+            É essa “dobra” que permite a uma rede resolver o que uma reta não resolve (como o{" "}
+            <a href="conceito-perceptron-xor.html" className="underline text-indigo-700">XOR</a>).
+          </p>
+        </div>
+      ),
+    },
+    // ------------------------------------------------------------------ 9
+    {
+      title: "Resumo",
+      body: (
+        <div>
+          <ul className="list-disc pl-5 mb-2 space-y-1">
+            <li>O neurônio calcula z = Σ wi·xi + b (qualquer real) e a <b>função de ativação</b> transforma z na saída: y = f(z).</li>
+            <li><b>Degrau</b>: 1 se z ≥ 0, senão 0. Saída binária; é a do Perceptron clássico. Sem inclinação útil (derivada 0), por isso existem as outras.</li>
+            <li><b>Sigmoide</b>: 1 / (1 + e^(−β·z)). Suave, saída em (0, 1); β grande aproxima o degrau.</li>
+            <li><b>ReLU</b> max(0, z) · <b>tanh</b> em (−1, 1) · <b>linear</b> f(z) = z (usada na saída de regressão).</li>
+            <li>Sem não linearidade, várias camadas equivalem a uma só (complemento).</li>
+          </ul>
+          <Box kind="formula" label="O que levar para a prova (AV2)">
+            <ul className="list-disc pl-5 space-y-1 mt-1">
+              <li>Degrau: calcule z e compare com 0. <b>z = 0 dá y = 1</b>.</li>
+              <li>
+                Sigmoide (β = 1): f(0) = {fmt(sigmoidFn(0))}; f(2) ≈ {fmt(sigmoidFn(2))}; f(−2) ≈ {fmt(sigmoidFn(-2))}. Saída sempre em (0, 1).
+              </li>
+              <li>Faixas: degrau {"{0, 1}"} · sigmoide (0, 1) · tanh (−1, 1) · ReLU [0, ∞) · linear (−∞, ∞).</li>
+              <li>
+                Pegadinha: a frase “qualquer real → entre 0 e 1” do slide só vale para degrau e sigmoide. <b>Responda conforme a função citada.</b>
+              </li>
+            </ul>
+          </Box>
+        </div>
+      ),
+    },
+  ],
+};
+
+function App() {
+  return <LessonShell title={LESSON.title} subtitle={LESSON.subtitle} steps={LESSON.steps} />;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

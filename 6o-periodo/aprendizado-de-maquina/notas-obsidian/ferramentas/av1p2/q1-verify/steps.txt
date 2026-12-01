@@ -1,0 +1,186 @@
+=== PASSO 1: Enunciado e dados da Q1 (2,0 pontos)
+ Dois modelos de regressão para prever o valor de vendas (unidades) de 4 produtos:
+Produto Real Previsto Modelo X Previsto Modelo Y 
+1 100 110 105 
+2 200 180 195 
+3 50 60 45 
+4 150 150 175 
+&quot;Julgue as afirmações a seguir com V ou F e assinale a alternativa correta. Importante! Para que a resposta seja considerada válida, deve ser indicado o cálculo que justifica cada afirmativa. &quot;
+O MAE do Modelo X é igual ao MAE do Modelo Y.
+O RMSE do Modelo Y é menor que o do Modelo X, pois os erros de Y são menores em quase todos os produtos.
+O MAPE do Modelo X é 10% e o do Modelo Y é aproximadamente 8,5%.
+Pelo RMSE, o Modelo X é o melhor, mas pelo MAPE, o Modelo Y é melhor. Essa divergência acontece porque o RMSE penaliza fortemente o erro de 25 unidades do Modelo Y, enquanto o MAPE &quot;dilui&quot; esse erro por ele ocorrer em um produto de valor real alto.
+Alternativas: A) V V F F   B) V F V V   C) F V F V   D) F F V V   E) V F F V
+Pegadinha: o professor escreveu &quot;Não demonstrado como chegou a esta resposta!&quot; na prova anterior (AV1 Parte 1). Aqui o próprio enunciado exige o cálculo de cada afirmativa: acertar a letra sem a conta de cada uma vale pouco.
+(complemento): enunciado transcrito das fotos do usuário (AV1 Parte 2). A questão vale 2,0 dos 4,0 pontos da prova.
+
+=== PASSO 2: O que a questão pede (em português simples)
+ São 4 afirmações que comparam os modelos X e Y com três métricas diferentes: MAE , RMSE e MAPE . Para julgar todas, preciso de 6 números (3 métricas × 2 modelos) e de comparações entre eles.
+Roteiro (cada passo alimenta o próximo):
+Tabela de erros de cada modelo, produto a produto (passo 4). É a única vez que leio os dados do enunciado; depois só uso a tabela.
+MAE de X e de Y, e julgar a afirmação 1 (passo 5).
+MSE e RMSE de X e de Y, e julgar a afirmação 2 (passo 6).
+MAPE de X e de Y, e julgar a afirmação 3 (passo 7).
+Comparar os rankings do RMSE e do MAPE e conferir a explicação da afirmação 4 (passo 8).
+Montar a sequência V/F e achar a letra (passo 9).
+Conexão: as afirmações 2 e 4 têm uma parte de número (que eu calculo) e uma parte de explicação (que eu preciso conferir). Nas duas, as duas partes precisam estar certas para a afirmação ser V.
+
+=== PASSO 3: Fórmulas e de onde pegar cada termo
+ Métrica Fórmula Unidade Origem 
+MAE (1 ÷ n) · Σ |yᵢ − ŷᵢ| unidades de venda fórmula · Aula 15 
+MSE (1 ÷ n) · Σ (yᵢ − ŷᵢ)² unidades² fórmula · Aula 15 
+RMSE √MSE unidades de venda fórmula · Aula 15 
+MAPE (1 ÷ n) · Σ |(yᵢ − ŷᵢ) ÷ yᵢ| × 100% % fórmula · Aula 15 
+Termo Valor nesta questão De onde pegar 
+n 4 número de produtos (linhas da tabela) enunciado 
+yᵢ 100, 200, 50, 150 coluna &quot;Real&quot; enunciado 
+ŷᵢ X: 110, 180, 60, 150 · Y: 105, 195, 45, 175 coluna &quot;Previsto&quot; do modelo que estou avaliando (um cálculo por modelo) enunciado 
+yᵢ − ŷᵢ o erro, produto a produto real menos previsto, na tabela do passo 4 calculado 
+denominador do MAPE yᵢ sempre o valor real , nunca o previsto fórmula · Aula 15 
+Pegadinha: dividir pelo previsto no MAPE troca o resultado: com ŷᵢ no denominador o MAPE de X sairia 9,22% (e não 10%) e o de Y 8,18%. A afirmação 3 pareceria falsa por um erro de conta.
+(complemento): sanidade: o RMSE nunca é menor que o MAE do mesmo modelo (a raiz da média dos quadrados é ≥ a média dos valores absolutos). Se der RMSE &lt; MAE, a conta tem erro. Aqui: X, 12,25 ≥ 10; Y, 13,23 ≥ 10.
+
+=== PASSO 4: A tabela de erros: a base de todas as contas
+ Para cada produto i: erro = yᵢ − ŷᵢ; |erro| ; erro² ; |erro| ÷ yᵢ × 100 . Real e previsto vêm do enunciado; as demais colunas são calculadas aqui.
+Modelo X
+Produto Real yᵢ Previsto ŷᵢ erro yᵢ − ŷᵢ |erro| erro² |erro| ÷ yᵢ × 100 (%) 
+Produto 1 100 110 −10 10 100 10 
+Produto 2 200 180 20 20 400 10 
+Produto 3 50 60 −10 10 100 20 
+Produto 4 150 150 0 0 0 0 
+Σ (soma) 0 40 600 40 
+Modelo Y (produto 4 destacado)
+Produto Real yᵢ Previsto ŷᵢ erro yᵢ − ŷᵢ |erro| erro² |erro| ÷ yᵢ × 100 (%) 
+Produto 1 100 105 −5 5 25 5 
+Produto 2 200 195 5 5 25 2,5 
+Produto 3 50 45 5 5 25 10 
+Produto 4 150 175 −25 25 625 16,67 
+Σ (soma) −20 40 700 34,17 
+Pegadinha: a soma dos erros com sinal engana: em X ela dá 0 porque os erros positivos e negativos se cancelam, embora X erre 40 unidades no total. Por isso as métricas usam o valor absoluto (MAE, MAPE) ou o quadrado (MSE, RMSE).
+Conexão: guarde os totais: |erro| soma 40 nos dois modelos; erro² soma 600 (X) e 700 (Y); os percentuais somam 40 (X) e 34,17 (Y).
+
+=== PASSO 5: Afirmação 1: o MAE de X é igual ao de Y?
+ Fórmula: MAE = (1 ÷ n) · Σ |yᵢ − ŷᵢ|, com n = 4 enunciado e os |erro| da tabela passo 4 .
+Modelo X: |100 − 110| + |200 − 180| + |50 − 60| + |150 − 150| = 10 + 20 + 10 + 0 = 40; então MAE = 40 ÷ 4 = ?
+Modelo Y: |100 − 105| + |200 − 195| + |50 − 45| + |150 − 175| = 5 + 5 + 5 + 25 = 40; então MAE = 40 ÷ 4 = ?
+MAE de X = 40 ÷ 4 = 10 · MAE de Y = 40 ÷ 4 = 10 
+Veredito: VERDADEIRA (V) , os dois valem 10 unidades.
+Repare: os dois erram 40 unidades no total , mas distribuídas de forma diferente (X: 10, 20, 10, 0; Y: 5, 5, 5, 25). O MAE trata todos os erros do mesmo jeito; é isso que as afirmações 2 e 4 vão explorar.
+
+=== PASSO 6: Afirmação 2: RMSE de Y menor que o de X, "pois" os erros de Y são menores em quase todos os produtos
+ A frase tem duas partes ; vou checar cada uma:
+Conclusão: &quot;o RMSE de Y é menor que o de X&quot;.
+Justificativa: &quot;os erros de Y são menores em quase todos os produtos&quot;.
+Parte 1: calcular o RMSE (usa o erro² da tabela passo 4 )
+X: MSE = (10² + 20² + 10² + 0²) ÷ 4 = (100 + 400 + 100 + 0) ÷ 4 = 600 ÷ 4 = ?
+Y: MSE = (5² + 5² + 5² + 25²) ÷ 4 = (25 + 25 + 25 + 625) ÷ 4 = 700 ÷ 4 = ?
+MSE de X = 150 → RMSE = √150 ≈ 12,25 
+MSE de Y = 175 → RMSE = √175 ≈ 13,23 
+Como 13,23 &gt; 12,25, o RMSE de Y é maior : a conclusão está errada .
+Parte 2: a justificativa é verdadeira?
+Produto |erro| X |erro| Y Quem erra menos 
+1 10 5 Y 
+2 20 5 Y 
+3 10 5 Y 
+4 0 25 X 
+Y erra menos em 3 de 4 produtos: como observação, &quot;quase todos&quot; é razoável. Mas o RMSE eleva os erros ao quadrado , então não conta quantos produtos, e sim o tamanho dos erros.
+Produto erro² X erro² Y X − Y 
+1 100 25 75 
+2 400 25 375 
+3 100 25 75 
+4 0 625 −625 
+Σ 600 700 −100 
+Nos três produtos em que Y é melhor, ele &quot;economiza&quot; 75 + 375 + 75 = 525 ; no produto 4 ele &quot;gasta&quot; a mais 625 (625 − 0). Saldo: 525 − 625 = −100 , ou seja, Y fica com 700 contra 600 de X.
+Veredito: FALSA (F). A conclusão é falsa; a justificativa tem uma parte verdadeira, mas não leva a ela.
+Pegadinha: &quot; pois &quot; liga uma conclusão a uma justificativa. Pergunte sempre: (1) o número/conclusão está certo? (2) a justificativa realmente leva a ele? Se a conclusão for falsa, a afirmação é F, mesmo que a justificativa pareça razoável.
+Conexão: o slide da Aula 15 resume o MSE como &quot;sensível a outliers e maximiza erros maiores&quot;: um erro de 25 vira 625; um erro de 5 vira 25. O RMSE herda isso, só que na unidade original.
+
+=== PASSO 7: Afirmação 3: MAPE de X = 10% e de Y ≈ 8,5%?
+ Fórmula: MAPE = (1 ÷ n) · Σ |(yᵢ − ŷᵢ) ÷ yᵢ| × 100%. Cada parcela é o erro dividido pelo real daquele produto enunciado ; os |erro| vêm da tabela passo 4 .
+Produto X: |erro| ÷ real Y: |erro| ÷ real 
+1 10 ÷ 100 = ? 5 ÷ 100 = ? 
+2 20 ÷ 200 = ? 5 ÷ 200 = ? 
+3 10 ÷ 50 = ? 5 ÷ 50 = ? 
+4 0 ÷ 150 = ? 25 ÷ 150 = ? 
+Produto X (%) Y (%) 
+1 10 5 
+2 10 2,5 
+3 20 10 
+4 0 16,67 
+Σ 40 34,17 
+MAPE de X = 40 ÷ 4 = 10% 
+MAPE de Y = 34,17 ÷ 4 = 8,54% (exato: 205/24 %). Arredondando a 1 casa: 8,5% , que é o &quot;aproximadamente 8,5%&quot; do enunciado.
+Veredito: VERDADEIRA (V). 
+Pegadinha: &quot;aproximadamente 8,5%&quot; é um arredondamento a uma casa decimal: 8,54 vira 8,5. Mostre o valor com duas casas e diga o arredondamento, em vez de só escrever &quot;8,5&quot;.
+Pegadinha: erro comum: dividir pelo previsto. Daria 9,22% para X (e a afirmação pareceria falsa). O denominador é sempre o real .
+
+=== PASSO 8: Afirmação 4: por que o RMSE e o MAPE discordam?
+ Também são duas partes: (1) o fato da divergência e (2) a explicação .
+Parte 1: os dois rankings (valores dos passos 6 e 7)
+Métrica X Y Menor (melhor) 
+RMSE 12,25 13,23 X (12,25 &lt; 13,23) 
+MAPE (%) 10 8,54 Y (8,54 &lt; 10) 
+Pelo RMSE X é melhor e pelo MAPE Y é melhor: o fato está certo.
+Parte 2: o erro de 25 de Y pesa quanto em cada métrica?
+MAE: |erro| 25 de 40 5/8 = 62,5% 
+MSE/RMSE: erro² 625 de 700 25/28 = 89,3% 
+MAPE: 16,67% de 34,17% 48,8% 
+O mesmo erro de 25 pesa 89,3% do RMSE de Y, mas só 48,8% do MAPE. Em comparação com um erro de 5:
+no |erro| ele é 5× maior (25 contra 5);
+no erro² ele é 25× maior (625 contra 25): amplifica ;
+no erro percentual ele é só 3,33× maior (16,67% contra 5%): dilui , porque 25 unidades são 16,7% de um real de 150.
+E o MAPE pune mais o X em outro lugar: o erro de 10 no produto 3 (real 50) vale 20%, o maior percentual de X.
+Veredito: VERDADEIRA (V) : o fato e a explicação estão certos.
+Pegadinha: &quot;dilui&quot; não é &quot;ignora&quot;: o erro de 25 continua sendo o maior erro percentual de Y (16,67%). Ele só pesa menos do que pesaria em valor absoluto ou ao quadrado.
+Conexão: por isso o professor recomenda reportar as quatro métricas juntas (Aula 15): o RMSE denuncia erros grandes isolados; o MAPE mostra a gravidade relativa à escala.
+
+=== PASSO 9: A letra: eliminar alternativas com a sequência V/F
+ Veredito das afirmações (passos 5 a 8): V F V V . Aplico uma de cada vez e vejo quais alternativas sobram:
+Alternativa Sequência 1ª (V) 2ª (F) 3ª (V) 4ª (V) 
+A V V F F confere diverge diverge diverge 
+B V F V V confere confere confere confere 
+C F V F V diverge diverge diverge confere 
+D F F V V diverge confere confere confere 
+E V F F V confere confere diverge confere 
+Afirmação 1 = V: ficam A, B, E (saem C e D, que começam com F).
+Afirmação 2 = F: ficam B, E (sai A, que tem V na 2ª).
+Afirmação 3 = V: sobra só B (sai E, que tem F na 3ª).
+Afirmação 4 = V: confirma B .
+Sequência V F V V → alternativa B .
+Pegadinha: as afirmações 1 e 2 deixam B e E ; só a 3 desempata. Por isso a conta do MAPE não pode ser pulada para &quot;chutar&quot; a letra.
+
+=== PASSO 10: E se mudasse? Teste você mesmo
+ A divergência da afirmação 4 depende do tamanho do erro de Y no produto 4. Mexa nele:
+Mude o previsto do Modelo Y no produto 4 (real = 150); os demais valores ficam como na prova.
+ŷ de Y no produto 4: 175 (como na prova) 160 (erro 10) 150 (erro 0) 190 (erro 40) 
+Erro de Y no produto 4 = |150 − 175| = 25 
+Métrica Modelo X Modelo Y (novo) Melhor 
+MAE 10 10 empate 
+RMSE 12,25 13,23 Modelo X 
+MAPE (%) 10 8,54 Modelo Y 
+Há divergência: o RMSE favorece X e o MAPE favorece Y (a situação da prova).
+De onde saem os limites (derivação (complemento) )
+RMSE de Y &lt; RMSE de X ⇔ soma dos erro² de Y &lt; 600. Os três primeiros produtos de Y somam 75; então e² &lt; 600 − 75 = 525, ou seja, e &lt; √525 ≈ 22,91 .
+MAPE de Y &lt; MAPE de X ⇔ (17,5 + e ÷ 150 × 100) ÷ 4 &lt; 10, ou seja, e &lt; 33,75 .
+Logo, só há divergência (X melhor no RMSE e Y melhor no MAPE) para e entre ≈ 22,9 e 33,75 . A prova escolheu e = 25 para cair nessa janela. Com e = 10, por exemplo, Y vence nas três métricas e a afirmação 4 deixaria de existir.
+Conexão: moral: &quot;RMSE e MAPE discordam&quot; não é uma lei; acontece quando o erro grande cai num produto de valor alto, que o MAPE dilui e o RMSE amplifica.
+
+=== PASSO 11: Interpretação: qual modelo escolher?
+ Métrica Modelo X Modelo Y Melhor 
+MAE 10 10 empate 
+RMSE 12,25 13,23 Modelo X 
+MAPE (%) 10 8,54 Modelo Y 
+Erro total igual: os dois erram 40 unidades (MAE = 10). A diferença está na forma dos erros.
+X tem erros mais uniformes (10, 20, 10, 0); Y concentra o erro num produto (5, 5, 5, 25). Medida: RMSE − MAE vale 2,25 em X e 3,23 em Y; quanto maior a diferença, mais heterogêneos os erros (Aula 15).
+Se um erro grande é muito pior do que vários pequenos (por exemplo, errar 25 unidades num produto de alto giro causa ruptura de estoque), prefira X (menor RMSE).
+Se importa o erro relativo à escala de cada produto (comparar produtos de volumes diferentes), prefira Y (menor MAPE).
+Conexão: a recomendação do professor (Aula 15) é reportar as quatro métricas juntas e decidir pelo custo do erro no problema, não por uma métrica isolada.
+(complemento): o critério de custo acima é julgamento de modelagem, não está no slide. E são só 4 produtos: o produto 4 sozinho responde por 89% do erro² de Y; não generalize a escolha com uma amostra tão pequena.
+
+=== PASSO 12: Modelo de resposta para copiar o formato na prova
+ 1) V. MAE X = (|100 − 110| + |200 − 180| + |50 − 60| + |150 − 150|) ÷ 4 = (10 + 20 + 10 + 0) ÷ 4 = 40 ÷ 4 = 10. MAE Y = (|100 − 105| + |200 − 195| + |50 − 45| + |150 − 175|) ÷ 4 = (5 + 5 + 5 + 25) ÷ 4 = 40 ÷ 4 = 10. Iguais.
+2) F. MSE X = (10² + 20² + 10² + 0²) ÷ 4 = 600 ÷ 4 = 150 → RMSE = √150 ≈ 12,25. MSE Y = (5² + 5² + 5² + 25²) ÷ 4 = 700 ÷ 4 = 175 → RMSE = √175 ≈ 13,23. O RMSE de Y é maior . Y erra menos em 3 dos 4 produtos, mas o erro 25 elevado ao quadrado (625) pesa mais que a economia nos outros (525).
+3) V. MAPE X = (10/100 + 20/200 + 10/50 + 0/150) ÷ 4 × 100% = (0,1 + 0,1 + 0,2 + 0) ÷ 4 × 100% = 10%. MAPE Y = (5/100 + 5/200 + 5/50 + 25/150) ÷ 4 × 100% = 8,54% ≈ 8,5%.
+4) V. RMSE: X (12,25) &lt; Y (13,23), então X é melhor. MAPE: Y (8,54%) &lt; X (10%), então Y é melhor. O erro de 25 de Y é 625 de 700 (89%) do erro² mas só 16,67 de 34,17 (49%) do erro percentual, porque 25 é pequeno perto do real 150.
+Sequência: V F V V → alternativa B .
+(complemento): os valores conferem com o script de verificação (frações exatas): MAPE de Y = 205/24 %; MSE de X = 150 e de Y = 175. A letra B é a indicada como correta na transcrição da prova.

@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Backpropagation — o cálculo completo, sem derivada</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV2 · 02/12/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Perceptron</p>
+  <a href="conceito-perceptron-historia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do neurônio ao Perceptron</a>
+  <a href="conceito-perceptron-entradas-pesos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Entradas e pesos</a>
+  <a href="conceito-perceptron-bias.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bias</a>
+  <a href="conceito-perceptron-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Função de ativação</a>
+  <a href="conceito-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Calculando a saída</a>
+  <a href="conceito-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treinamento (regra)</a>
+  <a href="conceito-perceptron-xor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">XOR e separabilidade</a>
+  <a href="conceito-perceptron-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Múltiplas camadas (MLP)</a>
+  <a href="conceito-perceptron-taxa-aprendizagem.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Taxa de aprendizagem</a>
+  <a href="conceito-perceptron-epocas-convergencia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Épocas e convergência</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Treinos</p>
+  <a href="treino-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: calcular a saída</a>
+  <a href="treino-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: treinar à mão</a>
+  <a href="treino-perceptron-xor-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: XOR e 2 camadas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 24 — MLP</p>
+  <a href="conceito-mlp-perceptron-para-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do Perceptron à MLP</a>
+  <a href="conceito-mlp-camadas-parametros.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas e parâmetros</a>
+  <a href="conceito-mlp-profundidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Quantas camadas?</a>
+  <a href="conceito-mlp-forward.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward passo a passo</a>
+  <a href="conceito-mlp-por-que-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que ativação?</a>
+  <a href="conceito-mlp-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Sigmoide</a>
+  <a href="conceito-mlp-tanh.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Tangente hiperbólica</a>
+  <a href="conceito-mlp-relu.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">ReLU e comparação</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 25 — Backpropagation</p>
+  <a href="conceito-backprop-forward-loss.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward e Loss</a>
+  <a href="conceito-backprop-gradiente-descendente.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradiente descendente</a>
+  <a href="conceito-backprop-regra-cadeia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Regra da cadeia</a>
+  <a href="conceito-backprop-camada-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camada de saída (δ)</a>
+  <a href="conceito-backprop-camadas-ocultas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas ocultas</a>
+  <a href="conceito-backprop-ciclo-treino.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Ciclo de treino</a>
+  <a href="conceito-backprop-exemplo-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Exemplo do slide (XOR)</a>
+  <a href="calculo-backprop-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Cálculo completo (sem derivada)</a>
+  <a href="conceito-backprop-derivacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Derivadas: o mínimo (Q27, Q39)</a>
+  <a href="conceito-backprop-derivada-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Derivada da sigmoide</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treinos (Aulas 24–25)</p>
+  <a href="treino-mlp-camadas-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: camadas e ativação</a>
+  <a href="treino-backprop-calculo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: backpropagation</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 26 — Agrupamento</p>
+  <a href="conceito-agrup-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é agrupamento</a>
+  <a href="conceito-agrup-distancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância e similaridade</a>
+  <a href="conceito-agrup-hard-fuzzy.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Hard x Fuzzy</a>
+  <a href="conceito-agrup-dimensionalidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Maldição da dimensionalidade</a>
+  <a href="conceito-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: o algoritmo</a>
+  <a href="conceito-kmeans-media-centroide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que a média?</a>
+  <a href="conceito-kmeans-exemplos-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: exemplos do slide</a>
+  <a href="conceito-kmeans-wcss-cotovelo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">WCSS e cotovelo</a>
+  <a href="conceito-agrup-linkage.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância entre clusters</a>
+  <a href="conceito-agrup-silhueta.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Silhueta</a>
+  <a href="treino-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: o algoritmo k-means</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Gabaritos animados (Listas 5 e 6)</p>
+  <a href="gabarito-lista5-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q1–6 (neurônio e treino)</a>
+  <a href="gabarito-lista5-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q7–13 (XOR, η, épocas)</a>
+  <a href="gabarito-lista5-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q14–18 (camadas)</a>
+  <a href="gabarito-lista5-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q19–26 (ativações)</a>
+  <a href="gabarito-lista5-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q27–30 (cadeia, GD)</a>
+  <a href="gabarito-lista5-f.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q31–34 (backprop)</a>
+  <a href="gabarito-lista5-g.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q35–38 (backprop)</a>
+  <a href="gabarito-lista5-h.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q39–45 (teoria)</a>
+  <a href="gabarito-lista6-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q1–4 (conceitos)</a>
+  <a href="gabarito-lista6-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q5–9 (k-means)</a>
+  <a href="gabarito-lista6-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q10–13 (cotovelo, linkage)</a>
+  <a href="gabarito-lista6-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q14–20 (silhueta)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Cheatsheets</p>
+  <a href="cheatsheet-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Perceptron</a>
+  <a href="cheatsheet-mlp-backprop.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: MLP e Backprop</a>
+  <a href="cheatsheet-agrupamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Agrupamento</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados (AV2)</p>
+  <a href="simulado-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Perceptron (estilo prova)</a>
+  <a href="simulado-redes-neurais.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Redes Neurais (estilo prova)</a>
+  <a href="simulado-av2-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado A (Perceptron e MLP)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado B (Backpropagation)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado C (Agrupamento)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado D (misto)</a>
+  <a href="simulado-av2-treino-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado T (treino do Perceptron)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../av1/parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../av1/parte2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 2 · 05/10/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+// ===================== BIBLIOTECA COMPARTILHADA — Aula 22 (Perceptron) =====================
+const { useState } = React;
+
+// ---------- matemática ----------
+const clean = (v) => Math.round(v * 1e9) / 1e9;            // evita ruído de ponto flutuante (0.1 + 0.2 ...)
+const stepFn = (z) => (z >= 0 ? 1 : 0);                      // degrau: 1 se z >= 0, senão 0
+const sigmoidFn = (z) => 1 / (1 + Math.exp(-z));
+const reluFn = (z) => Math.max(0, z);
+const tanhFn = (z) => Math.tanh(z);
+
+// formata número em pt-BR (vírgula decimal, sinal de menos tipográfico)
+const fmt = (v, d = 2) => {
+  if (v === null || v === undefined || !isFinite(v)) return "?";
+  const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  return String(r).replace("-", "−").replace(".", ",");
+};
+
+// conjuntos de dados das portas lógicas: [x1, x2, alvo]
+const AND_DATA = [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 1]];
+const OR_DATA = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 1]];
+const XOR_DATA = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]];
+const toPoints = (data) => data.map(([x1, x2, t]) => ({ x1, x2, t }));
+
+// Treina o Perceptron com atualização a cada padrão (online).
+//   w_i <- w_i + eta * (t - y) * x_i        b <- b + eta * (t - y)
+// Retorna um registro por padrão apresentado ("steps") e um resumo por época ("epochs").
+// Para na primeira época sem nenhum erro (essa época de verificação também é registrada).
+function trainPerceptron(data, w1, w2, b, eta, maxEpochs) {
+  const steps = [];
+  const epochs = [];
+  let converged = false;
+  for (let epoch = 1; epoch <= maxEpochs; epoch++) {
+    let errors = 0;
+    for (let i = 0; i < data.length; i++) {
+      const [x1, x2, t] = data[i];
+      const z = clean(w1 * x1 + w2 * x2 + b);
+      const y = stepFn(z);
+      const e = t - y;
+      const nw1 = clean(w1 + eta * e * x1);
+      const nw2 = clean(w2 + eta * e * x2);
+      const nb = clean(b + eta * e);
+      steps.push({ n: steps.length + 1, epoch, idx: i, x1, x2, t, z, y, e, before: { w1, w2, b }, after: { w1: nw1, w2: nw2, b: nb } });
+      if (e !== 0) errors++;
+      w1 = nw1; w2 = nw2; b = nb;
+    }
+    epochs.push({ epoch, errors, end: { w1, w2, b } });
+    if (errors === 0) { converged = true; break; }
+  }
+  return { steps, epochs, converged, final: { w1, w2, b } };
+}
+
+// ---------- componentes de layout ----------
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep((s) => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5 flex-wrap justify-center max-w-xs">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep((s) => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+// Caixas coloridas: def (verde) | warn (vermelho) | conn (azul) | formula (amarelo)
+const BOX_STYLES = {
+  def: ["border-emerald-500 bg-emerald-50", "Definição"],
+  warn: ["border-red-500 bg-red-50", "Pegadinha"],
+  conn: ["border-blue-500 bg-blue-50", "Conexão"],
+  formula: ["border-amber-500 bg-amber-50", "Fórmula"],
+};
+function Box({ kind, label, children }) {
+  const [cls, defaultLabel] = BOX_STYLES[kind];
+  return (
+    <div className={"border-l-4 p-3 rounded text-sm my-2 " + cls}>
+      <b>{label || defaultLabel}:</b> {children}
+    </div>
+  );
+}
+
+function SimpleTable({ columns, rows, highlightRow = -1 }) {
+  return (
+    <table className="w-full text-sm border-collapse my-2">
+      <thead>
+        <tr className="bg-neutral-800 text-white">
+          {columns.map((c, i) => <th key={i} className="px-2 py-1.5 text-left">{c.label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i} className={"border-b border-neutral-200 " + (i === highlightRow ? "bg-amber-100" : "")}>
+            {columns.map((c, j) => <td key={j} className="px-2 py-1.5">{r[c.key]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+// Estrutura de toda lição: título, subtítulo e lista de passos [{ title, body }]. Setas do teclado navegam.
+function LessonShell({ title, subtitle, steps }) {
+  const [step, setStep] = useState(0);
+  React.useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowRight") setStep((s) => Math.min(steps.length - 1, s + 1));
+      if (e.key === "ArrowLeft") setStep((s) => Math.max(0, s - 1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [steps.length]);
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{subtitle}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+      <p className="text-xs text-neutral-400 mt-3 text-center">Dica: use as setas ← → do teclado para navegar.</p>
+    </div>
+  );
+}
+
+// ---------- diagrama do neurônio (SVG) ----------
+// x=[x1,x2], w=[w1,w2], b (modo bias, ativação z >= 0)  OU  threshold=w0 (modo limiar, ativação u > w0).
+// Sem valores numéricos, mostra só os símbolos.
+function NeuronDiagram({ x = null, w = null, b = null, threshold = null, maxWidth = 560 }) {
+  const modeThreshold = threshold !== null;
+  const numeric = x !== null && w !== null && (modeThreshold || b !== null);
+  let z = null;
+  let y = null;
+  if (numeric) {
+    if (modeThreshold) { z = clean(w[0] * x[0] + w[1] * x[1]); y = z > threshold ? 1 : 0; }
+    else { z = clean(w[0] * x[0] + w[1] * x[1] + b); y = stepFn(z); }
+  }
+  const lab = (sym, val) => (val === null || val === undefined ? sym : sym + " = " + fmt(val));
+  const C = { cx: 270, cy: 140, r: 44 };
+  const nodes = [
+    { sym: "x1", val: x ? x[0] : null, wsym: "w1", wval: w ? w[0] : null, y: 60 },
+    { sym: "x2", val: x ? x[1] : null, wsym: "w2", wval: w ? w[1] : null, y: 140 },
+  ];
+  if (!modeThreshold) nodes.push({ sym: "x0", val: 1, wsym: "b", wval: b, y: 220, bias: true });
+  const edge = (n) => {
+    const x0 = 70, y0 = n.y;
+    const dx = C.cx - x0, dy = C.cy - y0, L = Math.hypot(dx, dy);
+    return { x1: x0 + (dx / L) * 28, y1: y0 + (dy / L) * 28, x2: C.cx - (dx / L) * C.r, y2: C.cy - (dy / L) * C.r, mx: x0 + dx * 0.5, my: y0 + dy * 0.5 };
+  };
+  return (
+    <svg viewBox="0 0 560 280" width="100%" style={{ maxWidth: maxWidth }} className="bg-white border border-neutral-200 rounded my-2">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+      </defs>
+      {nodes.map((n) => {
+        const e = edge(n);
+        return (
+          <g key={n.sym}>
+            <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+            <text x={e.mx} y={e.my - 7} textAnchor="middle" fontSize="13" fill="#1e3a8a" fontWeight="600">{lab(n.wsym, n.wval)}</text>
+            <circle cx="70" cy={n.y} r="28" fill={n.bias ? "#bbf7d0" : "#dbeafe"} stroke="#334155" strokeWidth="1.5" />
+            <text x="70" y={n.y + 5} textAnchor="middle" fontSize={n.val !== null && !n.bias ? 14 : 15} fill="#0f172a">{n.bias ? "1" : (n.val !== null ? fmt(n.val) : n.sym)}</text>
+            {n.bias && <text x="70" y={n.y + 46} textAnchor="middle" fontSize="11" fill="#475569">x0 = 1 (bias)</text>}
+            {!n.bias && n.val !== null && <text x="70" y={n.y + 46} textAnchor="middle" fontSize="11" fill="#475569">{n.sym}</text>}
+          </g>
+        );
+      })}
+      <circle cx={C.cx} cy={C.cy} r={C.r} fill="#fed7aa" stroke="#334155" strokeWidth="1.5" />
+      <text x={C.cx} y={C.cy + 12} textAnchor="middle" fontSize="38" fill="#7c2d12">Σ</text>
+      <text x={C.cx} y={C.cy + 72} textAnchor="middle" fontSize="13" fill="#0f172a">
+        {z !== null ? (modeThreshold ? "u = " : "z = ") + fmt(z) : (modeThreshold ? "u = Σ wi·xi" : "z = Σ wi·xi + b")}
+      </text>
+      <line x1={C.cx + C.r} y1={C.cy} x2="355" y2={C.cy} stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+      <rect x="355" y="112" width="64" height="56" rx="8" fill="#fef08a" stroke="#334155" strokeWidth="1.5" />
+      <path d="M 363 150 H 387 V 130 H 411" fill="none" stroke="#713f12" strokeWidth="2.5" />
+      <text x="387" y="188" textAnchor="middle" fontSize="12" fill="#475569">degrau</text>
+      {modeThreshold && <text x="387" y="204" textAnchor="middle" fontSize="12" fill="#713f12">{"1 se u > w0 = " + fmt(threshold)}</text>}
+      {!modeThreshold && <text x="387" y="204" textAnchor="middle" fontSize="12" fill="#713f12">1 se z ≥ 0</text>}
+      <line x1="419" y1="140" x2="490" y2="140" stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+      <text x="522" y="146" textAnchor="middle" fontSize="18" fontWeight="700" fill="#0f172a">{y !== null ? "y = " + y : "y"}</text>
+    </svg>
+  );
+}
+
+// ---------- gráfico de fronteira de decisão (SVG) ----------
+// points: [{x1, x2, t}]. A reta é w1*x1 + w2*x2 + b = 0; fundo azul = região y=1, vermelho = região y=0.
+function starPath(cx, cy, r) {
+  const pts = [];
+  for (let k = 0; k < 10; k++) {
+    const ang = -Math.PI / 2 + (k * Math.PI) / 5;
+    const rad = k % 2 === 0 ? r : r * 0.45;
+    pts.push((cx + rad * Math.cos(ang)).toFixed(1) + "," + (cy + rad * Math.sin(ang)).toFixed(1));
+  }
+  return pts.join(" ");
+}
+
+function BoundaryPlot({ points, w1, w2, b, highlight = -1, size = 280, markErrors = true, showRegions = true, caption = "" }) {
+  const MIN = -0.5, MAX = 1.5, PAD = 30;
+  const sx = (v) => PAD + ((v - MIN) / (MAX - MIN)) * (size - 2 * PAD);
+  const sy = (v) => size - PAD - ((v - MIN) / (MAX - MIN)) * (size - 2 * PAD);
+  const N = 24;
+  const d = (MAX - MIN) / N;
+  const cells = [];
+  if (showRegions) {
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const c1 = MIN + (i + 0.5) * d;
+        const c2 = MIN + (j + 0.5) * d;
+        const pos = stepFn(clean(w1 * c1 + w2 * c2 + b)) === 1;
+        cells.push(
+          <rect key={i + "-" + j} x={sx(MIN + i * d)} y={sy(MIN + (j + 1) * d)}
+            width={sx(MIN + d) - sx(MIN)} height={sy(MIN) - sy(MIN + d)} fill={pos ? "#dbeafe" : "#fee2e2"} />
+        );
+      }
+    }
+  }
+  const eps = 1e-9;
+  const cands = [];
+  if (Math.abs(w2) > eps) {
+    [MIN, MAX].forEach((v1) => { const v2 = -(w1 * v1 + b) / w2; if (v2 >= MIN - eps && v2 <= MAX + eps) cands.push([v1, v2]); });
+  }
+  if (Math.abs(w1) > eps) {
+    [MIN, MAX].forEach((v2) => { const v1 = -(w2 * v2 + b) / w1; if (v1 >= MIN - eps && v1 <= MAX + eps) cands.push([v1, v2]); });
+  }
+  let seg = null;
+  let best = -1;
+  for (let i = 0; i < cands.length; i++) {
+    for (let j = i + 1; j < cands.length; j++) {
+      const dist = Math.hypot(cands[i][0] - cands[j][0], cands[i][1] - cands[j][1]);
+      if (dist > best) { best = dist; seg = [cands[i], cands[j]]; }
+    }
+  }
+  return (
+    <div className="inline-block">
+      <svg viewBox={"0 0 " + size + " " + size} width={size} height={size} className="bg-white border border-neutral-300 rounded">
+        {cells}
+        <line x1={sx(MIN)} y1={sy(0)} x2={sx(MAX)} y2={sy(0)} stroke="#94a3b8" strokeWidth="1" />
+        <line x1={sx(0)} y1={sy(MIN)} x2={sx(0)} y2={sy(MAX)} stroke="#94a3b8" strokeWidth="1" />
+        <text x={sx(MAX) - 4} y={sy(0) + 14} textAnchor="end" fontSize="12" fill="#334155">x1</text>
+        <text x={sx(0) + 6} y={sy(MAX) + 12} fontSize="12" fill="#334155">x2</text>
+        <text x={sx(1)} y={sy(0) + 14} textAnchor="middle" fontSize="10" fill="#64748b">1</text>
+        <text x={sx(0) - 8} y={sy(1) + 4} textAnchor="end" fontSize="10" fill="#64748b">1</text>
+        {seg && <line x1={sx(seg[0][0])} y1={sy(seg[0][1])} x2={sx(seg[1][0])} y2={sy(seg[1][1])} stroke="#15803d" strokeWidth="3" />}
+        {points.map((p, i) => {
+          const wrong = markErrors && stepFn(clean(w1 * p.x1 + w2 * p.x2 + b)) !== p.t;
+          const cx = sx(p.x1), cy = sy(p.x2);
+          return (
+            <g key={i}>
+              {wrong && <circle cx={cx} cy={cy} r="16" fill="none" stroke="#f59e0b" strokeWidth="3" />}
+              {highlight === i && <circle cx={cx} cy={cy} r="20" fill="none" stroke="#111827" strokeWidth="2" strokeDasharray="4 3" />}
+              {p.t === 1
+                ? <polygon points={starPath(cx, cy, 11)} fill="#2563eb" stroke="#1e3a8a" strokeWidth="1" />
+                : <circle cx={cx} cy={cy} r="9" fill="#dc2626" stroke="#7f1d1d" strokeWidth="1" />}
+              <text x={cx + 14} y={cy - 12} fontSize="10" fill="#334155">{"(" + p.x1 + "," + p.x2 + ")"}</text>
+            </g>
+          );
+        })}
+      </svg>
+      {caption && <p className="text-xs text-neutral-500 mt-1 max-w-xs">{caption}</p>}
+    </div>
+  );
+}
+
+// ---------- gráfico de uma função (curva de ativação) ----------
+function FunctionPlot({ fn, xmin = -4, xmax = 4, ymin = -1.5, ymax = 1.5, color = "#2563eb", width = 250, height = 170, title = "", ticksY = [] }) {
+  const PAD = 24;
+  const sx = (v) => PAD + ((v - xmin) / (xmax - xmin)) * (width - 2 * PAD);
+  const sy = (v) => height - PAD - ((v - ymin) / (ymax - ymin)) * (height - 2 * PAD);
+  const pts = [];
+  const N = 240;
+  for (let i = 0; i <= N; i++) {
+    const v = xmin + (i / N) * (xmax - xmin);
+    const out = Math.max(ymin, Math.min(ymax, fn(v)));
+    pts.push(sx(v).toFixed(1) + "," + sy(out).toFixed(1));
+  }
+  return (
+    <div className="inline-block m-1 align-top">
+      <svg viewBox={"0 0 " + width + " " + height} width={width} height={height} className="bg-white border border-neutral-300 rounded">
+        <line x1={sx(xmin)} y1={sy(0)} x2={sx(xmax)} y2={sy(0)} stroke="#94a3b8" strokeWidth="1" />
+        <line x1={sx(0)} y1={sy(ymin)} x2={sx(0)} y2={sy(ymax)} stroke="#94a3b8" strokeWidth="1" />
+        {ticksY.map((t) => (
+          <g key={t}>
+            <line x1={sx(0) - 3} y1={sy(t)} x2={sx(0) + 3} y2={sy(t)} stroke="#64748b" />
+            <text x={sx(0) - 6} y={sy(t) + 4} textAnchor="end" fontSize="10" fill="#475569">{fmt(t, 0)}</text>
+          </g>
+        ))}
+        <polyline points={pts.join(" ")} fill="none" stroke={color} strokeWidth="2.5" />
+      </svg>
+      {title && <p className="text-xs text-center font-semibold text-neutral-700">{title}</p>}
+    </div>
+  );
+}
+
+
+
+// ===================== MOTOR DE REDES NEURAIS — Aulas 24 e 25 (MLP e Backpropagation) =====================
+// Convenção do slide da Aula 25 (slide 13): o bias é uma ENTRADA FIXA igual a net.biasSign (−1 no slide) com peso B[j]:
+//   z_j = Σ_i W[j][i]·a_i + biasSign·B[j]          (biasSign = +1 equivale ao "+ b" da Aula 22)
+// Backpropagation (slide 13): δ_saída = f'(z)·(t − y);  δ_oculto = f'(z)·Σ_k W_próxima[k][i]·δ_k (pesos ANTES da atualização)
+// Atualização: W[j][i] += η·δ_j·entrada_i  e  B[j] += η·δ_j·biasSign.   (slide 10 usa δ = (ŷ − y)·f' e w ← w − η·δ·entrada: mesma conta, sinal trocado)
+
+// Tabela de σ(u) do slide 12 da Aula 25 (valores inteiros de u; o slide usa o valor mais próximo)
+const SIG_TAB_U = [-8, -4, -2, -1, 0, 1, 2, 4, 8];
+const SIG_TAB_F = [0.00, 0.02, 0.12, 0.27, 0.50, 0.73, 0.88, 0.98, 1.00];
+// devolve { f, u, tie }: tie = true quando z cai exatamente no meio de dois valores da tabela (ambíguo: evite em enunciados)
+function sigTable(z) {
+  let best = 0, tie = false;
+  for (let i = 1; i < SIG_TAB_U.length; i++) {
+    const di = Math.abs(z - SIG_TAB_U[i]), db = Math.abs(z - SIG_TAB_U[best]);
+    if (Math.abs(di - db) < 1e-9) tie = true;
+    else if (di < db) { best = i; tie = false; }
+  }
+  return { f: SIG_TAB_F[best], u: SIG_TAB_U[best], tie };
+}
+
+const ACT = {
+  sigmoid: { f: (z) => 1 / (1 + Math.exp(-z)), d: (z, a) => a * (1 - a), name: "sigmoide", range: "(0, 1)" },
+  tanh: { f: (z) => Math.tanh(z), d: (z, a) => 1 - a * a, name: "tanh", range: "(−1, 1)" },
+  relu: { f: (z) => Math.max(0, z), d: (z, a) => (z > 0 ? 1 : 0), name: "ReLU", range: "[0, +∞)" },
+  linear: { f: (z) => z, d: () => 1, name: "linear", range: "(−∞, +∞)" },
+};
+// opts.table = true → a sigmoide usa a tabela do slide (valor mais próximo)
+const activate = (name, z, opts) => (name === "sigmoid" && opts && opts.table ? sigTable(z).f : ACT[name].f(z));
+// arredonda para d casas "como se faz no papel": meio-caso sempre se afasta do zero (0,125 → 0,13; −0,125 → −0,13)
+const roundTo = (v, d) => {
+  if (d === null || d === undefined) return v;
+  const m = Math.pow(10, d);
+  return (v < 0 ? -1 : 1) * Math.round(Math.abs(v) * m + 1e-9) / m;
+};
+
+// net = { biasSign, layers: [{ W: [[...]], B: [...], act }] }  (W[j] = pesos do neurônio j; uma linha por neurônio)
+function mlpForward(net, x, opts = {}) {
+  let a = x;
+  const layers = [];
+  net.layers.forEach((L) => {
+    const z = L.W.map((row, j) => clean(row.reduce((s, w, i) => s + w * a[i], 0) + net.biasSign * L.B[j]));
+    const out = z.map((zj) => activate(L.act, zj, opts));
+    layers.push({ input: a, z, a: out });
+    a = out;
+  });
+  return { layers, y: a };
+}
+
+// um passo de backpropagation para um padrão. opts.roundDelta = casas decimais para arredondar cada δ (o slide usa 2)
+function mlpBackward(net, fwd, t, eta, opts = {}) {
+  const n = net.layers.length;
+  const rd = (v) => roundTo(v, opts.roundDelta);
+  const deltas = new Array(n);
+  const last = fwd.layers[n - 1];
+  deltas[n - 1] = last.a.map((ak, j) => rd(clean(ACT[net.layers[n - 1].act].d(last.z[j], ak) * (t[j] - ak))));
+  for (let l = n - 2; l >= 0; l--) {
+    const f = fwd.layers[l], Wn = net.layers[l + 1].W;
+    deltas[l] = f.a.map((ai, i) => rd(clean(ACT[net.layers[l].act].d(f.z[i], ai) * Wn.reduce((s, row, k) => s + row[i] * deltas[l + 1][k], 0))));
+  }
+  const newNet = {
+    biasSign: net.biasSign,
+    layers: net.layers.map((L, l) => ({
+      act: L.act,
+      W: L.W.map((row, j) => row.map((w, i) => clean(w + eta * deltas[l][j] * fwd.layers[l].input[i]))),
+      B: L.B.map((b, j) => clean(b + eta * deltas[l][j] * net.biasSign)),
+    })),
+  };
+  return { deltas, newNet };
+}
+
+const mseHalf = (t, y) => 0.5 * t.reduce((s, tk, k) => s + (tk - y[k]) * (tk - y[k]), 0);   // L = ½ Σ (t − y)²  (a convenção que "some" o 2 da derivada)
+const mseMean = (t, y) => t.reduce((s, tk, k) => s + (tk - y[k]) * (tk - y[k]), 0) / t.length;  // L = 1/n Σ (y − ŷ)²  (slide 5)
+
+// número de parâmetros de uma MLP totalmente conectada com bias: sizes = [entradas, oculta1, ..., saída]
+const countParams = (sizes) => sizes.slice(1).reduce((s, n, i) => s + n * sizes[i] + n, 0);
+
+// a rede do exemplo do slide 12 da Aula 25 (XOR, bias = entrada −1, ativação sigmoide)
+const SLIDE_NET = {
+  biasSign: -1,
+  layers: [
+    { W: [[0.3, 0.4], [0.2, 0.5]], B: [0.6, 0.7], act: "sigmoid" },
+    { W: [[0.1, 0.9]], B: [1.0], act: "sigmoid" },
+  ],
+};
+const XOR_PATTERNS = [{ x: [0, 0], t: [0] }, { x: [0, 1], t: [1] }, { x: [1, 0], t: [1] }, { x: [1, 1], t: [0] }];
+
+// ---------- diagrama de rede em camadas (SVG) ----------
+// sizes: [2, 4, 4, 2]. net (opcional, mesma forma de SLIDE_NET): mostra o valor de cada peso na aresta (use só em redes pequenas).
+// fwd (opcional, resultado de mlpForward): escreve a ativação dentro de cada neurônio. showBias: desenha o nó de bias (−1/+1) de cada camada.
+function NetGraph({ sizes, net = null, fwd = null, deltas = null, showBias = false, width = 560, height = 300, labels = null }) {
+  const L = sizes.length;
+  const xs = sizes.map((_, l) => 70 + (l * (width - 140)) / Math.max(1, L - 1));
+  const pos = sizes.map((n, l) => Array.from({ length: n }, (_, i) => ({ x: xs[l], y: 40 + ((i + 0.5) * (height - 100)) / n })));
+  const edges = [];
+  for (let l = 0; l < L - 1; l++) {
+    pos[l].forEach((p, i) => pos[l + 1].forEach((q, j) => {
+      const w = net ? net.layers[l].W[j][i] : null;
+      edges.push(
+        <g key={l + "-" + i + "-" + j}>
+          <line x1={p.x + 16} y1={p.y} x2={q.x - 16} y2={q.y} stroke="#94a3b8" strokeWidth="1.2" />
+          {w !== null && <text x={p.x + 16 + (q.x - p.x - 32) * 0.3} y={p.y + (q.y - p.y) * 0.3 - 3} fontSize="10" fill="#1e3a8a" textAnchor="middle" stroke="#fff" strokeWidth="3" paintOrder="stroke">{fmt(w, 2)}</text>}
+        </g>
+      );
+    }));
+  }
+  return (
+    <svg viewBox={"0 0 " + width + " " + height} width="100%" style={{ maxWidth: width }} className="bg-white border border-neutral-200 rounded my-2">
+      {edges}
+      {pos.map((col, l) => col.map((p, i) => {
+        const v = fwd && l > 0 ? fwd.layers[l - 1].a[i] : (fwd && l === 0 ? fwd.layers[0].input[i] : null);
+        const dl = deltas && l > 0 ? deltas[l - 1][i] : null;
+        const fill = l === 0 ? "#dbeafe" : (l === L - 1 ? "#fed7aa" : "#e5e7eb");
+        return (
+          <g key={l + "-" + i}>
+            <circle cx={p.x} cy={p.y} r="16" fill={fill} stroke="#334155" strokeWidth="1.3" />
+            <text x={p.x} y={p.y + 4} textAnchor="middle" fontSize="10" fill="#0f172a">{v !== null ? fmt(v, 2) : (labels ? labels[l][i] : "")}</text>
+            {dl !== null && <text x={p.x} y={p.y + 30} textAnchor="middle" fontSize="9" fill="#b91c1c">{"δ = " + fmt(dl, 3)}</text>}
+          </g>
+        );
+      }))}
+      {showBias && pos.slice(0, L - 1).map((col, l) => (
+        <g key={"b" + l}>
+          <rect x={xs[l] - 13} y={height - 38} width="26" height="20" rx="4" fill="#bbf7d0" stroke="#334155" strokeWidth="1.2" />
+          <text x={xs[l]} y={height - 24} textAnchor="middle" fontSize="10" fill="#0f172a">{net ? fmt(net.biasSign, 0) : "±1"}</text>
+        </g>
+      ))}
+      {["Entrada", ...Array.from({ length: Math.max(0, L - 2) }, (_, i) => (L > 3 ? "Oculta " + (i + 1) : "Oculta")), "Saída"].map((t, l) => (
+        <text key={"t" + l} x={xs[l]} y="16" textAnchor="middle" fontSize="11" fill="#475569" fontWeight="600">{t}</text>
+      ))}
+    </svg>
+  );
+}
+
+
+
+
+// ===================== BACKPROPAGATION: O CÁLCULO COMPLETO, SEM DERIVADA (Aula 25) =====================
+// Rede do slide 12 (XOR, 2-2-1, sigmoide, bias = entrada fixa −1). Cada número vem de código; no carregamento, tudo é conferido contra mlpForward/mlpBackward.
+const BPC_PATS = XOR_PATTERNS;
+const BPC_ETAS = [20, 5, 1, 0.5];
+const BPC_W1 = SLIDE_NET.layers[0].W, BPC_B1 = SLIDE_NET.layers[0].B, BPC_W2 = SLIDE_NET.layers[1].W[0], BPC_B3 = SLIDE_NET.layers[1].B[0];
+const f4 = (v) => fmt(v, 4);
+const p4 = (v) => pn(v, 4);
+const bpcAct = (z, mode) => (mode === "tab" ? sigTable(z) : { f: sigmoidFn(z), u: null, tie: false });
+
+// forward com uma lista de pesos (para a conferência depois da atualização)
+function bpcForward(P, x, mode) {
+  const z = [0, 1].map((j) => clean(P.w1[j][0] * x[0] + P.w1[j][1] * x[1] - P.b1[j]));
+  const A = z.map((zj) => bpcAct(zj, mode));
+  const a = A.map((o) => o.f);
+  const z3 = clean(P.w2[0] * a[0] + P.w2[1] * a[1] - P.b3);
+  const A3 = bpcAct(z3, mode);
+  return { z, A, a, z3, A3, y: A3.f };
+}
+
+// o cálculo inteiro de um passo de backpropagation (padrão pi, modo "calc" ou "tab", taxa eta)
+function bpcCompute(pi, mode, eta) {
+  const { x, t } = BPC_PATS[pi]; const t0 = t[0];
+  const P = { w1: BPC_W1, b1: BPC_B1, w2: BPC_W2, b3: BPC_B3 };
+  const F = bpcForward(P, x, mode);
+  const loss = 0.5 * (t0 - F.y) * (t0 - F.y);
+  const sp3 = F.y * (1 - F.y);
+  const d3 = clean(sp3 * (t0 - F.y));
+  const sp = F.a.map((v) => v * (1 - v));
+  const d = [0, 1].map((j) => clean(sp[j] * BPC_W2[j] * d3));
+  const rows = [
+    { id: "w₁₃", desc: "n₁ → n₃", old: BPC_W2[0], inp: F.a[0], inpName: "a₁", delta: d3, dName: "δ₃" },
+    { id: "w₂₃", desc: "n₂ → n₃", old: BPC_W2[1], inp: F.a[1], inpName: "a₂", delta: d3, dName: "δ₃" },
+    { id: "w₀₃", desc: "bias → n₃", old: BPC_B3, inp: -1, inpName: "−1", delta: d3, dName: "δ₃" },
+    { id: "w₁₁", desc: "x₁ → n₁", old: BPC_W1[0][0], inp: x[0], inpName: "x₁", delta: d[0], dName: "δ₁" },
+    { id: "w₂₁", desc: "x₂ → n₁", old: BPC_W1[0][1], inp: x[1], inpName: "x₂", delta: d[0], dName: "δ₁" },
+    { id: "w₀₁", desc: "bias → n₁", old: BPC_B1[0], inp: -1, inpName: "−1", delta: d[0], dName: "δ₁" },
+    { id: "w₁₂", desc: "x₁ → n₂", old: BPC_W1[1][0], inp: x[0], inpName: "x₁", delta: d[1], dName: "δ₂" },
+    { id: "w₂₂", desc: "x₂ → n₂", old: BPC_W1[1][1], inp: x[1], inpName: "x₂", delta: d[1], dName: "δ₂" },
+    { id: "w₀₂", desc: "bias → n₂", old: BPC_B1[1], inp: -1, inpName: "−1", delta: d[1], dName: "δ₂" },
+  ].map((r) => ({ ...r, step: clean(eta * r.delta * r.inp), nw: clean(r.old + eta * r.delta * r.inp) }));
+  const nw = Object.fromEntries(rows.map((r) => [r.id, r.nw]));
+  const P2 = { w1: [[nw["w₁₁"], nw["w₂₁"]], [nw["w₁₂"], nw["w₂₂"]]], b1: [nw["w₀₁"], nw["w₀₂"]], w2: [nw["w₁₃"], nw["w₂₃"]], b3: nw["w₀₃"] };
+  const F2 = bpcForward(P2, x, mode);
+  const loss2 = 0.5 * (t0 - F2.y) * (t0 - F2.y);
+  return { x, t0, F, loss, sp3, d3, sp, d, rows, P2, F2, loss2, tie: mode === "tab" && (F.A.some((o) => o.tie) || F.A3.tie) };
+}
+
+// conferência contra o motor (todas as combinações padrão × modo × η)
+BPC_PATS.forEach((_, pi) => ["calc", "tab"].forEach((mode) => BPC_ETAS.forEach((eta) => {
+  const c = bpcCompute(pi, mode, eta);
+  const fw = mlpForward(SLIDE_NET, BPC_PATS[pi].x, { table: mode === "tab" });
+  const bw = mlpBackward(SLIDE_NET, fw, BPC_PATS[pi].t, eta, {});
+  const same = (a, b) => Math.abs(a - b) < 1e-9;
+  const chk = [same(c.F.y, fw.y[0]), same(c.d3, bw.deltas[1][0]), same(c.d[0], bw.deltas[0][0]), same(c.d[1], bw.deltas[0][1]),
+    same(c.rows[0].nw, bw.newNet.layers[1].W[0][0]), same(c.rows[1].nw, bw.newNet.layers[1].W[0][1]), same(c.rows[2].nw, bw.newNet.layers[1].B[0]),
+    same(c.rows[3].nw, bw.newNet.layers[0].W[0][0]), same(c.rows[4].nw, bw.newNet.layers[0].W[0][1]), same(c.rows[5].nw, bw.newNet.layers[0].B[0]),
+    same(c.rows[6].nw, bw.newNet.layers[0].W[1][0]), same(c.rows[7].nw, bw.newNet.layers[0].W[1][1]), same(c.rows[8].nw, bw.newNet.layers[0].B[1])];
+  if (chk.some((v) => !v)) throw new Error("bpc: divergência do motor em padrão " + pi + " " + mode + " η " + eta + " " + chk.join());
+})));
+
+// ---------- estado compartilhado entre os passos ----------
+const BpcCtx = React.createContext({ pi: 3, mode: "calc", eta: 20, set: () => {} });
+function BpcControls() {
+  const c = React.useContext(BpcCtx);
+  const pill = (on) => "px-3 py-1 rounded text-sm font-semibold " + (on ? "bg-indigo-700 text-white" : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300");
+  return (
+    <div className="border border-indigo-200 bg-indigo-50 rounded-lg p-3 mb-4 text-sm">
+      <p className="font-bold text-indigo-950 mb-1">Escolha o exemplo (vale para todos os passos)</p>
+      <div className="flex flex-wrap gap-x-6 gap-y-2 items-center">
+        <div className="flex gap-1.5 items-center flex-wrap"><span className="text-xs text-neutral-600">Padrão:</span>
+          {BPC_PATS.map((p, i) => <button key={i} onClick={() => c.set({ pi: i })} className={pill(c.pi === i)}>({p.x[0]}, {p.x[1]}) → alvo {p.t[0]}</button>)}</div>
+        <div className="flex gap-1.5 items-center flex-wrap"><span className="text-xs text-neutral-600">σ:</span>
+          <button onClick={() => c.set({ mode: "calc" })} className={pill(c.mode === "calc")}>calculadora</button>
+          <button onClick={() => c.set({ mode: "tab" })} className={pill(c.mode === "tab")}>tabela do slide</button></div>
+        <div className="flex gap-1.5 items-center flex-wrap"><span className="text-xs text-neutral-600">η:</span>
+          {BPC_ETAS.map((e) => <button key={e} onClick={() => c.set({ eta: e })} className={pill(c.eta === e)}>{fmt(e, 1)}</button>)}</div>
+      </div>
+      <p className="text-xs text-neutral-600 mt-1">O exemplo do slide é (0,0), tabela e η = 20; mas nesse padrão as entradas valem 0 e os pesos de x não mudam. O padrão (1,1) com calculadora mostra <b>todos os nove pesos</b> se movendo.</p>
+    </div>
+  );
+}
+function useBpc() {
+  const c = React.useContext(BpcCtx);
+  return { c, r: bpcCompute(c.pi, c.mode, c.eta) };
+}
+const Eq = ({ children }) => <p className="font-mono text-[13px] bg-white border border-neutral-200 rounded px-2 py-1 my-1 overflow-x-auto">{children}</p>;
+const tieWarn = (r) => r.tie ? <Box kind="warn" label="Empate na tabela">Com a tabela do slide, algum z cai exatamente no meio de dois valores (por exemplo −0,5 fica a 0,5 de −1 e de 0). A tabela é ambígua aí; esta página usa o valor de menor u, mas numa prova o enunciado precisa dizer a regra. Use a calculadora para este padrão se quiser uma resposta única.</Box> : null;
+const actLine = (name, z, o, mode) => mode === "tab"
+  ? name + " = σ(" + f4(z) + ") → valor da tabela mais próximo de " + f4(z) + ": u = " + fmt(o.u, 0) + " → " + name + " = " + fmt(o.f, 2)
+  : name + " = 1 / (1 + e^(−z)) = 1 / (1 + e^(" + (z < 0 ? "+" + f4(-z) : "−" + f4(z)) + ")) = 1 / (1 + " + f4(Math.exp(-z)) + ") = " + f4(o.f);
+
+// ---------- passos ----------
+function BpcStepRede() {
+  const { c, r } = useBpc();
+  const { x, t0 } = r;
+  return (
+    <div>
+      <BpcControls />
+      <p className="mb-2">A rede do slide 12 da Aula 25: duas entradas, <b>dois neurônios ocultos</b> (n₁ e n₂) e <b>um de saída</b> (n₃), todos com sigmoide. O bias de cada neurônio é uma <b>entrada fixa igual a −1</b> multiplicada por um peso (por isso aparece com sinal de menos na conta).</p>
+      <NetGraph sizes={[2, 2, 1]} net={SLIDE_NET} showBias width={520} height={260} labels={[["x₁", "x₂"], ["n₁", "n₂"], ["n₃"]]} />
+      <SimpleTable columns={[{ label: "Peso", key: "n" }, { label: "Liga", key: "l" }, { label: "Valor", key: "v" }]} rows={[
+        { n: "w₁₁", l: "x₁ → n₁", v: fmt(BPC_W1[0][0], 1) }, { n: "w₂₁", l: "x₂ → n₁", v: fmt(BPC_W1[0][1], 1) }, { n: "w₀₁", l: "bias(−1) → n₁", v: fmt(BPC_B1[0], 1) },
+        { n: "w₁₂", l: "x₁ → n₂", v: fmt(BPC_W1[1][0], 1) }, { n: "w₂₂", l: "x₂ → n₂", v: fmt(BPC_W1[1][1], 1) }, { n: "w₀₂", l: "bias(−1) → n₂", v: fmt(BPC_B1[1], 1) },
+        { n: "w₁₃", l: "n₁ → n₃", v: fmt(BPC_W2[0], 1) }, { n: "w₂₃", l: "n₂ → n₃", v: fmt(BPC_W2[1], 1) }, { n: "w₀₃", l: "bias(−1) → n₃", v: fmt(BPC_B3, 1) },
+      ]} />
+      <p className="mb-2 text-sm">Os nomes seguem o slide (W₁₃, W₂₃, W₀₃ na saída); o índice 0 é sempre o bias. Os valores dos pesos de x foram lidos da imagem do slide (a lista do professor, Q19, confirma essa leitura).</p>
+      <Box kind="def" label="O exemplo escolhido acima">Entrada (x₁, x₂) = ({x[0]}, {x[1]}), alvo t = {t0}, taxa de aprendizado η = {fmt(c.eta, 1)}, σ por {c.mode === "tab" ? "tabela do slide (valor mais próximo)" : "calculadora"}. Um passo de backpropagation = (1) forward, (2) δ da saída, (3) δ dos ocultos, (4) atualizar os nove pesos.</Box>
+      {tieWarn(r)}
+    </div>
+  );
+}
+
+function BpcStepForward() {
+  const { c, r } = useBpc();
+  const { x, F } = r;
+  return (
+    <div>
+      <BpcControls />
+      <p className="mb-2"><b>Fase 1 — Forward.</b> Para cada neurônio, da esquerda para a direita: (1) z = soma de (peso × entrada), incluindo o bias como peso × (−1); (2) a = σ(z). Ninguém aqui usa derivada.</p>
+      <Box kind="formula">z = w·(entrada 1) + w·(entrada 2) + w₀·(−1) &nbsp;·&nbsp; a = σ(z)</Box>
+      {[0, 1].map((j) => (
+        <div key={j} className="mb-3">
+          <p className="font-semibold">Neurônio n{j + 1}</p>
+          <Eq>z{j + 1 === 1 ? "₁" : "₂"} = {fmt(BPC_W1[j][0], 1)}·x₁ + {fmt(BPC_W1[j][1], 1)}·x₂ + {fmt(BPC_B1[j], 1)}·(−1)</Eq>
+          <Eq>z{j + 1 === 1 ? "₁" : "₂"} = {fmt(BPC_W1[j][0], 1)}·{x[0]} + {fmt(BPC_W1[j][1], 1)}·{x[1]} + {fmt(BPC_B1[j], 1)}·(−1) = {f4(BPC_W1[j][0] * x[0])} + {f4(BPC_W1[j][1] * x[1])} − {fmt(BPC_B1[j], 1)} = <b>{f4(F.z[j])}</b></Eq>
+          <Eq>{actLine("a" + (j + 1 === 1 ? "₁" : "₂"), F.z[j], F.A[j], c.mode)}</Eq>
+        </div>
+      ))}
+      <div className="mb-3">
+        <p className="font-semibold">Neurônio de saída n₃ (as entradas dele são a₁ e a₂)</p>
+        <Eq>z₃ = {fmt(BPC_W2[0], 1)}·a₁ + {fmt(BPC_W2[1], 1)}·a₂ + {fmt(BPC_B3, 1)}·(−1)</Eq>
+        <Eq>z₃ = {fmt(BPC_W2[0], 1)}·{f4(F.a[0])} + {fmt(BPC_W2[1], 1)}·{f4(F.a[1])} − {fmt(BPC_B3, 1)} = {f4(BPC_W2[0] * F.a[0])} + {f4(BPC_W2[1] * F.a[1])} − {fmt(BPC_B3, 1)} = <b>{f4(F.z3)}</b></Eq>
+        <Eq>{actLine("y", F.z3, F.A3, c.mode)}</Eq>
+      </div>
+      <Box kind="def" label="Resultado do forward">a₁ = {f4(F.a[0])}, a₂ = {f4(F.a[1])}, saída y = <b>{f4(F.y)}</b> (alvo t = {r.t0}). Guarde a₁, a₂ e y: todos os passos seguintes usam esses números.</Box>
+      {tieWarn(r)}
+    </div>
+  );
+}
+
+function BpcStepLoss() {
+  const { r } = useBpc();
+  return (
+    <div>
+      <BpcControls />
+      <p className="mb-2"><b>A loss (o tamanho do erro).</b> É um número que diz o quão longe a saída está do alvo. Aqui usamos o erro ao quadrado com um ½ na frente:</p>
+      <Box kind="formula">L = ½ · (t − y)²</Box>
+      <Eq>L = ½ · ({r.t0} − {f4(r.F.y)})² = ½ · ({f4(r.t0 - r.F.y)})² = ½ · {f4((r.t0 - r.F.y) * (r.t0 - r.F.y))} = <b>{f4(r.loss)}</b></Eq>
+      <p className="mb-2 text-sm">Esse número <b>não entra nas contas do backpropagation</b>: é só o placar. Guarde o valor, porque no fim você refaz o forward e confere se a loss caiu.</p>
+      <Box kind="warn" label="Por que o ½?">O slide escreve a loss como (y − ŷ)² (ou a média disso). Quando se deriva, o 2 do expoente aparece e cancela com o ½; é só uma conveniência. Se você usar a loss sem o ½, a única diferença é um fator 2 em todos os δ, que equivale a dobrar o η. Por isso as contas do slide (δ = σ′·(t − y)) não têm o fator 2.</Box>
+    </div>
+  );
+}
+
+function BpcStepDeltaSaida() {
+  const { r } = useBpc();
+  const { F } = r;
+  return (
+    <div>
+      <BpcControls />
+      <p className="mb-2"><b>Fase 2 — O δ da saída</b> (δ lê-se "delta"). O δ de um neurônio é o seu "grau de responsabilidade" pelo erro, já com a inclinação da sigmoide embutida. Para o neurônio de saída:</p>
+      <Box kind="formula">δ₃ = y · (1 − y) · (t − y)</Box>
+      <ul className="list-disc pl-6 text-sm space-y-1 mb-2">
+        <li><b>y · (1 − y)</b> é a "derivada da sigmoide" já pronta. Você <b>não deriva nada</b>: só multiplica a saída por (1 − saída).</li>
+        <li><b>(t − y)</b> é o erro: alvo menos saída. Se a saída ficou abaixo do alvo, é positivo (precisa subir); se ficou acima, é negativo (precisa descer).</li>
+      </ul>
+      <Eq>y · (1 − y) = {f4(F.y)} · (1 − {f4(F.y)}) = {f4(F.y)} · {f4(1 - F.y)} = <b>{f4(r.sp3)}</b></Eq>
+      <Eq>t − y = {r.t0} − {f4(F.y)} = <b>{f4(r.t0 - F.y)}</b></Eq>
+      <Eq>δ₃ = {f4(r.sp3)} · ({f4(r.t0 - F.y)}) = <b>{f4(r.d3)}</b></Eq>
+      <Box kind="def" label="Como ler o sinal">{r.d3 < 0 ? "δ₃ é negativo: a saída está acima do alvo, então os pesos que a puxam para cima vão diminuir." : "δ₃ é positivo: a saída está abaixo do alvo, então os pesos que a puxam para cima vão aumentar."} O tamanho de δ₃ mistura o erro e a inclinação: se a sigmoide estiver saturada (y perto de 0 ou 1), y(1 − y) é minúsculo e quase nada se move.</Box>
+    </div>
+  );
+}
+
+function BpcStepDeltaOcultos() {
+  const { r } = useBpc();
+  const { F } = r;
+  const sub = ["₁", "₂"];
+  return (
+    <div>
+      <BpcControls />
+      <p className="mb-2"><b>Fase 3 — O δ dos neurônios ocultos.</b> O erro de n₃ é repassado para trás: cada oculto recebe o δ₃ multiplicado pelo peso que o liga à saída, e pela inclinação da sua própria sigmoide.</p>
+      <Box kind="formula">δ₁ = a₁ · (1 − a₁) · w₁₃ · δ₃ &nbsp;&nbsp;·&nbsp;&nbsp; δ₂ = a₂ · (1 − a₂) · w₂₃ · δ₃</Box>
+      <Box kind="warn" label="Pesos ANTIGOS">Use w₁₃ = {fmt(BPC_W2[0], 1)} e w₂₃ = {fmt(BPC_W2[1], 1)}, os valores de <b>antes</b> da atualização. Calcule todos os δ primeiro; só depois mude qualquer peso.</Box>
+      {[0, 1].map((j) => (
+        <div key={j} className="mb-3">
+          <p className="font-semibold">Neurônio n{j + 1}</p>
+          <Eq>a{sub[j]} · (1 − a{sub[j]}) = {f4(F.a[j])} · {f4(1 - F.a[j])} = <b>{f4(r.sp[j])}</b></Eq>
+          <Eq>δ{sub[j]} = {f4(r.sp[j])} · {fmt(BPC_W2[j], 1)} · ({f4(r.d3)}) = {f4(r.sp[j] * BPC_W2[j])} · ({f4(r.d3)}) = <b>{f4(r.d[j])}</b></Eq>
+        </div>
+      ))}
+      <Box kind="def" label="Ordem de grandeza">δ₃ = {f4(r.d3)}, δ₁ = {f4(r.d[0])}, δ₂ = {f4(r.d[1])}. O δ encolhe ao voltar: ele é multiplicado por pesos e por a(1 − a), que é no máximo 0,25. É por isso que não se arredonda o δ dos ocultos a 2 casas: sumiria. Guarde 4 casas.</Box>
+      <p className="text-sm">Observação: δ₂ = δ₁ · (w₂₃/w₁₃) · [σ′ de n₂ / σ′ de n₁]: o neurônio com o peso de saída maior leva a maior parte da "culpa".</p>
+    </div>
+  );
+}
+
+function BpcStepAtualizar() {
+  const { c, r } = useBpc();
+  return (
+    <div>
+      <BpcControls />
+      <p className="mb-2"><b>Fase 4 — Atualizar os nove pesos, um por um.</b> A mesma regra para todos:</p>
+      <Box kind="formula">peso novo = peso antigo + η · δ do neurônio de destino · entrada daquele peso</Box>
+      <ul className="list-disc pl-6 text-sm space-y-1 mb-2">
+        <li><b>δ de destino:</b> o do neurônio para o qual o peso aponta (δ₃ para os pesos da saída; δ₁ ou δ₂ para os ocultos).</li>
+        <li><b>Entrada do peso:</b> o que passa por aquele fio: a₁ ou a₂ (nos pesos da saída), x₁ ou x₂ (nos ocultos) ou −1 (nos bias).</li>
+      </ul>
+      <div className="overflow-x-auto">
+        <SimpleTable columns={[{ label: "Peso", key: "id" }, { label: "Liga", key: "d" }, { label: "Antigo", key: "o" }, { label: "Conta: antigo + η · δ · entrada", key: "c" }, { label: "Novo", key: "n" }]}
+          rows={r.rows.map((q) => ({
+            id: <b>{q.id}</b>, d: q.desc, o: f4(q.old),
+            c: fmt(q.old, 4) + " + " + fmt(c.eta, 1) + " · (" + f4(q.delta) + ") · (" + (q.inp === -1 ? "−1" : f4(q.inp)) + ") = " + fmt(q.old, 4) + (q.step < 0 ? " − " + f4(-q.step) : " + " + f4(q.step)) + (q.inp === 0 ? "   ← entrada 0: não muda" : ""),
+            n: <b>{f4(q.nw)}</b>,
+          }))} />
+      </div>
+      <Box kind="warn" label="Dois cuidados"><ul className="list-disc pl-5"><li>No bias a entrada é <b>−1</b>: um δ negativo vira um termo <b>positivo</b> (δ·(−1)), e o bias sobe.</li><li>Entrada 0 deixa o peso como está (a conta dá +0). Só o bias se mexe nesse caso, porque a entrada dele nunca é 0.</li></ul></Box>
+      <p className="text-sm">Pesos que mudaram: {r.rows.filter((q) => q.step !== 0).map((q) => q.id).join(", ")}.</p>
+      <p className="text-xs text-neutral-600 mt-1">Os números aparecem com 4 casas, mas as contas foram feitas sem arredondar no meio; se você refizer com os valores já arredondados, a última casa pode diferir.</p>
+      {c.pi === 0 && c.mode === "tab" && c.eta === 20 && (
+        <Box kind="conn" label="Comparando com o slide 13">O slide mostra w₁₃ = −0,2, w₂₃ = 0,6 e w₀₃ = 2. Ele arredonda δ₃ para −0,05 antes de atualizar (então w₁₃ = 0,1 + 20·0,27·(−0,05) = −0,17, que o slide escreve como −0,2) e só calcula a camada de saída. Aqui δ₃ não foi arredondado, por isso os valores são {f4(r.rows[0].nw)}, {f4(r.rows[1].nw)} e {f4(r.rows[2].nw)}; com δ₃ = −0,05 você reproduz os do slide.</Box>
+      )}
+    </div>
+  );
+}
+
+function BpcStepConferir() {
+  const { c, r } = useBpc();
+  const ok = r.loss2 < r.loss;
+  return (
+    <div>
+      <BpcControls />
+      <p className="mb-2"><b>Conferência.</b> Refaça o forward com os pesos novos e veja se a loss caiu. É a melhor forma de achar um erro de conta ou de sinal.</p>
+      <SimpleTable columns={[{ label: "", key: "k" }, { label: "a₁", key: "a1" }, { label: "a₂", key: "a2" }, { label: "y", key: "y" }, { label: "L = ½(t − y)²", key: "l" }]} rows={[
+        { k: <b>antes</b>, a1: f4(r.F.a[0]), a2: f4(r.F.a[1]), y: f4(r.F.y), l: f4(r.loss) },
+        { k: <b>depois</b>, a1: f4(r.F2.a[0]), a2: f4(r.F2.a[1]), y: f4(r.F2.y), l: f4(r.loss2) },
+      ]} />
+      <Eq>Nova saída: z₃ = {f4(r.P2.w2[0])}·{f4(r.F2.a[0])} + {f4(r.P2.w2[1])}·{f4(r.F2.a[1])} − ({f4(r.P2.b3)}) = {f4(r.F2.z3)} → y = {f4(r.F2.y)}</Eq>
+      <Box kind={ok ? "def" : "warn"} label={ok ? "A loss caiu" : "A loss não caiu"}>
+        {ok ? <>De {f4(r.loss)} para {f4(r.loss2)}. A saída se aproximou do alvo {r.t0}.</> : <>De {f4(r.loss)} para {f4(r.loss2)}. {c.mode === "tab" ? "Com a tabela do slide a saída só muda quando z passa de um valor da tabela para outro (a função é em degraus), então uma atualização pode não alterar o y." : "Com η grande (como o 20 do slide) um passo pode passar do ponto. Tente η menor nos botões acima."}</>}
+      </Box>
+      <p className="text-sm">Lembrete: a rede é a mesma para os quatro padrões do XOR. Um passo bom para um padrão pode piorar os outros; por isso o treino repete o processo muitas vezes, com todos os padrões (épocas).</p>
+    </div>
+  );
+}
+
+// de onde vem a regra, sem derivada: empurrar um peso um pouquinho e olhar a loss (sempre com a sigmoide exata)
+function bpcNudge(pi, which, eps) {
+  const { x, t } = BPC_PATS[pi];
+  const lossWith = (dW) => {
+    const P = { w1: BPC_W1.map((r) => r.slice()), b1: BPC_B1.slice(), w2: BPC_W2.slice(), b3: BPC_B3 };
+    if (which === "w13") P.w2[0] += dW; else P.w1[0][0] += dW;
+    const F = bpcForward(P, x, "calc");
+    return 0.5 * (t[0] - F.y) * (t[0] - F.y);
+  };
+  return (lossWith(eps) - lossWith(-eps)) / (2 * eps);
+}
+function BpcStepOrigem() {
+  const { c } = useBpc();
+  const e = bpcCompute(c.pi, "calc", c.eta);   // sempre calculadora: a tabela é em degraus e não tem inclinação
+  const eps = 1e-5;
+  const rows = [
+    { nm: "w₁₃ (n₁ → n₃)", formula: "−δ₃ · a₁", val: -e.d3 * e.F.a[0], num: bpcNudge(c.pi, "w13", eps) },
+    { nm: "w₁₁ (x₁ → n₁)", formula: "−δ₁ · x₁", val: -e.d[0] * e.x[0], num: bpcNudge(c.pi, "w11", eps) },
+  ];
+  return (
+    <div>
+      <BpcControls />
+      <p className="mb-2"><b>De onde vem essa regra? (opcional, sem derivada)</b> A ideia é simples: o gradiente de um peso é "quanto a loss muda se eu mexer esse peso um pouquinho". Dá para medir isso sem cálculo: some 0,00001 ao peso, refaça o forward, veja a loss; subtraia 0,00001, veja de novo; a diferença dividida por 0,00002 é a inclinação.</p>
+      <SimpleTable columns={[{ label: "Peso", key: "nm" }, { label: "Inclinação medida (empurrando o peso)", key: "num" }, { label: "Regra do backprop", key: "f" }, { label: "Valor da regra", key: "v" }]}
+        rows={rows.map((q) => ({ nm: q.nm, num: fmt(q.num, 6), f: q.formula, v: fmt(q.val, 6) }))} />
+      <p className="mb-2 text-sm">Os dois valores coincidem. O backpropagation é só um jeito barato de obter essas inclinações para <b>todos</b> os pesos de uma vez, usando os δ (para n pesos, em vez de refazer o forward 2n vezes). O sinal de menos aparece porque a atualização anda no sentido <b>contrário</b> à inclinação: se a loss sobe quando o peso sobe (inclinação positiva), o peso deve descer.</p>
+      <Box kind="def" label="Em uma frase">gradiente do peso = −δ · entrada; peso novo = peso antigo − η · gradiente = peso antigo + η · δ · entrada. É a regra que você usou no passo anterior. (Esta conferência usa a sigmoide exata; com a tabela do slide a função é em degraus e não tem inclinação.)</Box>
+    </div>
+  );
+}
+
+function BpcStepFicha() {
+  return (
+    <div className="text-sm">
+      <p className="mb-2"><b>Ficha para a prova.</b> Escreva sempre nesta ordem; cada linha é uma conta curta.</p>
+      <SimpleTable columns={[{ label: "Fase", key: "f" }, { label: "O que escrever", key: "o" }, { label: "Fórmula", key: "m" }]} rows={[
+        { f: "0. Dados", o: "pesos, bias (entrada −1), η, padrão, alvo, tabela ou calculadora, casas decimais", m: "—" },
+        { f: "1. Forward", o: "z e a de cada neurônio, escrevendo as multiplicações", m: "z = Σ w·entrada − w₀; a = σ(z)" },
+        { f: "2. Saída", o: "y e (opcional) a loss", m: "L = ½(t − y)²" },
+        { f: "3. δ da saída", o: "y(1 − y), (t − y) e o produto", m: "δ₃ = y(1 − y)(t − y)" },
+        { f: "4. δ dos ocultos", o: "a(1 − a) de cada oculto, o peso ANTIGO até a saída e δ₃", m: "δⱼ = aⱼ(1 − aⱼ) · wⱼ₃ · δ₃" },
+        { f: "5. Atualizar", o: "uma linha por peso: antigo + η · δ · entrada = novo", m: "w ← w + η·δ·entrada" },
+        { f: "6. Conferir", o: "forward de novo e a loss menor", m: "L_depois < L_antes" },
+      ]} />
+      <Box kind="warn" label="Erros que custam pontos">
+        <ul className="list-disc pl-5 space-y-1">
+          <li>Calcular δ dos ocultos com o peso <b>novo</b> (atualizado) em vez do antigo.</li>
+          <li>Esquecer que a entrada do bias é <b>−1</b> (errar o sinal do bias, e na soma z).</li>
+          <li>Trocar (t − y) por (y − t) em um lugar e não no outro: ou os dois ficam na convenção do slide 13 (δ = σ′·(t − y), w + η·δ·entrada) ou os dois na do slide 10 (δ = (y − t)·σ′, w − η·δ·entrada).</li>
+          <li>Arredondar o δ dos ocultos a 2 casas (eles são da ordem de 0,001).</li>
+          <li>Usar a tabela quando o enunciado manda a calculadora, ou o contrário. Escreva qual usou.</li>
+          <li>Mudar um peso antes de ter calculado todos os δ.</li>
+        </ul>
+      </Box>
+      <p className="mt-2">Para treinar com enunciados, use <a className="text-indigo-700 underline" href="treino-backprop-calculo.html">Treino: backpropagation</a> e o simulado <a className="text-indigo-700 underline" href="simulado-redes-neurais.html">Redes Neurais</a>.</p>
+    </div>
+  );
+}
+
+function BpcStepInicio() {
+  return (
+    <div>
+      <Box kind="def" label="Para o CÁLCULO numérico, você não precisa derivar">
+        Derivada é a "inclinação" de uma curva num ponto: quanto a saída muda se a entrada mudar um pouquinho. O backpropagation precisa dessas inclinações, mas nas questões de conta (Lista 5, Q29 a Q37) elas vêm prontas: você só usa as fórmulas abaixo, que são multiplicações e subtrações.
+      </Box>
+      <Box kind="warn" label="Mas a Lista 5 também pede deduções">
+        A Q39 pede para <b>deduzir</b> σ′ = σ(1 − σ), os três termos da regra da cadeia, δ e ∂L/∂w, e a Q27 usa a regra da cadeia e derivadas parciais (∂). Isso é outro assunto: veja <a className="text-indigo-700 underline" href="conceito-backprop-derivacao.html">Derivadas do backpropagation: o mínimo que você precisa</a>.
+      </Box>
+      <SimpleTable columns={[{ label: "Ativação", key: "a" }, { label: "Inclinação (use isto no lugar de 'derivar')", key: "d" }, { label: "Exemplo", key: "e" }]} rows={[
+        { a: "sigmoide", d: <b>a · (1 − a)</b>, e: "a = 0,27 → 0,27 · 0,73 = 0,1971" },
+        { a: "tanh", d: <b>1 − a²</b>, e: "a = 0,5 → 1 − 0,25 = 0,75" },
+        { a: "ReLU", d: <b>1 se z &gt; 0; 0 caso contrário</b>, e: "z = −2 → 0; z = 3 → 1" },
+        { a: "linear", d: <b>1</b>, e: "sempre 1" },
+      ]} />
+      <p className="text-sm mb-2">Aqui <b>a</b> é a saída do neurônio (já calculada no forward). Nada de limite, regra da cadeia ou integral: é "pegue o número que você já tem e multiplique".</p>
+      <Box kind="formula">Em uma linha: δ_saída = a·(1 − a)·(t − a) &nbsp;·&nbsp; δ_oculto = a·(1 − a)·(peso até o próximo)·(δ do próximo) &nbsp;·&nbsp; peso novo = peso + η·δ·entrada</Box>
+      <p className="text-sm mb-2">Os próximos passos fazem o cálculo inteiro, número por número, num exemplo que você pode trocar (padrão, calculadora ou tabela, e η). Cada conta aparece escrita, com a fórmula, os números e o resultado.</p>
+      <Box kind="warn" label="Legenda">z = soma ponderada (antes da ativação) · a = saída do neurônio (depois da ativação) · y = saída da rede (a de n₃) · t = alvo · δ ("delta") = responsabilidade do neurônio pelo erro · η = taxa de aprendizado · w₀ = peso do bias (entrada fixa −1).</Box>
+    </div>
+  );
+}
+
+const LESSON = {
+  title: "Backpropagation: o cálculo completo, sem derivada",
+  subtitle: "Aula 25 · um passo de treino da rede do slide 12, com todas as multiplicações escritas. Troque o padrão, a σ e o η em qualquer passo.",
+  steps: [
+    { title: "O que você precisa saber (e o que não precisa)", body: <BpcStepInicio /> },
+    { title: "A rede, o padrão e o η", body: <BpcStepRede /> },
+    { title: "Fase 1 — Forward: cada conta", body: <BpcStepForward /> },
+    { title: "A loss: o placar do erro", body: <BpcStepLoss /> },
+    { title: "Fase 2 — δ da saída", body: <BpcStepDeltaSaida /> },
+    { title: "Fase 3 — δ dos ocultos", body: <BpcStepDeltaOcultos /> },
+    { title: "Fase 4 — Atualizar os nove pesos", body: <BpcStepAtualizar /> },
+    { title: "Conferência: refaça o forward", body: <BpcStepConferir /> },
+    { title: "De onde vem a regra (sem derivada)", body: <BpcStepOrigem /> },
+    { title: "Ficha para a prova", body: <BpcStepFicha /> },
+  ],
+};
+
+function App() {
+  const [st, setSt] = useState({ pi: 3, mode: "calc", eta: 20 });
+  const value = { ...st, set: (p) => setSt((s) => ({ ...s, ...p })) };
+  return (
+    <BpcCtx.Provider value={value}>
+      <LessonShell title={LESSON.title} subtitle={LESSON.subtitle} steps={LESSON.steps} />
+    </BpcCtx.Provider>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+
+</body>
+</html>

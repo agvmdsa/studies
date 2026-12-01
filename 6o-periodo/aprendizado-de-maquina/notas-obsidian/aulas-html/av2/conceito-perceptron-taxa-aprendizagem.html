@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Perceptron — taxa de aprendizagem</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV2 · 02/12/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Perceptron</p>
+  <a href="conceito-perceptron-historia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do neurônio ao Perceptron</a>
+  <a href="conceito-perceptron-entradas-pesos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Entradas e pesos</a>
+  <a href="conceito-perceptron-bias.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bias</a>
+  <a href="conceito-perceptron-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Função de ativação</a>
+  <a href="conceito-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Calculando a saída</a>
+  <a href="conceito-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treinamento (regra)</a>
+  <a href="conceito-perceptron-xor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">XOR e separabilidade</a>
+  <a href="conceito-perceptron-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Múltiplas camadas (MLP)</a>
+  <a href="conceito-perceptron-taxa-aprendizagem.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Taxa de aprendizagem</a>
+  <a href="conceito-perceptron-epocas-convergencia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Épocas e convergência</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Treinos</p>
+  <a href="treino-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: calcular a saída</a>
+  <a href="treino-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: treinar à mão</a>
+  <a href="treino-perceptron-xor-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: XOR e 2 camadas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 24 — MLP</p>
+  <a href="conceito-mlp-perceptron-para-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do Perceptron à MLP</a>
+  <a href="conceito-mlp-camadas-parametros.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas e parâmetros</a>
+  <a href="conceito-mlp-profundidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Quantas camadas?</a>
+  <a href="conceito-mlp-forward.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward passo a passo</a>
+  <a href="conceito-mlp-por-que-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que ativação?</a>
+  <a href="conceito-mlp-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Sigmoide</a>
+  <a href="conceito-mlp-tanh.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Tangente hiperbólica</a>
+  <a href="conceito-mlp-relu.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">ReLU e comparação</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 25 — Backpropagation</p>
+  <a href="conceito-backprop-forward-loss.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward e Loss</a>
+  <a href="conceito-backprop-gradiente-descendente.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradiente descendente</a>
+  <a href="conceito-backprop-regra-cadeia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Regra da cadeia</a>
+  <a href="conceito-backprop-camada-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camada de saída (δ)</a>
+  <a href="conceito-backprop-camadas-ocultas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas ocultas</a>
+  <a href="conceito-backprop-ciclo-treino.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Ciclo de treino</a>
+  <a href="conceito-backprop-exemplo-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Exemplo do slide (XOR)</a>
+  <a href="calculo-backprop-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cálculo completo (sem derivada)</a>
+  <a href="conceito-backprop-derivacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Derivadas: o mínimo (Q27, Q39)</a>
+  <a href="conceito-backprop-derivada-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Derivada da sigmoide</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treinos (Aulas 24–25)</p>
+  <a href="treino-mlp-camadas-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: camadas e ativação</a>
+  <a href="treino-backprop-calculo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: backpropagation</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 26 — Agrupamento</p>
+  <a href="conceito-agrup-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é agrupamento</a>
+  <a href="conceito-agrup-distancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância e similaridade</a>
+  <a href="conceito-agrup-hard-fuzzy.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Hard x Fuzzy</a>
+  <a href="conceito-agrup-dimensionalidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Maldição da dimensionalidade</a>
+  <a href="conceito-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: o algoritmo</a>
+  <a href="conceito-kmeans-media-centroide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que a média?</a>
+  <a href="conceito-kmeans-exemplos-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: exemplos do slide</a>
+  <a href="conceito-kmeans-wcss-cotovelo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">WCSS e cotovelo</a>
+  <a href="conceito-agrup-linkage.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância entre clusters</a>
+  <a href="conceito-agrup-silhueta.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Silhueta</a>
+  <a href="treino-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: o algoritmo k-means</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Gabaritos animados (Listas 5 e 6)</p>
+  <a href="gabarito-lista5-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q1–6 (neurônio e treino)</a>
+  <a href="gabarito-lista5-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q7–13 (XOR, η, épocas)</a>
+  <a href="gabarito-lista5-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q14–18 (camadas)</a>
+  <a href="gabarito-lista5-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q19–26 (ativações)</a>
+  <a href="gabarito-lista5-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q27–30 (cadeia, GD)</a>
+  <a href="gabarito-lista5-f.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q31–34 (backprop)</a>
+  <a href="gabarito-lista5-g.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q35–38 (backprop)</a>
+  <a href="gabarito-lista5-h.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q39–45 (teoria)</a>
+  <a href="gabarito-lista6-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q1–4 (conceitos)</a>
+  <a href="gabarito-lista6-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q5–9 (k-means)</a>
+  <a href="gabarito-lista6-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q10–13 (cotovelo, linkage)</a>
+  <a href="gabarito-lista6-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q14–20 (silhueta)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Cheatsheets</p>
+  <a href="cheatsheet-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Perceptron</a>
+  <a href="cheatsheet-mlp-backprop.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: MLP e Backprop</a>
+  <a href="cheatsheet-agrupamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Agrupamento</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados (AV2)</p>
+  <a href="simulado-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Perceptron (estilo prova)</a>
+  <a href="simulado-redes-neurais.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Redes Neurais (estilo prova)</a>
+  <a href="simulado-av2-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado A (Perceptron e MLP)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado B (Backpropagation)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado C (Agrupamento)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado D (misto)</a>
+  <a href="simulado-av2-treino-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado T (treino do Perceptron)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../av1/parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../av1/parte2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 2 · 05/10/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+// ===================== BIBLIOTECA COMPARTILHADA — Aula 22 (Perceptron) =====================
+const { useState } = React;
+
+// ---------- matemática ----------
+const clean = (v) => Math.round(v * 1e9) / 1e9;            // evita ruído de ponto flutuante (0.1 + 0.2 ...)
+const stepFn = (z) => (z >= 0 ? 1 : 0);                      // degrau: 1 se z >= 0, senão 0
+const sigmoidFn = (z) => 1 / (1 + Math.exp(-z));
+const reluFn = (z) => Math.max(0, z);
+const tanhFn = (z) => Math.tanh(z);
+
+// formata número em pt-BR (vírgula decimal, sinal de menos tipográfico)
+const fmt = (v, d = 2) => {
+  if (v === null || v === undefined || !isFinite(v)) return "?";
+  const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  return String(r).replace("-", "−").replace(".", ",");
+};
+
+// conjuntos de dados das portas lógicas: [x1, x2, alvo]
+const AND_DATA = [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 1]];
+const OR_DATA = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 1]];
+const XOR_DATA = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]];
+const toPoints = (data) => data.map(([x1, x2, t]) => ({ x1, x2, t }));
+
+// Treina o Perceptron com atualização a cada padrão (online).
+//   w_i <- w_i + eta * (t - y) * x_i        b <- b + eta * (t - y)
+// Retorna um registro por padrão apresentado ("steps") e um resumo por época ("epochs").
+// Para na primeira época sem nenhum erro (essa época de verificação também é registrada).
+function trainPerceptron(data, w1, w2, b, eta, maxEpochs) {
+  const steps = [];
+  const epochs = [];
+  let converged = false;
+  for (let epoch = 1; epoch <= maxEpochs; epoch++) {
+    let errors = 0;
+    for (let i = 0; i < data.length; i++) {
+      const [x1, x2, t] = data[i];
+      const z = clean(w1 * x1 + w2 * x2 + b);
+      const y = stepFn(z);
+      const e = t - y;
+      const nw1 = clean(w1 + eta * e * x1);
+      const nw2 = clean(w2 + eta * e * x2);
+      const nb = clean(b + eta * e);
+      steps.push({ n: steps.length + 1, epoch, idx: i, x1, x2, t, z, y, e, before: { w1, w2, b }, after: { w1: nw1, w2: nw2, b: nb } });
+      if (e !== 0) errors++;
+      w1 = nw1; w2 = nw2; b = nb;
+    }
+    epochs.push({ epoch, errors, end: { w1, w2, b } });
+    if (errors === 0) { converged = true; break; }
+  }
+  return { steps, epochs, converged, final: { w1, w2, b } };
+}
+
+// ---------- componentes de layout ----------
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep((s) => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5 flex-wrap justify-center max-w-xs">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep((s) => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+// Caixas coloridas: def (verde) | warn (vermelho) | conn (azul) | formula (amarelo)
+const BOX_STYLES = {
+  def: ["border-emerald-500 bg-emerald-50", "Definição"],
+  warn: ["border-red-500 bg-red-50", "Pegadinha"],
+  conn: ["border-blue-500 bg-blue-50", "Conexão"],
+  formula: ["border-amber-500 bg-amber-50", "Fórmula"],
+};
+function Box({ kind, label, children }) {
+  const [cls, defaultLabel] = BOX_STYLES[kind];
+  return (
+    <div className={"border-l-4 p-3 rounded text-sm my-2 " + cls}>
+      <b>{label || defaultLabel}:</b> {children}
+    </div>
+  );
+}
+
+function SimpleTable({ columns, rows, highlightRow = -1 }) {
+  return (
+    <table className="w-full text-sm border-collapse my-2">
+      <thead>
+        <tr className="bg-neutral-800 text-white">
+          {columns.map((c, i) => <th key={i} className="px-2 py-1.5 text-left">{c.label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i} className={"border-b border-neutral-200 " + (i === highlightRow ? "bg-amber-100" : "")}>
+            {columns.map((c, j) => <td key={j} className="px-2 py-1.5">{r[c.key]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+// Estrutura de toda lição: título, subtítulo e lista de passos [{ title, body }]. Setas do teclado navegam.
+function LessonShell({ title, subtitle, steps }) {
+  const [step, setStep] = useState(0);
+  React.useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowRight") setStep((s) => Math.min(steps.length - 1, s + 1));
+      if (e.key === "ArrowLeft") setStep((s) => Math.max(0, s - 1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [steps.length]);
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{subtitle}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+      <p className="text-xs text-neutral-400 mt-3 text-center">Dica: use as setas ← → do teclado para navegar.</p>
+    </div>
+  );
+}
+
+// ---------- diagrama do neurônio (SVG) ----------
+// x=[x1,x2], w=[w1,w2], b (modo bias, ativação z >= 0)  OU  threshold=w0 (modo limiar, ativação u > w0).
+// Sem valores numéricos, mostra só os símbolos.
+function NeuronDiagram({ x = null, w = null, b = null, threshold = null, maxWidth = 560 }) {
+  const modeThreshold = threshold !== null;
+  const numeric = x !== null && w !== null && (modeThreshold || b !== null);
+  let z = null;
+  let y = null;
+  if (numeric) {
+    if (modeThreshold) { z = clean(w[0] * x[0] + w[1] * x[1]); y = z > threshold ? 1 : 0; }
+    else { z = clean(w[0] * x[0] + w[1] * x[1] + b); y = stepFn(z); }
+  }
+  const lab = (sym, val) => (val === null || val === undefined ? sym : sym + " = " + fmt(val));
+  const C = { cx: 270, cy: 140, r: 44 };
+  const nodes = [
+    { sym: "x1", val: x ? x[0] : null, wsym: "w1", wval: w ? w[0] : null, y: 60 },
+    { sym: "x2", val: x ? x[1] : null, wsym: "w2", wval: w ? w[1] : null, y: 140 },
+  ];
+  if (!modeThreshold) nodes.push({ sym: "x0", val: 1, wsym: "b", wval: b, y: 220, bias: true });
+  const edge = (n) => {
+    const x0 = 70, y0 = n.y;
+    const dx = C.cx - x0, dy = C.cy - y0, L = Math.hypot(dx, dy);
+    return { x1: x0 + (dx / L) * 28, y1: y0 + (dy / L) * 28, x2: C.cx - (dx / L) * C.r, y2: C.cy - (dy / L) * C.r, mx: x0 + dx * 0.5, my: y0 + dy * 0.5 };
+  };
+  return (
+    <svg viewBox="0 0 560 280" width="100%" style={{ maxWidth: maxWidth }} className="bg-white border border-neutral-200 rounded my-2">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+      </defs>
+      {nodes.map((n) => {
+        const e = edge(n);
+        return (
+          <g key={n.sym}>
+            <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+            <text x={e.mx} y={e.my - 7} textAnchor="middle" fontSize="13" fill="#1e3a8a" fontWeight="600">{lab(n.wsym, n.wval)}</text>
+            <circle cx="70" cy={n.y} r="28" fill={n.bias ? "#bbf7d0" : "#dbeafe"} stroke="#334155" strokeWidth="1.5" />
+            <text x="70" y={n.y + 5} textAnchor="middle" fontSize={n.val !== null && !n.bias ? 14 : 15} fill="#0f172a">{n.bias ? "1" : (n.val !== null ? fmt(n.val) : n.sym)}</text>
+            {n.bias && <text x="70" y={n.y + 46} textAnchor="middle" fontSize="11" fill="#475569">x0 = 1 (bias)</text>}
+            {!n.bias && n.val !== null && <text x="70" y={n.y + 46} textAnchor="middle" fontSize="11" fill="#475569">{n.sym}</text>}
+          </g>
+        );
+      })}
+      <circle cx={C.cx} cy={C.cy} r={C.r} fill="#fed7aa" stroke="#334155" strokeWidth="1.5" />
+      <text x={C.cx} y={C.cy + 12} textAnchor="middle" fontSize="38" fill="#7c2d12">Σ</text>
+      <text x={C.cx} y={C.cy + 72} textAnchor="middle" fontSize="13" fill="#0f172a">
+        {z !== null ? (modeThreshold ? "u = " : "z = ") + fmt(z) : (modeThreshold ? "u = Σ wi·xi" : "z = Σ wi·xi + b")}
+      </text>
+      <line x1={C.cx + C.r} y1={C.cy} x2="355" y2={C.cy} stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+      <rect x="355" y="112" width="64" height="56" rx="8" fill="#fef08a" stroke="#334155" strokeWidth="1.5" />
+      <path d="M 363 150 H 387 V 130 H 411" fill="none" stroke="#713f12" strokeWidth="2.5" />
+      <text x="387" y="188" textAnchor="middle" fontSize="12" fill="#475569">degrau</text>
+      {modeThreshold && <text x="387" y="204" textAnchor="middle" fontSize="12" fill="#713f12">{"1 se u > w0 = " + fmt(threshold)}</text>}
+      {!modeThreshold && <text x="387" y="204" textAnchor="middle" fontSize="12" fill="#713f12">1 se z ≥ 0</text>}
+      <line x1="419" y1="140" x2="490" y2="140" stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+      <text x="522" y="146" textAnchor="middle" fontSize="18" fontWeight="700" fill="#0f172a">{y !== null ? "y = " + y : "y"}</text>
+    </svg>
+  );
+}
+
+// ---------- gráfico de fronteira de decisão (SVG) ----------
+// points: [{x1, x2, t}]. A reta é w1*x1 + w2*x2 + b = 0; fundo azul = região y=1, vermelho = região y=0.
+function starPath(cx, cy, r) {
+  const pts = [];
+  for (let k = 0; k < 10; k++) {
+    const ang = -Math.PI / 2 + (k * Math.PI) / 5;
+    const rad = k % 2 === 0 ? r : r * 0.45;
+    pts.push((cx + rad * Math.cos(ang)).toFixed(1) + "," + (cy + rad * Math.sin(ang)).toFixed(1));
+  }
+  return pts.join(" ");
+}
+
+function BoundaryPlot({ points, w1, w2, b, highlight = -1, size = 280, markErrors = true, showRegions = true, caption = "" }) {
+  const MIN = -0.5, MAX = 1.5, PAD = 30;
+  const sx = (v) => PAD + ((v - MIN) / (MAX - MIN)) * (size - 2 * PAD);
+  const sy = (v) => size - PAD - ((v - MIN) / (MAX - MIN)) * (size - 2 * PAD);
+  const N = 24;
+  const d = (MAX - MIN) / N;
+  const cells = [];
+  if (showRegions) {
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const c1 = MIN + (i + 0.5) * d;
+        const c2 = MIN + (j + 0.5) * d;
+        const pos = stepFn(clean(w1 * c1 + w2 * c2 + b)) === 1;
+        cells.push(
+          <rect key={i + "-" + j} x={sx(MIN + i * d)} y={sy(MIN + (j + 1) * d)}
+            width={sx(MIN + d) - sx(MIN)} height={sy(MIN) - sy(MIN + d)} fill={pos ? "#dbeafe" : "#fee2e2"} />
+        );
+      }
+    }
+  }
+  const eps = 1e-9;
+  const cands = [];
+  if (Math.abs(w2) > eps) {
+    [MIN, MAX].forEach((v1) => { const v2 = -(w1 * v1 + b) / w2; if (v2 >= MIN - eps && v2 <= MAX + eps) cands.push([v1, v2]); });
+  }
+  if (Math.abs(w1) > eps) {
+    [MIN, MAX].forEach((v2) => { const v1 = -(w2 * v2 + b) / w1; if (v1 >= MIN - eps && v1 <= MAX + eps) cands.push([v1, v2]); });
+  }
+  let seg = null;
+  let best = -1;
+  for (let i = 0; i < cands.length; i++) {
+    for (let j = i + 1; j < cands.length; j++) {
+      const dist = Math.hypot(cands[i][0] - cands[j][0], cands[i][1] - cands[j][1]);
+      if (dist > best) { best = dist; seg = [cands[i], cands[j]]; }
+    }
+  }
+  return (
+    <div className="inline-block">
+      <svg viewBox={"0 0 " + size + " " + size} width={size} height={size} className="bg-white border border-neutral-300 rounded">
+        {cells}
+        <line x1={sx(MIN)} y1={sy(0)} x2={sx(MAX)} y2={sy(0)} stroke="#94a3b8" strokeWidth="1" />
+        <line x1={sx(0)} y1={sy(MIN)} x2={sx(0)} y2={sy(MAX)} stroke="#94a3b8" strokeWidth="1" />
+        <text x={sx(MAX) - 4} y={sy(0) + 14} textAnchor="end" fontSize="12" fill="#334155">x1</text>
+        <text x={sx(0) + 6} y={sy(MAX) + 12} fontSize="12" fill="#334155">x2</text>
+        <text x={sx(1)} y={sy(0) + 14} textAnchor="middle" fontSize="10" fill="#64748b">1</text>
+        <text x={sx(0) - 8} y={sy(1) + 4} textAnchor="end" fontSize="10" fill="#64748b">1</text>
+        {seg && <line x1={sx(seg[0][0])} y1={sy(seg[0][1])} x2={sx(seg[1][0])} y2={sy(seg[1][1])} stroke="#15803d" strokeWidth="3" />}
+        {points.map((p, i) => {
+          const wrong = markErrors && stepFn(clean(w1 * p.x1 + w2 * p.x2 + b)) !== p.t;
+          const cx = sx(p.x1), cy = sy(p.x2);
+          return (
+            <g key={i}>
+              {wrong && <circle cx={cx} cy={cy} r="16" fill="none" stroke="#f59e0b" strokeWidth="3" />}
+              {highlight === i && <circle cx={cx} cy={cy} r="20" fill="none" stroke="#111827" strokeWidth="2" strokeDasharray="4 3" />}
+              {p.t === 1
+                ? <polygon points={starPath(cx, cy, 11)} fill="#2563eb" stroke="#1e3a8a" strokeWidth="1" />
+                : <circle cx={cx} cy={cy} r="9" fill="#dc2626" stroke="#7f1d1d" strokeWidth="1" />}
+              <text x={cx + 14} y={cy - 12} fontSize="10" fill="#334155">{"(" + p.x1 + "," + p.x2 + ")"}</text>
+            </g>
+          );
+        })}
+      </svg>
+      {caption && <p className="text-xs text-neutral-500 mt-1 max-w-xs">{caption}</p>}
+    </div>
+  );
+}
+
+// ---------- gráfico de uma função (curva de ativação) ----------
+function FunctionPlot({ fn, xmin = -4, xmax = 4, ymin = -1.5, ymax = 1.5, color = "#2563eb", width = 250, height = 170, title = "", ticksY = [] }) {
+  const PAD = 24;
+  const sx = (v) => PAD + ((v - xmin) / (xmax - xmin)) * (width - 2 * PAD);
+  const sy = (v) => height - PAD - ((v - ymin) / (ymax - ymin)) * (height - 2 * PAD);
+  const pts = [];
+  const N = 240;
+  for (let i = 0; i <= N; i++) {
+    const v = xmin + (i / N) * (xmax - xmin);
+    const out = Math.max(ymin, Math.min(ymax, fn(v)));
+    pts.push(sx(v).toFixed(1) + "," + sy(out).toFixed(1));
+  }
+  return (
+    <div className="inline-block m-1 align-top">
+      <svg viewBox={"0 0 " + width + " " + height} width={width} height={height} className="bg-white border border-neutral-300 rounded">
+        <line x1={sx(xmin)} y1={sy(0)} x2={sx(xmax)} y2={sy(0)} stroke="#94a3b8" strokeWidth="1" />
+        <line x1={sx(0)} y1={sy(ymin)} x2={sx(0)} y2={sy(ymax)} stroke="#94a3b8" strokeWidth="1" />
+        {ticksY.map((t) => (
+          <g key={t}>
+            <line x1={sx(0) - 3} y1={sy(t)} x2={sx(0) + 3} y2={sy(t)} stroke="#64748b" />
+            <text x={sx(0) - 6} y={sy(t) + 4} textAnchor="end" fontSize="10" fill="#475569">{fmt(t, 0)}</text>
+          </g>
+        ))}
+        <polyline points={pts.join(" ")} fill="none" stroke={color} strokeWidth="2.5" />
+      </svg>
+      {title && <p className="text-xs text-center font-semibold text-neutral-700">{title}</p>}
+    </div>
+  );
+}
+
+// ---------- treinador interativo (a peça central das aulas de treinamento) ----------
+// data: [[x1,x2,alvo],...] · w1,w2,b: pesos iniciais · etas: opções de taxa de aprendizagem
+function PerceptronTrainer({ data, w1 = 1, w2 = 1, b = -1, etas = [1, 0.5, 0.1], defaultEta = 1, maxEpochs = 12 }) {
+  const [eta, setEta] = useState(defaultEta);
+  const [idx, setIdx] = useState(-1); // -1 = estado inicial, antes de apresentar qualquer padrão
+  const run = trainPerceptron(data, w1, w2, b, eta, maxEpochs);
+  const steps = run.steps;
+  const cur = idx >= 0 ? steps[idx] : null;
+  const state = cur ? cur.after : { w1, w2, b };
+  const atEnd = idx === steps.length - 1;
+  const goEpochEnd = () => {
+    const n = data.length;
+    const epochNow = idx < 0 ? 1 : cur.epoch;
+    let target = epochNow * n - 1;                 // último padrão da época atual
+    if (idx >= target) target = (epochNow + 1) * n - 1; // já está no fim dela: vai ao fim da próxima
+    setIdx(Math.min(steps.length - 1, target));
+  };
+  const shown = steps.slice(0, idx + 1);
+  const updateText = (s) => {
+    if (s.e === 0) return "Sem erro (t − y = 0): nada muda.";
+    return "w1: " + fmt(s.before.w1) + " + " + fmt(eta) + "·(" + fmt(s.e, 0) + ")·" + s.x1 + " = " + fmt(s.after.w1) +
+      " | w2: " + fmt(s.before.w2) + " + " + fmt(eta) + "·(" + fmt(s.e, 0) + ")·" + s.x2 + " = " + fmt(s.after.w2) +
+      " | b: " + fmt(s.before.b) + " + " + fmt(eta) + "·(" + fmt(s.e, 0) + ") = " + fmt(s.after.b);
+  };
+  return (
+    <div className="border border-neutral-300 rounded-xl p-4 bg-neutral-50 my-3">
+      <div className="flex flex-wrap items-center gap-2 mb-3 text-sm">
+        <span className="font-semibold">Taxa de aprendizagem η:</span>
+        {etas.map((v) => (
+          <button key={v} onClick={() => { setEta(v); setIdx(-1); }}
+            className={"px-3 py-1 rounded border text-xs font-semibold " + (v === eta ? "bg-indigo-700 text-white border-indigo-700" : "bg-white border-neutral-400 hover:bg-neutral-100")}>
+            {fmt(v)}
+          </button>
+        ))}
+        <span className="text-neutral-500 text-xs">(mudar η reinicia o treino)</span>
+      </div>
+      <div className="flex flex-wrap gap-4 items-start">
+        <BoundaryPlot points={toPoints(data)} w1={state.w1} w2={state.w2} b={state.b} highlight={cur ? cur.idx : -1}
+          caption="Círculo vermelho = classe 0; estrela azul = classe 1; anel laranja = padrão errado; fundo azul = região em que a saída é 1." />
+        <div className="flex-1 min-w-[240px] text-sm">
+          <p className="mb-1"><b>Pesos atuais:</b> w1 = {fmt(state.w1)} · w2 = {fmt(state.w2)} · b = {fmt(state.b)}</p>
+          <p className="mb-2 text-xs text-neutral-600">Reta de decisão: {fmt(state.w1)}·x1 + {fmt(state.w2)}·x2 + ({fmt(state.b)}) = 0</p>
+          {cur ? (
+            <div className="bg-white border border-neutral-200 rounded p-2">
+              <p className="text-xs text-neutral-500 mb-1">Época {cur.epoch} · padrão {cur.idx + 1} de {data.length} · atualização nº {cur.n}</p>
+              <p>Entrada ({cur.x1}, {cur.x2}) · alvo t = {cur.t}</p>
+              <p>z = {fmt(cur.before.w1)}·{cur.x1} + {fmt(cur.before.w2)}·{cur.x2} + ({fmt(cur.before.b)}) = <b>{fmt(cur.z)}</b> → y = <b>{cur.y}</b></p>
+              <p>Erro e = t − y = {cur.t} − {cur.y} = <b className={cur.e === 0 ? "text-emerald-700" : "text-red-700"}>{fmt(cur.e, 0)}</b></p>
+              <p className="text-xs mt-1 text-neutral-700">{updateText(cur)}</p>
+            </div>
+          ) : (
+            <div className="bg-white border border-neutral-200 rounded p-2 text-neutral-600">Estado inicial. Clique em “Próximo padrão” para apresentar o primeiro exemplo à rede.</div>
+          )}
+          <div className="flex flex-wrap gap-2 mt-3">
+            <button onClick={() => setIdx((i) => Math.max(-1, i - 1))} disabled={idx < 0}
+              className="px-3 py-1.5 rounded bg-neutral-200 text-xs font-semibold disabled:opacity-40 hover:bg-neutral-300">◀ Padrão anterior</button>
+            <button onClick={() => setIdx((i) => Math.min(steps.length - 1, i + 1))} disabled={atEnd}
+              className="px-3 py-1.5 rounded bg-indigo-700 text-white text-xs font-semibold disabled:opacity-40 hover:bg-indigo-800">Próximo padrão ▶</button>
+            <button onClick={goEpochEnd} disabled={atEnd}
+              className="px-3 py-1.5 rounded bg-indigo-100 text-indigo-900 text-xs font-semibold disabled:opacity-40 hover:bg-indigo-200">Ir ao fim da época</button>
+            <button onClick={() => setIdx(steps.length - 1)} disabled={atEnd}
+              className="px-3 py-1.5 rounded bg-indigo-100 text-indigo-900 text-xs font-semibold disabled:opacity-40 hover:bg-indigo-200">Ir ao final do treino</button>
+            <button onClick={() => setIdx(-1)} disabled={idx < 0}
+              className="px-3 py-1.5 rounded bg-neutral-200 text-xs font-semibold disabled:opacity-40 hover:bg-neutral-300">Reiniciar</button>
+          </div>
+          {atEnd && (
+            <p className={"mt-3 text-sm font-semibold " + (run.converged ? "text-emerald-700" : "text-red-700")}>
+              {run.converged
+                ? "Convergiu: a época " + run.epochs.length + " passou sem nenhum erro (pesos finais: w1 = " + fmt(run.final.w1) + ", w2 = " + fmt(run.final.w2) + ", b = " + fmt(run.final.b) + ")."
+                : "Não convergiu em " + maxEpochs + " épocas: a rede continua errando (erros por época: " + run.epochs.map((e) => e.errors).join(", ") + ")."}
+            </p>
+          )}
+        </div>
+      </div>
+      {shown.length > 0 && (
+        <div className="mt-3 overflow-x-auto max-h-96 overflow-y-auto">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="bg-neutral-800 text-white">
+                {["#", "época", "(x1, x2)", "alvo t", "z", "y", "e = t − y", "w1", "w2", "b"].map((h) => <th key={h} className="px-2 py-1 text-left">{h}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((s, i) => (
+                <tr key={i} className={"border-b border-neutral-200 " + (i === idx ? "bg-amber-100" : (s.e !== 0 ? "bg-red-50" : ""))}>
+                  <td className="px-2 py-1">{s.n}</td><td className="px-2 py-1">{s.epoch}</td>
+                  <td className="px-2 py-1">({s.x1}, {s.x2})</td><td className="px-2 py-1">{s.t}</td>
+                  <td className="px-2 py-1">{fmt(s.z)}</td><td className="px-2 py-1">{s.y}</td>
+                  <td className="px-2 py-1">{fmt(s.e, 0)}</td>
+                  <td className="px-2 py-1">{fmt(s.after.w1)}</td><td className="px-2 py-1">{fmt(s.after.w2)}</td><td className="px-2 py-1">{fmt(s.after.b)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="text-[11px] text-neutral-500 mt-1">Pesos nas três últimas colunas = valores DEPOIS da atualização daquela linha. Linhas vermelhas = houve erro e os pesos mudaram.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// TITLE: Perceptron — taxa de aprendizagem
+
+// ---------- cálculos locais (tudo vem de trainPerceptron, da biblioteca) ----------
+const MAX_LONG = 1000;
+
+// Roda o treino completo (até 1000 épocas) e resume.
+function runEta(w1, w2, b, eta) {
+  const r = trainPerceptron(AND_DATA, w1, w2, b, eta, MAX_LONG);
+  return {
+    eta: eta,
+    run: r,
+    epochs: r.epochs.length,
+    converged: r.converged,
+    updates: r.steps.filter((s) => s.e !== 0).length,
+    presentations: r.steps.length,
+    final: r.final,
+  };
+}
+
+const wText = (f) => "w = (" + fmt(f.w1, 3) + "; " + fmt(f.w2, 3) + "), b = " + fmt(f.b, 3);
+
+// Treino com η dependente da época (apenas para o passo do cronograma). Mesma regra da biblioteca.
+function trainSchedule(data, w1, w2, b, etaOf, maxEpochs) {
+  let updates = 0;
+  for (let ep = 1; ep <= maxEpochs; ep++) {
+    const eta = etaOf(ep);
+    let errors = 0;
+    for (let i = 0; i < data.length; i++) {
+      const x1 = data[i][0], x2 = data[i][1], t = data[i][2];
+      const e = t - stepFn(clean(w1 * x1 + w2 * x2 + b));
+      if (e !== 0) { errors++; updates++; }
+      w1 = clean(w1 + eta * e * x1);
+      w2 = clean(w2 + eta * e * x2);
+      b = clean(b + eta * e);
+    }
+    if (errors === 0) return { epochs: ep, converged: true, updates: updates, final: { w1: w1, w2: w2, b: b } };
+  }
+  return { epochs: maxEpochs, converged: false, updates: updates, final: { w1: w1, w2: w2, b: b } };
+}
+
+// ---------- componentes locais ----------
+
+// Passo 1: a mesma correção, escalada por η. Cenário A, primeiro erro do treino.
+function FirstUpdateTable({ etas }) {
+  const first = trainPerceptron(AND_DATA, 1, 1, -1, etas[0], 1).steps.find((q) => q.e !== 0);
+  const rows = etas.map((eta) => {
+    const s = trainPerceptron(AND_DATA, 1, 1, -1, eta, 1).steps.find((q) => q.e !== 0);
+    return {
+      eta: <b>{fmt(eta)}</b>,
+      dw2: fmt(eta) + " · (" + fmt(s.e, 0) + ") · " + s.x2 + " = " + fmt(clean(s.after.w2 - s.before.w2)),
+      db: fmt(eta) + " · (" + fmt(s.e, 0) + ") = " + fmt(clean(s.after.b - s.before.b)),
+      neww: "w = (" + fmt(s.after.w1) + "; " + fmt(s.after.w2) + "), b = " + fmt(s.after.b),
+    };
+  });
+  return (
+    <div className="my-3">
+      <p className="text-sm mb-1">
+        Exemplo (AND, pesos iniciais w = (1; 1), b = −1). O primeiro padrão que erra é ({first.x1}, {first.x2}) com alvo t = {first.t}:
+        z = {fmt(first.before.w1)}·{first.x1} + {fmt(first.before.w2)}·{first.x2} + ({fmt(first.before.b)}) = {fmt(first.z)} → y = {first.y} (o degrau dá 1 quando z ≥ 0),
+        então e = t − y = {fmt(first.e, 0)}. Como x1 = {first.x1}, Δw1 = 0 em qualquer η. Veja o que η faz com o resto da correção:
+      </p>
+      <SimpleTable
+        columns={[
+          { key: "eta", label: "η" },
+          { key: "dw2", label: "Δw2 = η·e·x2" },
+          { key: "db", label: "Δb = η·e" },
+          { key: "neww", label: "Pesos depois" },
+        ]}
+        rows={rows}
+      />
+    </div>
+  );
+}
+
+// Passos 3 e 4: tabela resumo calculada + barras de comparação do número de épocas.
+function EtaSummary({ w1, w2, b, etas }) {
+  const runs = etas.map((eta) => runEta(w1, w2, b, eta));
+  const maxEp = Math.max(...runs.map((x) => x.epochs));
+  const minEp = Math.min(...runs.map((x) => x.epochs));
+  const nMin = runs.filter((x) => x.epochs === minEp).length;
+  const hi = nMin === 1 ? runs.findIndex((x) => x.epochs === minEp) : -1;
+  const rows = runs.map((x) => ({
+    eta: <b>{fmt(x.eta, 3)}</b>,
+    epochs: x.converged ? String(x.epochs) : "mais de " + MAX_LONG,
+    adj: x.converged ? String(x.epochs - 1) : "—",
+    upd: String(x.updates),
+    fin: wText(x.final),
+    bar: (
+      <div className="bg-neutral-200 rounded h-3 w-full min-w-[80px]">
+        <div className="bg-indigo-600 h-3 rounded" style={{ width: Math.max(2, (100 * x.epochs) / maxEp) + "%" }}></div>
+      </div>
+    ),
+  }));
+  return (
+    <div className="my-3">
+      <SimpleTable
+        columns={[
+          { key: "eta", label: "η" },
+          { key: "epochs", label: "Épocas até convergir" },
+          { key: "adj", label: "Épocas com ajuste" },
+          { key: "upd", label: "Atualizações" },
+          { key: "fin", label: "Pesos finais" },
+          { key: "bar", label: "Épocas (comparação)" },
+        ]}
+        rows={rows}
+        highlightRow={hi}
+      />
+      <p className="text-xs text-neutral-500">
+        Calculado rodando o treino completo (limite de {MAX_LONG} épocas) para cada η. “Épocas até convergir” inclui a última época, a que passa sem erro e só confirma;
+        “atualizações” = quantas vezes um padrão errou e mudou os pesos.{hi >= 0 ? " Linha destacada = menos épocas." : ""}
+      </p>
+    </div>
+  );
+}
+
+// Passo 6: cronograma η_t = η0 / t com barras.
+function EtaSchedule() {
+  const [eta0, setEta0] = useState(1);
+  const T = 10;
+  const rows = Array.from({ length: T }, (_, i) => ({ t: i + 1, eta: eta0 / (i + 1) }));
+  return (
+    <div className="border border-neutral-300 rounded-xl p-4 bg-neutral-50 my-3">
+      <div className="flex flex-wrap items-center gap-2 mb-3 text-sm">
+        <span className="font-semibold">η0 (taxa da época 1):</span>
+        {[1, 0.5, 0.1].map((v) => (
+          <button key={v} onClick={() => setEta0(v)}
+            className={"px-3 py-1 rounded border text-xs font-semibold " + (v === eta0 ? "bg-indigo-700 text-white border-indigo-700" : "bg-white border-neutral-400 hover:bg-neutral-100")}>
+            {fmt(v)}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs font-semibold mb-2">η_t = η0 / t, em que t = número da época</p>
+      {rows.map((r) => (
+        <div key={r.t} className="flex items-center gap-2 text-xs mb-1">
+          <span className="w-16 text-right text-neutral-600">época {r.t}</span>
+          <div className="flex-1 bg-neutral-200 rounded h-4">
+            <div className="bg-amber-500 h-4 rounded" style={{ width: (100 * r.eta) + "%" }}></div>
+          </div>
+          <span className="w-24 font-mono">{fmt(eta0, 2)} / {r.t} = {fmt(r.eta, 2)}</span>
+        </div>
+      ))}
+      <p className="text-[11px] text-neutral-500 mt-2">Todas as barras usam a mesma escala (100% = η de 1,0), para comparar os valores de η0.</p>
+    </div>
+  );
+}
+
+// Passo 6: η constante x η_t = 1/t nos dois cenários (simulação própria, mesma regra de atualização).
+function ScheduleCompare() {
+  const cases = [
+    { name: "Cenário A (w = (1; 1), b = −1)", w1: 1, w2: 1, b: -1 },
+    { name: "Cenário B (w = (−3; −3), b = 2)", w1: -3, w2: -3, b: 2 },
+  ];
+  const rows = cases.map((c) => {
+    const k = runEta(c.w1, c.w2, c.b, 1);
+    const d = trainSchedule(AND_DATA, c.w1, c.w2, c.b, (t) => 1 / t, MAX_LONG);
+    return {
+      name: c.name,
+      k: k.epochs + " épocas · " + k.updates + " atualizações",
+      d: d.epochs + " épocas · " + d.updates + " atualizações",
+    };
+  });
+  return (
+    <SimpleTable
+      columns={[
+        { key: "name", label: "Problema AND" },
+        { key: "k", label: "η constante = 1" },
+        { key: "d", label: "η_t = 1 / t" },
+      ]}
+      rows={rows}
+    />
+  );
+}
+
+// Passo 5: comparação η pequeno x η grande nos dois cenários.
+function MoralTable() {
+  const small = 0.1, big = 1;
+  const sc = [
+    { name: "A: pesos iniciais perto da solução", w1: 1, w2: 1, b: -1 },
+    { name: "B: pesos iniciais longe da solução", w1: -3, w2: -3, b: 2 },
+  ];
+  const rows = sc.map((c) => {
+    const s = runEta(c.w1, c.w2, c.b, small);
+    const g = runEta(c.w1, c.w2, c.b, big);
+    const winner = s.epochs < g.epochs ? "η pequeno" : (s.epochs > g.epochs ? "η grande" : "empate");
+    return {
+      name: c.name,
+      s: s.epochs + " épocas",
+      g: g.epochs + " épocas",
+      w: <b>{winner}</b>,
+    };
+  });
+  return (
+    <SimpleTable
+      columns={[
+        { key: "name", label: "Situação" },
+        { key: "s", label: "η = " + fmt(small) + " (pequeno)" },
+        { key: "g", label: "η = " + fmt(big) + " (grande)" },
+        { key: "w", label: "Mais rápido" },
+      ]}
+      rows={rows}
+    />
+  );
+}
+
+// Complemento do passo 5: partindo de pesos zero, η só muda a escala dos pesos.
+function ZeroStartTable() {
+  const rows = [1, 0.5, 0.1, 0.01].map((eta) => {
+    const x = runEta(0, 0, 0, eta);
+    return { eta: <b>{fmt(eta, 3)}</b>, ep: String(x.epochs), up: String(x.updates), fin: wText(x.final) };
+  });
+  return (
+    <SimpleTable
+      columns={[
+        { key: "eta", label: "η" },
+        { key: "ep", label: "Épocas até convergir" },
+        { key: "up", label: "Atualizações" },
+        { key: "fin", label: "Pesos finais" },
+      ]}
+      rows={rows}
+    />
+  );
+}
+
+function Reveal({ label, children }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="my-2">
+      <button onClick={() => setOpen(!open)}
+        className="px-3 py-1.5 rounded bg-indigo-100 text-indigo-900 text-xs font-semibold hover:bg-indigo-200">
+        {open ? "Esconder a resposta" : label}
+      </button>
+      {open && <div className="mt-2 bg-white border border-neutral-200 rounded p-3 text-sm">{children}</div>}
+    </div>
+  );
+}
+
+// Resumos usados no texto (calculados uma vez).
+const A_RUNS = [1, 0.5, 0.1].map((e) => runEta(1, 1, -1, e));
+const B_RUNS = [1, 0.5, 0.1, 0.01].map((e) => runEta(-3, -3, 2, e));
+const EX = trainPerceptron(AND_DATA, 1, 1, -1, 0.5, 1).steps.find((q) => q.e !== 0);
+const ALL_RUNS = A_RUNS.concat(B_RUNS);
+const N_CONVERGED = ALL_RUNS.filter((x) => x.converged).length;
+const SCH_A = trainSchedule(AND_DATA, 1, 1, -1, (t) => 1 / t, MAX_LONG);
+const SCH_B = trainSchedule(AND_DATA, -3, -3, 2, (t) => 1 / t, MAX_LONG);
+
+const LESSON = {
+  title: "Taxa de aprendizagem (η)",
+  subtitle: "O hiperparâmetro que escala o tamanho de cada ajuste do Perceptron — e por que não existe um valor “certo” para todos os casos",
+  steps: [
+    // ---------------------------------------------------------------- 1
+    {
+      title: "O que é η: o tamanho do passo",
+      body: (
+        <div>
+          <p className="mb-2">
+            No treinamento, para cada exemplo o Perceptron calcula a saída y, compara com o alvo t e obtém o erro e = t − y. O sinal do erro diz
+            <b> para que lado</b> corrigir os pesos. A taxa de aprendizagem, a letra grega η (“eta”), diz <b>quão grande</b> é a correção.
+          </p>
+          <Box kind="formula" label="Regra de atualização com η">
+            Δw_i = η · (t − y) · x_i &nbsp;&nbsp; e &nbsp;&nbsp; Δb = η · (t − y), &nbsp;&nbsp; com w_i ← w_i + Δw_i e b ← b + Δb.
+          </Box>
+          <Box kind="def" label="Hiperparâmetro">
+            η é um <b>hiperparâmetro</b>: um número que nós escolhemos <b>antes</b> do treino e que o treino <b>não aprende</b>. Os pesos w_i e o bias b são os
+            <b> parâmetros</b>: esses sim são ajustados pelo treino.
+          </Box>
+          <FirstUpdateTable etas={[1, 0.5, 0.1]} />
+          <p className="mb-2">
+            Repare: o erro é o mesmo (−1) nas três linhas, e o <b>sentido</b> da correção também (w2 e b diminuem). O que muda é só o tamanho: com η = 0,1 a
+            correção é dez vezes menor do que com η = 1. Se e = 0, não há correção, qualquer que seja η.
+          </p>
+        </div>
+      ),
+    },
+    // ---------------------------------------------------------------- 2
+    {
+      title: "O que o slide diz",
+      body: (
+        <div>
+          <Box kind="def" label="Slide 15 — Ajuste de hiperparâmetros">
+            Taxa de aprendizagem <b>pequena</b> → convergência <b>lenta</b>. Taxa <b>grande</b> → pode <b>oscilar demais e não convergir</b>.
+            Solução: <b>diminuir a taxa a cada época de treino</b>.
+          </Box>
+          <div className="grid md:grid-cols-3 gap-3 my-3 text-sm">
+            <div className="border border-neutral-300 rounded-lg p-3 bg-white">
+              <p className="font-bold mb-1">η pequeno</p>
+              <p>Passos curtos: seguro, mas são necessários muitos passos para chegar. Convergência <b>lenta</b>.</p>
+            </div>
+            <div className="border border-neutral-300 rounded-lg p-3 bg-white">
+              <p className="font-bold mb-1">η grande</p>
+              <p>Passos longos: pode <b>passar do ponto</b> e ficar indo e voltando. Pode <b>oscilar e não convergir</b>.</p>
+            </div>
+            <div className="border border-neutral-300 rounded-lg p-3 bg-white">
+              <p className="font-bold mb-1">Solução do slide</p>
+              <p>Começar com passos maiores e <b>diminuir η a cada época</b> de treino.</p>
+            </div>
+          </div>
+          <p className="mb-2">
+            Essa é a regra geral. A seguir, vamos testá-la no mesmo problema (a porta AND), com os mesmos valores de η, mas partindo de dois pontos de
+            largada diferentes. Antes de clicar, faça sua aposta: o η pequeno vai ser sempre o mais lento?
+          </p>
+          <p className="text-xs text-neutral-500">
+            O slide não diz qual η usar no exercício, nem dá uma fórmula para “diminuir”. Por isso testamos vários valores e, no passo 6, mostramos um exemplo de cronograma.
+          </p>
+        </div>
+      ),
+    },
+    // ---------------------------------------------------------------- 3
+    {
+      title: "Cenário A: pesos iniciais já perto da solução",
+      body: (
+        <div>
+          <p className="mb-2">
+            Pesos iniciais do exemplo do slide: w = (1; 1), b = −1. Rode o treino com cada η e acompanhe os pesos no gráfico (a reta verde é a fronteira de decisão).
+          </p>
+          <PerceptronTrainer data={AND_DATA} w1={1} w2={1} b={-1} etas={[1, 0.5, 0.1]} defaultEta={1} />
+          <p className="font-semibold text-sm mt-3">Resumo dos três treinos</p>
+          <EtaSummary w1={1} w2={1} b={-1} etas={[1, 0.5, 0.1]} />
+          <Box kind="formula" label="Números do cenário A">
+            η = 1 converge na época {A_RUNS[0].epochs} (4 épocas de ajustes, {A_RUNS[0].updates} atualizações). η = 0,5 e η = 0,1 precisam de <b>um único ajuste</b>
+            (a época 2 só confirma): pesos finais (1; 0,5), b = −1,5 e (1; 0,9), b = −1,1.
+          </Box>
+          <p className="mb-2"><b>Por que o η grande perdeu aqui?</b></p>
+          <ul className="list-disc pl-5 mb-2 space-y-1">
+            <li>
+              Os pesos iniciais já classificam (0, 0) e (1, 1) certo. Os padrões (0, 1) e (1, 0) dão exatamente z = 0, e o degrau (z ≥ 0) responde 1, mas o alvo é 0.
+            </li>
+            <li>
+              Com η = 1, a primeira correção (em (0, 1)) leva w2 de 1 para 0 e b de −1 para −2. É um passo grande demais: agora (1, 1) dá z = −1 e passa a errar.
+              Aí os pesos vão e voltam (w2 faz 1 → 0 → 1 → 0 → 1 → 2 → 1): é o zigue-zague de {A_RUNS[0].updates} atualizações.
+            </li>
+            <li>
+              Com η = 0,5 ou 0,1, a mesma correção é menor, mas suficiente: ela já conserta (0, 1) e também (1, 0), e (1, 1) continua certo. Fim.
+            </li>
+          </ul>
+          <p className="mb-2">
+            Isso <b>não contradiz o slide</b>: aqui os pesos já começaram perto de uma solução, então um passo grande ultrapassa o ponto e o menor chega mais rápido.
+            O slide descreve a tendência geral, e o cenário B mostra o outro lado.
+          </p>
+        </div>
+      ),
+    },
+    // ---------------------------------------------------------------- 4
+    {
+      title: "Cenário B: pesos iniciais longe da solução",
+      body: (
+        <div>
+          <p className="mb-2">
+            Mesmo problema (AND), mas largando de longe: w = (−3; −3), b = 2. Esses pesos foram escolhidos por esta lição para o experimento, não vêm do slide.
+            Aqui o neurônio erra dois padrões, (0, 0) e (1, 1), e os pesos precisam andar bastante até uma solução como (2; 1), b = −3.
+          </p>
+          <PerceptronTrainer data={AND_DATA} w1={-3} w2={-3} b={2} etas={[1, 0.5, 0.1]} defaultEta={1} maxEpochs={60} />
+          <p className="font-semibold text-sm mt-3">Resumo dos quatro treinos (inclui η = 0,01)</p>
+          <EtaSummary w1={-3} w2={-3} b={2} etas={[1, 0.5, 0.1, 0.01]} />
+          <p className="mb-2 text-sm">
+            O treinador interativo só oferece η = 1, 0,5 e 0,1. Para η = 0,01 foram necessárias {B_RUNS[3].epochs} épocas, ou seja, {B_RUNS[3].presentations} apresentações de
+            padrões, o que não cabe no treinador, então ele só aparece na tabela (calculada com limite de {MAX_LONG} épocas).
+          </p>
+          <Box kind="formula" label="Números do cenário B">
+            Épocas até convergir: η = 1 → {B_RUNS[0].epochs}; η = 0,5 → {B_RUNS[1].epochs}; η = 0,1 → {B_RUNS[2].epochs}; η = 0,01 → {B_RUNS[3].epochs}.
+          </Box>
+          <p className="mb-2">
+            Agora o resultado bate com o slide: <b>quanto menor o η, mais lenta a convergência</b>. Com η = 0,1, cada época desloca w1 e w2 em apenas 0,1
+            (−3 → −2,9 → −2,8 → −2,7 …), e são necessárias dezenas de épocas para chegar. Reduzir η de 0,1 para 0,01 multiplicou as épocas por cerca de{" "}
+            {fmt(B_RUNS[3].epochs / B_RUNS[2].epochs, 1)}.
+          </p>
+        </div>
+      ),
+    },
+    // ---------------------------------------------------------------- 5
+    {
+      title: "Moral: depende de onde se começa e do problema",
+      body: (
+        <div>
+          <p className="mb-2">Os mesmos dois valores de η, nos dois pontos de partida:</p>
+          <MoralTable />
+          <ul className="list-disc pl-5 my-2 space-y-1">
+            <li><b>η pequeno</b> é <b>seguro</b>, porém <b>lento</b> (cenário B).</li>
+            <li><b>η grande</b> é <b>rápido</b>, porém <b>arriscado</b>: pode ultrapassar o ponto (cenário A) e, segundo o slide, oscilar e não convergir.</li>
+            <li>O melhor η depende de onde se começa e do problema. Não existe um valor que seja o melhor sempre.</li>
+          </ul>
+          <Box kind="warn" label="Pegadinha — nuance como complemento (fora do slide)">
+            Para o Perceptron com função degrau e dados <b>linearmente separáveis</b>, a convergência é garantida para <b>qualquer η &gt; 0</b>. {N_CONVERGED === ALL_RUNS.length ? "Nos " + ALL_RUNS.length + " treinos completos desta lição (cenários A e B), todos convergiram" : "Dos " + ALL_RUNS.length + " treinos desta lição, " + N_CONVERGED + " convergiram"}, inclusive com η = 1. A oscilação “sem convergir” de que o slide fala é típica de treinos por gradiente (como no MLP)
+            e de dados não separáveis. Em prova, responda conforme o slide: η pequeno → lento; η grande → pode oscilar e não convergir.
+          </Box>
+          <Box kind="conn" label="Complemento (fora do slide): quando η nem importa">
+            Se todos os pesos e o bias começam em 0, η apenas multiplica a escala dos pesos: o número de épocas e a reta de decisão são os mesmos para qualquer η &gt; 0.
+            Calculado no AND, partindo de w = (0; 0), b = 0:
+            <ZeroStartTable />
+            Por isso η só afeta o número de épocas quando os pesos iniciais são diferentes de zero, como nos cenários A e B.
+          </Box>
+        </div>
+      ),
+    },
+    // ---------------------------------------------------------------- 6
+    {
+      title: "Solução do slide: diminuir η a cada época",
+      body: (
+        <div>
+          <p className="mb-2">
+            A solução do slide é diminuir a taxa a cada época de treino. A ideia: <b>passos grandes no começo</b>, quando estamos longe, e <b>passos pequenos no final</b>,
+            para “assentar” sem ficar indo e voltando por cima da solução.
+          </p>
+          <Box kind="conn" label="Complemento (fora do slide): um exemplo de cronograma">
+            O slide diz “diminuir a cada época”, mas não dá uma fórmula. Um cronograma simples é η_t = η0 / t, em que t é o número da época. Com η0 = 1:
+            1; 0,5; 0,33; 0,25; 0,2; 0,17 … Outros cronogramas existem (por exemplo, multiplicar η por um fator fixo menor que 1 a cada época).
+          </Box>
+          <EtaSchedule />
+          <p className="mb-2">
+            No nosso exemplo, dentro de cada época o η é o mesmo para todos os padrões; ele só muda de uma época para a seguinte.
+          </p>
+          <p className="font-semibold text-sm mt-3">E nos nossos cenários? (simulação própria, mesma regra de atualização)</p>
+          <ScheduleCompare />
+          <p className="mb-2">
+            No cenário A, o cronograma convergiu na época {SCH_A.epochs} (contra {A_RUNS[0].epochs} com η = 1 constante). No cenário B, levou {SCH_B.epochs} épocas (contra {B_RUNS[0].epochs}):
+            os passos ficaram pequenos cedo demais. Ou seja, diminuir η não garante ser mais rápido: onde havia zigue-zague (A), o cronograma ajudou; onde o problema era andar longe (B), atrapalhou.
+            O benefício que o slide promete, “assentar” sem oscilar, vale para quando há oscilação.
+          </p>
+        </div>
+      ),
+    },
+    // ---------------------------------------------------------------- 7
+    {
+      title: "η como hiperparâmetro: quem escolhe o valor?",
+      body: (
+        <div>
+          <p className="mb-2">
+            Os pesos o treino aprende; o η, <b>não</b>. Alguém precisa escolhê-lo, e vimos que não há valor ideal para tudo. Escolher hiperparâmetros é um problema à parte.
+          </p>
+          <Box kind="conn" label="Conexão com a Aula 15">
+            Grid Search e Random Search são estratégias para <b>escolher hiperparâmetros</b>: o Grid Search testa as combinações de uma grade de valores; o Random Search sorteia combinações. Em ambos, compara-se o desempenho. Foi
+            exatamente isso que fizemos, em miniatura: uma “grade” de valores de η (1; 0,5; 0,1 e 0,01), rodando o treino para cada um e comparando os resultados nas tabelas.
+          </Box>
+          <p className="mb-2 text-sm">
+            Observação: aqui comparamos só a velocidade de convergência no treino. Na prática, a comparação costuma usar dados de validação (complemento).
+          </p>
+          <Box kind="conn" label="Complemento (fora do slide): scikit-learn">
+            A classe <code className="bg-neutral-100 px-1 rounded text-xs">Perceptron</code> do scikit-learn tem o parâmetro <code className="bg-neutral-100 px-1 rounded text-xs">eta0</code>,
+            que é a taxa de aprendizagem (constante pela qual as atualizações são multiplicadas; o valor padrão é 1.0). Exemplo: <code className="bg-neutral-100 px-1 rounded text-xs">Perceptron(eta0=0.1)</code>.
+            É o mesmo η da nossa fórmula, e ele também pode ser variado por Grid Search ou Random Search.
+          </Box>
+        </div>
+      ),
+    },
+    // ---------------------------------------------------------------- 8
+    {
+      title: "Resumo e o que levar para a prova (AV2)",
+      body: (
+        <div>
+          <p className="mb-2">
+            η é o hiperparâmetro que escala cada ajuste: Δw_i = η·(t − y)·x_i e Δb = η·(t − y). Pequeno é seguro e lento; grande é rápido e arriscado; e a
+            solução do slide é diminuir η a cada época.
+          </p>
+          <Box kind="formula" label="O que levar para a prova (AV2)">
+            <ul className="list-disc pl-5 space-y-1 mt-1">
+              <li>Fórmulas com η: Δw_i = η·(t − y)·x_i e Δb = η·(t − y) (para o bias, o “x” é 1). Novo valor = antigo + Δ.</li>
+              <li>Se e = t − y = 0, nada muda. Se x_i = 0, aquele peso w_i não muda naquele padrão (mas o bias muda).</li>
+              <li>Slide 15: η pequeno → convergência lenta; η grande → pode oscilar demais e não convergir; solução → diminuir η a cada época.</li>
+              <li>η é hiperparâmetro (escolhido por nós, não aprendido); pesos e bias são parâmetros (aprendidos).</li>
+              <li>Escolha de hiperparâmetros: Grid Search / Random Search (Aula 15).</li>
+            </ul>
+          </Box>
+          <Box kind="warn" label="Pegadinha">
+            Na conta à mão, multiplique η pelo erro <b>e</b> e pela entrada <b>x_i</b>. Esquecer o η, ou aplicar x_i no bias, são os erros mais comuns. E, na resposta teórica, siga
+            o slide, mesmo sabendo que, no cenário A, o η pequeno foi o mais rápido.
+          </Box>
+          <p className="font-semibold text-sm mt-3">Treine o cálculo à mão</p>
+          <p className="mb-1 text-sm">
+            AND, pesos w = (1; 1), b = −1, η = 0,5. Apresenta-se o padrão ({EX.x1}, {EX.x2}) com alvo t = {EX.t}. Calcule z, y, e, os três ajustes e os novos pesos.
+          </p>
+          <Reveal label="Ver a resposta">
+            <p>z = {fmt(EX.before.w1)}·{EX.x1} + {fmt(EX.before.w2)}·{EX.x2} + ({fmt(EX.before.b)}) = {fmt(EX.z)} → y = {EX.y} (z ≥ 0), e = {EX.t} − {EX.y} = {fmt(EX.e, 0)}.</p>
+            <p>Δw1 = 0,5·({fmt(EX.e, 0)})·{EX.x1} = {fmt(clean(EX.after.w1 - EX.before.w1))}; Δw2 = 0,5·({fmt(EX.e, 0)})·{EX.x2} = {fmt(clean(EX.after.w2 - EX.before.w2))}; Δb = 0,5·({fmt(EX.e, 0)}) = {fmt(clean(EX.after.b - EX.before.b))}.</p>
+            <p>Novos pesos: w = ({fmt(EX.after.w1)}; {fmt(EX.after.w2)}), b = {fmt(EX.after.b)}. Com η = 1 a correção seria o dobro: w = (1; 0), b = −2.</p>
+          </Reveal>
+        </div>
+      ),
+    },
+  ],
+};
+
+function App() {
+  return <LessonShell title={LESSON.title} subtitle={LESSON.subtitle} steps={LESSON.steps} />;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

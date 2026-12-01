@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Random Forest</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+// ============================================================
+// Visualização real das árvores — não é só texto, é a estrutura
+// ============================================================
+
+const ALL_FEATURES = ["Idade","Renda","Experiência","Educação","Dependentes","Score","Dívida","Região","Setor","Tempo"];
+
+function FeatureChip({ name, chosen }) {
+  return (
+    <span className={
+      "inline-block px-1.5 py-0.5 rounded mr-1 mb-1 text-[10px] font-mono " +
+      (chosen ? "bg-amber-500 text-white font-bold" : "bg-neutral-200 text-neutral-600")
+    }>{name}</span>
+  );
+}
+
+function SplitBox({ num, candidates, chosen }) {
+  return (
+    <div className="border-2 border-indigo-700 bg-indigo-50 rounded-lg p-2 inline-block">
+      <p className="text-[10px] font-bold text-indigo-900 mb-1 uppercase tracking-wide">Divisão {num} — sorteio novo</p>
+      <div className="mb-1">
+        {candidates.map(f => <FeatureChip key={f} name={f} chosen={f === chosen} />)}
+      </div>
+      <p className="text-[11px] text-neutral-600">5 candidatas sorteadas (de 10) → escolhida: <b className="text-amber-700">{chosen}</b></p>
+    </div>
+  );
+}
+
+function LeafBox({ label }) {
+  return (
+    <div className="border-2 border-emerald-600 bg-emerald-50 rounded-lg px-3 py-1.5 inline-block text-[11px] font-semibold text-emerald-800">
+      {label || "folha"}
+    </div>
+  );
+}
+
+function Branch({ label, children }) {
+  return (
+    <div className="pl-4 border-l-2 border-neutral-300 ml-3 mt-2 pt-1">
+      <p className="text-[10px] text-neutral-500 mb-1 italic">{label}</p>
+      {children}
+    </div>
+  );
+}
+
+function MiniTree({ title, sub, split1, split2 }) {
+  return (
+    <div className="border border-neutral-300 rounded-xl p-3 bg-white">
+      <p className="text-xs font-bold text-neutral-800 mb-0.5">{title}</p>
+      {sub && <p className="text-[10px] text-neutral-500 mb-2">{sub}</p>}
+      <SplitBox num={1} candidates={split1.candidates} chosen={split1.chosen} />
+      <Branch label={split1.chosen + " ≤ limiar"}>
+        <SplitBox num={2} candidates={split2.candidates} chosen={split2.chosen} />
+        <Branch label={split2.chosen + " ≤ limiar"}><LeafBox /></Branch>
+        <Branch label={split2.chosen + " > limiar"}><LeafBox /></Branch>
+      </Branch>
+      <Branch label={split1.chosen + " > limiar"}>
+        <LeafBox />
+      </Branch>
+    </div>
+  );
+}
+
+const TREE1 = {
+  title: "Árvore 1",
+  sub: "amostra bootstrap #1",
+  split1: { candidates: ["Renda","Score","Setor","Idade","Dívida"], chosen: "Renda" },
+  split2: { candidates: ["Experiência","Score","Tempo","Região","Dependentes"], chosen: "Score" },
+};
+const TREE2 = {
+  title: "Árvore 2",
+  sub: "amostra bootstrap #2",
+  split1: { candidates: ["Educação","Tempo","Dependentes","Score","Setor"], chosen: "Setor" },
+  split2: { candidates: ["Renda","Idade","Dívida","Região","Experiência"], chosen: "Idade" },
+};
+const TREE3 = {
+  title: "Árvore 3",
+  sub: "amostra bootstrap #3",
+  split1: { candidates: ["Idade","Dívida","Experiência","Educação","Renda"], chosen: "Experiência" },
+  split2: { candidates: ["Score","Setor","Tempo","Dependentes","Região"], chosen: "Tempo" },
+};
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "Random Forest = Bagging + 1 ingrediente extra",
+      body: (
+        <div>
+          <p className="mb-2">
+            Relembrando o Bagging: você sorteia várias amostras <b>bootstrap</b> (com reposição) do dataset
+            original, treina uma árvore de decisão completa e independente em cada amostra, e no final
+            agrega as previsões — média (regressão) ou voto majoritário (classificação).
+          </p>
+          <p className="mb-2">
+            Random Forest é exatamente isso, mas com uma <b>segunda fonte de aleatoriedade</b> adicionada
+            dentro de cada árvore, durante a construção dos splits. Vamos usar um exemplo fixo pro resto
+            desta página: um dataset com <b>10 features</b> (listadas abaixo) e <code>max_features = 5</code>.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> Random Forest = Bagging de árvores de decisão + aleatoriedade extra na escolha
+            de features em cada split.
+          </div>
+          <p className="text-xs text-neutral-500 mb-1">As 10 features do exemplo:</p>
+          <div>{ALL_FEATURES.map(f => <FeatureChip key={f} name={f} chosen={false} />)}</div>
+        </div>
+      )
+    },
+    {
+      title: "O ingrediente extra: features sorteadas a cada divisão",
+      body: (
+        <div>
+          <p className="mb-2">
+            Numa árvore de Bagging comum, em cada split a árvore escolhe a melhor feature entre
+            <b> todas</b> as disponíveis. Numa árvore de Random Forest, em <b>cada split</b>, só um
+            subconjunto <b>aleatório</b> de <code>max_features</code> delas entra como candidato — aqui,
+            5 das 10.
+          </p>
+          <p className="mb-3">
+            Olha a Árvore 1 completa: ela tem 2 divisões, e cada uma sorteou seu <b>próprio</b> grupo de
+            5 candidatas — note que são grupos diferentes, mesmo sendo a mesma árvore.
+          </p>
+          <MiniTree {...TREE1} />
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-3">
+            <b>Definição:</b> <code>max_features</code> = quantas features são sorteadas como candidatas em
+            CADA split — não é fixado uma vez por árvore, nem é o total de features do dataset.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Pegadinha: as duas aleatoriedades têm frequências diferentes",
+      body: (
+        <div>
+          <p className="mb-2">
+            É fácil achar que "sorteia exemplos" e "sorteia features" são a mesma lógica aplicada duas
+            vezes. Olhando a Árvore 1 de novo: as candidatas da Divisão 1 (Renda, Score, Setor, Idade,
+            Dívida) são diferentes das candidatas da Divisão 2 (Experiência, Score, Tempo, Região,
+            Dependentes) — mesmo sendo splits da mesma árvore, treinada na mesma amostra bootstrap.
+          </p>
+          <ul className="list-disc pl-5 mb-2 space-y-1">
+            <li><b>Bootstrap de exemplos</b>: sorteado <b>1 vez</b>, no início do treino de cada árvore. A árvore inteira usa esse mesmo conjunto de exemplos do começo ao fim.</li>
+            <li><b>Subconjunto de features</b>: sorteado <b>de novo em cada split</b> daquela mesma árvore. Se a árvore tem 5 splits, são 5 sorteios de features diferentes, um por split.</li>
+          </ul>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> o subconjunto de features NÃO é fixado uma vez por árvore, e muito menos uma
+            vez pra floresta inteira. Ele é re-sorteado em cada split individual — frequência muito maior
+            que o sorteio do bootstrap, que ocorre uma única vez por árvore.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Visão da floresta inteira: cada árvore, cada split, seu próprio sorteio",
+      body: (
+        <div>
+          <p className="mb-3">
+            Essa é a pergunta mais comum: <code>max_features</code> vale por split, por árvore, ou pra
+            floresta toda? Resposta: <b>por split</b>, sempre — em TODAS as árvores. Veja as 3 árvores da
+            nossa pequena floresta lado a lado — cada uma com sua própria amostra bootstrap, e cada divisão
+            (de cada árvore) com seu próprio sorteio independente de 5 das 10 features.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <MiniTree {...TREE1} />
+            <MiniTree {...TREE2} />
+            <MiniTree {...TREE3} />
+          </div>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-3">
+            <b>Conexão:</b> repare que "Renda" aparece como candidata na Divisão 1 da Árvore 1 (escolhida) e
+            também na Divisão 2 da Árvore 2 (não escolhida) — nenhuma feature fica permanentemente "dentro"
+            ou "fora": cada sorteio é independente, em cada split, de cada árvore, sempre do conjunto
+            completo de 10.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Por que sortear features: decorrelacionar as árvores",
+      body: (
+        <div>
+          <p className="mb-2">
+            Se todas as features estivessem sempre disponíveis em todo split, e existisse uma feature muito
+            forte — que quase sempre reduz mais a impureza (classificação) ou o MSE (regressão) — essa
+            feature apareceria no topo de quase toda árvore do ensemble, nas 3 árvores do passo anterior.
+          </p>
+          <p className="mb-2">
+            Mesmo com bootstraps diferentes, as árvores ficariam estruturalmente parecidas: todas começando
+            pela mesma feature forte, repetindo divisões semelhantes nos níveis seguintes. Isso é
+            <b> correlação entre as árvores</b> — e Bagging só reduz variância bem quando as árvores do
+            ensemble são o mais independentes possível entre si.
+          </p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> o cancelamento de variância do Bagging/ensemble depende de erros pouco
+            correlacionados entre os modelos. Árvores parecidas = erros parecidos = menos cancelamento.
+            Sortear as features candidatas por split força diversidade estrutural real entre as árvores —
+            é exatamente o que fez a Árvore 1, a 2 e a 3 do passo anterior escolherem features diferentes
+            na raiz (Renda, Setor, Experiência).
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Calculando a probabilidade de uma feature nunca ser considerada",
+      body: (
+        <div>
+          <p className="mb-2">
+            Dentro de uma única árvore, qual a chance de uma feature específica nunca entrar no subconjunto
+            sorteado em nenhum dos splits dessa árvore?
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> P(feature nunca considerada) = (1 − m/p)^k, onde m = nº de features sorteadas
+            por split, p = nº total de features, k = nº de splits daquela árvore.
+          </div>
+          <p className="mb-2">
+            Exemplo numérico, usando a Árvore 1: p = 10 features totais, m = 5 sorteadas por split, k = 2
+            splits nessa árvore (igual ao diagrama de cima).
+          </p>
+          <p className="mb-2 font-mono text-sm bg-neutral-100 rounded p-2">
+            (1 − 5/10)² = (0,5)² = 25%
+          </p>
+          <p>
+            Ou seja: existe 25% de chance dessa feature específica nunca aparecer como candidata em nenhum
+            dos 2 splits dessa árvore — cada split é um "sorteio independente" que pode ou não incluí-la,
+            exatamente como vimos "Renda" aparecer num split e não no outro.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Pegadinha confirmada: essa probabilidade não é fixa, ela encolhe",
+      body: (
+        <div>
+          <p className="mb-2">
+            No bootstrap de exemplos, existe um limite conhecido: a probabilidade de um exemplo específico
+            nunca ser sorteado tende a (1 − 1/n)ⁿ ≈ 36,8%, e esse valor fica praticamente constante
+            independente de n ser grande.
+          </p>
+          <p className="mb-2">
+            Com features é diferente. Conforme a árvore cresce e tem mais splits (k aumenta), o valor
+            (1 − m/p)^k vai encolhendo cada vez mais — porque é a mesma fração menor que 1 elevada a uma
+            potência cada vez maior. Com k=2 splits deu 25%; com k=5 splits (mesmos m e p) seria (0,5)⁵ ≈
+            3,1% — bem menor.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> não existe uma "porcentagem fixa de features excluídas" análoga aos ≈36,8% do
+            bootstrap. A probabilidade de exclusão de uma feature depende do número de splits da árvore e
+            encolhe conforme a árvore cresce — quanto mais splits, menor a chance de qualquer feature
+            escapar de todos eles.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Resumo: duas aleatoriedades, uma previsão final",
+      body: (
+        <div>
+          <p className="mb-2">
+            Random Forest treina muitas árvores em paralelo, cada uma combinando <b>duas fontes de
+            aleatoriedade</b>:
+          </p>
+          <ul className="list-disc pl-5 mb-2 space-y-1">
+            <li>Bootstrap de exemplos — sorteado 1 vez, no início do treino de cada árvore.</li>
+            <li><code>max_features</code> — sorteado de novo em CADA split, de CADA árvore, sempre a partir do conjunto completo de features (nunca "da floresta toda" nem "uma vez por árvore").</li>
+          </ul>
+          <p className="mb-2">
+            A previsão final é a <b>média</b> (regressão) ou o <b>voto majoritário</b> (classificação) de
+            todas as árvores da floresta.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> essa segunda aleatoriedade decorrelaciona as árvores — evita que uma feature
+            forte domine o topo de todas elas — resultando num ensemble mais diverso do que o Bagging puro
+            conseguiria, e por isso com melhor cancelamento de variância.
+          </div>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha pra prova:</b> bootstrap é sorteado 1x por árvore; <code>max_features</code> é
+            sorteado a cada split, em toda árvore da floresta. E a chance de uma feature nunca aparecer numa
+            árvore encolhe com o nº de splits — não é um valor fixo como os ≈36,8% do bootstrap.
+          </div>
+        </div>
+      )
+    },
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">Random Forest</h1>
+      <p className="text-sm text-neutral-600 mb-6">Bagging de árvores + uma segunda aleatoriedade na escolha de features por split</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

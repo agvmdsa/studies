@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Cheatsheet — MLP e Backpropagation (AV2 · Aulas 24 e 25)</title>
+<style>
+  :root {
+    --ink: #1b2a4a;
+    --red: #b3261e;
+    --green: #2e7d32;
+    --gold: #8a6d00;
+    --gray: #6b6b6b;
+    --rule: #c9c9c9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: #111;
+    font-size: 11.5px;
+    line-height: 1.35;
+    margin: 0;
+    padding: 18px 22px;
+  }
+  h1 { font-size: 17px; color: var(--ink); margin: 0 0 2px 0; }
+  .subtitle { font-size: 11px; color: var(--gray); margin: 0 0 14px 0; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+  section.block {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 7px 9px;
+    margin-bottom: 9px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  section.block > h3 {
+    font-size: 12px;
+    color: var(--ink);
+    margin: 0 0 4px 0;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 2px;
+  }
+  .aula-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 2px 0 8px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  ul { margin: 0; padding-left: 15px; }
+  li { margin-bottom: 2px; }
+  ol { margin: 0; padding-left: 17px; }
+  ol li { margin-bottom: 2px; }
+  .def { color: var(--green); font-weight: 600; }
+  .warn { color: var(--red); font-weight: 600; }
+  .conn { color: #1565c0; font-weight: 600; }
+  .formula {
+    background: #f5f5f5;
+    border-left: 3px solid var(--ink);
+    padding: 3px 6px;
+    margin: 3px 0;
+    display: block;
+  }
+  .num { font-weight: 700; }
+  .small { font-size: 10px; color: var(--gray); }
+  code { font-family: Menlo, Consolas, monospace; font-size: 0.95em; }
+  table.mini { width: 100%; border-collapse: collapse; margin: 3px 0; font-size: 10.5px; }
+  table.mini td, table.mini th { border: 1px solid var(--rule); padding: 2px 5px; text-align: left; }
+  table.mini th { background: #f0f2f7; }
+  footer {
+    margin-top: 10px;
+    font-size: 9.5px;
+    color: var(--gray);
+    border-top: 1px solid var(--rule);
+    padding-top: 4px;
+  }
+  @media print {
+    body { padding: 0; font-size: 9.6px; line-height: 1.28; margin-left: 0 !important; }
+    h1 { font-size: 15px; }
+    .subtitle { margin-bottom: 8px; font-size: 9.5px; }
+    .aula-title { font-size: 12px; margin-bottom: 5px; }
+    section.block { padding: 5px 7px; margin-bottom: 6px; }
+    section.block > h3 { font-size: 10.5px; }
+    table.mini { font-size: 9.2px; }
+    table.mini td, table.mini th { padding: 1px 4px; }
+    a { color: inherit; text-decoration: none; }
+    .sidebar-nav { display: none !important; }
+    .calc-section { page-break-before: always; break-before: page; }
+  }
+  @page { margin: 10mm; size: A4; }
+
+  body { margin-left: 212px; }
+  .sidebar-nav { position: fixed; top: 0; left: 0; height: 100vh; width: 200px; background: #171717; color: #d4d4d4; padding: 16px; overflow-y: auto; z-index: 20; font-size: 11px; box-sizing: border-box; }
+  .sidebar-nav p.cat { font-size: 10px; text-transform: uppercase; letter-spacing: .03em; color: #888; margin: 14px 0 6px 0; }
+  .sidebar-nav p.cat:first-child { margin-top: 0; }
+  .sidebar-nav a { display: block; padding: 5px 7px; border-radius: 5px; margin-bottom: 2px; color: #d4d4d4; text-decoration: none; }
+  .sidebar-nav a:hover { background: #333; }
+  .sidebar-nav a.current { background: #b3261e; color: #fff; }
+
+  /* --- seção de cálculos detalhados: respira mais, não é "enxuta" --- */
+  .calc-section { margin-top: 18px; border-top: 3px double var(--ink); padding-top: 10px; }
+  .calc-section > h2 { font-size: 16px; color: var(--ink); margin: 0 0 10px 0; }
+  .calc-block {
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .calc-block > h3 { font-size: 13.5px; color: var(--ink); margin: 0 0 6px 0; }
+  .calc-block .step-label { font-weight: 700; color: var(--ink); }
+  .calc-block p { margin: 6px 0; }
+  .calc-block table.mini { font-size: 11.5px; margin: 6px 0; }
+  .calc-block .result {
+    background: #f0f4ff;
+    border-left: 3px solid #1565c0;
+    padding: 4px 8px;
+    display: inline-block;
+    margin: 4px 0;
+  }
+  /* tabelas de treino: erro em vermelho claro, fim de época com traço grosso, ciclo do XOR em cinza */
+  table.trace td, table.trace th { text-align: center; }
+  table.trace tr.err td { background: #fdecea; }
+  table.trace tr.endep td { border-bottom: 2px solid var(--ink); }
+  table.trace tr.cyc td { color: #444; font-style: italic; }
+  table.trace td:nth-child(n+7) { font-weight: 600; }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+
+</style>
+</head>
+<body>
+
+<nav class="sidebar-nav">
+  <a href="../index.html">← Todas as provas</a>
+  <p class="cat">AV2 · 02/12/2026</p>
+  <a href="index.html">Visão geral e ordem de estudo</a>
+  <p class="cat">Aula 22 — Perceptron</p>
+  <a href="conceito-perceptron-historia.html">Do neurônio ao Perceptron</a>
+  <a href="conceito-perceptron-entradas-pesos.html">Entradas e pesos</a>
+  <a href="conceito-perceptron-bias.html">Bias</a>
+  <a href="conceito-perceptron-ativacao.html">Função de ativação</a>
+  <a href="conceito-perceptron-calculo-saida.html">Calculando a saída</a>
+  <a href="conceito-perceptron-treinamento.html">Treinamento (regra)</a>
+  <a href="conceito-perceptron-xor.html">XOR e separabilidade</a>
+  <a href="conceito-perceptron-mlp.html">Múltiplas camadas (MLP)</a>
+  <a href="conceito-perceptron-taxa-aprendizagem.html">Taxa de aprendizagem</a>
+  <a href="conceito-perceptron-epocas-convergencia.html">Épocas e convergência</a>
+  <p class="cat">Aula 22 — Treinos</p>
+  <a href="treino-perceptron-calculo-saida.html">Treino: calcular a saída</a>
+  <a href="treino-perceptron-treinamento.html">Treino: treinar à mão</a>
+  <a href="treino-perceptron-xor-mlp.html">Treino: XOR e 2 camadas</a>
+  <p class="cat">Aula 24 — MLP</p>
+  <a href="conceito-mlp-perceptron-para-mlp.html">Do Perceptron à MLP</a>
+  <a href="conceito-mlp-camadas-parametros.html">Camadas e parâmetros</a>
+  <a href="conceito-mlp-profundidade.html">Quantas camadas?</a>
+  <a href="conceito-mlp-forward.html">Forward passo a passo</a>
+  <a href="conceito-mlp-por-que-ativacao.html">Por que ativação?</a>
+  <a href="conceito-mlp-sigmoide.html">Sigmoide</a>
+  <a href="conceito-mlp-tanh.html">Tangente hiperbólica</a>
+  <a href="conceito-mlp-relu.html">ReLU e comparação</a>
+  <p class="cat">Aula 25 — Backpropagation</p>
+  <a href="conceito-backprop-forward-loss.html">Forward e Loss</a>
+  <a href="conceito-backprop-gradiente-descendente.html">Gradiente descendente</a>
+  <a href="conceito-backprop-regra-cadeia.html">Regra da cadeia</a>
+  <a href="conceito-backprop-camada-saida.html">Camada de saída (δ)</a>
+  <a href="conceito-backprop-camadas-ocultas.html">Camadas ocultas</a>
+  <a href="conceito-backprop-ciclo-treino.html">Ciclo de treino</a>
+  <a href="conceito-backprop-exemplo-slide.html">Exemplo do slide (XOR)</a>
+  <a href="calculo-backprop-completo.html">Cálculo completo (sem derivada)</a>
+  <a href="conceito-backprop-derivacao.html">Derivadas: o mínimo (Q27, Q39)</a>
+  <a href="conceito-backprop-derivada-sigmoide.html">Derivada da sigmoide</a>
+  <p class="cat">Treinos (Aulas 24–25)</p>
+  <a href="treino-mlp-camadas-ativacao.html">Treino: camadas e ativação</a>
+  <a href="treino-backprop-calculo.html">Treino: backpropagation</a>
+  <p class="cat">Aula 26 — Agrupamento</p>
+  <a href="conceito-agrup-o-que-e.html">O que é agrupamento</a>
+  <a href="conceito-agrup-distancia.html">Distância e similaridade</a>
+  <a href="conceito-agrup-hard-fuzzy.html">Hard x Fuzzy</a>
+  <a href="conceito-agrup-dimensionalidade.html">Maldição da dimensionalidade</a>
+  <a href="conceito-kmeans-algoritmo.html">k-means: o algoritmo</a>
+  <a href="conceito-kmeans-media-centroide.html">Por que a média?</a>
+  <a href="conceito-kmeans-exemplos-slide.html">k-means: exemplos do slide</a>
+  <a href="conceito-kmeans-wcss-cotovelo.html">WCSS e cotovelo</a>
+  <a href="conceito-agrup-linkage.html">Distância entre clusters</a>
+  <a href="conceito-agrup-silhueta.html">Silhueta</a>
+  <a href="treino-kmeans-algoritmo.html">Treino: o algoritmo k-means</a>
+  <p class="cat">Gabaritos animados (Listas 5 e 6)</p>
+  <a href="gabarito-lista5-a.html">Lista 5 · Q1–6 (neurônio e treino)</a>
+  <a href="gabarito-lista5-b.html">Lista 5 · Q7–13 (XOR, η, épocas)</a>
+  <a href="gabarito-lista5-c.html">Lista 5 · Q14–18 (camadas)</a>
+  <a href="gabarito-lista5-d.html">Lista 5 · Q19–26 (ativações)</a>
+  <a href="gabarito-lista5-e.html">Lista 5 · Q27–30 (cadeia, GD)</a>
+  <a href="gabarito-lista5-f.html">Lista 5 · Q31–34 (backprop)</a>
+  <a href="gabarito-lista5-g.html">Lista 5 · Q35–38 (backprop)</a>
+  <a href="gabarito-lista5-h.html">Lista 5 · Q39–45 (teoria)</a>
+  <a href="gabarito-lista6-a.html">Lista 6 · Q1–4 (conceitos)</a>
+  <a href="gabarito-lista6-b.html">Lista 6 · Q5–9 (k-means)</a>
+  <a href="gabarito-lista6-c.html">Lista 6 · Q10–13 (cotovelo, linkage)</a>
+  <a href="gabarito-lista6-d.html">Lista 6 · Q14–20 (silhueta)</a>
+  <p class="cat">Cheatsheets</p>
+  <a href="cheatsheet-perceptron.html">Cheatsheet: Perceptron</a>
+  <a href="cheatsheet-mlp-backprop.html" class="current">Cheatsheet: MLP e Backprop</a>
+  <a href="cheatsheet-agrupamento.html">Cheatsheet: Agrupamento</a>
+  <p class="cat">Simulados (AV2)</p>
+  <a href="simulado-perceptron.html">Perceptron (estilo prova)</a>
+  <a href="simulado-redes-neurais.html">Redes Neurais (estilo prova)</a>
+  <a href="simulado-av2-a.html">AV2 · Simulado A (Perceptron e MLP)</a>
+  <a href="simulado-av2-b.html">AV2 · Simulado B (Backpropagation)</a>
+  <a href="simulado-av2-c.html">AV2 · Simulado C (Agrupamento)</a>
+  <a href="simulado-av2-d.html">AV2 · Simulado D (misto)</a>
+  <a href="simulado-av2-treino-perceptron.html">AV2 · Simulado T (treino do Perceptron)</a>
+  <p class="cat">Outras provas</p>
+  <a href="../av1/parte1/index.html">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../av1/parte2/index.html">AV1 · Parte 2 · 05/10/2026</a>
+</nav>
+
+  <h1>Cheatsheet — MLP e Backpropagation (AV2 · Aulas 24 e 25)</h1>
+  <p class="subtitle">Aprendizado de Máquina · Prof. Diego Bezerra · CESAR School 2026.2 — <span class="def">verde</span> = definição · <span class="warn">vermelho</span> = pegadinha · <span class="conn">azul</span> = conexão entre aulas · <i>(complemento)</i> = não está no slide · <i>(slide N)</i> = número do slide da aula</p>
+
+  <div class="cols">
+
+  <!-- ============ COLUNA 1: AULA 24 — MLP ============ -->
+  <div>
+  <p class="aula-title">Aula 24 — Redes Multi-Layer Perceptron</p>
+
+  <section class="block">
+    <h3>1 · Da Perceptron à MLP</h3>
+    <ul>
+      <li><span class="def">Perceptron</span> = menor unidade da rede: soma ponderada das entradas × pesos → função de ativação. Só resolve problemas <b>linearmente separáveis</b> (slide 2).</li>
+      <li><span class="def">MLP</span> = várias camadas: <b>entrada</b> → <b>intermediárias (escondidas)</b> → <b>saída</b>. As intermediárias permitem <b>aprender relações não lineares</b> e <b>combinar múltiplas transformações</b> (slide 4).</li>
+      <li>Ideia do slide 4 (figura manuscrita): duas retas (2x + 3y + 6 = 0 e 5x + 4y + 3 = 0) <b>somadas</b> por um neurônio de saída dão uma fronteira que não é reta.</li>
+      <li>XOR: impossível com 1 neurônio (Aula 22); com 2 neurônios ocultos + 1 de saída, resolvido.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>2 · Conectividade e contagem de parâmetros</h3>
+    <ul>
+      <li>Um neurônio pode estar <b>completamente</b>, <b>localmente</b> ou <b>parcialmente</b> conectado à camada anterior (slide 5). Na MLP padrão: completamente <i>(complemento)</i>.</li>
+      <li><b>Parâmetros</b> (complemento): <span class="formula">Σ (n<sub>in</sub> · n<sub>out</sub> + n<sub>out</sub>)</span> sobre cada par de camadas (pesos + 1 bias por neurônio).</li>
+      <li>2-4-4-2 (a figura do slide 4): <span class="num">42</span> (32 pesos + 10 biases) · 3-5-4-2: <span class="num">54</span> · 784-128-10: <span class="num">101770</span>.</li>
+      <li class="warn">Erro comum: esquecer os biases (2-4-4-2 daria 32, não 42).</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>3 · Quantas camadas? Feedforward x recorrente</h3>
+    <table class="mini">
+      <tr><th>Camadas ocultas</th><th>A rede aproxima… (slide 6)</th></tr>
+      <tr><td>0</td><td>apenas funções <b>lineares</b> (um semiplano)</td></tr>
+      <tr><td>1</td><td>qualquer função <b>contínua</b> (região convexa)</td></tr>
+      <tr><td>2</td><td><b>qualquer função</b> (regiões arbitrárias, com buracos)</td></tr>
+    </table>
+    <ul>
+      <li class="warn">"Qualquer função" é a frase do slide; formalmente exige neurônios suficientes e ativação não linear <i>(complemento)</i>.</li>
+      <li><span class="def">Feedforward</span>: classificação/regressão sem dependência temporal, processa da esquerda para a direita. <span class="def">Recorrente</span>: usa as entradas atuais <b>e</b> uma resposta anterior da rede (slide 8). A MLP dos slides é feedforward.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>4 · Forward (feedforward) — slide 9</h3>
+    <ul>
+      <li>Cada neurônio: <b>recebe entradas → aplica pesos → soma → aplica ativação</b>.</li>
+    </ul>
+    <span class="formula">z = Σ wᵢ·aᵢ + b &nbsp;·&nbsp; a = f(z) &nbsp;(a vira entrada da próxima camada)</span>
+    <ul>
+      <li>Na Aula 25 (slide 4) o forward é: <b>combinação linear</b> (pesos × entradas + viés) → <b>ativação não linear</b> → <b>previsão final</b>.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>5 · Por que precisamos de ativação? (slides 10 a 12)</h3>
+    <ul>
+      <li>Sem ativação, a rede inteira se reduz a uma <b>transformação afim</b>: composição de funções afins é afim. Duas camadas lineares: <span class="formula">W = W₂·W₁ &nbsp;·&nbsp; b = W₂·b₁ + b₂</span></li>
+      <li>Logo, camadas extras não dão poder novo e o XOR continua impossível. A ativação <b>"retorce o espaço"</b> (slide 11).</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>6 · As três ativações (slides 13 a 20)</h3>
+    <table class="mini">
+      <tr><th></th><th>Sigmoide</th><th>Tanh</th><th>ReLU</th></tr>
+      <tr><td>f(z)</td><td>1/(1 + e<sup>−z</sup>)</td><td>(1 − e<sup>−2z</sup>)/(1 + e<sup>−2z</sup>)</td><td>max(0, z)</td></tr>
+      <tr><td>Faixa</td><td>(0, 1)</td><td>(−1, 1)</td><td>[0, +∞)</td></tr>
+      <tr><td>Gradiente máx.</td><td>0,25 (z = 0)</td><td>1 (z = 0)</td><td>1 (z &gt; 0); 0 (z &lt; 0)</td></tr>
+      <tr><td>Satura</td><td>|z| ≥ 5</td><td>|z| ≥ 3</td><td>não (z &gt; 0)</td></tr>
+      <tr><td>Centro</td><td>0,5</td><td>0</td><td>—</td></tr>
+      <tr><td>Problema</td><td>gradiente ≤ 0,25 e satura</td><td>dissipação (slide 15)</td><td>neurônios mortos</td></tr>
+    </table>
+    <ul>
+      <li><b>Sigmoide</b>: probabilidade; usada na <b>saída</b> de classificação. <b>Tanh</b>: gradientes caem rápido → <span class="warn">dissipação dos gradientes</span> (treino mais lento). <b>ReLU</b>: sem dissipação, converge mais rápido, mas <span class="warn">neurônio morto</span> (z &lt; 0 sempre → gradiente 0 → não aprende).</li>
+      <li><b>Por que a ReLU virou padrão</b> (pergunta do slide 20; resposta a partir do slide 17): gradiente 1 sem saturação (nada some pelo caminho) e convergência mais rápida; também é uma conta barata <i>(complemento)</i>.</li>
+      <li class="num">σ(1) = 0,731 · σ(2) = 0,881 · σ′(1) = 0,197 · tanh(1) = 0,762 · tanh′(1) = 0,42 · tanh(3) = 0,995</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>7 · Dissipação do gradiente: ordem de grandeza <i>(complemento)</i></h3>
+    <ul>
+      <li>O gradiente que chega à 1ª camada é multiplicado por σ′ de cada camada; como σ′ ≤ 0,25, em n camadas sigmoides o fator é ≤ <b>0,25<sup>n</sup></b>: n = 2 → 0,0625; n = 5 → 1/1024; n = 10 → 1/1048576. ReLU (z &gt; 0): fator <b>1</b>.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>Conexões com aulas anteriores</h3>
+    <ul class="conn">
+      <li>MSE da Aula 15: o mesmo erro quadrático (previsto × real) agora é a loss da rede.</li>
+      <li>Regra do Perceptron (Aula 22): w ← w + η(t − y)x lembra o backprop sem a derivada da ativação (degrau); aqui entra σ′ e o δ vai para trás <i>(complemento: a comparação é minha)</i>.</li>
+      <li>η, época e critério de parada: os mesmos conceitos da Aula 22; η é hiperparâmetro (Aula 15).</li>
+    </ul>
+  </section>
+  </div>
+
+  <!-- ============ COLUNA 2: AULA 25 — BACKPROPAGATION ============ -->
+  <div>
+  <p class="aula-title">Aula 25 — Backpropagation</p>
+
+  <section class="block">
+    <h3>8 · Loss e gradiente descendente (slides 5 e 6)</h3>
+    <span class="formula">L = (1/n)·Σ (y − ŷ)² &nbsp;(MSE) &nbsp;·&nbsp; w ← w − η·∂L/∂w</span>
+    <ul>
+      <li><span class="def">Loss</span>: quão longe a rede está da resposta certa; meta: <b>minimizar</b>.</li>
+      <li>O gradiente aponta para onde o erro <b>cresce</b>; anda-se no sentido <b>oposto</b>. A taxa η (hiperparâmetro) controla o <b>tamanho do passo</b>.</li>
+      <li class="warn">O 2 da derivada some: o slide 8 usa ∂L/∂ŷ = −(y − ŷ); a figura grande dos slides 5 e 7 mostra 2(ŷ − y). Equivale a usar L com ½ (ou a ajustar η por um fator 2).</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>9 · Regra da cadeia (slide 7)</h3>
+    <span class="formula">dy/dx = dy/du · du/dx</span>
+    <ul>
+      <li>Um peso do início da rede <b>não</b> afeta o erro diretamente: afeta o neurônio seguinte, que afeta o próximo, até o erro. Por isso multiplicam-se as derivadas do caminho.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>10 · Backprop na camada de saída (slide 8)</h3>
+    <span class="formula">∂L/∂ŷ = −(y − ŷ) &nbsp;·&nbsp; ∂ŷ/∂z = σ′(z) &nbsp;·&nbsp; ∂z/∂w = a<sub>anterior</sub></span>
+    <span class="formula">δ<sup>(L)</sup> = −(y − ŷ)·σ′(z) &nbsp;·&nbsp; ∂L/∂w = δ<sup>(L)</sup> · a<sub>anterior</sub></span>
+    <ul>
+      <li>σ′(z) = σ(z)·(1 − σ(z)) (slide 12): conta fácil com o valor de σ que já calculamos no forward.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>11 · Camadas ocultas (slides 9 e 10)</h3>
+    <span class="formula">δ<sup>(l)</sup> = σ′(z<sup>(l)</sup>) · Σ<sub>k</sub> w<sub>k</sub>·δ<sub>k</sub><sup>(l+1)</sup> &nbsp;·&nbsp; ∂L/∂w = δ · entrada</span>
+    <ul>
+      <li><b>Não se recalcula tudo do zero</b>: o δ da saída é <b>propagado para trás</b>. O gradiente de qualquer peso = <b>δ do neurônio × entrada daquele peso</b>.</li>
+      <li class="warn">Use os pesos <b>antes</b> da atualização ao propagar δ; só atualize depois de calcular todos os δ.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>12 · Receita de backprop à mão — 6 passos</h3>
+    <ol>
+      <li><b>Forward</b>: z e a de cada neurônio, camada a camada.</li>
+      <li><b>Erro</b>: t − ŷ (e a loss, se pedida).</li>
+      <li><b>δ da saída</b> = σ′(z)·(t − ŷ) = ŷ(1 − ŷ)(t − ŷ).</li>
+      <li><b>δ de cada oculto</b> = a(1 − a) · Σ (peso para frente · δ da frente).</li>
+      <li><b>Variação</b> de cada peso = η · δ · entrada (bias: entrada fixa).</li>
+      <li><b>Atualizar</b> todos os pesos de uma vez.</li>
+    </ol>
+  </section>
+
+  <section class="block">
+    <h3>12b · De onde pegar cada termo da conta</h3>
+    <table class="mini">
+      <tr><th>Conta</th><th>Termo</th><th>De onde pegar</th></tr>
+      <tr><td rowspan="3"><b>Forward</b><br>z = Σ w·a + w₀·(−1)<br>a = σ(z)</td><td>w, w₀</td><td>enunciado ou figura (pesos); lembre quem liga a quem</td></tr>
+      <tr><td>a (entrada)</td><td>1ª camada: o <b>x</b> do padrão; depois: a <b>saída (depois da ativação)</b> da camada anterior, nunca o z</td></tr>
+      <tr><td>σ(z)</td><td>tabela do slide (valor mais próximo) ou calculadora, como o enunciado mandar</td></tr>
+      <tr><td rowspan="2"><b>δ da saída</b><br>ŷ(1 − ŷ)(t − ŷ)</td><td>ŷ</td><td>saída do forward (a de n₃); o <b>1</b> é constante da fórmula σ′ = σ(1 − σ)</td></tr>
+      <tr><td>t</td><td>alvo do padrão, no enunciado (ou na tabela-verdade: XOR, AND…)</td></tr>
+      <tr><td rowspan="3"><b>δ de um oculto</b><br>a(1 − a)·w·δ<sub>seguinte</sub></td><td>a</td><td>saída <b>desse</b> oculto no forward</td></tr>
+      <tr><td>w</td><td>peso <b>antigo</b> que liga esse oculto ao neurônio seguinte (figura/enunciado)</td></tr>
+      <tr><td>δ<sub>seguinte</sub></td><td>o δ calculado antes (a saída primeiro, depois as camadas atrás)</td></tr>
+      <tr><td rowspan="3"><b>Variação do peso</b><br>Δw = η·δ·entrada</td><td>η</td><td>enunciado (slide 13: 20)</td></tr>
+      <tr><td>δ</td><td>do neurônio <b>para onde o peso aponta</b> (w₁₃ e w₂₃ usam δ₃; os pesos que chegam em n₁ usam δ₁)</td></tr>
+      <tr><td>entrada</td><td>o que passa por aquele fio: <b>x</b>, <b>a do neurônio de origem</b> ou <b>−1</b> no bias</td></tr>
+      <tr><td><b>Peso novo</b><br>w + Δw (ou w − η·δ·entrada se δ = (ŷ − y)σ′)</td><td>w, Δw</td><td>w = valor antes; Δw = linha acima. Atualize só depois de calcular todos os δ</td></tr>
+    </table>
+  </section>
+
+  <section class="block">
+    <h3>13 · Ciclo de treino (slide 11)</h3>
+    <ul>
+      <li><b>Forward pass</b> → <b>Compute loss</b> → <b>Backward pass</b> (propaga a "culpa" do erro, calcula todos os gradientes) → <b>Update weights</b> (gradiente descendente).</li>
+      <li><span class="def">Época</span>: todo o conjunto de dados passa por esse processo uma vez; repete-se centenas de vezes até o erro estabilizar (slide 5).</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>14 · Convenções de sinal e de bias — leia antes de calcular</h3>
+    <ul>
+      <li>Slide 10: δ = (ŷ − y)·σ′ e <b>w ← w − η·δ·entrada</b>. Exemplo do slide 13: δ = σ′·(t − y) e <b>w ← w + η·δ·entrada</b>. <b>Mesma conta</b>, sinal de δ trocado.</li>
+      <li>Bias do exemplo do slide 12: <b>entrada fixa −1</b> com peso B: z = Σ w·a − B, e B ← B + η·δ·(−1). Na Aula 22 (e no treino da Aula 24) o bias é <b>somado</b> (+b).</li>
+      <li class="warn">O slide usa os nomes w₂ e w₅ para o peso da saída em slides diferentes: a notação muda entre slides.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>15 · Tabela de σ do slide 12 e armadilhas de conta</h3>
+    <table class="mini">
+      <tr><th>u</th><td>−8</td><td>−4</td><td>−2</td><td>−1</td><td>0</td><td>1</td><td>2</td><td>4</td><td>8</td></tr>
+      <tr><th>σ(u)</th><td>0</td><td>0,02</td><td>0,12</td><td>0,27</td><td>0,5</td><td>0,73</td><td>0,88</td><td>0,98</td><td>1</td></tr>
+    </table>
+    <ul>
+      <li>O slide usa o <b>valor mais próximo</b> da tabela: z = −0,6; −0,7; −0,73 → todos <b>0,27</b> (reais: 0,354; 0,332; 0,325).</li>
+      <li class="warn">Ponto médio da tabela (z = ±0,5; ±1,5; ±3; ±6) é <b>ambíguo</b>. O slide arredonda δ a 2 casas (−0,0532 → −0,05) e mostra pesos com 1 casa (−0,17 → −0,2). Arredondar o δ de um neurônio <b>oculto</b> a 2 casas pode zerá-lo (aqui δ₁ = −0,001049 → 0,00). Declare a precisão.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>16 · Pegadinhas</h3>
+    <ul class="warn">
+      <li>Sinal: δ = σ′(t − y) soma (w += ηδx); δ = σ′(ŷ − y) subtrai (w −= ηδx).</li>
+      <li>Entrada 0 → peso dessa entrada não muda (Δw = η·δ·0); o bias muda do mesmo jeito.</li>
+      <li>Propagar δ com os pesos <b>já atualizados</b> dá resposta errada.</li>
+      <li>σ′ máx = 0,25; tanh′ máx = 1; ReLU′ ∈ {0, 1}.</li>
+      <li>O slide só calcula o padrão (0,0) e só a camada de saída; a oculta fica por sua conta.</li>
+    </ul>
+  </section>
+
+  </div>
+
+  </div>
+
+  <!-- ============ CÁLCULOS DETALHADOS ============ -->
+  <section class="calc-section">
+    <h2>Cálculos detalhados — passo a passo (nada resumido aqui)</h2>
+
+    <div class="calc-block">
+      <h3>0. De onde vem cada número da conta (o exemplo do slide, linha por linha)</h3>
+      <p>Para qualquer questão: os <b>pesos</b> vêm da figura, o <b>padrão e o alvo</b> do enunciado, o <b>η</b> do enunciado; o resto sai das próprias contas. No exemplo do slide 13 (padrão (0,0), alvo 0, η = 20):</p>
+      <table class="mini">
+        <tr><th>Conta</th><th>Número</th><th>De onde vem</th></tr>
+        <tr><td rowspan="3">z₁ = 0,3·x₁ + 0,4·x₂ + 0,6·(−1)</td><td>0,3 ; 0,4 ; 0,6</td><td>pesos de n₁ lidos da figura do slide 12 (x₁→n₁, x₂→n₁, bias→n₁)</td></tr>
+        <tr><td>x₁ = 0 ; x₂ = 0</td><td>o padrão do exemplo: (0, 0)</td></tr>
+        <tr><td>−1</td><td>entrada fixa do bias (slide 12): por isso o 0,6 entra subtraindo</td></tr>
+        <tr><td rowspan="2">f(z₁) = 0,27</td><td>z₁ = −0,6</td><td>a conta acima</td></tr>
+        <tr><td>0,27</td><td>tabela do slide 12: o u mais próximo de −0,6 é −1 e σ(−1) = 0,27</td></tr>
+        <tr><td rowspan="3">z₃ = 0,1·0,27 + 0,9·0,27 + 1,0·(−1)</td><td>0,1 ; 0,9 ; 1,0</td><td>pesos de n₃ da figura (n₁→n₃, n₂→n₃, bias→n₃)</td></tr>
+        <tr><td>0,27 ; 0,27</td><td>as <b>saídas</b> f(z₁) e f(z₂) dos ocultos (depois da ativação), não os z</td></tr>
+        <tr><td>−1</td><td>entrada fixa do bias</td></tr>
+        <tr><td>ŷ = f(z₃) = 0,27</td><td>z₃ = −0,73</td><td>a conta acima; o u mais próximo na tabela é −1, logo 0,27</td></tr>
+        <tr><td rowspan="3">δ₃ = 0,27·(1 − 0,27)·(0 − 0,27)</td><td>0,27 (1º e último fator)</td><td>ŷ, a saída do forward</td></tr>
+        <tr><td>1</td><td>constante da fórmula σ′ = σ(1 − σ)</td></tr>
+        <tr><td>0</td><td>o alvo: o padrão (0,0) tem y = 0 na tabela do XOR (slide 12)</td></tr>
+        <tr><td rowspan="4">W₁₃ = 0,1 + 20·0,27·(−0,05)</td><td>0,1</td><td>o peso antigo n₁→n₃ (figura)</td></tr>
+        <tr><td>20</td><td>η do slide 13</td></tr>
+        <tr><td>0,27</td><td>a <b>entrada</b> desse peso = saída de n₁, f(z₁)</td></tr>
+        <tr><td>−0,05</td><td>δ₃ (o slide arredonda a 2 casas)</td></tr>
+        <tr><td rowspan="3">W₀₃ = 1 + 20·(−1)·(−0,05)</td><td>1</td><td>peso do bias de n₃ (figura)</td></tr>
+        <tr><td>−1</td><td>a entrada do bias</td></tr>
+        <tr><td>−0,05</td><td>δ₃, o mesmo da linha de cima</td></tr>
+        <tr><td rowspan="3">δ₁ = 0,27·0,73·(0,1·δ₃)</td><td>0,27·0,73</td><td>σ′ de n₁ = f(z₁)·(1 − f(z₁)); o 0,73 é o 1 − 0,27</td></tr>
+        <tr><td>0,1</td><td>W₁₃ <b>antigo</b> (antes de atualizar), da figura</td></tr>
+        <tr><td>δ₃</td><td>−0,0532, sem arredondar, calculado antes</td></tr>
+        <tr><td rowspan="3">B₁ = 0,6 + 20·δ₁·(−1)</td><td>0,6</td><td>bias de n₁ (figura)</td></tr>
+        <tr><td>δ₁</td><td>−0,001049, calculado acima</td></tr>
+        <tr><td>−1</td><td>entrada do bias; os pesos de x₁ e x₂ não mudam porque as entradas valem 0</td></tr>
+      </table>
+    </div>
+
+
+    <div class="calc-block">
+      <h3>1. O exemplo do slide (Aula 25, slides 12 e 13) — padrão (0, 0), alvo 0, η = 20</h3>
+      <p>Rede XOR 2-2-1, <b>bias = entrada fixa −1</b>, sigmoide em todos os neurônios, valores de σ pela <b>tabela do slide</b> (valor mais próximo). Pesos (lidos da figura): n₁ ← x₁ 0,3 · x₂ 0,4 · bias 0,6; n₂ ← x₁ 0,2 · x₂ 0,5 · bias 0,7; n₃ ← n₁ 0,1 · n₂ 0,9 · bias 1,0. XOR: (0,0)→0, (0,1)→1, (1,0)→1, (1,1)→0.</p>
+      <p><span class="step-label">Forward.</span> z₁ = 0,3·0 + 0,4·0 + 0,6·(−1) = <b>−0,6</b> → f = <b>0,27</b> · z₂ = 0,2·0 + 0,5·0 + 0,7·(−1) = <b>−0,7</b> → f = <b>0,27</b> · z₃ = 0,1·0,27 + 0,9·0,27 + 1,0·(−1) = <b>−0,73</b> → ŷ = f = <b>0,27</b>.</p>
+      <p><span class="step-label">δ da saída.</span> δ₃ = 0,27·(1 − 0,27)·(0 − 0,27) = 0,27·0,73·(−0,27) = −0,0532 ≈ <b>−0,05</b> (o slide arredonda a 2 casas).</p>
+      <p><span class="step-label">Atualização da saída (δ₃ = −0,05, como no slide).</span></p>
+      <table class="mini">
+        <tr><th>Peso</th><th>Conta</th><th>Resultado da conta</th><th>Slide</th><th>Com δ₃ sem arredondar (−0,0532)</th></tr>
+        <tr><td>W₁₃ (n₁→n₃)</td><td>0,1 + 20·0,27·(−0,05)</td><td>−0,17</td><td>−0,2</td><td>−0,1874</td></tr>
+        <tr><td>W₂₃ (n₂→n₃)</td><td>0,9 + 20·0,27·(−0,05)</td><td>0,63</td><td>0,6</td><td>0,6126</td></tr>
+        <tr><td>W₀₃ (bias→n₃)</td><td>1 + 20·(−1)·(−0,05)</td><td>2</td><td>2</td><td>2,0643</td></tr>
+      </table>
+      <p class="small">O slide mostra os pesos com 1 casa decimal (−0,17 → −0,2; 0,63 → 0,6). O W₀₃ usa entrada −1: bias ← bias + η·δ·(−1).</p>
+      <p><span class="step-label">O que o slide NÃO faz (camada oculta, complemento).</span> δ₁ = 0,27·0,73·(0,1·δ₃) = −0,001049 · δ₂ = 0,27·0,73·(0,9·δ₃) = −0,00944 (δ₃ sem arredondar; pesos antigos 0,1 e 0,9). Entradas x = (0, 0): os pesos de x₁ e x₂ <b>não mudam</b>. Só os biases: B₁ = 0,6 + 20·(−0,001049)·(−1) = <b>0,621</b> · B₂ = 0,7 + 20·(−0,00944)·(−1) = <b>0,8888</b>.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>2. O mesmo passo com σ exata (calculadora) — padrão (0, 0)</h3>
+      <p>z₁ = −0,6 → a₁ = <b>0,3543</b> · z₂ = −0,7 → a₂ = <b>0,3318</b> · z₃ = 0,1·0,3543 + 0,9·0,3318 − 1 = <b>−0,6659</b> → ŷ = <b>0,3394</b>. δ₃ = ŷ(1 − ŷ)(0 − ŷ) = <b>−0,0761</b>.</p>
+      <p>W₁₃ = 0,1 + 20·0,3543·(−0,0761) = <b>−0,4393</b> · W₂₃ = 0,9 + 20·0,3318·(−0,0761) = <b>0,395</b> · W₀₃ = 1 + 20·(−1)·(−0,0761) = <b>2,522</b>. δ₁ = <b>−0,001741</b>, δ₂ = <b>−0,015185</b> → B₁ = <b>0,6348</b>, B₂ = <b>1,0037</b>.</p>
+      <p class="small">Tabela do slide e calculadora dão números diferentes (ŷ = 0,27 contra 0,3394). Em prova, use o que o enunciado mandar e declare a precisão.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>3. Os quatro padrões do XOR na rede do slide (σ exata, sem atualizar)</h3>
+      <table class="mini trace">
+        <tr><th>(x₁, x₂)</th><th>t</th><th>z₁</th><th>z₂</th><th>a₁</th><th>a₂</th><th>z₃</th><th>ŷ</th><th>δ₃ = ŷ(1−ŷ)(t−ŷ)</th></tr>
+        <tr><td>(0, 0)</td><td>0</td><td>−0,6</td><td>−0,7</td><td>0,3543</td><td>0,3318</td><td>−0,6659</td><td>0,3394</td><td>−0,0761</td></tr>
+<tr><td>(0, 1)</td><td>1</td><td>−0,2</td><td>−0,2</td><td>0,4502</td><td>0,4502</td><td>−0,5498</td><td>0,3659</td><td>0,14712</td></tr>
+<tr><td>(1, 0)</td><td>1</td><td>−0,3</td><td>−0,5</td><td>0,4256</td><td>0,3775</td><td>−0,6177</td><td>0,3503</td><td>0,14786</td></tr>
+<tr><td>(1, 1)</td><td>0</td><td>0,1</td><td>0</td><td>0,525</td><td>0,5</td><td>−0,4975</td><td>0,3781</td><td>−0,08892</td></tr>
+
+      </table>
+      <p class="small">Com a tabela do slide, três desses padrões caem em z <b>exatamente no ponto médio</b> de dois valores (z₃ = −0,5 em (0,1) e (1,1); z₂ = −0,5 em (1,0)): ambíguo. Por isso o slide só faz o (0,0).</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>4. Contagem de parâmetros (complemento)</h3>
+      <table class="mini">
+        <tr><th>Rede</th><th>Conta</th><th>Pesos</th><th>Biases</th><th>Total</th></tr>
+        <tr><td>2-4-4-2</td><td>(2·4 + 4) + (4·4 + 4) + (4·2 + 2) = 12 + 20 + 10</td><td>32</td><td>10</td><td><b>42</b></td></tr>
+<tr><td>3-5-4-2</td><td>(3·5 + 5) + (5·4 + 4) + (4·2 + 2) = 20 + 24 + 10</td><td>43</td><td>11</td><td><b>54</b></td></tr>
+<tr><td>784-128-10</td><td>(784·128 + 128) + (128·10 + 10) = 100480 + 1290</td><td>101632</td><td>138</td><td><b>101770</b></td></tr>
+
+      </table>
+    </div>
+
+    <div class="calc-block">
+      <h3>5. Valores das ativações e dos gradientes</h3>
+      <table class="mini">
+        <tr><th>z</th><th>σ</th><th>σ′</th><th>tanh</th><th>tanh′</th><th>ReLU</th><th>ReLU′</th></tr>
+        <tr><td>−2</td><td>0,1192</td><td>0,105</td><td>−0,964</td><td>0,0707</td><td>0</td><td>0</td></tr>
+<tr><td>0</td><td>0,5</td><td>0,25</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>0,7311</td><td>0,1966</td><td>0,7616</td><td>0,42</td><td>1</td><td>1</td></tr>
+<tr><td>3</td><td>0,9526</td><td>0,0452</td><td>0,9951</td><td>0,0099</td><td>3</td><td>1</td></tr>
+<tr><td>5</td><td>0,9933</td><td>0,0066</td><td>0,9999</td><td>0,0002</td><td>5</td><td>1</td></tr>
+
+      </table>
+      <p>σ′(z) = σ(1 − σ) e tanh′(z) = 1 − tanh²(z). Identidade (complemento): tanh(z) = 2σ(2z) − 1. Por exemplo, tanh(1) = 2·σ(2) − 1 = 2·0,881 − 1 = 0,762.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>6. Dissipação do gradiente em n camadas sigmoides (melhor caso) — complemento</h3>
+      <table class="mini">
+        <tr><th>n</th><th>0,25ⁿ</th><th>1 / 0,25ⁿ = 4ⁿ</th><th>ReLU (z &gt; 0)</th></tr>
+        <tr><td>1</td><td>0,25</td><td>4</td><td>1</td></tr>
+<tr><td>2</td><td>0,0625</td><td>16</td><td>1</td></tr>
+<tr><td>5</td><td>0,000977</td><td>1024</td><td>1</td></tr>
+<tr><td>10</td><td>9,537 × 10⁻⁷</td><td>1048576</td><td>1</td></tr>
+
+      </table>
+    </div>
+
+    <div class="calc-block">
+      <h3>7. Sem ativação, duas camadas viram uma (slide 12)</h3>
+      <p>W₁ = [[1, 2], [0, −1]], b₁ = (1; 0,5), W₂ = [2, −1], b₂ = 0,5, tudo linear. W = W₂·W₁ = [2, 5] e b = W₂·b₁ + b₂ = 2·1 + (−1)·0,5 + 0,5 = 2.</p>
+      <table class="mini">
+        <tr><th>x</th><th>pelas duas camadas</th><th>w·x + b</th></tr>
+        <tr><td>(1, 1)</td><td>9</td><td>9</td></tr>
+<tr><td>(2, −1)</td><td>1</td><td>1</td></tr>
+<tr><td>(0, 3)</td><td>17</td><td>17</td></tr>
+
+      </table>
+    </div>
+
+    <div class="calc-block">
+      <h3>8. De onde vem σ′ = σ(1 − σ) <i>(complemento)</i></h3>
+      <p>σ(z) = (1 + e<sup>−z</sup>)<sup>−1</sup>. Pela regra da cadeia: dσ/dz = e<sup>−z</sup>/(1 + e<sup>−z</sup>)² = [1/(1 + e<sup>−z</sup>)]·[e<sup>−z</sup>/(1 + e<sup>−z</sup>)] = σ·(1 − σ). Conferência: z = 0 → 0,5·0,5 = <b>0,25</b>; z = 2 → 0,881·(1 − 0,881) = <b>0,105</b>.</p>
+    </div>
+  </section>
+
+  <footer>
+    Gerado a partir dos slides reais <code>[CESAR School] - AM - Aula 24 - Redes Multi-Layer Perceptron.pptx</code> e <code>[CESAR School] - AM - Aula 25 - Backpropagation.pptx</code>. Todas as tabelas numéricas foram geradas por script com asserts contra uma simulação independente (frações exatas no modo tabela). Itens marcados <i>(complemento)</i> não estão nos slides. Os pesos do exemplo do slide 12 foram <b>lidos da figura</b>; só o padrão (0,0) é conferível pelas contas do slide. Este cheatsheet é resumo, não substitui as notas completas.
+  </footer>
+
+</body>
+</html>

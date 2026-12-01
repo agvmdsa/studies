@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Gradient Boosting</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function Barra({ label, valor, max, cor }) {
+  const pct = Math.max(2, (valor / max) * 100);
+  return (
+    <div className="mb-2">
+      <div className="flex justify-between text-xs mb-0.5">
+        <span className="text-neutral-600">{label}</span>
+        <span className="font-mono font-semibold">{valor}</span>
+      </div>
+      <div className="w-full h-5 bg-neutral-100 rounded overflow-hidden">
+        <div className={"h-5 rounded " + cor} style={{width: pct + "%"}}></div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "A diferença crucial em relação ao Bagging",
+      body: (
+        <div>
+          <p className="mb-2">
+            No Bagging (ex.: Random Forest), cada árvore é treinada de forma independente pra prever
+            o <b>valor-alvo original</b> — todas competem pela mesma pergunta, e no final tira-se a média
+            dos votos.
+          </p>
+          <p className="mb-2">
+            No Gradient Boosting, as árvores são treinadas <b>em sequência</b>, e cada árvore nova NÃO
+            tenta prever o valor original de novo. Ela tenta prever o <b>RESÍDUO</b> — o erro que sobrou
+            da previsão acumulada até agora.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> resíduo = valor real − previsão atual. Cada nova árvore do Gradient Boosting
+            é treinada pra prever esse resíduo, não o valor original. Ela é uma "correção" aplicada em
+            cima do que já foi previsto, não uma nova tentativa do zero.
+          </div>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> pense nas árvores do Gradient Boosting como uma equipe de revisores em série —
+            o primeiro faz um rascunho, o segundo só corrige o que ficou errado no rascunho, o terceiro só
+            corrige o que ainda sobrou de erro, e assim por diante.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Passo inicial: uma previsão simples pra começar",
+      body: (
+        <div>
+          <p className="mb-2">
+            Antes de qualquer árvore entrar em cena, o modelo começa com uma previsão inicial bem simples —
+            tipicamente a <b>média geral</b> de todos os valores-alvo do conjunto de treino. Essa previsão
+            ignora todas as variáveis (features); é só um "chute de base".
+          </p>
+          <p className="mb-2">Vamos acompanhar um único exemplo numérico do início ao fim:</p>
+          <div className="bg-neutral-50 border border-neutral-200 rounded p-3 text-sm font-mono mb-2">
+            valor real = 100<br/>
+            previsão inicial = 80<br/>
+            resíduo inicial = 100 − 80 = <b>20</b>
+          </div>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> resíduo = real − previsão → 100 − 80 = 20. É esse "20" que a próxima árvore vai
+            tentar prever — não o 100.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Rodada 1: uma árvore treinada só pra prever o resíduo",
+      body: (
+        <div>
+          <p className="mb-2">
+            Agora treina-se uma nova árvore de decisão, mas o alvo dela não é mais "100" — é o
+            resíduo que calculamos: <b>20</b>. Essa árvore está aprendendo um padrão bem mais específico:
+            "quando as features são assim, o erro da previsão anterior tende a ser desse tamanho".
+          </p>
+          <p className="mb-2">
+            Suponha que essa árvore, ao ver as features do nosso exemplo, prevê corretamente que o resíduo
+            é 20. Ela "aprendeu" exatamente a corrigir esse erro — mas ainda não vamos aplicar essa correção
+            inteira de uma vez.
+          </p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> isso é o mesmo tipo de árvore de regressão que você já viu em outras aulas — a
+            única mudança é o alvo que ela recebe pra treinar: resíduo em vez do valor original.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Rodada 1: aplicando a correção com taxa de aprendizado",
+      body: (
+        <div>
+          <p className="mb-2">
+            Se somássemos o resíduo previsto (20) inteiro de uma vez, o modelo arriscaria "corrigir demais"
+            e ficar instável. Por isso, multiplica-se a contribuição de cada árvore por uma
+            <b> taxa de aprendizado (learning rate)</b> — aqui, 0,8 — antes de somar.
+          </p>
+          <div className="bg-neutral-50 border border-neutral-200 rounded p-3 text-sm font-mono mb-2">
+            contribuição = 0,8 × 20 = <b>16</b><br/>
+            nova previsão acumulada = 80 + 16 = <b>96</b><br/>
+            novo resíduo = 100 − 96 = <b>4</b>
+          </div>
+          <Barra label="Resíduo antes da rodada 1" valor={20} max={20} cor="bg-red-500" />
+          <Barra label="Resíduo depois da rodada 1" valor={4} max={20} cor="bg-amber-500" />
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> previsão_nova = previsão_anterior + (taxa de aprendizado × previsão da árvore).
+            Learning rate menor que 1 freia o ritmo da correção — por isso o resíduo cai de 20 pra 4, não
+            direto pra 0.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Rodada 2: o ciclo se repete sobre o resíduo que restou",
+      body: (
+        <div>
+          <p className="mb-2">
+            Uma segunda árvore é treinada — agora pra prever o resíduo atual, que é 4. Ela não sabe nada
+            sobre a rodada anterior; só vê o erro que ainda sobra.
+          </p>
+          <div className="bg-neutral-50 border border-neutral-200 rounded p-3 text-sm font-mono mb-2">
+            contribuição = 0,8 × 4 = <b>3,2</b><br/>
+            nova previsão acumulada = 96 + 3,2 = <b>99,2</b><br/>
+            resíduo final = 100 − 99,2 = <b>0,8</b>
+          </div>
+          <p className="mb-2 font-semibold">A sequência do erro encolhendo, rodada a rodada:</p>
+          <Barra label="Início (antes de qualquer árvore)" valor={20} max={20} cor="bg-red-500" />
+          <Barra label="Depois da rodada 1" valor={4} max={20} cor="bg-amber-500" />
+          <Barra label="Depois da rodada 2" valor={0.8} max={20} cor="bg-emerald-500" />
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> Gradient Boosting é a repetição desse ciclo — treinar árvore no resíduo atual,
+            somar a contribuição com peso da learning rate, recalcular o resíduo — por N rodadas (N é um
+            hiperparâmetro escolhido antes do treino).
+          </div>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> o erro fica cada vez menor (20 → 4 → 0,8 → ...), mas, matematicamente, nunca
+            chega a exatamente zero com um número finito de rodadas — ele só se aproxima cada vez mais de
+            zero.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Por que isso ataca o VIÉS, não só a variância",
+      body: (
+        <div>
+          <p className="mb-2">
+            Essa é a pegadinha clássica de prova: Bagging (Random Forest) reduz principalmente
+            <b> variância</b>, porque treina várias árvores independentes e cancela ruído aleatório ao
+            tirar a média. Gradient Boosting reduz principalmente <b>viés</b>.
+          </p>
+          <p className="mb-2">
+            O motivo: cada árvore do Gradient Boosting não é independente das outras — ela é treinada
+            especificamente pra corrigir o erro sistemático que sobrou da soma das árvores anteriores. Isso
+            é uma correção <b>dirigida</b> ao erro, não um cancelamento de ruído entre modelos que não se
+            comunicam.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> "Boosting reduz variância igual Bagging" — ERRADO. Boosting (incluindo
+            Gradient Boosting) ataca o viés porque cada rodada persegue diretamente o erro restante;
+            Bagging ataca a variância porque faz média de modelos independentes.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Cuidado: overfitting acumulado + resumo final",
+      body: (
+        <div>
+          <p className="mb-2">
+            Se o número de rodadas (árvores) crescer demais, cada rodada continua tentando espremer o
+            último resíduo que sobrou — e, depois de certo ponto, esse resíduo já não é mais "padrão real
+            dos dados": é <b>ruído específico do treino</b>.
+          </p>
+          <p className="mb-2">
+            Resultado: o RMSE de treino tende a quase zero (o modelo "memoriza" o treino rodada a rodada),
+            mas o RMSE de teste pode <b>piorar</b> depois de certo número de rodadas — é o mesmo tipo de
+            overfitting que árvores muito profundas sofrem, só que aqui ele se acumula a cada nova correção.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> número de rodadas em Gradient Boosting é um hiperparâmetro que precisa de
+            validação (ex.: early stopping monitorando o erro de validação) — mais rodadas não é sempre
+            melhor.
+          </div>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição (resumo pra prova):</b> Gradient Boosting constrói árvores em sequência, cada uma
+            treinada pra prever o resíduo da previsão acumulada até ali, somando contribuições escaladas
+            por uma taxa de aprendizado. Isso corrige erro sistemático de forma dirigida (reduz viés) — ao
+            contrário do Bagging, que faz média de modelos independentes pra cancelar ruído (reduz
+            variância). Rodadas em excesso levam a overfitting, igual árvore profunda demais.
+          </div>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">Gradient Boosting</h1>
+      <p className="text-sm text-neutral-600 mb-6">Aula 14 — Ensemble Learning: corrigindo o erro, rodada a rodada</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

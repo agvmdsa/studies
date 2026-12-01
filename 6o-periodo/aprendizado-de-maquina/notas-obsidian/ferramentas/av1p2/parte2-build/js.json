@@ -1,0 +1,149 @@
+{
+ "base": {
+  "models": [
+   {
+    "id": "knn",
+    "gap": 130,
+    "ratio": "6/5"
+   },
+   {
+    "id": "tree",
+    "gap": 900,
+    "ratio": null
+   },
+   {
+    "id": "rf",
+    "gap": 320,
+    "ratio": "15/7"
+   }
+  ],
+  "bestTrain": "tree",
+  "bestTest": "rf",
+  "worstTest": "tree",
+  "AF": [
+   false,
+   false,
+   true,
+   true
+  ],
+  "SEQ": "FFVV",
+  "LETRA": "A",
+  "drop": "14/15",
+  "R": {
+   "adj": [
+    2,
+    1,
+    1
+   ],
+   "fut": [
+    5,
+    3,
+    3
+   ],
+   "adjTotal": 4,
+   "futTotal": 11,
+   "train": [
+    1,
+    2,
+    4,
+    5,
+    8,
+    9,
+    10
+   ]
+  },
+  "T": {
+   "adj": [
+    1,
+    0,
+    0
+   ],
+   "fut": [
+    0,
+    0,
+    0
+   ],
+   "adjTotal": 1,
+   "futTotal": 0,
+   "train": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  "folds": [
+   {
+    "train": [
+     1,
+     2
+    ],
+    "test": [
+     3,
+     4
+    ]
+   },
+   {
+    "train": [
+     1,
+     4
+    ],
+    "test": [
+     5,
+     6
+    ]
+   },
+   {
+    "train": [
+     1,
+     6
+    ],
+    "test": [
+     7,
+     8
+    ]
+   },
+   {
+    "train": [
+     1,
+     8
+    ],
+    "test": [
+     9,
+     10
+    ]
+   },
+   {
+    "train": [
+     1,
+     10
+    ],
+    "test": [
+     11,
+     12
+    ]
+   }
+  ],
+  "tsTest": 2,
+  "smallApe": "2",
+  "bigApe": "1/50",
+  "apes": [
+   "2",
+   "1",
+   "1/60",
+   "1/100"
+  ],
+  "mae4": "2",
+  "mse4": "4",
+  "rmse4": 2,
+  "mapeAll": "227/300",
+  "mapeBig": "1/75"
+ },
+ "hip": {
+  "bestTest": "tree",
+  "AF1": true
+ }
+}

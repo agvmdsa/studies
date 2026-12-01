@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Voting Classifier</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function VotesRow({ votes }) {
+  return (
+    <div className="flex gap-3 justify-center my-3">
+      {votes.map((v, i) => (
+        <div key={i} className="border border-neutral-300 rounded-lg p-3 w-28 text-center bg-neutral-50">
+          <p className="text-xs text-neutral-500 mb-1">Modelo {i+1}</p>
+          <p className="text-xl font-bold text-indigo-700">{v}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ProbBar({ label, value, color }) {
+  return (
+    <div className="flex items-center gap-2 my-1">
+      <span className="text-sm w-24">{label}</span>
+      <div className="flex-1 h-4 bg-neutral-200 rounded overflow-hidden">
+        <div className={color + " h-4"} style={{width: value + "%"}}></div>
+      </div>
+      <span className="text-sm w-12 text-right font-mono">{value}%</span>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "Voting Classifier ≠ Bagging/Random Forest",
+      body: (
+        <div>
+          <p className="mb-2">
+            Bagging e Random Forest combinam várias cópias do <b>MESMO algoritmo</b>
+            (ex.: várias árvores de decisão), cada uma treinada numa amostra diferente
+            dos dados (bootstrap).
+          </p>
+          <p className="mb-2">
+            Voting Classifier faz algo diferente: combina vários modelos de
+            <b> tipos DIFERENTES entre si</b>, todos treinados no mesmo conjunto de dados.
+            Por exemplo: uma árvore de decisão + um KNN + uma regressão logística.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> Voting Classifier é um ensemble que agrega as previsões de
+            vários modelos diferentes (algoritmos distintos), treinados nos mesmos dados,
+            e decide a classe final combinando os votos ou probabilidades desses modelos.
+          </div>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> Bagging/Random Forest = mesmo algoritmo + dados diferentes
+            (via bootstrap). Voting Classifier = algoritmos diferentes + mesmos dados.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Hard voting: cada modelo vota numa classe só",
+      body: (
+        <div>
+          <p className="mb-2">
+            No hard voting, cada modelo entrega apenas sua <b>decisão final</b> — um
+            voto seco numa classe, sem dizer o quão confiante ele está. Vence a classe
+            que recebeu mais votos (voto da maioria).
+          </p>
+          <p className="mb-2 font-semibold">Exemplo: 3 modelos classificam a mesma amostra.</p>
+          <VotesRow votes={["A", "A", "B"]} />
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> Classe A recebeu 2 votos, classe B recebeu 1 voto → vence A,
+            por 2 votos a 1.
+          </div>
+          <p className="text-sm text-neutral-600">
+            É basicamente uma votação por maioria simples entre os modelos do ensemble.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Soft voting: votos ganham peso via probabilidade",
+      body: (
+        <div>
+          <p className="mb-2">
+            No soft voting, nenhum modelo dá um voto seco. Em vez disso, cada modelo
+            entrega uma <b>probabilidade para cada classe</b> (ex.: "70% classe A, 30%
+            classe B"). Depois, calcula-se a média dessas probabilidades por classe entre
+            todos os modelos — vence a classe com maior probabilidade média.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> Soft voting = média das probabilidades estimadas por cada
+            modelo, classe a classe. A classe com maior média vence. Isso exige que os
+            modelos do ensemble consiguam estimar probabilidades (não só prever uma classe).
+          </div>
+          <p className="text-sm text-neutral-600">
+            No próximo passo calculamos um exemplo numérico completo.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Calculando um exemplo de soft voting",
+      body: (
+        <div>
+          <p className="mb-2">Três modelos estimam as probabilidades para a mesma amostra:</p>
+          <div className="grid grid-cols-3 gap-3 my-3">
+            <div className="border border-neutral-300 rounded-lg p-3 bg-neutral-50">
+              <p className="text-xs text-neutral-500 mb-2">Modelo 1</p>
+              <ProbBar label="Classe A" value={70} color="bg-indigo-600" />
+              <ProbBar label="Classe B" value={30} color="bg-rose-500" />
+            </div>
+            <div className="border border-neutral-300 rounded-lg p-3 bg-neutral-50">
+              <p className="text-xs text-neutral-500 mb-2">Modelo 2</p>
+              <ProbBar label="Classe A" value={55} color="bg-indigo-600" />
+              <ProbBar label="Classe B" value={45} color="bg-rose-500" />
+            </div>
+            <div className="border border-neutral-300 rounded-lg p-3 bg-neutral-50">
+              <p className="text-xs text-neutral-500 mb-2">Modelo 3</p>
+              <ProbBar label="Classe A" value={40} color="bg-indigo-600" />
+              <ProbBar label="Classe B" value={60} color="bg-rose-500" />
+            </div>
+          </div>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> Média de A = (70+55+40) ÷ 3 = <b>55%</b>.
+            Média de B = (30+45+60) ÷ 3 = <b>45%</b>.
+            Como 55% &gt; 45%, vence a classe A.
+          </div>
+          <p className="text-sm text-neutral-600">
+            Note que, no hard voting, essa mesma amostra teria votos [A, A, B] (cada
+            modelo "aposta" na classe de maior probabilidade) — o resultado final (A vence)
+            seria o mesmo aqui, mas isso nem sempre acontece, como vemos no próximo passo.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Por que soft voting costuma ser melhor",
+      body: (
+        <div>
+          <p className="mb-2">
+            Soft voting usa mais informação que hard voting: ele considera a
+            <b> confiança</b> de cada modelo, não só a decisão final seca.
+          </p>
+          <p className="mb-2">
+            Um modelo muito confiante (70% A / 30% B) pesa mais na média do que um modelo
+            "em cima do muro" (51% A / 49% B) — mesmo que os dois tenham "votado" na
+            mesma classe A.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> No hard voting, um modelo com 51%/49% conta exatamente
+            igual a um modelo com 99%/1% — ambos são "1 voto para A". O hard voting
+            perde essa diferença de confiança, que o soft voting preserva.
+          </div>
+          <p className="text-sm text-neutral-600">
+            Por isso, quando os modelos do ensemble conseguem estimar probabilidades de
+            forma razoável, soft voting tende a dar decisões finais mais informadas.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Resumo: Voting Classifier é o ensemble mais direto",
+      body: (
+        <div>
+          <p className="mb-2">
+            Voting Classifier é a forma mais simples de Ensemble Learning: pega modelos
+            já prontos e <b>diferentes entre si</b>, treinados nos mesmos dados, e agrega
+            as previsões deles — por voto da maioria (hard) ou por média de probabilidades
+            (soft).
+          </p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> Não há bootstrap (como no Bagging/Random Forest) e não há
+            correção sequencial de erro (como no Boosting) — é só agregação direta de
+            modelos distintos.
+          </div>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição (ponto-chave pra prova):</b> Hard voting conta votos (1 modelo =
+            1 voto). Soft voting faz a média das probabilidades por classe — e por isso
+            captura a confiança de cada modelo, não só sua decisão final.
+          </div>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">Voting Classifier: hard vs. soft voting</h1>
+      <p className="text-sm text-neutral-600 mb-6">Como combinar modelos diferentes num único ensemble</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

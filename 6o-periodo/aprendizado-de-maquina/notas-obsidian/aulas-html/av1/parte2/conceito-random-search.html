@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Random Search</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function Dots({ n, filled }) {
+  return (
+    <div className="flex flex-wrap gap-1.5 my-2">
+      {Array.from({length: n}).map((_, i) => (
+        <span
+          key={i}
+          className={"w-3 h-3 rounded-full " + (i < filled ? "bg-indigo-600" : "bg-neutral-200")}
+        ></span>
+      ))}
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "A ideia: sortear, não testar tudo",
+      body: (
+        <div>
+          <p className="mb-2">
+            O Grid Search testa <b>todas</b> as combinações possíveis dentro de uma grade de valores fixos.
+            Isso funciona, mas fica caro rápido quando a grade cresce.
+          </p>
+          <p className="mb-2">
+            O <b>Random Search</b> propõe outra estratégia: em vez de testar a grade inteira, sorteia-se um
+            número <b>fixo</b> de combinações aleatórias de hiperparâmetros — a partir de listas de valores ou
+            de distribuições de probabilidade — e avalia-se <b>só essas</b>.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> Random Search = escolher aleatoriamente um número N de combinações de
+            hiperparâmetros (dentro dos intervalos/valores definidos) e avaliar apenas essas N combinações
+            via validação cruzada, em vez de avaliar todas as combinações possíveis da grade.
+          </div>
+          <p className="text-sm text-neutral-600">
+            O "quanto" é controlado por você: esse número N é o parâmetro <code className="bg-neutral-100 px-1 rounded">n_iter</code>
+            do scikit-learn.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "O exemplo numérico: 20 × 5 = 100 treinos",
+      body: (
+        <div>
+          <p className="mb-2">
+            Configuração típica: <code className="bg-neutral-100 px-1 rounded">n_iter=20</code> (sorteia-se 20
+            combinações de hiperparâmetros) e <code className="bg-neutral-100 px-1 rounded">cv=5</code> (cada
+            combinação é avaliada com validação cruzada de 5 dobras).
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> total de treinos = n_iter × cv = 20 × 5 = <b>100 treinos</b>.
+          </div>
+          <p className="mb-1 text-sm font-semibold">Random Search (20 combinações sorteadas):</p>
+          <Dots n={100} filled={100} />
+          <p className="mb-1 text-sm font-semibold mt-3">Grid Search (exemplo da página anterior desta série):</p>
+          <Dots n={270} filled={270} />
+          <p className="mt-2">
+            100 treinos contra 270 — bem menos trabalho computacional. E o detalhe mais interessante: isso
+            acontece mesmo cobrindo um espaço de busca <b>proporcionalmente maior</b>, porque os intervalos do
+            Random Search (como <code className="bg-neutral-100 px-1 rounded">randint(50, 300)</code>, que sorteia
+            qualquer inteiro nesse intervalo) são mais amplos do que as listas discretas do Grid Search (como
+            <code className="bg-neutral-100 px-1 rounded"> [50, 100, 200]</code>, só 3 valores fixos).
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "A pergunta que fica",
+      body: (
+        <div>
+          <p className="mb-2">
+            Isso deveria incomodar você: o Random Search testa 100 combinações contra as 270 do Grid Search —
+            menos de metade — e ainda assim cobre um espaço de busca <b>maior</b> (intervalos contínuos amplos,
+            não só 3 valores fixos por hiperparâmetro).
+          </p>
+          <p className="mb-2 font-semibold">
+            Como testando muito menos combinações, dentro de um espaço ainda maior, o Random Search consegue
+            um resultado quase tão bom quanto o Grid Search exaustivo?
+          </p>
+          <p className="text-sm text-neutral-600">
+            Intuitivamente parece que deveria ser pior — sortear "às cegas" perder pontos importantes da grade.
+            A resposta tem a ver com uma propriedade dos próprios hiperparâmetros, não com sorte.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "A resposta: nem todo hiperparâmetro importa igual",
+      body: (
+        <div>
+          <p className="mb-2">
+            Fato estabelecido na prática de ML: na maioria dos problemas reais, <b>nem todos os
+            hiperparâmetros importam igualmente</b> para o desempenho final. Geralmente só 1 ou 2 têm
+            impacto grande; o resto tem impacto marginal.
+          </p>
+          <p className="mb-2">
+            O Grid Search não sabe disso. Ele varia <b>sistematicamente</b> todos os hiperparâmetros em
+            conjunto — inclusive os pouco importantes — "desperdiçando" muitas combinações em testar
+            várias combinações de hiperparâmetros irrelevantes com poucos valores dos que realmente importam.
+          </p>
+          <p className="mb-2">
+            O Random Search, ao sortear <b>cada hiperparâmetro de forma independente</b>, tende a cobrir uma
+            faixa muito mais ampla de valores justamente dos hiperparâmetros que importam — mesmo com um
+            número total de tentativas bem menor.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> essa é a justificativa teórica do Random Search — amostragem independente por
+            hiperparâmetro explora melhor as dimensões importantes do espaço de busca do que uma grade fixa,
+            que trata todos os hiperparâmetros como igualmente relevantes.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "A analogia do professor",
+      body: (
+        <div>
+          <p className="mb-2">
+            <b>Grid Search</b> é como experimentar <b>todos</b> os pratos do cardápio de um restaurante —
+            você tem certeza absoluta de qual é o melhor prato, mas pagou (e comeu) o cardápio inteiro.
+          </p>
+          <p className="mb-2">
+            <b>Random Search</b> é como pedir 20 pratos aleatórios do mesmo cardápio e, ainda assim, descobrir
+            quais são os melhores — sem provar tudo.
+          </p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> a diferença prática entre as duas estratégias é tempo e dinheiro — custo
+            computacional economizado — geralmente sem perda relevante na qualidade do resultado final.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Quando usar cada um",
+      body: (
+        <div>
+          <p className="mb-2">
+            <b>Grid Search</b> faz sentido quando o espaço de hiperparâmetros é pequeno o suficiente para
+            ser testado exaustivamente, e a garantia de encontrar o "melhor da grade" compensa o custo
+            computacional.
+          </p>
+          <p className="mb-2">
+            <b>Random Search</b> faz mais sentido quando o espaço é grande, o modelo é caro de treinar
+            (ex.: redes neurais grandes, muitos dados), ou o orçamento de tempo/computação disponível é
+            limitado.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> Random Search não garante encontrar a melhor combinação possível — só garante
+            testar N combinações sorteadas. É uma aposta estatística, não uma busca exaustiva. Na prática,
+            quase sempre vale a troca.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Resumo comparativo",
+      body: (
+        <div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border border-neutral-300 rounded overflow-hidden">
+              <thead>
+                <tr className="bg-neutral-100">
+                  <th className="text-left p-2 border-b border-neutral-300">Critério</th>
+                  <th className="text-left p-2 border-b border-neutral-300">Grid Search</th>
+                  <th className="text-left p-2 border-b border-neutral-300">Random Search</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="p-2 border-b border-neutral-200 font-semibold">Custo computacional</td>
+                  <td className="p-2 border-b border-neutral-200">Alto — crescimento combinatório conforme a grade cresce</td>
+                  <td className="p-2 border-b border-neutral-200">Controlado — você escolhe n_iter, o total de tentativas</td>
+                </tr>
+                <tr>
+                  <td className="p-2 border-b border-neutral-200 font-semibold">Garantia</td>
+                  <td className="p-2 border-b border-neutral-200">Encontra o melhor da grade especificada</td>
+                  <td className="p-2 border-b border-neutral-200">Sem garantia formal, mas boa aproximação na prática</td>
+                </tr>
+                <tr>
+                  <td className="p-2 font-semibold">Quando usar</td>
+                  <td className="p-2">Espaço pequeno, poucos hiperparâmetros</td>
+                  <td className="p-2">Espaço grande, modelo caro de treinar, orçamento limitado</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-sm text-neutral-600">
+            No exemplo numérico desta série: Grid Search = 270 treinos (grade exaustiva, intervalos
+            discretos pequenos). Random Search = 100 treinos (n_iter=20 × cv=5), cobrindo intervalos mais
+            amplos como randint(50, 300).
+          </p>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">Random Search</h1>
+      <p className="text-sm text-neutral-600 mb-6">Otimização de hiperparâmetros por amostragem aleatória</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

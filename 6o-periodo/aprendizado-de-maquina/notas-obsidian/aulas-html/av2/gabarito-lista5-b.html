@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Gabarito animado — Lista 5 · Questões 7 a 13</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV2 · 02/12/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Perceptron</p>
+  <a href="conceito-perceptron-historia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do neurônio ao Perceptron</a>
+  <a href="conceito-perceptron-entradas-pesos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Entradas e pesos</a>
+  <a href="conceito-perceptron-bias.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bias</a>
+  <a href="conceito-perceptron-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Função de ativação</a>
+  <a href="conceito-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Calculando a saída</a>
+  <a href="conceito-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treinamento (regra)</a>
+  <a href="conceito-perceptron-xor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">XOR e separabilidade</a>
+  <a href="conceito-perceptron-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Múltiplas camadas (MLP)</a>
+  <a href="conceito-perceptron-taxa-aprendizagem.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Taxa de aprendizagem</a>
+  <a href="conceito-perceptron-epocas-convergencia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Épocas e convergência</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Treinos</p>
+  <a href="treino-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: calcular a saída</a>
+  <a href="treino-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: treinar à mão</a>
+  <a href="treino-perceptron-xor-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: XOR e 2 camadas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 24 — MLP</p>
+  <a href="conceito-mlp-perceptron-para-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do Perceptron à MLP</a>
+  <a href="conceito-mlp-camadas-parametros.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas e parâmetros</a>
+  <a href="conceito-mlp-profundidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Quantas camadas?</a>
+  <a href="conceito-mlp-forward.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward passo a passo</a>
+  <a href="conceito-mlp-por-que-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que ativação?</a>
+  <a href="conceito-mlp-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Sigmoide</a>
+  <a href="conceito-mlp-tanh.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Tangente hiperbólica</a>
+  <a href="conceito-mlp-relu.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">ReLU e comparação</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 25 — Backpropagation</p>
+  <a href="conceito-backprop-forward-loss.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward e Loss</a>
+  <a href="conceito-backprop-gradiente-descendente.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradiente descendente</a>
+  <a href="conceito-backprop-regra-cadeia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Regra da cadeia</a>
+  <a href="conceito-backprop-camada-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camada de saída (δ)</a>
+  <a href="conceito-backprop-camadas-ocultas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas ocultas</a>
+  <a href="conceito-backprop-ciclo-treino.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Ciclo de treino</a>
+  <a href="conceito-backprop-exemplo-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Exemplo do slide (XOR)</a>
+  <a href="calculo-backprop-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cálculo completo (sem derivada)</a>
+  <a href="conceito-backprop-derivacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Derivadas: o mínimo (Q27, Q39)</a>
+  <a href="conceito-backprop-derivada-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Derivada da sigmoide</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treinos (Aulas 24–25)</p>
+  <a href="treino-mlp-camadas-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: camadas e ativação</a>
+  <a href="treino-backprop-calculo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: backpropagation</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 26 — Agrupamento</p>
+  <a href="conceito-agrup-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é agrupamento</a>
+  <a href="conceito-agrup-distancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância e similaridade</a>
+  <a href="conceito-agrup-hard-fuzzy.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Hard x Fuzzy</a>
+  <a href="conceito-agrup-dimensionalidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Maldição da dimensionalidade</a>
+  <a href="conceito-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: o algoritmo</a>
+  <a href="conceito-kmeans-media-centroide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que a média?</a>
+  <a href="conceito-kmeans-exemplos-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: exemplos do slide</a>
+  <a href="conceito-kmeans-wcss-cotovelo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">WCSS e cotovelo</a>
+  <a href="conceito-agrup-linkage.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância entre clusters</a>
+  <a href="conceito-agrup-silhueta.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Silhueta</a>
+  <a href="treino-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: o algoritmo k-means</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Gabaritos animados (Listas 5 e 6)</p>
+  <a href="gabarito-lista5-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q1–6 (neurônio e treino)</a>
+  <a href="gabarito-lista5-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Lista 5 · Q7–13 (XOR, η, épocas)</a>
+  <a href="gabarito-lista5-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q14–18 (camadas)</a>
+  <a href="gabarito-lista5-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q19–26 (ativações)</a>
+  <a href="gabarito-lista5-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q27–30 (cadeia, GD)</a>
+  <a href="gabarito-lista5-f.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q31–34 (backprop)</a>
+  <a href="gabarito-lista5-g.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q35–38 (backprop)</a>
+  <a href="gabarito-lista5-h.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q39–45 (teoria)</a>
+  <a href="gabarito-lista6-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q1–4 (conceitos)</a>
+  <a href="gabarito-lista6-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q5–9 (k-means)</a>
+  <a href="gabarito-lista6-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q10–13 (cotovelo, linkage)</a>
+  <a href="gabarito-lista6-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q14–20 (silhueta)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Cheatsheets</p>
+  <a href="cheatsheet-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Perceptron</a>
+  <a href="cheatsheet-mlp-backprop.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: MLP e Backprop</a>
+  <a href="cheatsheet-agrupamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Agrupamento</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados (AV2)</p>
+  <a href="simulado-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Perceptron (estilo prova)</a>
+  <a href="simulado-redes-neurais.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Redes Neurais (estilo prova)</a>
+  <a href="simulado-av2-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado A (Perceptron e MLP)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado B (Backpropagation)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado C (Agrupamento)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado D (misto)</a>
+  <a href="simulado-av2-treino-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado T (treino do Perceptron)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../av1/parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../av1/parte2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 2 · 05/10/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+// ===================== BIBLIOTECA COMPARTILHADA — Aula 22 (Perceptron) =====================
+const { useState } = React;
+
+// ---------- matemática ----------
+const clean = (v) => Math.round(v * 1e9) / 1e9;            // evita ruído de ponto flutuante (0.1 + 0.2 ...)
+const stepFn = (z) => (z >= 0 ? 1 : 0);                      // degrau: 1 se z >= 0, senão 0
+const sigmoidFn = (z) => 1 / (1 + Math.exp(-z));
+const reluFn = (z) => Math.max(0, z);
+const tanhFn = (z) => Math.tanh(z);
+
+// formata número em pt-BR (vírgula decimal, sinal de menos tipográfico)
+const fmt = (v, d = 2) => {
+  if (v === null || v === undefined || !isFinite(v)) return "?";
+  const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  return String(r).replace("-", "−").replace(".", ",");
+};
+
+// conjuntos de dados das portas lógicas: [x1, x2, alvo]
+const AND_DATA = [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 1]];
+const OR_DATA = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 1]];
+const XOR_DATA = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]];
+const toPoints = (data) => data.map(([x1, x2, t]) => ({ x1, x2, t }));
+
+// Treina o Perceptron com atualização a cada padrão (online).
+//   w_i <- w_i + eta * (t - y) * x_i        b <- b + eta * (t - y)
+// Retorna um registro por padrão apresentado ("steps") e um resumo por época ("epochs").
+// Para na primeira época sem nenhum erro (essa época de verificação também é registrada).
+function trainPerceptron(data, w1, w2, b, eta, maxEpochs) {
+  const steps = [];
+  const epochs = [];
+  let converged = false;
+  for (let epoch = 1; epoch <= maxEpochs; epoch++) {
+    let errors = 0;
+    for (let i = 0; i < data.length; i++) {
+      const [x1, x2, t] = data[i];
+      const z = clean(w1 * x1 + w2 * x2 + b);
+      const y = stepFn(z);
+      const e = t - y;
+      const nw1 = clean(w1 + eta * e * x1);
+      const nw2 = clean(w2 + eta * e * x2);
+      const nb = clean(b + eta * e);
+      steps.push({ n: steps.length + 1, epoch, idx: i, x1, x2, t, z, y, e, before: { w1, w2, b }, after: { w1: nw1, w2: nw2, b: nb } });
+      if (e !== 0) errors++;
+      w1 = nw1; w2 = nw2; b = nb;
+    }
+    epochs.push({ epoch, errors, end: { w1, w2, b } });
+    if (errors === 0) { converged = true; break; }
+  }
+  return { steps, epochs, converged, final: { w1, w2, b } };
+}
+
+// ---------- componentes de layout ----------
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep((s) => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5 flex-wrap justify-center max-w-xs">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep((s) => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+// Caixas coloridas: def (verde) | warn (vermelho) | conn (azul) | formula (amarelo)
+const BOX_STYLES = {
+  def: ["border-emerald-500 bg-emerald-50", "Definição"],
+  warn: ["border-red-500 bg-red-50", "Pegadinha"],
+  conn: ["border-blue-500 bg-blue-50", "Conexão"],
+  formula: ["border-amber-500 bg-amber-50", "Fórmula"],
+};
+function Box({ kind, label, children }) {
+  const [cls, defaultLabel] = BOX_STYLES[kind];
+  return (
+    <div className={"border-l-4 p-3 rounded text-sm my-2 " + cls}>
+      <b>{label || defaultLabel}:</b> {children}
+    </div>
+  );
+}
+
+function SimpleTable({ columns, rows, highlightRow = -1 }) {
+  return (
+    <table className="w-full text-sm border-collapse my-2">
+      <thead>
+        <tr className="bg-neutral-800 text-white">
+          {columns.map((c, i) => <th key={i} className="px-2 py-1.5 text-left">{c.label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i} className={"border-b border-neutral-200 " + (i === highlightRow ? "bg-amber-100" : "")}>
+            {columns.map((c, j) => <td key={j} className="px-2 py-1.5">{r[c.key]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+// Estrutura de toda lição: título, subtítulo e lista de passos [{ title, body }]. Setas do teclado navegam.
+function LessonShell({ title, subtitle, steps }) {
+  const [step, setStep] = useState(0);
+  React.useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowRight") setStep((s) => Math.min(steps.length - 1, s + 1));
+      if (e.key === "ArrowLeft") setStep((s) => Math.max(0, s - 1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [steps.length]);
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{subtitle}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+      <p className="text-xs text-neutral-400 mt-3 text-center">Dica: use as setas ← → do teclado para navegar.</p>
+    </div>
+  );
+}
+
+// ---------- diagrama do neurônio (SVG) ----------
+// x=[x1,x2], w=[w1,w2], b (modo bias, ativação z >= 0)  OU  threshold=w0 (modo limiar, ativação u > w0).
+// Sem valores numéricos, mostra só os símbolos.
+function NeuronDiagram({ x = null, w = null, b = null, threshold = null, maxWidth = 560 }) {
+  const modeThreshold = threshold !== null;
+  const numeric = x !== null && w !== null && (modeThreshold || b !== null);
+  let z = null;
+  let y = null;
+  if (numeric) {
+    if (modeThreshold) { z = clean(w[0] * x[0] + w[1] * x[1]); y = z > threshold ? 1 : 0; }
+    else { z = clean(w[0] * x[0] + w[1] * x[1] + b); y = stepFn(z); }
+  }
+  const lab = (sym, val) => (val === null || val === undefined ? sym : sym + " = " + fmt(val));
+  const C = { cx: 270, cy: 140, r: 44 };
+  const nodes = [
+    { sym: "x1", val: x ? x[0] : null, wsym: "w1", wval: w ? w[0] : null, y: 60 },
+    { sym: "x2", val: x ? x[1] : null, wsym: "w2", wval: w ? w[1] : null, y: 140 },
+  ];
+  if (!modeThreshold) nodes.push({ sym: "x0", val: 1, wsym: "b", wval: b, y: 220, bias: true });
+  const edge = (n) => {
+    const x0 = 70, y0 = n.y;
+    const dx = C.cx - x0, dy = C.cy - y0, L = Math.hypot(dx, dy);
+    return { x1: x0 + (dx / L) * 28, y1: y0 + (dy / L) * 28, x2: C.cx - (dx / L) * C.r, y2: C.cy - (dy / L) * C.r, mx: x0 + dx * 0.5, my: y0 + dy * 0.5 };
+  };
+  return (
+    <svg viewBox="0 0 560 280" width="100%" style={{ maxWidth: maxWidth }} className="bg-white border border-neutral-200 rounded my-2">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+      </defs>
+      {nodes.map((n) => {
+        const e = edge(n);
+        return (
+          <g key={n.sym}>
+            <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+            <text x={e.mx} y={e.my - 7} textAnchor="middle" fontSize="13" fill="#1e3a8a" fontWeight="600">{lab(n.wsym, n.wval)}</text>
+            <circle cx="70" cy={n.y} r="28" fill={n.bias ? "#bbf7d0" : "#dbeafe"} stroke="#334155" strokeWidth="1.5" />
+            <text x="70" y={n.y + 5} textAnchor="middle" fontSize={n.val !== null && !n.bias ? 14 : 15} fill="#0f172a">{n.bias ? "1" : (n.val !== null ? fmt(n.val) : n.sym)}</text>
+            {n.bias && <text x="70" y={n.y + 46} textAnchor="middle" fontSize="11" fill="#475569">x0 = 1 (bias)</text>}
+            {!n.bias && n.val !== null && <text x="70" y={n.y + 46} textAnchor="middle" fontSize="11" fill="#475569">{n.sym}</text>}
+          </g>
+        );
+      })}
+      <circle cx={C.cx} cy={C.cy} r={C.r} fill="#fed7aa" stroke="#334155" strokeWidth="1.5" />
+      <text x={C.cx} y={C.cy + 12} textAnchor="middle" fontSize="38" fill="#7c2d12">Σ</text>
+      <text x={C.cx} y={C.cy + 72} textAnchor="middle" fontSize="13" fill="#0f172a">
+        {z !== null ? (modeThreshold ? "u = " : "z = ") + fmt(z) : (modeThreshold ? "u = Σ wi·xi" : "z = Σ wi·xi + b")}
+      </text>
+      <line x1={C.cx + C.r} y1={C.cy} x2="355" y2={C.cy} stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+      <rect x="355" y="112" width="64" height="56" rx="8" fill="#fef08a" stroke="#334155" strokeWidth="1.5" />
+      <path d="M 363 150 H 387 V 130 H 411" fill="none" stroke="#713f12" strokeWidth="2.5" />
+      <text x="387" y="188" textAnchor="middle" fontSize="12" fill="#475569">degrau</text>
+      {modeThreshold && <text x="387" y="204" textAnchor="middle" fontSize="12" fill="#713f12">{"1 se u > w0 = " + fmt(threshold)}</text>}
+      {!modeThreshold && <text x="387" y="204" textAnchor="middle" fontSize="12" fill="#713f12">1 se z ≥ 0</text>}
+      <line x1="419" y1="140" x2="490" y2="140" stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+      <text x="522" y="146" textAnchor="middle" fontSize="18" fontWeight="700" fill="#0f172a">{y !== null ? "y = " + y : "y"}</text>
+    </svg>
+  );
+}
+
+// ---------- gráfico de fronteira de decisão (SVG) ----------
+// points: [{x1, x2, t}]. A reta é w1*x1 + w2*x2 + b = 0; fundo azul = região y=1, vermelho = região y=0.
+function starPath(cx, cy, r) {
+  const pts = [];
+  for (let k = 0; k < 10; k++) {
+    const ang = -Math.PI / 2 + (k * Math.PI) / 5;
+    const rad = k % 2 === 0 ? r : r * 0.45;
+    pts.push((cx + rad * Math.cos(ang)).toFixed(1) + "," + (cy + rad * Math.sin(ang)).toFixed(1));
+  }
+  return pts.join(" ");
+}
+
+function BoundaryPlot({ points, w1, w2, b, highlight = -1, size = 280, markErrors = true, showRegions = true, caption = "" }) {
+  const MIN = -0.5, MAX = 1.5, PAD = 30;
+  const sx = (v) => PAD + ((v - MIN) / (MAX - MIN)) * (size - 2 * PAD);
+  const sy = (v) => size - PAD - ((v - MIN) / (MAX - MIN)) * (size - 2 * PAD);
+  const N = 24;
+  const d = (MAX - MIN) / N;
+  const cells = [];
+  if (showRegions) {
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const c1 = MIN + (i + 0.5) * d;
+        const c2 = MIN + (j + 0.5) * d;
+        const pos = stepFn(clean(w1 * c1 + w2 * c2 + b)) === 1;
+        cells.push(
+          <rect key={i + "-" + j} x={sx(MIN + i * d)} y={sy(MIN + (j + 1) * d)}
+            width={sx(MIN + d) - sx(MIN)} height={sy(MIN) - sy(MIN + d)} fill={pos ? "#dbeafe" : "#fee2e2"} />
+        );
+      }
+    }
+  }
+  const eps = 1e-9;
+  const cands = [];
+  if (Math.abs(w2) > eps) {
+    [MIN, MAX].forEach((v1) => { const v2 = -(w1 * v1 + b) / w2; if (v2 >= MIN - eps && v2 <= MAX + eps) cands.push([v1, v2]); });
+  }
+  if (Math.abs(w1) > eps) {
+    [MIN, MAX].forEach((v2) => { const v1 = -(w2 * v2 + b) / w1; if (v1 >= MIN - eps && v1 <= MAX + eps) cands.push([v1, v2]); });
+  }
+  let seg = null;
+  let best = -1;
+  for (let i = 0; i < cands.length; i++) {
+    for (let j = i + 1; j < cands.length; j++) {
+      const dist = Math.hypot(cands[i][0] - cands[j][0], cands[i][1] - cands[j][1]);
+      if (dist > best) { best = dist; seg = [cands[i], cands[j]]; }
+    }
+  }
+  return (
+    <div className="inline-block">
+      <svg viewBox={"0 0 " + size + " " + size} width={size} height={size} className="bg-white border border-neutral-300 rounded">
+        {cells}
+        <line x1={sx(MIN)} y1={sy(0)} x2={sx(MAX)} y2={sy(0)} stroke="#94a3b8" strokeWidth="1" />
+        <line x1={sx(0)} y1={sy(MIN)} x2={sx(0)} y2={sy(MAX)} stroke="#94a3b8" strokeWidth="1" />
+        <text x={sx(MAX) - 4} y={sy(0) + 14} textAnchor="end" fontSize="12" fill="#334155">x1</text>
+        <text x={sx(0) + 6} y={sy(MAX) + 12} fontSize="12" fill="#334155">x2</text>
+        <text x={sx(1)} y={sy(0) + 14} textAnchor="middle" fontSize="10" fill="#64748b">1</text>
+        <text x={sx(0) - 8} y={sy(1) + 4} textAnchor="end" fontSize="10" fill="#64748b">1</text>
+        {seg && <line x1={sx(seg[0][0])} y1={sy(seg[0][1])} x2={sx(seg[1][0])} y2={sy(seg[1][1])} stroke="#15803d" strokeWidth="3" />}
+        {points.map((p, i) => {
+          const wrong = markErrors && stepFn(clean(w1 * p.x1 + w2 * p.x2 + b)) !== p.t;
+          const cx = sx(p.x1), cy = sy(p.x2);
+          return (
+            <g key={i}>
+              {wrong && <circle cx={cx} cy={cy} r="16" fill="none" stroke="#f59e0b" strokeWidth="3" />}
+              {highlight === i && <circle cx={cx} cy={cy} r="20" fill="none" stroke="#111827" strokeWidth="2" strokeDasharray="4 3" />}
+              {p.t === 1
+                ? <polygon points={starPath(cx, cy, 11)} fill="#2563eb" stroke="#1e3a8a" strokeWidth="1" />
+                : <circle cx={cx} cy={cy} r="9" fill="#dc2626" stroke="#7f1d1d" strokeWidth="1" />}
+              <text x={cx + 14} y={cy - 12} fontSize="10" fill="#334155">{"(" + p.x1 + "," + p.x2 + ")"}</text>
+            </g>
+          );
+        })}
+      </svg>
+      {caption && <p className="text-xs text-neutral-500 mt-1 max-w-xs">{caption}</p>}
+    </div>
+  );
+}
+
+// ---------- gráfico de uma função (curva de ativação) ----------
+function FunctionPlot({ fn, xmin = -4, xmax = 4, ymin = -1.5, ymax = 1.5, color = "#2563eb", width = 250, height = 170, title = "", ticksY = [] }) {
+  const PAD = 24;
+  const sx = (v) => PAD + ((v - xmin) / (xmax - xmin)) * (width - 2 * PAD);
+  const sy = (v) => height - PAD - ((v - ymin) / (ymax - ymin)) * (height - 2 * PAD);
+  const pts = [];
+  const N = 240;
+  for (let i = 0; i <= N; i++) {
+    const v = xmin + (i / N) * (xmax - xmin);
+    const out = Math.max(ymin, Math.min(ymax, fn(v)));
+    pts.push(sx(v).toFixed(1) + "," + sy(out).toFixed(1));
+  }
+  return (
+    <div className="inline-block m-1 align-top">
+      <svg viewBox={"0 0 " + width + " " + height} width={width} height={height} className="bg-white border border-neutral-300 rounded">
+        <line x1={sx(xmin)} y1={sy(0)} x2={sx(xmax)} y2={sy(0)} stroke="#94a3b8" strokeWidth="1" />
+        <line x1={sx(0)} y1={sy(ymin)} x2={sx(0)} y2={sy(ymax)} stroke="#94a3b8" strokeWidth="1" />
+        {ticksY.map((t) => (
+          <g key={t}>
+            <line x1={sx(0) - 3} y1={sy(t)} x2={sx(0) + 3} y2={sy(t)} stroke="#64748b" />
+            <text x={sx(0) - 6} y={sy(t) + 4} textAnchor="end" fontSize="10" fill="#475569">{fmt(t, 0)}</text>
+          </g>
+        ))}
+        <polyline points={pts.join(" ")} fill="none" stroke={color} strokeWidth="2.5" />
+      </svg>
+      {title && <p className="text-xs text-center font-semibold text-neutral-700">{title}</p>}
+    </div>
+  );
+}
+
+
+
+// ===================== FRAMEWORK DE EXERCÍCIOS — Aula 22 (Perceptron) =====================
+// Flag usada só pelo teste automático (renderiza tudo aberto); no navegador é sempre false.
+const REVEAL_ALL = typeof globalThis !== "undefined" && globalThis.__REVEAL_ALL__ === true;
+
+// número entre parênteses quando negativo: 3 · (−2)
+const pn = (v, d = 3) => (v < 0 ? "(" + fmt(v, d) + ")" : fmt(v, d));
+const sub = ["₀", "₁", "₂", "₃"];
+
+// ---------- leitura e correção de respostas ----------
+// aceita "0,4", "0.4", "−1", "-1", "1/2"
+function parseNum(raw) {
+  if (raw === null || raw === undefined) return NaN;
+  const s = String(raw).trim().replace(/\s+/g, "").replace(/[−–]/g, "-").replace(",", ".");
+  if (s === "") return NaN;
+  const frac = s.match(/^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/);
+  if (frac) return parseFloat(frac[1]) / parseFloat(frac[2]);
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+
+// field: { key, label, kind: "num" | "choice", expected, tol, options: [{value,label}], check(v, vals), sample }
+function gradeField(f, raw, vals) {
+  if (f.kind === "choice") return raw !== undefined && String(raw) === String(f.expected);
+  const v = parseNum(raw);
+  if (isNaN(v)) return false;
+  if (f.check) return !!f.check(v, vals);
+  return Math.abs(v - f.expected) <= (f.tol === undefined ? 1e-6 : f.tol);
+}
+
+function expectedText(f) {
+  if (f.kind === "choice") {
+    const o = f.options.find((o) => String(o.value) === String(f.expected));
+    return o ? o.label : String(f.expected);
+  }
+  if (f.check) return f.sampleText !== undefined ? f.sampleText : fmt(f.sample, 3);
+  return fmt(f.expected, f.digits === undefined ? 3 : f.digits);
+}
+
+function prefill(ex) {
+  const vals = {};
+  ex.fields.forEach((f) => {
+    if (f.kind === "heading") return;
+    if (f.kind === "choice") vals[f.key] = String(f.expected);
+    else vals[f.key] = String(f.check ? f.sample : f.expected).replace(".", ",");
+  });
+  return vals;
+}
+
+// ---------- cartão de exercício ----------
+function Level({ n }) {
+  return <span className="text-amber-600 tracking-widest" title={"Nível " + n + " de 3"}>{"●".repeat(n) + "○".repeat(3 - n)}</span>;
+}
+
+function ExerciseCard({ ex, index, onResult }) {
+  const [vals, setVals] = useState(() => (REVEAL_ALL ? prefill(ex) : {}));
+  const [checked, setChecked] = useState(REVEAL_ALL);
+  const [open, setOpen] = useState(REVEAL_ALL);
+  const graded = ex.fields.filter((f) => f.kind !== "heading");
+  const res = {};
+  graded.forEach((f) => { res[f.key] = gradeField(f, vals[f.key], vals); });
+  const nOk = graded.filter((f) => res[f.key]).length;
+  const groupRes = ex.group ? ex.group(vals) : null;
+  const allOk = nOk === graded.length && (!groupRes || groupRes.ok);
+
+  const check = () => { setChecked(true); if (onResult) onResult(ex.id, allOk); };
+  const clear = () => { setVals({}); setChecked(false); setOpen(false); if (onResult) onResult(ex.id, false); };
+  const setV = (k, v) => { setVals((o) => ({ ...o, [k]: v })); setChecked(false); };
+
+  return (
+    <div className="border border-neutral-300 rounded-xl p-5 bg-white mb-6" id={ex.id}>
+      <div className="flex items-baseline justify-between flex-wrap gap-2 mb-2">
+        <h2 className="text-lg font-bold text-indigo-950">Exercício {index + 1} — {ex.title}</h2>
+        <span className="text-xs text-neutral-500">Nível <Level n={ex.level} /></span>
+      </div>
+      <div className="text-sm leading-relaxed space-y-2">{ex.statement}</div>
+
+      <div className="mt-4 bg-neutral-50 border border-neutral-200 rounded-lg p-3">
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-2">Suas respostas</p>
+        <div className="flex flex-wrap gap-x-6 gap-y-3">
+          {ex.fields.map((f, i) => {
+            if (f.kind === "heading") return <div key={"h" + i} className="w-full text-xs font-bold text-neutral-700 mt-1">{f.text}</div>;
+            const ok = res[f.key];
+            const mark = checked ? (ok ? <span className="text-emerald-600 font-bold">✓</span> : <span className="text-red-600 font-bold">✗</span>) : null;
+            return (
+              <div key={f.key} className="text-sm">
+                <label className="block text-xs text-neutral-600 mb-0.5">{f.label}</label>
+                {f.kind === "choice" ? (
+                  <div className="flex gap-3 flex-wrap items-center">
+                    {f.options.map((o) => (
+                      <label key={o.value} className="flex items-center gap-1 cursor-pointer">
+                        <input type="radio" name={ex.id + "-" + f.key} value={o.value} checked={String(vals[f.key]) === String(o.value)} onChange={() => setV(f.key, String(o.value))} />
+                        <span>{o.label}</span>
+                      </label>
+                    ))}
+                    {mark}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <input type="text" inputMode="decimal" value={vals[f.key] || ""} placeholder="?" onChange={(e) => setV(f.key, e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") check(); }}
+                      className={"w-24 px-2 py-1 border rounded text-center font-mono " + (checked ? (ok ? "border-emerald-500 bg-emerald-50" : "border-red-500 bg-red-50") : "border-neutral-300")} />
+                    {mark}
+                    {open && <span className="text-xs text-neutral-500">= <b className="text-neutral-800">{expectedText(f)}</b></span>}
+                  </div>
+                )}
+                {f.kind === "choice" && open && <span className="text-xs text-neutral-500">correta: <b className="text-neutral-800">{expectedText(f)}</b></span>}
+              </div>
+            );
+          })}
+        </div>
+        {checked && groupRes && <p className={"text-sm mt-3 " + (groupRes.ok ? "text-emerald-700" : "text-red-700")}><b>{groupRes.ok ? "✓ " : "✗ "}</b>{groupRes.msg}</p>}
+        <div className="flex items-center gap-3 mt-3 flex-wrap">
+          <button onClick={check} className="px-4 py-1.5 rounded bg-indigo-700 text-white text-sm font-semibold hover:bg-indigo-800">Conferir</button>
+          <button onClick={() => setOpen((o) => !o)} className="px-4 py-1.5 rounded bg-neutral-200 text-neutral-800 text-sm font-semibold hover:bg-neutral-300">{open ? "Esconder gabarito" : "Ver gabarito e passo a passo"}</button>
+          <button onClick={clear} className="px-3 py-1.5 rounded text-neutral-500 text-sm hover:text-neutral-800">Limpar</button>
+          {checked && (
+            <span className={"text-sm font-semibold " + (allOk ? "text-emerald-700" : "text-amber-700")}>
+              {allOk ? "Tudo certo!" : nOk + " de " + graded.length + " campos corretos" + (open ? "" : " — tente de novo antes de abrir o gabarito")}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {open && (
+        <div className="mt-4 border-l-4 border-emerald-500 bg-emerald-50/40 rounded p-4 text-sm leading-relaxed space-y-2 fadein">
+          <p className="text-xs uppercase tracking-wide text-emerald-800 font-bold">Gabarito</p>
+          {ex.solution}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- página de exercícios ----------
+function ExercisePage({ title, subtitle, conventions, exercises }) {
+  const [done, setDone] = useState({});
+  const nDone = Object.values(done).filter(Boolean).length;
+  const onResult = (id, ok) => setDone((d) => ({ ...d, [id]: ok }));
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+      <p className="text-sm text-neutral-600 mb-4">{subtitle}</p>
+      <Box kind="def" label="Como usar">Resolva <b>no papel</b>, como na prova. Digite as respostas (vírgula ou ponto; frações como 1/2 também valem) e clique em <b>Conferir</b>. Só abra o gabarito depois de tentar. As bolinhas ●○○ indicam o nível de dificuldade.</Box>
+      {conventions}
+      <div className="sticky top-0 z-10 bg-neutral-50/95 backdrop-blur border-b border-neutral-200 py-2 mb-6 text-sm flex items-center gap-3">
+        <span className="font-semibold text-indigo-950">Acertos completos: {nDone} de {exercises.length}</span>
+        <div className="flex gap-1">{exercises.map((e) => <a key={e.id} href={"#" + e.id} title={e.title} className={"w-3 h-3 rounded-full " + (done[e.id] ? "bg-emerald-500" : "bg-neutral-300")}></a>)}</div>
+      </div>
+      {exercises.map((ex, i) => <ExerciseCard key={ex.id} ex={ex} index={i} onResult={onResult} />)}
+    </div>
+  );
+}
+
+// ---------- blocos de gabarito ----------
+function Eq({ children }) {
+  return <p className="font-mono text-[13px] bg-white border border-neutral-200 rounded px-2 py-1 overflow-x-auto">{children}</p>;
+}
+
+// tabela da saída de um neurônio para uma lista de padrões. rule: "bias" (z >= 0) ou "limiar" (u > w0)
+function OutputTable({ patterns, w, b = 0, w0 = null, targets = null, showTarget = false, dec = null }) {
+  const fp = (v) => (dec === null ? fmt(v) : v.toFixed(dec).replace(".", ","));    // dec: casas fixas nos padrões (ex.: 1,0)
+  const rows = patterns.map((p, i) => {
+    const z = clean(p.reduce((s, xi, j) => s + w[j] * xi, 0) + (w0 === null ? b : 0));
+    const y = w0 === null ? stepFn(z) : (z > w0 ? 1 : 0);
+    const expr = p.map((xi, j) => pn(w[j]) + "·" + fp(xi)).join(" + ") + (w0 === null ? " + " + pn(b) : "");
+    const t = targets ? targets[i] : null;
+    return {
+      x: "(" + p.map((v) => fp(v)).join(dec === null ? ", " : "; ") + ")",
+      expr, z: fmt(z, 3), cmp: w0 === null ? (z >= 0 ? "z ≥ 0" : "z < 0") : (z > w0 ? "u > " + fmt(w0) : "u ≤ " + fmt(w0)),
+      y: <b>{y}</b>,
+      t: t === null ? "" : t,
+      ok: t === null ? "" : (t === y ? "✓" : "✗"),
+    };
+  });
+  const cols = [{ label: "Padrão", key: "x" }, { label: "Conta", key: "expr" }, { label: w0 === null ? "z" : "u", key: "z" }, { label: "Teste", key: "cmp" }, { label: "Saída y", key: "y" }];
+  if (showTarget) { cols.push({ label: "Alvo", key: "t" }); cols.push({ label: "", key: "ok" }); }
+  return <SimpleTable columns={cols} rows={rows} />;
+}
+
+// tabela de épocas: erros e pesos no fim de cada uma
+function EpochTable({ epochs }) {
+  return <SimpleTable columns={[{ label: "Época", key: "e" }, { label: "Erros", key: "n" }, { label: "w₁", key: "w1" }, { label: "w₂", key: "w2" }, { label: "b", key: "b" }]}
+    rows={epochs.map((e) => ({ e: e.epoch, n: e.errors, w1: fmt(e.end.w1, 3), w2: fmt(e.end.w2, 3), b: fmt(e.end.b, 3) }))} />;
+}
+
+// texto de um passo de treino, gerado do registro da simulação
+function explainStep(s, eta) {
+  const { x1, x2, t, z, y, e, before: B, after: A } = s;
+  const etaT = fmt(eta, 4);
+  const lines = [];
+  lines.push(<span key="a"><b>Época {s.epoch}, padrão ({x1}, {x2}), alvo t = {t}.</b></span>);
+  lines.push(<span key="b">z = w₁·x₁ + w₂·x₂ + b = {pn(B.w1)}·{x1} + {pn(B.w2)}·{x2} + {pn(B.b)} = <b>{fmt(z, 3)}</b> → {z >= 0 ? "z ≥ 0" : "z < 0"} → <b>y = {y}</b>.</span>);
+  if (e === 0) {
+    lines.push(<span key="c">Erro e = t − y = {t} − {y} = <b>0</b> → acertou, nada muda: w = ({fmt(B.w1, 3)}; {fmt(B.w2, 3)}), b = {fmt(B.b, 3)}.</span>);
+  } else {
+    lines.push(<span key="c">Erro e = t − y = {t} − {y} = <b className={e > 0 ? "text-emerald-700" : "text-red-700"}>{e > 0 ? "+1" : "−1"}</b> → {e > 0 ? "previu 0, devia ser 1: z precisa subir" : "previu 1, devia ser 0: z precisa descer"}.</span>);
+    lines.push(<span key="d">w₁ ← {pn(B.w1)} + {etaT}·{pn(e)}·{x1} = <b>{fmt(A.w1, 3)}</b>{x1 === 0 ? " (x₁ = 0: w₁ não muda)" : ""}</span>);
+    lines.push(<span key="e">w₂ ← {pn(B.w2)} + {etaT}·{pn(e)}·{x2} = <b>{fmt(A.w2, 3)}</b>{x2 === 0 ? " (x₂ = 0: w₂ não muda)" : ""}</span>);
+    lines.push(<span key="f">b ← {pn(B.b)} + {etaT}·{pn(e)} = <b>{fmt(A.b, 3)}</b></span>);
+  }
+  return lines;
+}
+
+// passo a passo animado de um treino: setas, "tocar" e tabela que cresce a cada padrão
+function TraceStepper({ data, w1, w2, b, eta, maxEpochs = 12, limit = null, plot = true }) {
+  const run = trainPerceptron(data, w1, w2, b, eta, maxEpochs);
+  const steps = limit ? run.steps.slice(0, limit) : run.steps;
+  const n = steps.length;
+  const [k, setK] = useState(REVEAL_ALL ? n : 0);
+  const [playing, setPlaying] = useState(false);
+  const [full, setFull] = useState(REVEAL_ALL);
+  React.useEffect(() => {
+    if (!playing) return undefined;
+    if (k >= n) { setPlaying(false); return undefined; }
+    const id = setTimeout(() => setK((v) => Math.min(n, v + 1)), 1200);
+    return () => clearTimeout(id);
+  }, [playing, k, n]);
+  const cur = k === 0 ? { w1, w2, b } : steps[k - 1].after;
+  const shown = full ? steps : steps.slice(0, k);
+  const last = k === n ? steps[n - 1] : null;
+  const epochEnd = k > 0 && steps[k - 1].idx === data.length - 1;
+  const epochInfo = epochEnd ? run.epochs.find((ep) => ep.epoch === steps[k - 1].epoch) : null;
+  return (
+    <div className="border border-indigo-200 rounded-lg p-3 bg-white my-2">
+      <div className="flex items-center gap-2 flex-wrap mb-2">
+        <button onClick={() => { setPlaying(false); setK((v) => Math.max(0, v - 1)); }} disabled={k === 0} className="px-3 py-1 rounded bg-neutral-200 text-sm font-semibold disabled:opacity-40">← Anterior</button>
+        <button onClick={() => { setPlaying(false); setK((v) => Math.min(n, v + 1)); }} disabled={k === n} className="px-3 py-1 rounded bg-indigo-700 text-white text-sm font-semibold disabled:opacity-40">Próximo →</button>
+        <button onClick={() => { if (k >= n) setK(0); setPlaying((p) => !p); }} className="px-3 py-1 rounded bg-amber-200 text-amber-900 text-sm font-semibold">{playing ? "⏸ Pausar" : "▶ Tocar"}</button>
+        <button onClick={() => setFull((f) => !f)} className="px-3 py-1 rounded text-neutral-600 text-sm hover:text-neutral-900">{full ? "Tabela passo a passo" : "Mostrar tabela completa"}</button>
+        <span className="text-xs text-neutral-500 ml-auto">Apresentação {k} de {n}</span>
+      </div>
+      <div className="flex gap-4 flex-wrap items-start">
+        <div className="flex-1 min-w-[300px]">
+          <div className="bg-neutral-50 border border-neutral-200 rounded p-2 text-[13px] leading-relaxed space-y-0.5 min-h-[7rem]">
+            {k === 0
+              ? <p>Estado inicial: w₁ = {fmt(w1, 3)}, w₂ = {fmt(w2, 3)}, b = {fmt(b, 3)}, η = {fmt(eta, 4)}. Clique em <b>Próximo</b> (ou ▶) para apresentar o primeiro padrão.</p>
+              : explainStep(steps[k - 1], eta).map((l, i) => <div key={i}>{l}</div>)}
+            {epochInfo && <div className="mt-1 font-semibold text-indigo-900">Fim da época {epochInfo.epoch}: {epochInfo.errors} erro(s) · w = ({fmt(epochInfo.end.w1, 3)}; {fmt(epochInfo.end.w2, 3)}), b = {fmt(epochInfo.end.b, 3)}{epochInfo.errors === 0 ? " → época sem erro: o treino para." : ""}</div>}
+          </div>
+        </div>
+        {plot && (
+          <div className="shrink-0">
+            <BoundaryPlot points={toPoints(data)} w1={cur.w1} w2={cur.w2} b={cur.b} highlight={k > 0 ? steps[k - 1].idx : -1} size={210} caption={"Reta atual: w = (" + fmt(cur.w1, 2) + "; " + fmt(cur.w2, 2) + "), b = " + fmt(cur.b, 2)} />
+          </div>
+        )}
+      </div>
+      <div className="overflow-x-auto mt-2">
+        <SimpleTable highlightRow={shown.length - 1}
+          columns={[{ label: "Época", key: "ep" }, { label: "Padrão", key: "p" }, { label: "Alvo", key: "t" }, { label: "z", key: "z" }, { label: "y", key: "y" }, { label: "e", key: "e" }, { label: "w₁", key: "w1" }, { label: "w₂", key: "w2" }, { label: "b", key: "b" }]}
+          rows={shown.map((s) => ({ ep: s.epoch, p: "(" + s.x1 + ", " + s.x2 + ")", t: s.t, z: fmt(s.z, 3), y: s.y, e: s.e > 0 ? "+1" : (s.e < 0 ? "−1" : "0"), w1: fmt(s.after.w1, 3), w2: fmt(s.after.w2, 3), b: fmt(s.after.b, 3) }))} />
+      </div>
+      {last && <p className="text-xs text-neutral-500">Últimas colunas = pesos <i>depois</i> de cada apresentação.</p>}
+    </div>
+  );
+}
+
+// ---------- utilidades de verificação por tabela-verdade ----------
+const PATTERNS = [[0, 0], [0, 1], [1, 0], [1, 1]];
+const GATES = { AND: [0, 0, 0, 1], OR: [0, 1, 1, 1], NAND: [1, 1, 1, 0], NOR: [1, 0, 0, 0], XOR: [0, 1, 1, 0] };
+const outputsOf = (w1, w2, b) => PATTERNS.map(([x1, x2]) => stepFn(clean(w1 * x1 + w2 * x2 + b)));
+const sameVec = (a, c) => a.length === c.length && a.every((v, i) => v === c[i]);
+const gateOf = (w1, w2, b) => { const o = outputsOf(w1, w2, b); return Object.keys(GATES).find((g) => sameVec(GATES[g], o)) || null; };
+const countHits = (out, target) => out.reduce((s, v, i) => s + (v === target[i] ? 1 : 0), 0);
+
+// tabela-verdade de uma porta calculada por um neurônio (bias, z >= 0)
+function GateTable({ w1, w2, b, target = null }) {
+  const rows = PATTERNS.map(([x1, x2], i) => {
+    const z = clean(w1 * x1 + w2 * x2 + b);
+    const y = stepFn(z);
+    return { x: "(" + x1 + ", " + x2 + ")", conta: pn(w1) + "·" + x1 + " + " + pn(w2) + "·" + x2 + " + " + pn(b), z: fmt(z, 3), y: <b>{y}</b>, t: target ? target[i] : "", ok: target ? (target[i] === y ? "✓" : "✗") : "" };
+  });
+  const cols = [{ label: "Padrão", key: "x" }, { label: "Conta", key: "conta" }, { label: "z", key: "z" }, { label: "y", key: "y" }];
+  if (target) { cols.push({ label: "Alvo", key: "t" }); cols.push({ label: "", key: "ok" }); }
+  return <SimpleTable columns={cols} rows={rows} />;
+}
+
+const GATE_OPTIONS = ["AND", "OR", "NAND", "NOR", "XOR"].map((g) => ({ value: g, label: g }));
+const BIN = [{ value: 0, label: "0" }, { value: 1, label: "1" }];
+const VF = [{ value: "V", label: "Verdadeiro" }, { value: "F", label: "Falso" }];
+
+
+
+// ===================== MOTOR DE REDES NEURAIS — Aulas 24 e 25 (MLP e Backpropagation) =====================
+// Convenção do slide da Aula 25 (slide 13): o bias é uma ENTRADA FIXA igual a net.biasSign (−1 no slide) com peso B[j]:
+//   z_j = Σ_i W[j][i]·a_i + biasSign·B[j]          (biasSign = +1 equivale ao "+ b" da Aula 22)
+// Backpropagation (slide 13): δ_saída = f'(z)·(t − y);  δ_oculto = f'(z)·Σ_k W_próxima[k][i]·δ_k (pesos ANTES da atualização)
+// Atualização: W[j][i] += η·δ_j·entrada_i  e  B[j] += η·δ_j·biasSign.   (slide 10 usa δ = (ŷ − y)·f' e w ← w − η·δ·entrada: mesma conta, sinal trocado)
+
+// Tabela de σ(u) do slide 12 da Aula 25 (valores inteiros de u; o slide usa o valor mais próximo)
+const SIG_TAB_U = [-8, -4, -2, -1, 0, 1, 2, 4, 8];
+const SIG_TAB_F = [0.00, 0.02, 0.12, 0.27, 0.50, 0.73, 0.88, 0.98, 1.00];
+// devolve { f, u, tie }: tie = true quando z cai exatamente no meio de dois valores da tabela (ambíguo: evite em enunciados)
+function sigTable(z) {
+  let best = 0, tie = false;
+  for (let i = 1; i < SIG_TAB_U.length; i++) {
+    const di = Math.abs(z - SIG_TAB_U[i]), db = Math.abs(z - SIG_TAB_U[best]);
+    if (Math.abs(di - db) < 1e-9) tie = true;
+    else if (di < db) { best = i; tie = false; }
+  }
+  return { f: SIG_TAB_F[best], u: SIG_TAB_U[best], tie };
+}
+
+const ACT = {
+  sigmoid: { f: (z) => 1 / (1 + Math.exp(-z)), d: (z, a) => a * (1 - a), name: "sigmoide", range: "(0, 1)" },
+  tanh: { f: (z) => Math.tanh(z), d: (z, a) => 1 - a * a, name: "tanh", range: "(−1, 1)" },
+  relu: { f: (z) => Math.max(0, z), d: (z, a) => (z > 0 ? 1 : 0), name: "ReLU", range: "[0, +∞)" },
+  linear: { f: (z) => z, d: () => 1, name: "linear", range: "(−∞, +∞)" },
+};
+// opts.table = true → a sigmoide usa a tabela do slide (valor mais próximo)
+const activate = (name, z, opts) => (name === "sigmoid" && opts && opts.table ? sigTable(z).f : ACT[name].f(z));
+// arredonda para d casas "como se faz no papel": meio-caso sempre se afasta do zero (0,125 → 0,13; −0,125 → −0,13)
+const roundTo = (v, d) => {
+  if (d === null || d === undefined) return v;
+  const m = Math.pow(10, d);
+  return (v < 0 ? -1 : 1) * Math.round(Math.abs(v) * m + 1e-9) / m;
+};
+
+// net = { biasSign, layers: [{ W: [[...]], B: [...], act }] }  (W[j] = pesos do neurônio j; uma linha por neurônio)
+function mlpForward(net, x, opts = {}) {
+  let a = x;
+  const layers = [];
+  net.layers.forEach((L) => {
+    const z = L.W.map((row, j) => clean(row.reduce((s, w, i) => s + w * a[i], 0) + net.biasSign * L.B[j]));
+    const out = z.map((zj) => activate(L.act, zj, opts));
+    layers.push({ input: a, z, a: out });
+    a = out;
+  });
+  return { layers, y: a };
+}
+
+// um passo de backpropagation para um padrão. opts.roundDelta = casas decimais para arredondar cada δ (o slide usa 2)
+function mlpBackward(net, fwd, t, eta, opts = {}) {
+  const n = net.layers.length;
+  const rd = (v) => roundTo(v, opts.roundDelta);
+  const deltas = new Array(n);
+  const last = fwd.layers[n - 1];
+  deltas[n - 1] = last.a.map((ak, j) => rd(clean(ACT[net.layers[n - 1].act].d(last.z[j], ak) * (t[j] - ak))));
+  for (let l = n - 2; l >= 0; l--) {
+    const f = fwd.layers[l], Wn = net.layers[l + 1].W;
+    deltas[l] = f.a.map((ai, i) => rd(clean(ACT[net.layers[l].act].d(f.z[i], ai) * Wn.reduce((s, row, k) => s + row[i] * deltas[l + 1][k], 0))));
+  }
+  const newNet = {
+    biasSign: net.biasSign,
+    layers: net.layers.map((L, l) => ({
+      act: L.act,
+      W: L.W.map((row, j) => row.map((w, i) => clean(w + eta * deltas[l][j] * fwd.layers[l].input[i]))),
+      B: L.B.map((b, j) => clean(b + eta * deltas[l][j] * net.biasSign)),
+    })),
+  };
+  return { deltas, newNet };
+}
+
+const mseHalf = (t, y) => 0.5 * t.reduce((s, tk, k) => s + (tk - y[k]) * (tk - y[k]), 0);   // L = ½ Σ (t − y)²  (a convenção que "some" o 2 da derivada)
+const mseMean = (t, y) => t.reduce((s, tk, k) => s + (tk - y[k]) * (tk - y[k]), 0) / t.length;  // L = 1/n Σ (y − ŷ)²  (slide 5)
+
+// número de parâmetros de uma MLP totalmente conectada com bias: sizes = [entradas, oculta1, ..., saída]
+const countParams = (sizes) => sizes.slice(1).reduce((s, n, i) => s + n * sizes[i] + n, 0);
+
+// a rede do exemplo do slide 12 da Aula 25 (XOR, bias = entrada −1, ativação sigmoide)
+const SLIDE_NET = {
+  biasSign: -1,
+  layers: [
+    { W: [[0.3, 0.4], [0.2, 0.5]], B: [0.6, 0.7], act: "sigmoid" },
+    { W: [[0.1, 0.9]], B: [1.0], act: "sigmoid" },
+  ],
+};
+const XOR_PATTERNS = [{ x: [0, 0], t: [0] }, { x: [0, 1], t: [1] }, { x: [1, 0], t: [1] }, { x: [1, 1], t: [0] }];
+
+// ---------- diagrama de rede em camadas (SVG) ----------
+// sizes: [2, 4, 4, 2]. net (opcional, mesma forma de SLIDE_NET): mostra o valor de cada peso na aresta (use só em redes pequenas).
+// fwd (opcional, resultado de mlpForward): escreve a ativação dentro de cada neurônio. showBias: desenha o nó de bias (−1/+1) de cada camada.
+function NetGraph({ sizes, net = null, fwd = null, deltas = null, showBias = false, width = 560, height = 300, labels = null }) {
+  const L = sizes.length;
+  const xs = sizes.map((_, l) => 70 + (l * (width - 140)) / Math.max(1, L - 1));
+  const pos = sizes.map((n, l) => Array.from({ length: n }, (_, i) => ({ x: xs[l], y: 40 + ((i + 0.5) * (height - 100)) / n })));
+  const edges = [];
+  for (let l = 0; l < L - 1; l++) {
+    pos[l].forEach((p, i) => pos[l + 1].forEach((q, j) => {
+      const w = net ? net.layers[l].W[j][i] : null;
+      edges.push(
+        <g key={l + "-" + i + "-" + j}>
+          <line x1={p.x + 16} y1={p.y} x2={q.x - 16} y2={q.y} stroke="#94a3b8" strokeWidth="1.2" />
+          {w !== null && <text x={p.x + 16 + (q.x - p.x - 32) * 0.3} y={p.y + (q.y - p.y) * 0.3 - 3} fontSize="10" fill="#1e3a8a" textAnchor="middle" stroke="#fff" strokeWidth="3" paintOrder="stroke">{fmt(w, 2)}</text>}
+        </g>
+      );
+    }));
+  }
+  return (
+    <svg viewBox={"0 0 " + width + " " + height} width="100%" style={{ maxWidth: width }} className="bg-white border border-neutral-200 rounded my-2">
+      {edges}
+      {pos.map((col, l) => col.map((p, i) => {
+        const v = fwd && l > 0 ? fwd.layers[l - 1].a[i] : (fwd && l === 0 ? fwd.layers[0].input[i] : null);
+        const dl = deltas && l > 0 ? deltas[l - 1][i] : null;
+        const fill = l === 0 ? "#dbeafe" : (l === L - 1 ? "#fed7aa" : "#e5e7eb");
+        return (
+          <g key={l + "-" + i}>
+            <circle cx={p.x} cy={p.y} r="16" fill={fill} stroke="#334155" strokeWidth="1.3" />
+            <text x={p.x} y={p.y + 4} textAnchor="middle" fontSize="10" fill="#0f172a">{v !== null ? fmt(v, 2) : (labels ? labels[l][i] : "")}</text>
+            {dl !== null && <text x={p.x} y={p.y + 30} textAnchor="middle" fontSize="9" fill="#b91c1c">{"δ = " + fmt(dl, 3)}</text>}
+          </g>
+        );
+      }))}
+      {showBias && pos.slice(0, L - 1).map((col, l) => (
+        <g key={"b" + l}>
+          <rect x={xs[l] - 13} y={height - 38} width="26" height="20" rx="4" fill="#bbf7d0" stroke="#334155" strokeWidth="1.2" />
+          <text x={xs[l]} y={height - 24} textAnchor="middle" fontSize="10" fill="#0f172a">{net ? fmt(net.biasSign, 0) : "±1"}</text>
+        </g>
+      ))}
+      {["Entrada", ...Array.from({ length: Math.max(0, L - 2) }, (_, i) => (L > 3 ? "Oculta " + (i + 1) : "Oculta")), "Saída"].map((t, l) => (
+        <text key={"t" + l} x={xs[l]} y="16" textAnchor="middle" fontSize="11" fill="#475569" fontWeight="600">{t}</text>
+      ))}
+    </svg>
+  );
+}
+
+
+
+
+// ===================== MOTOR DE AGRUPAMENTO — Aula 26 (k-means, WCSS, linkage, silhueta, fuzzy) =====================
+// points: [[x, y, ...], ...]. Convenções da Lista 6: distância euclidiana; empate vai para o centróide de MENOR índice;
+// o k-means de Lloyd para quando nenhum exemplo troca de grupo (a iteração que só confirma conta); centróide = média do grupo.
+const dist2 = (a, b) => clean(a.reduce((s, v, i) => s + (v - b[i]) * (v - b[i]), 0));
+const dist = (a, b) => Math.sqrt(dist2(a, b));
+const meanPt = (pts) => pts[0].map((_, j) => clean(pts.reduce((s, p) => s + p[j], 0) / pts.length));
+const wcssOf = (points, assign, cents) => clean(points.reduce((s, p, i) => s + dist2(p, cents[assign[i]]), 0));
+
+// k-means de Lloyd. init: lista de centróides iniciais. Devolve cada iteração (distâncias², grupos, centróides novos, WCSS).
+function kmeansRun(points, init, maxIter = 100) {
+  let cents = init.map((c) => c.slice());
+  let prev = null;
+  const iters = [];
+  for (let it = 1; it <= maxIter; it++) {
+    const d2 = points.map((p) => cents.map((c) => dist2(p, c)));
+    const assign = d2.map((row) => row.indexOf(Math.min(...row)));          // empate → menor índice
+    const changed = prev === null ? points.length : assign.filter((g, i) => g !== prev[i]).length;
+    const after = cents.map((c, j) => { const m = points.filter((_, i) => assign[i] === j); return m.length ? meanPt(m) : c; });
+    iters.push({ iter: it, before: cents, d2, assign, changed, after, wcssBefore: wcssOf(points, assign, cents), wcssAfter: wcssOf(points, assign, after) });
+    prev = assign; cents = after;
+    if (changed === 0) break;
+  }
+  const last = iters[iters.length - 1];
+  return { iters, assign: last.assign, centroids: last.after, wcss: last.wcssAfter, nIter: iters.length };
+}
+
+// silhueta (distância euclidiana). Cluster de 1 ponto → s = 0 (como o scikit-learn). Devolve a, b, s por ponto e a média.
+function silhouetteAll(points, labels) {
+  const ks = Array.from(new Set(labels)).sort((a, b) => a - b);
+  const res = points.map((p, i) => {
+    const own = points.map((q, j) => (labels[j] === labels[i] && j !== i ? dist(p, q) : null)).filter((v) => v !== null);
+    const a = own.length ? clean(own.reduce((s, v) => s + v, 0) / own.length) : 0;
+    let b = Infinity, nearest = null;
+    ks.filter((k) => k !== labels[i]).forEach((k) => {
+      const ds = points.map((q, j) => (labels[j] === k ? dist(p, q) : null)).filter((v) => v !== null);
+      const m = ds.reduce((s, v) => s + v, 0) / ds.length;
+      if (m < b) { b = m; nearest = k; }
+    });
+    const s = own.length === 0 ? 0 : (b - a) / Math.max(a, b);
+    return { a, b: clean(b), s, nearest };
+  });
+  return { per: res, mean: res.reduce((s, r) => s + r.s, 0) / res.length };
+}
+
+// distância entre dois clusters (listas de pontos): min (single), max (complete), média dos pares, entre centróides
+function clusterDistances(A, B) {
+  const all = A.flatMap((p) => B.map((q) => dist(p, q)));
+  return { single: Math.min(...all), complete: Math.max(...all), average: all.reduce((s, v) => s + v, 0) / all.length, centroid: dist(meanPt(A), meanPt(B)), pairs: all };
+}
+
+// fuzzy → hard: grupo de maior pertinência; ties = grupos empatados no máximo (regra ambígua)
+function fuzzyToHard(row) {
+  const mx = Math.max(...row);
+  const idx = row.map((v, i) => (Math.abs(v - mx) < 1e-9 ? i : -1)).filter((i) => i >= 0);
+  return { group: idx[0], ties: idx };
+}
+
+const GROUP_COLORS = ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#ea580c", "#0891b2"];
+const cname = (i) => "z" + (i + 1);
+
+// ---------- gráfico de dispersão (SVG) ----------
+// pts: [{ x, y, label, g }]  g = índice do grupo (cor) ou null. cents: [{ x, y, g }]. links: [{ from:[x,y], to:[x,y], g }] (linhas ponto→centróide)
+// oneD: desenha só o eixo x (dados unidimensionais). hulls: não usado. extra: SVG livre em coordenadas do gráfico via fn(sx, sy).
+function ScatterPlot({ pts, cents = [], links = [], xlim = [0, 10], ylim = [0, 10], width = 360, height = 300, oneD = false, caption = "", extra = null, grid = true }) {
+  const PAD = 34, W = width, H = oneD ? 110 : height;
+  const sx = (v) => PAD + ((v - xlim[0]) / (xlim[1] - xlim[0])) * (W - 2 * PAD);
+  const sy = (v) => (oneD ? H / 2 : H - PAD - ((v - ylim[0]) / (ylim[1] - ylim[0])) * (H - 2 * PAD));
+  const ticksX = []; const stepX = Math.max(1, Math.ceil((xlim[1] - xlim[0]) / 10));
+  for (let v = Math.ceil(xlim[0]); v <= xlim[1]; v += stepX) ticksX.push(v);
+  const ticksY = []; const stepY = Math.max(1, Math.ceil((ylim[1] - ylim[0]) / 10));
+  if (!oneD) for (let v = Math.ceil(ylim[0]); v <= ylim[1]; v += stepY) ticksY.push(v);
+  const col = (g) => (g === null || g === undefined ? "#64748b" : GROUP_COLORS[g % GROUP_COLORS.length]);
+  return (
+    <div className="inline-block">
+      <svg viewBox={"0 0 " + W + " " + H} width="100%" style={{ maxWidth: W }} className="bg-white border border-neutral-200 rounded">
+        {grid && ticksX.map((v) => <line key={"gx" + v} x1={sx(v)} y1={oneD ? H / 2 - 8 : PAD / 2} x2={sx(v)} y2={oneD ? H / 2 + 8 : H - PAD} stroke="#e5e7eb" strokeWidth="1" />)}
+        {grid && !oneD && ticksY.map((v) => <line key={"gy" + v} x1={PAD} y1={sy(v)} x2={W - PAD / 2} y2={sy(v)} stroke="#e5e7eb" strokeWidth="1" />)}
+        <line x1={PAD} y1={oneD ? H / 2 : H - PAD} x2={W - PAD / 2} y2={oneD ? H / 2 : H - PAD} stroke="#334155" strokeWidth="1.3" />
+        {!oneD && <line x1={PAD} y1={PAD / 2} x2={PAD} y2={H - PAD} stroke="#334155" strokeWidth="1.3" />}
+        {ticksX.map((v) => <text key={"tx" + v} x={sx(v)} y={oneD ? H / 2 + 24 : H - PAD + 14} fontSize="10" textAnchor="middle" fill="#475569">{v}</text>)}
+        {ticksY.map((v) => <text key={"ty" + v} x={PAD - 6} y={sy(v) + 3} fontSize="10" textAnchor="end" fill="#475569">{v}</text>)}
+        {links.map((l, i) => <line key={"l" + i} x1={sx(l.from[0])} y1={sy(l.from[1])} x2={sx(l.to[0])} y2={sy(l.to[1])} stroke={col(l.g)} strokeWidth="1" strokeDasharray="4 3" opacity="0.65" />)}
+        {extra && extra(sx, sy)}
+        {pts.map((p, i) => (
+          <g key={"p" + i}>
+            <circle cx={sx(p.x)} cy={sy(p.y)} r="5.5" fill={col(p.g)} stroke="#fff" strokeWidth="1.2" opacity="0.92" />
+            {p.label && <text x={sx(p.x) + 7} y={sy(p.y) - 7} fontSize="10" fill="#0f172a">{p.label}</text>}
+          </g>
+        ))}
+        {cents.map((c, i) => (
+          <g key={"c" + i}>
+            <path d={"M " + (sx(c.x) - 7) + " " + (sy(c.y) - 7) + " L " + (sx(c.x) + 7) + " " + (sy(c.y) + 7) + " M " + (sx(c.x) + 7) + " " + (sy(c.y) - 7) + " L " + (sx(c.x) - 7) + " " + (sy(c.y) + 7)} stroke={col(c.g)} strokeWidth="3" />
+            <text x={sx(c.x) + 9} y={sy(c.y) + 14} fontSize="10" fontWeight="700" fill={col(c.g)}>{c.label || cname(c.g)}</text>
+          </g>
+        ))}
+      </svg>
+      {caption && <p className="text-[11px] text-neutral-500 text-center">{caption}</p>}
+    </div>
+  );
+}
+
+// converte pontos [[x,y]...] + rótulos + grupos em itens do ScatterPlot
+const toScatter = (points, names, assign, oneD = false) => points.map((p, i) => ({ x: p[0], y: oneD ? 0 : p[1], label: names ? names[i] : null, g: assign ? assign[i] : null }));
+const toCents = (cents, oneD = false) => cents.map((c, j) => ({ x: c[0], y: oneD ? 0 : c[1], g: j }));
+const fmtPt = (p, d = 2) => "(" + p.map((v) => fmt(v, d)).join("; ") + ")";
+
+// ---------- passo a passo animado do k-means ----------
+// Cada iteração tem 2 passos: atribuição (tabela de d², grupos, linhas) e atualização (novos centróides = média, WCSS).
+function KMeansPlayer({ points, names = null, init, xlim, ylim, oneD = false, d2Label = "d²", maxIter = 30, width = 340 }) {
+  const run = kmeansRun(points, init, maxIter);
+  const steps = [{ kind: "init" }];
+  run.iters.forEach((it) => { steps.push({ kind: "assign", it }); steps.push({ kind: "update", it }); });
+  const n = steps.length - 1;
+  const [k, setK] = useState(REVEAL_ALL ? n : 0);
+  const [playing, setPlaying] = useState(false);
+  React.useEffect(() => {
+    if (!playing) return undefined;
+    if (k >= n) { setPlaying(false); return undefined; }
+    const id = setTimeout(() => setK((v) => Math.min(n, v + 1)), 1500);
+    return () => clearTimeout(id);
+  }, [playing, k, n]);
+  const s = steps[k];
+  const nm = names || points.map((_, i) => "P" + (i + 1));
+  const K = init.length;
+  let cents = init, assign = null, links = [];
+  if (s.kind === "assign") { cents = s.it.before; assign = s.it.assign; links = points.map((p, i) => ({ from: p, to: cents[assign[i]], g: assign[i] })); }
+  if (s.kind === "update") { cents = s.it.after; assign = s.it.assign; }
+  const header = s.kind === "init" ? "Centróides iniciais" : "Iteração " + s.it.iter + (s.kind === "assign" ? " — atribuição ao centróide mais próximo" : " — atualização: cada centróide vira a média do seu grupo");
+  return (
+    <div className="border border-indigo-200 rounded-lg p-3 bg-white my-2">
+      <div className="flex items-center gap-2 flex-wrap mb-2">
+        <button onClick={() => { setPlaying(false); setK((v) => Math.max(0, v - 1)); }} disabled={k === 0} className="px-3 py-1 rounded bg-neutral-200 text-sm font-semibold disabled:opacity-40">← Anterior</button>
+        <button onClick={() => { setPlaying(false); setK((v) => Math.min(n, v + 1)); }} disabled={k === n} className="px-3 py-1 rounded bg-indigo-700 text-white text-sm font-semibold disabled:opacity-40">Próxima etapa →</button>
+        <button onClick={() => { if (k >= n) setK(0); setPlaying((p) => !p); }} className="px-3 py-1 rounded bg-amber-200 text-amber-900 text-sm font-semibold">{playing ? "⏸ Pausar" : "▶ Tocar"}</button>
+        <span className="text-xs text-neutral-500 ml-auto">Etapa {k} de {n}</span>
+      </div>
+      <p className="text-sm font-bold text-indigo-950 mb-1">{header}</p>
+      <div className="flex gap-4 flex-wrap items-start">
+        <ScatterPlot pts={toScatter(points, nm, assign, oneD)} cents={toCents(cents, oneD)} links={oneD ? [] : links} xlim={xlim} ylim={ylim} oneD={oneD} width={width}
+          caption={s.kind === "assign" ? "linhas tracejadas: ponto → centróide mais próximo" : (s.kind === "update" ? "× = centróides já atualizados (médias)" : "× = centróides iniciais")} />
+        <div className="flex-1 min-w-[280px] text-sm">
+          {s.kind === "init" && <p>{init.map((c, j) => cname(j) + " = " + fmtPt(c)).join(" · ")}. Ainda nenhum ponto foi atribuído.</p>}
+          {s.kind === "assign" && (
+            <div>
+              <SimpleTable columns={[{ label: "Ponto", key: "p" }, ...s.it.before.map((c, j) => ({ label: d2Label + " a " + cname(j) + " " + fmtPt(c), key: "d" + j })), { label: "Grupo", key: "g" }]}
+                rows={points.map((p, i) => { const r = { p: nm[i] + " " + fmtPt(p), g: <b style={{ color: GROUP_COLORS[s.it.assign[i] % 6] }}>{cname(s.it.assign[i])}</b> }; s.it.d2.forEach((row, _) => {}); s.it.before.forEach((c, j) => { r["d" + j] = fmt(s.it.d2[i][j], 3); }); return r; })} />
+              <p className="text-xs text-neutral-600">{s.it.changed === 0 ? "Ninguém trocou de grupo: o algoritmo para (esta iteração só confirmou)." : (s.it.iter === 1 ? "Primeira atribuição." : s.it.changed + " ponto(s) trocou(aram) de grupo.")} Empate vai para o menor índice.</p>
+            </div>
+          )}
+          {s.kind === "update" && (
+            <div>
+              {s.it.after.map((c, j) => {
+                const m = points.map((p, i) => (s.it.assign[i] === j ? nm[i] : null)).filter(Boolean);
+                return <p key={j}><b style={{ color: GROUP_COLORS[j % 6] }}>{cname(j)}</b> = média de {"{" + m.join(", ") + "}"} = <b>{fmtPt(c, 3)}</b></p>;
+              })}
+              <p className="mt-1">WCSS com esses grupos e centróides: <b>{fmt(s.it.wcssAfter, 3)}</b>{s.it.iter > 1 ? " (antes da atualização: " + fmt(s.it.wcssBefore, 3) + ")" : ""}</p>
+              {s.it.changed === 0 && <p className="text-xs text-emerald-700 font-semibold">Centróides iguais aos anteriores: convergiu.</p>}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+// ===================== FRAMEWORK DE GABARITOS ANIMADOS (Listas 5 e 6) =====================
+// Página = GabaritoPage com QUESTIONS: [{ num, title, statement: JSX (SÓ o texto do enunciado, copiado da lista, sem "Perguntas:"), data: JSX opcional (tabelas/figuras),
+//   parts: [{ label: "a", prompt: JSX (texto do item, copiado da lista), steps: [{ title, body }], answer: JSX }], steps/answer no nível da questão se não houver itens }]
+const GabCtx = React.createContext({ open: 0, close: 0 });
+
+function StepPlayer({ steps, answer }) {
+  const ctx = React.useContext(GabCtx);
+  const n = steps.length;
+  const [k, setK] = useState(REVEAL_ALL ? n : 0);
+  const [playing, setPlaying] = useState(false);
+  React.useEffect(() => { if (ctx.open > 0) setK(n); }, [ctx.open]);
+  React.useEffect(() => { if (ctx.close > 0) { setK(0); setPlaying(false); } }, [ctx.close]);
+  React.useEffect(() => {
+    if (!playing) return undefined;
+    if (k >= n) { setPlaying(false); return undefined; }
+    const id = setTimeout(() => setK((v) => Math.min(n, v + 1)), 1800);
+    return () => clearTimeout(id);
+  }, [playing, k, n]);
+  return (
+    <div className="border border-indigo-200 rounded-lg bg-white p-3 my-2">
+      <div className="flex items-center gap-2 flex-wrap mb-2">
+        <button onClick={() => { setPlaying(false); setK((v) => Math.max(0, v - 1)); }} disabled={k === 0} className="px-3 py-1 rounded bg-neutral-200 text-sm font-semibold disabled:opacity-40">← Voltar</button>
+        <button onClick={() => { setPlaying(false); setK((v) => Math.min(n, v + 1)); }} disabled={k === n} className="px-3 py-1 rounded bg-indigo-700 text-white text-sm font-semibold disabled:opacity-40">Próximo passo →</button>
+        <button onClick={() => { if (k >= n) setK(0); setPlaying((p) => !p); }} className="px-3 py-1 rounded bg-amber-200 text-amber-900 text-sm font-semibold">{playing ? "⏸ Pausar" : "▶ Tocar"}</button>
+        <button onClick={() => { setPlaying(false); setK(n); }} className="px-3 py-1 rounded text-neutral-600 text-sm hover:text-neutral-900">Mostrar tudo</button>
+        <button onClick={() => { setPlaying(false); setK(0); }} className="px-3 py-1 rounded text-neutral-600 text-sm hover:text-neutral-900">Recomeçar</button>
+        <span className="text-xs text-neutral-500 ml-auto">Passo {k} de {n}</span>
+      </div>
+      {k === 0 && <p className="text-sm text-neutral-500">Tente resolver no papel primeiro. Depois clique em <b>Próximo passo</b> para ver a solução se construir.</p>}
+      {steps.slice(0, k).map((s, i) => (
+        <div key={i} className={"border-l-4 rounded px-3 py-2 my-2 text-sm leading-relaxed " + (i === k - 1 && k < n ? "border-indigo-600 bg-indigo-50/60 fadein" : "border-neutral-300 bg-neutral-50")}>
+          <p className="text-xs font-bold text-indigo-900 mb-1">Passo {i + 1} — {s.title}</p>
+          <div className="space-y-1.5">{s.body}</div>
+        </div>
+      ))}
+      {k === n && answer && <div className="border-l-4 border-emerald-600 bg-emerald-50 rounded px-3 py-2 my-2 text-sm fadein"><b>Resposta:</b> {answer}</div>}
+    </div>
+  );
+}
+
+function QuestionBlock({ q }) {
+  return (
+    <div id={"q" + q.num} className="border border-neutral-300 rounded-xl p-5 bg-white mb-8">
+      <h2 className="text-lg font-bold text-indigo-950 mb-2">Questão {q.num}{q.title ? " — " + q.title : ""}</h2>
+      <div className="border-l-4 border-neutral-400 bg-neutral-50 rounded px-3 py-2 text-sm leading-relaxed mb-3">{q.statement}</div>
+      {q.data}
+      {(q.parts || []).map((p) => (
+        <div key={p.label} className="mt-4">
+          <p className="text-sm"><span className="inline-block bg-indigo-700 text-white text-xs font-bold rounded px-2 py-0.5 mr-2">{p.label})</span>{p.prompt}</p>
+          <StepPlayer steps={p.steps} answer={p.answer} />
+        </div>
+      ))}
+      {!q.parts && q.steps && <StepPlayer steps={q.steps} answer={q.answer} />}
+    </div>
+  );
+}
+
+function GabaritoPage({ title, subtitle, intro = null, questions }) {
+  const [ctx, setCtx] = useState({ open: 0, close: 0 });
+  return (
+    <GabCtx.Provider value={ctx}>
+      <div className="max-w-4xl mx-auto px-6 py-10">
+        <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+        <p className="text-sm text-neutral-600 mb-4">{subtitle}</p>
+        <Box kind="def" label="Como usar">Cada item tem um <b>passo a passo animado</b>: tente no papel, depois use <b>Próximo passo</b> (ou ▶ Tocar) para ver a solução se construir, passo por passo. A <b>Resposta</b> final aparece no fim. Enunciados copiados da lista do professor.</Box>
+        {intro}
+        <div className="sticky top-0 z-10 bg-neutral-50/95 backdrop-blur border-b border-neutral-200 py-2 mb-6 text-sm flex items-center gap-2 flex-wrap">
+          <span className="font-semibold text-indigo-950">Questões:</span>
+          {questions.map((q) => <a key={q.num} href={"#q" + q.num} className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 font-semibold hover:bg-indigo-200">{q.num}</a>)}
+          <button onClick={() => setCtx((c) => ({ open: c.open + 1, close: 0 }))} className="ml-auto px-3 py-1 rounded bg-neutral-200 text-xs font-semibold">Abrir todos os passos</button>
+          <button onClick={() => setCtx((c) => ({ open: 0, close: c.close + 1 }))} className="px-3 py-1 rounded bg-neutral-200 text-xs font-semibold">Fechar todos</button>
+        </div>
+        {questions.map((q) => <QuestionBlock key={q.num} q={q} />)}
+      </div>
+    </GabCtx.Provider>
+  );
+}
+
+
+// ===================== GABARITO ANIMADO — LISTA 5, Q7 a Q13 =====================
+const G5B_SRC = {"7": {"statement": "Considere um perceptron com bias, z = w1x1 + w2x2 + b e ŷ = 1 se z ≥ 0.", "parts": [{"label": "a", "prompt": "Escreva as quatro desigualdades que (w1, w2,"}, {"label": "b", "prompt": "devem satisfazer para implementar o XOR. b) Some as desigualdades correspondentes aos padrões (0,1) e (1,0) e combine com as outras duas para mostrar que o sistema é contraditório."}, {"label": "c", "prompt": "Repita o procedimento para o AND: escreva as desigualdades, mostre que existe solução e dê um exemplo numérico de (w1, w2, b) estritamente dentro da região de soluções."}, {"label": "d", "prompt": "Desenhe os quatro padrões no plano x1 × x2 para o XOR e relacione a sua demonstração com a frase “só funciona quando é possível separar as classes com uma linha (ou hiperplano)”."}]}, "8": {"statement": "Um perceptron com duas entradas tem w1 = 2, w2 = 1 e b = −2 (degrau, ŷ = 1 se z ≥ 0).", "parts": [{"label": "a", "prompt": "Escreva a equação da fronteira de decisão e encontre os pontos onde ela corta os eixos x1 e x2. Desenhe-a."}, {"label": "b", "prompt": "Classifique os pontos P1 = (0, 0), P2 = (1, 1), P3 = (0.5, 0.5), P4 = (2, −1) e P5 = (0.5, 1) e marque-os no gráfico."}, {"label": "c", "prompt": "Mude o bias para b = −1 e redesenhe a fronteira. Como o ponto P3 é classificado agora? O que o bias fez com a fronteira?"}, {"label": "d", "prompt": "Qual dos dois lados da fronteira o vetor de pesos (w1, w2) = (2, 1) aponta? Justifique com o sinal de z."}]}, "9": {"statement": "No treinamento do perceptron, cada peso é corrigido por Δwi = η(y − ŷ)xi.", "parts": [{"label": "a", "prompt": "Para um padrão x = (1, 1) classificado com erro y − ŷ = 1, calcule a correção Δw1 e Δw2 para η = 0.01, 0.1, 1 e 10. Comente qual seria lenta demais e qual seria agressiva demais."}, {"label": "b", "prompt": "Uma estratégia da aula é diminuir a taxa a cada época. Se ηt = 0.8/t (t = número da época), calcule η para t = 1, …, 6."}, {"label": "c", "prompt": "Com essa regra, a partir de qual época a taxa fica menor que 0.1?"}, {"label": "d", "prompt": "Qual é o benefício de começar com uma taxa grande e reduzi-la ao longo do treinamento? Qual é o custo de reduzi-la depressa demais?"}]}, "10": {"statement": "Um perceptron é treinado com 800 padrões de treino e uma partição de validação separada, avaliada a cada 10 épocas. Evolução do erro (%):", "parts": [{"label": "a", "prompt": "Defina “época” e calcule quantas apresentações de padrões (e, portanto, quantas oportunidades de atualização de pesos) ocorrem em 50 épocas."}, {"label": "b", "prompt": "Em que época você interromperia o treinamento? Justifique usando os dois critérios de parada citados na aula (número fixo de épocas e erro sobre o conjunto de validação)."}, {"label": "c", "prompt": "Por que o erro de treino sozinho não serve como critério de parada? O que a tabela sugere a partir da época 40?"}]}, "11": {"statement": "Um neurônio tem w1 = 1, w2 = −2 e b = 1, com z = w1x1 + w2x2 + b. Considere as entradas A = (1, 0.5), B = (0, 2) e C = (2, 0).", "parts": [{"label": "a", "prompt": "Calcule z para A, B e C e preencha a saída do neurônio para cada função de ativação: degrau (ŷ = 1 se z ≥ 0), sigmoide, tangente hiperbólica, ReLU e linear (σ(1) ≈ 0.73, σ(−3) ≈ 0.05, σ(3) ≈ 0.95, tanh(1) ≈ 0.76, tanh(3) ≈ 1)."}, {"label": "b", "prompt": "Qual(is) função(ões) produz(em) saídas que podem ser interpretadas como probabilidade? Por quê?"}, {"label": "c", "prompt": "Para a entrada B, qual ativação produz derivada nula? E quais produzem derivada pequena, porém diferente de zero? Qual a consequência disso para o aprendizado?"}]}, "12": {"statement": "Classifique cada afirmação como verdadeira (V) ou falsa (F) e justifique em uma ou duas linhas.", "parts": [{"label": "a", "prompt": "O bias permite deslocar a fronteira de decisão; sem ele, o perceptron fica restrito a fronteiras que passam pela origem."}, {"label": "b", "prompt": "Reduzindo suficientemente a taxa de aprendizagem, um único perceptron consegue aprender o XOR."}, {"label": "c", "prompt": "O algoritmo de treinamento do perceptron garante convergência para qualquer conjunto de dados."}, {"label": "d", "prompt": "Se ŷ = y para um padrão, a regra de atualização não altera nenhum peso."}, {"label": "e", "prompt": "Uma taxa de aprendizagem maior sempre leva a uma convergência mais rápida."}, {"label": "f", "prompt": "Os pesos indicam a importância de cada variável de entrada na decisão do perceptron."}, {"label": "g", "prompt": "Um perceptron com uma única camada captura padrões complexos desde que haja muitas épocas de treino."}, {"label": "h", "prompt": "Em um perceptron com degrau, a soma ponderada passa pela função de ativação antes de produzir a saída."}]}, "13": {"statement": "Considere um perceptron com três entradas, w1 = w2 = w3 = 1, degrau (ŷ = 1 se z ≥ 0) e dois valores de bias: b = −2.5 e b = −1.5.", "parts": [{"label": "a", "prompt": "Construa a tabela com z e ŷ para os 8 padrões binários (x1, x2, x3) nos dois casos."}, {"label": "b", "prompt": "Que função lógica cada configuração implementa?"}, {"label": "c", "prompt": "Escreva a equação do plano de decisão para b = −2.5. O que ele separa no cubo [0,1]3?"}, {"label": "d", "prompt": "Considere agora que se deseja a função “AND de três entradas” (saída 1 somente para (1,1,1)), partindo de w = (1, 1, 1) e b = −1.5. Aplique a regra de treinamento com η = 0.5, apresentando os padrões em ordem binária crescente (000, 001, 010, …, 111). Quais pesos resultam após uma época e quantas atualizações foram necessárias?"}]}};
+const g5bS = (n) => <p>{G5B_SRC[n].statement}</p>;
+const g5bP = (n, i) => <span>{G5B_SRC[n].parts[i].prompt}</span>;
+const g5bLab = (n, i) => G5B_SRC[n].parts[i].label;
+const g5bZ = (w, b, x) => clean(w.reduce((s, wi, i) => s + wi * x[i], 0) + b);
+const g5bPt = (x) => "(" + x.map((v) => fmt(v, 1)).join("; ") + ")";
+
+// reta w1·x + w2·y + b = 0 recortada na caixa do gráfico + seta do vetor de pesos (aponta para o lado z > 0)
+function g5bLine(w1, w2, b, xlim, ylim, color = "#dc2626", arrow = true) {
+  return (sx, sy) => {
+    const c = [];
+    const add = (x, y) => { if (x >= xlim[0] - 1e-9 && x <= xlim[1] + 1e-9 && y >= ylim[0] - 1e-9 && y <= ylim[1] + 1e-9) c.push([x, y]); };
+    if (w2 !== 0) [xlim[0], xlim[1]].forEach((x) => add(x, (-b - w1 * x) / w2));
+    if (w1 !== 0) [ylim[0], ylim[1]].forEach((y) => add((-b - w2 * y) / w1, y));
+    const u = []; c.forEach((p) => { if (!u.some((q) => Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]) < 1e-6)) u.push(p); });
+    if (u.length < 2) return null;
+    const [p, q] = u; const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+    const dx = w1, dy = -w2, L = Math.hypot(dx, dy) || 1, ex = sx(mx) + (dx / L) * 38, ey = sy(my) + (dy / L) * 38;
+    return (
+      <g>
+        <line x1={sx(p[0])} y1={sy(p[1])} x2={sx(q[0])} y2={sy(q[1])} stroke={color} strokeWidth="2.2" />
+        {arrow && <g><line x1={sx(mx)} y1={sy(my)} x2={ex} y2={ey} stroke="#16a34a" strokeWidth="2.2" /><circle cx={ex} cy={ey} r="3.5" fill="#16a34a" /><text x={ex + 6} y={ey - 4} fontSize="10" fill="#16a34a" fontWeight="700">w → z &gt; 0</text></g>}
+      </g>
+    );
+  };
+}
+
+// gráfico erro treino x validação (Q10), construído até a época `upTo`
+function G5bCurves({ upTo }) {
+  const ep = [10, 20, 30, 40, 50, 60, 70], tr = [20, 12, 8, 5, 3, 2, 1], va = [22, 15, 11, 10, 12, 15, 19];
+  const W = 420, H = 250, PAD = 38, sx = (e) => PAD + ((e - 10) / 60) * (W - 2 * PAD), sy = (v) => H - PAD - (v / 24) * (H - 2 * PAD);
+  const sh = ep.map((e, i) => i).filter((i) => ep[i] <= upTo);
+  const line = (arr, col) => sh.slice(1).map((i, k) => <line key={col + k} x1={sx(ep[sh[k]])} y1={sy(arr[sh[k]])} x2={sx(ep[i])} y2={sy(arr[i])} stroke={col} strokeWidth="2.2" />);
+  const dots = (arr, col) => sh.map((i) => <g key={col + i}><circle cx={sx(ep[i])} cy={sy(arr[i])} r="4" fill={col} /><text x={sx(ep[i])} y={sy(arr[i]) - 7} fontSize="9" textAnchor="middle" fill={col}>{arr[i]}</text></g>);
+  return (
+    <svg viewBox={"0 0 " + W + " " + H} width="100%" style={{ maxWidth: W }} className="bg-white border border-neutral-200 rounded my-2">
+      <line x1={PAD} y1={H - PAD} x2={W - 8} y2={H - PAD} stroke="#334155" /><line x1={PAD} y1={10} x2={PAD} y2={H - PAD} stroke="#334155" />
+      {ep.map((e) => <text key={e} x={sx(e)} y={H - PAD + 14} fontSize="10" textAnchor="middle" fill="#475569">{e}</text>)}
+      <text x={W / 2} y={H - 6} fontSize="10" textAnchor="middle" fill="#334155">época</text><text x={8} y={14} fontSize="10" fill="#334155">erro (%)</text>
+      {line(tr, "#2563eb")}{dots(tr, "#2563eb")}{line(va, "#dc2626")}{dots(va, "#dc2626")}
+      {upTo >= 40 && <g><line x1={sx(40)} y1={12} x2={sx(40)} y2={H - PAD} stroke="#16a34a" strokeDasharray="5 4" strokeWidth="2" /><text x={sx(40) + 4} y={22} fontSize="10" fill="#16a34a" fontWeight="700">parar aqui (época 40)</text></g>}
+      <text x={W - 130} y={30} fontSize="10" fill="#2563eb">● treino</text><text x={W - 130} y={44} fontSize="10" fill="#dc2626">● validação</text>
+    </svg>
+  );
+}
+
+// cubo [0,1]³ em projeção oblíqua; vertices coloridos pela saída; plane: texto
+function G5bCube({ w, b, showPlane = false }) {
+  const P = (x) => [70 + x[0] * 120 + x[2] * 60, 190 - x[1] * 110 - x[2] * 45];
+  const V = []; for (const a of [0, 1]) for (const c of [0, 1]) for (const d of [0, 1]) V.push([a, c, d]);
+  const E = []; V.forEach((u, i) => V.forEach((v, j) => { if (i < j && u.filter((t, k) => t !== v[k]).length === 1) E.push([u, v]); }));
+  return (
+    <svg viewBox="0 0 330 230" width="100%" style={{ maxWidth: 330 }} className="bg-white border border-neutral-200 rounded my-2">
+      {E.map(([u, v], i) => <line key={i} x1={P(u)[0]} y1={P(u)[1]} x2={P(v)[0]} y2={P(v)[1]} stroke="#94a3b8" strokeWidth="1.3" />)}
+      {V.map((v, i) => { const y = stepFn(g5bZ(w, b, v)); return (
+        <g key={i}><circle cx={P(v)[0]} cy={P(v)[1]} r="7" fill={y ? "#2563eb" : "#fecaca"} stroke="#334155" /><text x={P(v)[0] + 9} y={P(v)[1] - 8} fontSize="9" fill="#0f172a">{v.join("")}</text></g>); })}
+      {showPlane && <text x={10} y={18} fontSize="11" fill="#7c2d12">plano x₁ + x₂ + x₃ = {fmt(-b, 1)}: azul = ŷ 1, rosa = ŷ 0</text>}
+    </svg>
+  );
+}
+
+// treinador de 3 entradas (online; ativação z ≥ 0; w += η·(t−ŷ)·x; b += η·(t−ŷ))
+function g5bTrain3(data, w, b, eta, epochs) {
+  const rows = []; let upd = 0;
+  for (let ep = 1; ep <= epochs; ep++) data.forEach(([x, t]) => {
+    const z = g5bZ(w, b, x), y = stepFn(z), e = t - y;
+    const nw = w.map((wi, i) => clean(wi + eta * e * x[i])), nb = clean(b + eta * e);
+    if (e !== 0) upd++;
+    rows.push({ ep, x, t, z, y, e, w: nw, b: nb, w0: w, b0: b }); w = nw; b = nb;
+  });
+  return { rows, w, b, upd };
+}
+const G5B_BIN3 = []; for (const a of [0, 1]) for (const c of [0, 1]) for (const d of [0, 1]) G5B_BIN3.push([a, c, d]);
+const G5B_AND3 = G5B_BIN3.map((x) => [x, x[0] && x[1] && x[2] ? 1 : 0]);
+
+function G5bTable3({ rows }) {
+  return <SimpleTable columns={[{ label: "Padrão", key: "x" }, { label: "t", key: "t" }, { label: "z", key: "z" }, { label: "ŷ", key: "y" }, { label: "t − ŷ", key: "e" }, { label: "w₁", key: "w1" }, { label: "w₂", key: "w2" }, { label: "w₃", key: "w3" }, { label: "b", key: "b" }]}
+    rows={rows.map((r) => ({ x: r.x.join(""), t: r.t, z: fmt(r.z, 2), y: r.y, e: r.e > 0 ? "+1" : (r.e < 0 ? "−1" : "0"), w1: fmt(r.w[0], 2), w2: fmt(r.w[1], 2), w3: fmt(r.w[2], 2), b: fmt(r.b, 2) }))} />;
+}
+
+// ---------- Q7 ----------
+const G5B_XOR = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]];
+const g5bXorPts = G5B_XOR.map(([x, y, t]) => ({ x, y, g: t, label: "(" + x + "," + y + ") → " + t }));
+const g5bAndPts = [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 1]].map(([x, y, t]) => ({ x, y, g: t, label: "(" + x + "," + y + ") → " + t }));
+
+// ---------- Q8 ----------
+const G5B_Q8P = [["P1", [0, 0]], ["P2", [1, 1]], ["P3", [0.5, 0.5]], ["P4", [2, -1]], ["P5", [0.5, 1]]];
+const g5bQ8Rows = (b) => G5B_Q8P.map(([n, x]) => { const z = g5bZ([2, 1], b, x); return { n, x, z, y: stepFn(z) }; });
+const g5bQ8Pts = (b) => g5bQ8Rows(b).map((r) => ({ x: r.x[0], y: r.x[1], g: r.y, label: r.n }));
+const G5B_XL = [-1, 3], G5B_YL = [-2, 3];
+
+// ---------- Q11 ----------
+const G5B_Q11 = [["A", [1, 0.5], 1], ["B", [0, 2], -3], ["C", [2, 0], 3]];
+const G5B_SIG = { 1: 0.73, "-3": 0.05, 3: 0.95 }, G5B_TANH = { 1: 0.76, "-3": -1, 3: 1 };
+const sigE = (z) => 1 / (1 + Math.exp(-z));
+
+const QUESTIONS = [
+  {
+    num: 7, title: "Desigualdades do XOR e do AND", statement: g5bS(7),
+    parts: [
+      { label: g5bLab(7, 0), prompt: g5bP(7, 0), steps: [
+        { title: "Regra: o alvo decide o sinal de z", body: <div><p>A ativação é ŷ = 1 se z ≥ 0 e ŷ = 0 se z &lt; 0. Então, para cada padrão, alvo 1 exige <b>z ≥ 0</b> e alvo 0 exige <b>z &lt; 0</b>. XOR vale 1 quando as entradas são diferentes: alvos 0, 1, 1, 0.</p></div> },
+        { title: "Padrão (0,0) → alvo 0", body: <div><Eq>z = w₁·0 + w₂·0 + b = b</Eq><p>Alvo 0 ⇒ z &lt; 0 ⇒ <b>(I) b &lt; 0</b>.</p></div> },
+        { title: "Padrões (0,1) e (1,0) → alvo 1", body: <div><Eq>(0,1): z = w₂ + b</Eq><Eq>(1,0): z = w₁ + b</Eq><p>Alvo 1 ⇒ <b>(II) w₂ + b ≥ 0</b> e <b>(III) w₁ + b ≥ 0</b>.</p></div> },
+        { title: "Padrão (1,1) → alvo 0", body: <div><Eq>z = w₁ + w₂ + b</Eq><p>Alvo 0 ⇒ <b>(IV) w₁ + w₂ + b &lt; 0</b>.</p></div> },
+        { title: "As quatro juntas", body: <SimpleTable columns={[{ label: "Padrão", key: "p" }, { label: "Alvo", key: "t" }, { label: "z", key: "z" }, { label: "Desigualdade", key: "d" }]} rows={[
+          { p: "(0,0)", t: 0, z: "b", d: "b < 0" }, { p: "(0,1)", t: 1, z: "w₂ + b", d: "w₂ + b ≥ 0" }, { p: "(1,0)", t: 1, z: "w₁ + b", d: "w₁ + b ≥ 0" }, { p: "(1,1)", t: 0, z: "w₁ + w₂ + b", d: "w₁ + w₂ + b < 0" }]} /> },
+      ], answer: <span>XOR: b &lt; 0; w₂ + b ≥ 0; w₁ + b ≥ 0; w₁ + w₂ + b &lt; 0.</span> },
+      { label: g5bLab(7, 1), prompt: g5bP(7, 1), steps: [
+        { title: "Somar as duas do meio", body: <div><Eq>(w₂ + b) + (w₁ + b) ≥ 0 + 0</Eq><Eq>w₁ + w₂ + 2b ≥ 0</Eq><p>Somar duas desigualdades "≥ 0" dá outra "≥ 0".</p></div> },
+        { title: "Isolar w₁ + w₂ + b", body: <Eq>w₁ + w₂ + b ≥ −b</Eq> },
+        { title: "Usar b < 0 (desigualdade I)", body: <div><p>Se b &lt; 0, então −b &gt; 0. Logo:</p><Eq>w₁ + w₂ + b ≥ −b &gt; 0</Eq></div> },
+        { title: "Choque com a desigualdade IV", body: <div><p>A conta diz <b>w₁ + w₂ + b &gt; 0</b>; a desigualdade (IV) exige <b>w₁ + w₂ + b &lt; 0</b>. Um número não pode ser positivo e negativo ao mesmo tempo.</p><Box kind="warn">Contradição: nenhum trio (w₁, w₂, b) satisfaz as quatro. O XOR é impossível para um único perceptron, não importa η, épocas ou pesos iniciais.</Box></div> },
+        { title: "Por que geometricamente (complemento)", body: <div><p>z é uma função afim, então o valor de z no <b>ponto médio</b> de dois pontos é a média dos z deles. Os pares (0,1)–(1,0) e (0,0)–(1,1) têm o <b>mesmo ponto médio (0,5; 0,5)</b>: se z ≥ 0 nos dois do primeiro par, z(0,5; 0,5) ≥ 0; se z &lt; 0 nos dois do segundo, z(0,5; 0,5) &lt; 0. É exatamente a soma que fizemos.</p></div> },
+      ], answer: <span>(II) + (III): w₁ + w₂ + 2b ≥ 0 ⇒ w₁ + w₂ + b ≥ −b &gt; 0 (pois b &lt; 0), contradizendo (IV) w₁ + w₂ + b &lt; 0. Sistema contraditório.</span> },
+      { label: g5bLab(7, 2), prompt: g5bP(7, 2), steps: [
+        { title: "Desigualdades do AND (alvos 0, 0, 0, 1)", body: <SimpleTable columns={[{ label: "Padrão", key: "p" }, { label: "Alvo", key: "t" }, { label: "Desigualdade", key: "d" }]} rows={[{ p: "(0,0)", t: 0, d: "b < 0" }, { p: "(0,1)", t: 0, d: "w₂ + b < 0" }, { p: "(1,0)", t: 0, d: "w₁ + b < 0" }, { p: "(1,1)", t: 1, d: "w₁ + w₂ + b ≥ 0" }]} /> },
+        { title: "Existe solução? Fixe w₁ = w₂ = 1", body: <div><Eq>1 + b &lt; 0 ⇒ b &lt; −1</Eq><Eq>2 + b ≥ 0 ⇒ b ≥ −2</Eq><p>Basta b no intervalo <b>−2 ≤ b &lt; −1</b> (e b &lt; 0 vale de graça). Existe solução, ao contrário do XOR.</p></div> },
+        { title: "Exemplo estritamente dentro da região", body: <div><p>Escolha o meio do intervalo: <b>w = (1, 1), b = −1,5</b>. As quatro desigualdades valem com folga (nenhuma na igualdade):</p><Eq>b = −1,5 &lt; 0 ✓ · 1 − 1,5 = −0,5 &lt; 0 ✓ · −0,5 &lt; 0 ✓ · 2 − 1,5 = 0,5 ≥ 0 ✓</Eq></div> },
+        { title: "Conferência pela tabela-verdade", body: <GateTable w1={1} w2={1} b={-1.5} target={GATES.AND} /> },
+      ], answer: <span>AND tem solução; exemplo: w₁ = w₂ = 1 e b = −1,5 (qualquer −2 ≤ b &lt; −1 com w = (1,1)).</span> },
+      { label: g5bLab(7, 3), prompt: g5bP(7, 3), steps: [
+        { title: "Os quatro padrões do XOR no plano", body: <ScatterPlot pts={g5bXorPts} xlim={[-0.5, 1.5]} ylim={[-0.5, 1.5]} width={320} height={280} caption="cor azul = alvo 0, vermelha = alvo 1 (índice da cor = alvo)" /> },
+        { title: "Tente separar com uma reta", body: <div><p>Os vermelhos (0,1) e (1,0) estão em cantos opostos de uma diagonal; os azuis (0,0) e (1,1) na outra diagonal. Qualquer reta que deixe (0,1) e (1,0) de um lado deixa o centro (0,5; 0,5) desse mesmo lado, mas o segmento (0,0)–(1,1) passa por esse centro.</p></div> },
+        { title: "Contraste: o AND é separável", body: <ScatterPlot pts={g5bAndPts} xlim={[-0.5, 1.5]} ylim={[-0.5, 1.5]} width={320} height={280} extra={g5bLine(1, 1, -1.5, [-0.5, 1.5], [-0.5, 1.5], "#16a34a", false)} caption="AND: a reta x₁ + x₂ − 1,5 = 0 separa o (1,1) dos outros três" /> },
+        { title: "Relacionando com a frase da aula", body: <Box kind="def" label="Slide">O perceptron "só funciona quando é possível separar as classes com uma linha (ou hiperplano)". A contradição do item (b) é a prova algébrica de que, no XOR, essa linha não existe.</Box> },
+      ], answer: <span>No plano, os alvos 1 ficam nas pontas de uma diagonal e os 0 na outra: nenhuma reta separa. É a versão geométrica da contradição do item (b).</span> },
+    ],
+  },
+  {
+    num: 8, title: "Fronteira de decisão e bias", statement: g5bS(8),
+    parts: [
+      { label: g5bLab(8, 0), prompt: g5bP(8, 0), steps: [
+        { title: "Equação da fronteira: z = 0", body: <Eq>2·x₁ + 1·x₂ − 2 = 0  ⇔  x₂ = 2 − 2·x₁</Eq> },
+        { title: "Corte no eixo x₁ (x₂ = 0)", body: <Eq>2·x₁ − 2 = 0 ⇒ x₁ = 1  →  ponto (1, 0)</Eq> },
+        { title: "Corte no eixo x₂ (x₁ = 0)", body: <Eq>x₂ − 2 = 0 ⇒ x₂ = 2  →  ponto (0, 2)</Eq> },
+        { title: "Desenho", body: <ScatterPlot pts={[{ x: 1, y: 0, g: null, label: "(1,0)" }, { x: 0, y: 2, g: null, label: "(0,2)" }]} xlim={G5B_XL} ylim={G5B_YL} width={360} height={300} extra={g5bLine(2, 1, -2, G5B_XL, G5B_YL)} caption="reta 2x₁ + x₂ − 2 = 0; a seta verde aponta para o lado onde ŷ = 1" /> },
+      ], answer: <span>2x₁ + x₂ − 2 = 0; corta x₁ em 1 e x₂ em 2: pontos (1, 0) e (0, 2).</span> },
+      { label: g5bLab(8, 1), prompt: g5bP(8, 1), steps: [
+        { title: "Receita: z = 2x₁ + x₂ − 2 e ŷ = 1 se z ≥ 0", body: <p>Calcule z para cada ponto e compare com 0. Atenção a z = 0 (em cima da reta): pela regra z ≥ 0, a saída é <b>1</b>.</p> },
+        { title: "P1, P2 e P3", body: <SimpleTable columns={[{ label: "Ponto", key: "n" }, { label: "Conta", key: "c" }, { label: "z", key: "z" }, { label: "ŷ", key: "y" }]} rows={g5bQ8Rows(-2).slice(0, 3).map((r) => ({ n: r.n + " " + g5bPt(r.x), c: "2·" + fmt(r.x[0], 1) + " + " + fmt(r.x[1], 1) + " − 2", z: fmt(r.z, 2), y: <b>{r.y}</b> }))} /> },
+        { title: "P4 e P5", body: <div><SimpleTable columns={[{ label: "Ponto", key: "n" }, { label: "Conta", key: "c" }, { label: "z", key: "z" }, { label: "ŷ", key: "y" }]} rows={g5bQ8Rows(-2).slice(3).map((r) => ({ n: r.n + " " + g5bPt(r.x), c: "2·" + fmt(r.x[0], 1) + " + (" + fmt(r.x[1], 1) + ") − 2", z: fmt(r.z, 2), y: <b>{r.y}</b> }))} /><Box kind="warn">P5 = (0,5; 1) tem z = 0: está exatamente sobre a reta (0,5·2 + 1 = 2). Com a regra z ≥ 0 a saída é 1.</Box></div> },
+        { title: "No gráfico", body: <ScatterPlot pts={g5bQ8Pts(-2)} xlim={G5B_XL} ylim={G5B_YL} width={360} height={300} extra={g5bLine(2, 1, -2, G5B_XL, G5B_YL)} caption="cor 1 (vermelha) = ŷ 1; cor 0 (azul) = ŷ 0. P5 fica sobre a reta" /> },
+      ], answer: <span>P1 → 0 (z = −2); P2 → 1 (z = 1); P3 → 0 (z = −0,5); P4 → 1 (z = 1); P5 → 1 (z = 0, sobre a reta, pela regra z ≥ 0).</span> },
+      { label: g5bLab(8, 2), prompt: g5bP(8, 2), steps: [
+        { title: "Nova reta com b = −1", body: <div><Eq>2x₁ + x₂ − 1 = 0 ⇒ cortes (0,5; 0) e (0; 1)</Eq><p>A reta é a mesma direção (mesmos pesos), só que <b>deslocada</b> para perto da origem.</p></div> },
+        { title: "P3 = (0,5; 0,5) agora", body: <div><Eq>z = 2·0,5 + 0,5 − 1 = 0,5 ≥ 0 ⇒ ŷ = 1</Eq><p>Antes (b = −2) era z = −0,5 ⇒ ŷ = 0. O ponto trocou de lado.</p></div> },
+        { title: "Os dois gráficos", body: <div className="flex gap-3 flex-wrap"><ScatterPlot pts={g5bQ8Pts(-2)} xlim={G5B_XL} ylim={G5B_YL} width={300} height={260} extra={g5bLine(2, 1, -2, G5B_XL, G5B_YL, "#64748b", false)} caption="b = −2 (P3 → 0)" /><ScatterPlot pts={g5bQ8Pts(-1)} xlim={G5B_XL} ylim={G5B_YL} width={300} height={260} extra={g5bLine(2, 1, -1, G5B_XL, G5B_YL)} caption="b = −1 (P3 → 1)" /></div> },
+        { title: "O que o bias fez", body: <Box kind="def" label="Efeito do bias">O bias <b>desloca a fronteira sem girá-la</b> (o vetor de pesos, que dá a direção, não mudou). Aumentar b de −2 para −1 aproximou a reta da origem e aumentou a região de saída 1.</Box> },
+      ], answer: <span>Com b = −1: z(P3) = 0,5 ⇒ P3 vira 1. O bias deslocou a reta (de x₁ = 1 para x₁ = 0,5 no eixo) sem mudar sua inclinação.</span> },
+      { label: g5bLab(8, 3), prompt: g5bP(8, 3), steps: [
+        { title: "z cresce na direção de w", body: <div><Eq>z(x) = w·x + b ⇒ o gradiente de z em relação a x é w = (2, 1)</Eq><p>Andar na direção de w aumenta z mais rápido; andar contra w diminui.</p></div> },
+        { title: "Teste com um passo", body: <div><p>Da reta, tome (0,5; 1) (z = 0) e some w: (2,5; 2): z = 5 + 2 − 2 = 5 &gt; 0. Subtraia w: (−1,5; 0): z = −3 − 2 = −5 &lt; 0.</p></div> },
+        { title: "Conclusão e desenho", body: <div><ScatterPlot pts={g5bQ8Pts(-2)} xlim={G5B_XL} ylim={G5B_YL} width={360} height={300} extra={g5bLine(2, 1, -2, G5B_XL, G5B_YL)} caption="a seta verde (direção w) aponta para o lado z > 0, onde ŷ = 1" /><p>O vetor w é perpendicular à reta e aponta para o lado em que ŷ = 1.</p></div> },
+      ], answer: <span>O vetor (2, 1) aponta para o lado z &gt; 0, onde ŷ = 1 (é perpendicular à fronteira).</span> },
+    ],
+  },
+  {
+    num: 9, title: "Taxa de aprendizagem e decaimento", statement: g5bS(9),
+    parts: [
+      { label: g5bLab(9, 0), prompt: g5bP(9, 0), steps: [
+        { title: "Fórmula", body: <Eq>Δwᵢ = η·(y − ŷ)·xᵢ, com y − ŷ = 1 e x = (1, 1) ⇒ Δw₁ = Δw₂ = η</Eq> },
+        { title: "Para cada η", body: <SimpleTable columns={[{ label: "η", key: "e" }, { label: "Δw₁ = η·1·1", key: "a" }, { label: "Δw₂ = η·1·1", key: "b" }]} rows={[0.01, 0.1, 1, 10].map((e) => ({ e: fmt(e, 2), a: fmt(e * 1 * 1, 2), b: fmt(e * 1 * 1, 2) }))} /> },
+        { title: "Comentário", body: <div><p><b>η = 0,01</b>: correção de 0,01 por vez, <b>lenta demais</b> (muitas apresentações para mudar um peso de 1 para 2). <b>η = 10</b>: corrige 10 de uma vez, <b>agressiva demais</b>: pesos dão saltos que passam da fronteira e o treino pode oscilar. η = 0,1 e η = 1 são intermediários (1 já é o valor usado no Problema 3 do slide).</p></div> },
+      ], answer: <span>Δw₁ = Δw₂ = 0,01; 0,1; 1; 10 para η = 0,01; 0,1; 1; 10. O menor é lento demais; o maior, agressivo demais.</span> },
+      { label: g5bLab(9, 1), prompt: g5bP(9, 1), steps: [
+        { title: "Fórmula ηₜ = 0,8/t", body: <p>Divida 0,8 pelo número da época t.</p> },
+        { title: "Tabela t = 1…6", body: <SimpleTable columns={[{ label: "t", key: "t" }, { label: "Conta", key: "c" }, { label: "ηₜ", key: "e" }]} rows={[1, 2, 3, 4, 5, 6].map((t) => ({ t, c: "0,8 / " + t, e: fmt(0.8 / t, 4) }))} /> },
+      ], answer: <span>η₁ = 0,8; η₂ = 0,4; η₃ ≈ 0,2667; η₄ = 0,2; η₅ = 0,16; η₆ ≈ 0,1333.</span> },
+      { label: g5bLab(9, 2), prompt: g5bP(9, 2), steps: [
+        { title: "Condição: 0,8/t < 0,1", body: <Eq>0,8/t &lt; 0,1 ⇔ t &gt; 8</Eq> },
+        { title: "Cuidado com a época 8", body: <div><Eq>t = 8: 0,8/8 = 0,1 → NÃO é menor que 0,1 (é igual)</Eq><Eq>t = 9: 0,8/9 ≈ 0,0889 &lt; 0,1 ✓</Eq></div> },
+      ], answer: <span>A partir da <b>época 9</b> (η₉ ≈ 0,0889). Na época 8, η = 0,1 exato, que não é menor que 0,1.</span> },
+      { label: g5bLab(9, 3), prompt: g5bP(9, 3), steps: [
+        { title: "Benefício de começar grande", body: <p>Com η grande no começo, os pesos andam muito e <b>chegam rápido perto da região boa</b> (poucas épocas para sair de pesos ruins).</p> },
+        { title: "Benefício de reduzir depois", body: <p>Perto da solução, passos grandes fazem os pesos <b>passarem do ponto e oscilar</b>; reduzir η permite "assentar" (ajuste fino). É a ideia do slide de hiperparâmetros: pequeno = lento, grande = pode oscilar sem convergir.</p> },
+        { title: "Custo de reduzir depressa demais", body: <p>Se η cai rápido demais (ex.: 0,8/t² ou cortes bruscos), o treino fica com passos minúsculos antes de chegar à solução: <b>convergência lenta ou prematura</b>, parando longe do ótimo. (No Perceptron separável a convergência independe de η, mas o número de épocas muda.)</p> },
+      ], answer: <span>Começar grande acelera o início; reduzir estabiliza no fim. Reduzir depressa demais deixa o treino lento e pode parar antes de chegar à solução.</span> },
+    ],
+  },
+  {
+    num: 10, title: "Épocas e critério de parada", statement: g5bS(10),
+    data: <div className="my-3"><SimpleTable columns={[{ label: "Época", key: "e" }, ...[10, 20, 30, 40, 50, 60, 70].map((e) => ({ label: String(e), key: "e" + e }))]} rows={[{ e: "Erro no treino (%)", e10: 20, e20: 12, e30: 8, e40: 5, e50: 3, e60: 2, e70: 1 }, { e: "Erro na validação (%)", e10: 22, e20: 15, e30: 11, e40: 10, e50: 12, e60: 15, e70: 19 }]} /></div>,
+    parts: [
+      { label: g5bLab(10, 0), prompt: g5bP(10, 0), steps: [
+        { title: "Definição de época", body: <Box kind="def" label="Slide">Uma <b>época</b> é quando cada padrão de treino atualizou exatamente uma vez a rede: uma passada completa por todos os padrões.</Box> },
+        { title: "Apresentações em 50 épocas", body: <Eq>800 padrões × 50 épocas = {fmt(800 * 50, 0)} apresentações</Eq> },
+        { title: "Oportunidades de atualização", body: <p>No perceptron, <b>cada padrão atualiza os pesos imediatamente</b> (se houver erro), logo cada apresentação é uma oportunidade: 40.000. Época não é o mesmo que iteração.</p> },
+      ], answer: <span>Época = uma passada por todos os 800 padrões. Em 50 épocas: 800 × 50 = <b>40.000</b> apresentações/oportunidades de atualização.</span> },
+      { label: g5bLab(10, 1), prompt: g5bP(10, 1), steps: [
+        { title: "Os dois critérios da aula", body: <p>(1) <b>número fixo de épocas</b>; (2) <b>erro máximo sobre o conjunto de validação</b> (partição do treino, testada a cada 10 épocas aqui).</p> },
+        { title: "Olhando o erro de validação", body: <div><G5bCurves upTo={40} /><p>Validação: 22 → 15 → 11 → <b>10</b> (época 40), e depois sobe: 12, 15, 19.</p></div> },
+        { title: "Decisão", body: <p>Interrompa na <b>época 40</b>: é o menor erro de validação (10%). Com o critério de épocas fixas, isso corresponderia a fixar 40; com o de validação, é o ponto onde o erro deixa de melhorar e começa a piorar.</p> },
+      ], answer: <span>Parar na <b>época 40</b> (menor erro de validação, 10%); depois dela a validação piora.</span> },
+      { label: g5bLab(10, 2), prompt: g5bP(10, 2), steps: [
+        { title: "Por que o erro de treino sozinho não serve", body: <div><G5bCurves upTo={70} /><p>O erro de treino <b>sempre continua caindo</b> (20 → 1): a rede memoriza os padrões de treino. Parar quando o treino chega perto de zero levaria à época 70 ou além.</p></div> },
+        { title: "O que a tabela mostra a partir da época 40", body: <div><Eq>treino: 5 → 3 → 2 → 1 (cai) · validação: 10 → 12 → 15 → 19 (sobe)</Eq><p>Treino melhora e validação piora: <b>sobreajuste (overfitting)</b>, a rede deixa de generalizar. É a mesma ideia de medir o erro em dados que não participam do ajuste das Aulas 14 e 15.</p></div> },
+      ], answer: <span>O erro de treino sempre cai e não revela a generalização. A partir da época 40 o treino cai e a validação sobe (10 → 19): sobreajuste; por isso se usa a validação para parar.</span> },
+    ],
+  },
+  {
+    num: 11, title: "Ativações em um mesmo neurônio", statement: g5bS(11),
+    parts: [
+      { label: g5bLab(11, 0), prompt: g5bP(11, 0), steps: [
+        { title: "z para A, B e C", body: <SimpleTable columns={[{ label: "Entrada", key: "n" }, { label: "Conta z = 1·x₁ − 2·x₂ + 1", key: "c" }, { label: "z", key: "z" }]} rows={G5B_Q11.map(([n, x, z]) => ({ n: n + " " + g5bPt(x), c: "1·" + fmt(x[0], 1) + " − 2·" + fmt(x[1], 1) + " + 1", z: fmt(g5bZ([1, -2], 1, x), 1) }))} /> },
+        { title: "Degrau, ReLU e linear", body: <SimpleTable columns={[{ label: "", key: "n" }, { label: "z", key: "z" }, { label: "degrau (z ≥ 0)", key: "s" }, { label: "ReLU = máx(0, z)", key: "r" }, { label: "linear = z", key: "l" }]} rows={G5B_Q11.map(([n, , z]) => ({ n, z, s: stepFn(z), r: Math.max(0, z), l: z }))} /> },
+        { title: "Sigmoide e tanh (valores do enunciado)", body: <div><SimpleTable columns={[{ label: "", key: "n" }, { label: "z", key: "z" }, { label: "σ(z)", key: "s" }, { label: "tanh(z)", key: "t" }]} rows={G5B_Q11.map(([n, , z]) => ({ n, z, s: fmt(G5B_SIG[z], 2), t: fmt(G5B_TANH[z], 2) }))} /><p className="text-xs">Do enunciado: σ(1) ≈ 0,73; σ(−3) ≈ 0,05; σ(3) ≈ 0,95; tanh(1) ≈ 0,76; tanh(3) ≈ 1. Para z = −3 usa-se σ(−z) = 1 − σ(z) e tanh(−z) = −tanh(z), logo tanh(−3) ≈ −1 (complemento: a tanh é ímpar).</p></div> },
+        { title: "Tabela completa", body: <SimpleTable columns={[{ label: "", key: "n" }, { label: "z", key: "z" }, { label: "degrau", key: "d" }, { label: "sigmoide", key: "s" }, { label: "tanh", key: "t" }, { label: "ReLU", key: "r" }, { label: "linear", key: "l" }]} rows={G5B_Q11.map(([n, , z]) => ({ n, z, d: stepFn(z), s: fmt(G5B_SIG[z], 2), t: fmt(G5B_TANH[z], 2), r: Math.max(0, z), l: z }))} /> },
+      ], answer: <span>z: A = 1, B = −3, C = 3. Degrau 1/0/1; sigmoide 0,73/0,05/0,95; tanh 0,76/−1/1; ReLU 1/0/3; linear 1/−3/3.</span> },
+      { label: g5bLab(11, 1), prompt: g5bP(11, 1), steps: [
+        { title: "O que é ser interpretável como probabilidade?", body: <p>Uma probabilidade fica em [0, 1]. A <b>sigmoide</b> tem saída em (0, 1) (slide 13 da Aula 24: "pode ser interpretado como probabilidade").</p> },
+        { title: "Descartando as outras", body: <p>Degrau só dá 0 ou 1 (sem grau); tanh vai de −1 a 1 (negativos); ReLU vai de 0 a +∞; linear vai de −∞ a +∞. Só a sigmoide cai sempre dentro de (0, 1) e varia suavemente.</p> },
+      ], answer: <span>A <b>sigmoide</b>: saída em (0, 1), contínua, interpretável como probabilidade (por isso é usada na saída de classificação).</span> },
+      { label: g5bLab(11, 2), prompt: g5bP(11, 2), steps: [
+        { title: "Entrada B: z = −3", body: <p>Calcule a derivada de cada ativação em z = −3.</p> },
+        { title: "Derivadas em z = −3", body: <SimpleTable columns={[{ label: "Ativação", key: "a" }, { label: "Derivada", key: "d" }, { label: "Valor em z = −3", key: "v" }]} rows={[
+          { a: "degrau", d: "0 para z ≠ 0", v: "0 (nula)" }, { a: "ReLU", d: "0 se z < 0", v: "0 (nula)" },
+          { a: "sigmoide", d: "σ(1 − σ)", v: "0,05·0,95 ≈ 0,0475 (exato: " + fmt(sigE(-3) * (1 - sigE(-3)), 4) + ")" },
+          { a: "tanh", d: "1 − tanh²", v: "1 − 1² ≈ 0 (exato: " + fmt(1 - Math.tanh(-3) * Math.tanh(-3), 4) + ")" }, { a: "linear", d: "1", v: "1" }]} /> },
+        { title: "Consequência para o aprendizado", body: <Box kind="warn">Derivada nula (degrau e ReLU em z &lt; 0): o gradiente não passa, os pesos não mudam (ReLU: neurônio morto). Derivada pequena mas ≠ 0 (sigmoide e tanh saturadas): o gradiente chega minúsculo, e a aprendizagem é lenta (dissipação do gradiente).</Box> },
+      ], answer: <span>Derivada nula: <b>degrau</b> e <b>ReLU</b>. Pequena e diferente de zero: <b>sigmoide</b> (≈ 0,045) e <b>tanh</b> (≈ 0,01). Consequência: gradiente nulo trava o aprendizado; gradiente minúsculo o torna muito lento.</span> },
+    ],
+  },
+  {
+    num: 12, title: "Verdadeiro ou falso", statement: g5bS(12),
+    parts: [
+      ["V", "O slide sobre bias: o bias é uma constante somada que desloca a fronteira. Sem bias, z = w₁x₁ + w₂x₂ vale 0 em (0,0), e a reta w·x = 0 passa pela origem.", "Verdadeira: o bias desloca a fronteira; sem ele a reta passa pela origem."],
+      ["F", "O XOR não é linearmente separável (Q7): as quatro desigualdades são contraditórias para qualquer (w₁, w₂, b). Diminuir η só muda o tamanho do passo, não a existência de solução.", "Falsa: nenhuma taxa resolve o XOR com um único perceptron."],
+      ["F", "A garantia de convergência vale apenas para conjuntos linearmente separáveis. No XOR o treino cicla e nunca chega a erro zero; por isso se usa um limite de épocas.", "Falsa: só converge se os dados forem linearmente separáveis."],
+      ["V", "A atualização é Δwᵢ = η(y − ŷ)xᵢ; se ŷ = y o fator (y − ŷ) é zero, então todos os Δwᵢ (e Δb) são zero.", "Verdadeira: sem erro, nenhum peso muda."],
+      ["F", "Depende de onde se começa e do problema: com os pesos do slide (1, 1, −1) o AND leva 5 épocas com η = 1 e 2 com η = 0,5; com η grande demais o treino pode oscilar (slide de hiperparâmetros).", "Falsa: maior η nem sempre converge mais rápido."],
+      ["V", "Slide: os pesos indicam a importância de cada variável (positivo favorece 1, negativo inibe, zero ignora). Ressalva (complemento): só comparável se as entradas estiverem em escalas parecidas.", "Verdadeira (com entradas em escalas comparáveis)."],
+      ["F", "Slide: o perceptron só separa o linearmente separável e tem uma única camada; mais épocas não criam não linearidade. Padrões complexos pedem camadas intermediárias (MLP).", "Falsa: uma camada não captura padrões complexos, por mais épocas que haja."],
+      ["V", "No perceptron com degrau: z = Σ wᵢxᵢ + b é calculado e depois passa pela função de ativação (degrau) para dar ŷ.", "Verdadeira: z passa pelo degrau antes da saída."],
+    ].map(([v, why, ans], i) => ({
+      label: g5bLab(12, i), prompt: g5bP(12, i),
+      steps: [
+        { title: "Qual regra decide?", body: <p>{why}</p> },
+        { title: "Conclusão", body: <Box kind={v === "V" ? "def" : "warn"} label={v === "V" ? "Verdadeira" : "Falsa"}>{ans}</Box> },
+      ],
+      answer: <span><b>{v === "V" ? "Verdadeira" : "Falsa"}</b>. {ans}</span>,
+    })),
+  },
+  {
+    num: 13, title: "Três entradas: tabelas, plano e treino", statement: g5bS(13),
+    parts: [
+      { label: g5bLab(13, 0), prompt: g5bP(13, 0), steps: [
+        { title: "z depende só de quantos 1 há", body: <p>Com w = (1, 1, 1), z = (nº de entradas iguais a 1) + b. Os 8 padrões têm 0, 1, 1, 1, 2, 2, 2 ou 3 uns.</p> },
+        { title: "Caso b = −2,5", body: <SimpleTable columns={[{ label: "x₁x₂x₃", key: "x" }, { label: "Conta", key: "c" }, { label: "z", key: "z" }, { label: "ŷ", key: "y" }]} rows={G5B_BIN3.map((x) => { const z = g5bZ([1, 1, 1], -2.5, x); return { x: x.join(""), c: x.join(" + ") + " − 2,5", z: fmt(z, 1), y: <b>{stepFn(z)}</b> }; })} /> },
+        { title: "Caso b = −1,5", body: <SimpleTable columns={[{ label: "x₁x₂x₃", key: "x" }, { label: "Conta", key: "c" }, { label: "z", key: "z" }, { label: "ŷ", key: "y" }]} rows={G5B_BIN3.map((x) => { const z = g5bZ([1, 1, 1], -1.5, x); return { x: x.join(""), c: x.join(" + ") + " − 1,5", z: fmt(z, 1), y: <b>{stepFn(z)}</b> }; })} /> },
+      ], answer: <span>b = −2,5: ŷ = 1 só em 111 (z = 0,5). b = −1,5: ŷ = 1 quando há ao menos dois 1 (011, 101, 110, 111; z = 0,5 ou 1,5).</span> },
+      { label: g5bLab(13, 1), prompt: g5bP(13, 1), steps: [
+        { title: "b = −2,5", body: <p>Só (1,1,1) dá z = 0,5 ≥ 0; todos os outros ficam em z ≤ −0,5. Função lógica: <b>AND de três entradas</b> (x₁ E x₂ E x₃).</p> },
+        { title: "b = −1,5", body: <p>ŷ = 1 se a soma das entradas for ≥ 1,5, isto é, ≥ 2: pelo menos duas entradas em 1. É a <b>função maioria</b> (2 de 3). (A OR de três exigiria b = −0,5, por exemplo.)</p> },
+      ], answer: <span>b = −2,5 implementa AND de três entradas; b = −1,5 implementa a maioria (pelo menos 2 de 3 entradas em 1).</span> },
+      { label: g5bLab(13, 2), prompt: g5bP(13, 2), steps: [
+        { title: "Equação do plano", body: <Eq>z = x₁ + x₂ + x₃ − 2,5 = 0  ⇔  x₁ + x₂ + x₃ = 2,5</Eq> },
+        { title: "O que ele separa no cubo", body: <div><G5bCube w={[1, 1, 1]} b={-2.5} showPlane /><p>Os vértices têm soma 0, 1, 2 ou 3. O plano soma = 2,5 deixa de um lado <b>só o vértice (1,1,1)</b> (soma 3) e do outro os sete vértices restantes (soma ≤ 2).</p></div> },
+      ], answer: <span>x₁ + x₂ + x₃ = 2,5. Separa o vértice (1,1,1) dos outros sete vértices do cubo [0,1]³.</span> },
+      { label: g5bLab(13, 3), prompt: g5bP(13, 3), steps: (() => {
+        const T = g5bTrain3(G5B_AND3, [1, 1, 1], -1.5, 0.5, 1);
+        const rows = T.rows, errIdx = rows.findIndex((r) => r.e !== 0);
+        const r = rows[errIdx];
+        return [
+          { title: "Regra e ponto de partida", body: <div><Eq>wᵢ ← wᵢ + η·(t − ŷ)·xᵢ ,  b ← b + η·(t − ŷ) ,  η = 0,5</Eq><p>Início: w = (1, 1, 1), b = −1,5 (que calcula a maioria, não o AND-3). Alvo: 1 só em 111. Ordem: 000, 001, 010, 011, 100, 101, 110, 111.</p></div> },
+          { title: "Padrões 000, 001 e 010: sem erro", body: <div><G5bTable3 rows={rows.slice(0, errIdx)} /><p>z ≤ −0,5 &lt; 0, ŷ = 0 = t. Nada muda.</p></div> },
+          { title: "Padrão 011: erro!", body: <div><Eq>z = 0 + 1 + 1 − 1,5 = {fmt(r.z, 1)} ≥ 0 ⇒ ŷ = 1, mas t = 0 ⇒ t − ŷ = −1</Eq><Eq>w₁ = 1 + 0,5·(−1)·0 = 1 · w₂ = 1 + 0,5·(−1)·1 = 0,5 · w₃ = 1 + 0,5·(−1)·1 = 0,5 · b = −1,5 + 0,5·(−1) = −2</Eq></div> },
+          { title: "Padrões 100 a 111 com os pesos novos", body: <div><G5bTable3 rows={rows} /><p>100: z = 1 − 2 = −1; 101: −0,5; 110: −0,5; 111: 1 + 0,5 + 0,5 − 2 = 0 ≥ 0 ⇒ ŷ = 1 = t. Nenhum erro.</p></div> },
+          { title: "Conferência da época seguinte (complemento)", body: <div><p>Com w = (1; 0,5; 0,5) e b = −2, todos os 8 padrões já saem certos (z de 011 passa a ser −1). Uma segunda época só confirmaria 0 erros (a época sem erro que encerra o treino).</p></div> },
+        ];
+      })(), answer: <span>Depois de 1 época: w = (1; 0,5; 0,5), b = −2, com <b>1 atualização</b> (no padrão 011).</span> },
+    ],
+  },
+];
+
+function App() {
+  return <GabaritoPage title="Gabarito animado — Lista 5 · Questões 7 a 13" subtitle="Aula 22 · Perceptron: desigualdades do XOR e do AND, fronteira e bias, taxa de aprendizagem, épocas e parada, ativações, V/F e três entradas" questions={QUESTIONS} />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+
+</body>
+</html>

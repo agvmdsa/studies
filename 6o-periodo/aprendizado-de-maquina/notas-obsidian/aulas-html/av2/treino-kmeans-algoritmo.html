@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Treino — k-means — o algoritmo na prática</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV2 · 02/12/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Perceptron</p>
+  <a href="conceito-perceptron-historia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do neurônio ao Perceptron</a>
+  <a href="conceito-perceptron-entradas-pesos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Entradas e pesos</a>
+  <a href="conceito-perceptron-bias.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bias</a>
+  <a href="conceito-perceptron-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Função de ativação</a>
+  <a href="conceito-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Calculando a saída</a>
+  <a href="conceito-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treinamento (regra)</a>
+  <a href="conceito-perceptron-xor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">XOR e separabilidade</a>
+  <a href="conceito-perceptron-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Múltiplas camadas (MLP)</a>
+  <a href="conceito-perceptron-taxa-aprendizagem.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Taxa de aprendizagem</a>
+  <a href="conceito-perceptron-epocas-convergencia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Épocas e convergência</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Treinos</p>
+  <a href="treino-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: calcular a saída</a>
+  <a href="treino-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: treinar à mão</a>
+  <a href="treino-perceptron-xor-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: XOR e 2 camadas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 24 — MLP</p>
+  <a href="conceito-mlp-perceptron-para-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do Perceptron à MLP</a>
+  <a href="conceito-mlp-camadas-parametros.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas e parâmetros</a>
+  <a href="conceito-mlp-profundidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Quantas camadas?</a>
+  <a href="conceito-mlp-forward.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward passo a passo</a>
+  <a href="conceito-mlp-por-que-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que ativação?</a>
+  <a href="conceito-mlp-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Sigmoide</a>
+  <a href="conceito-mlp-tanh.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Tangente hiperbólica</a>
+  <a href="conceito-mlp-relu.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">ReLU e comparação</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 25 — Backpropagation</p>
+  <a href="conceito-backprop-forward-loss.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward e Loss</a>
+  <a href="conceito-backprop-gradiente-descendente.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradiente descendente</a>
+  <a href="conceito-backprop-regra-cadeia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Regra da cadeia</a>
+  <a href="conceito-backprop-camada-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camada de saída (δ)</a>
+  <a href="conceito-backprop-camadas-ocultas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas ocultas</a>
+  <a href="conceito-backprop-ciclo-treino.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Ciclo de treino</a>
+  <a href="conceito-backprop-exemplo-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Exemplo do slide (XOR)</a>
+  <a href="calculo-backprop-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cálculo completo (sem derivada)</a>
+  <a href="conceito-backprop-derivacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Derivadas: o mínimo (Q27, Q39)</a>
+  <a href="conceito-backprop-derivada-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Derivada da sigmoide</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treinos (Aulas 24–25)</p>
+  <a href="treino-mlp-camadas-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: camadas e ativação</a>
+  <a href="treino-backprop-calculo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: backpropagation</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 26 — Agrupamento</p>
+  <a href="conceito-agrup-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é agrupamento</a>
+  <a href="conceito-agrup-distancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância e similaridade</a>
+  <a href="conceito-agrup-hard-fuzzy.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Hard x Fuzzy</a>
+  <a href="conceito-agrup-dimensionalidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Maldição da dimensionalidade</a>
+  <a href="conceito-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: o algoritmo</a>
+  <a href="conceito-kmeans-media-centroide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que a média?</a>
+  <a href="conceito-kmeans-exemplos-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: exemplos do slide</a>
+  <a href="conceito-kmeans-wcss-cotovelo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">WCSS e cotovelo</a>
+  <a href="conceito-agrup-linkage.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância entre clusters</a>
+  <a href="conceito-agrup-silhueta.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Silhueta</a>
+  <a href="treino-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Treino: o algoritmo k-means</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Gabaritos animados (Listas 5 e 6)</p>
+  <a href="gabarito-lista5-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q1–6 (neurônio e treino)</a>
+  <a href="gabarito-lista5-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q7–13 (XOR, η, épocas)</a>
+  <a href="gabarito-lista5-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q14–18 (camadas)</a>
+  <a href="gabarito-lista5-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q19–26 (ativações)</a>
+  <a href="gabarito-lista5-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q27–30 (cadeia, GD)</a>
+  <a href="gabarito-lista5-f.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q31–34 (backprop)</a>
+  <a href="gabarito-lista5-g.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q35–38 (backprop)</a>
+  <a href="gabarito-lista5-h.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q39–45 (teoria)</a>
+  <a href="gabarito-lista6-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q1–4 (conceitos)</a>
+  <a href="gabarito-lista6-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q5–9 (k-means)</a>
+  <a href="gabarito-lista6-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q10–13 (cotovelo, linkage)</a>
+  <a href="gabarito-lista6-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q14–20 (silhueta)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Cheatsheets</p>
+  <a href="cheatsheet-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Perceptron</a>
+  <a href="cheatsheet-mlp-backprop.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: MLP e Backprop</a>
+  <a href="cheatsheet-agrupamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Agrupamento</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados (AV2)</p>
+  <a href="simulado-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Perceptron (estilo prova)</a>
+  <a href="simulado-redes-neurais.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Redes Neurais (estilo prova)</a>
+  <a href="simulado-av2-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado A (Perceptron e MLP)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado B (Backpropagation)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado C (Agrupamento)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado D (misto)</a>
+  <a href="simulado-av2-treino-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado T (treino do Perceptron)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../av1/parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../av1/parte2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 2 · 05/10/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+// ===================== BIBLIOTECA COMPARTILHADA — Aula 22 (Perceptron) =====================
+const { useState } = React;
+
+// ---------- matemática ----------
+const clean = (v) => Math.round(v * 1e9) / 1e9;            // evita ruído de ponto flutuante (0.1 + 0.2 ...)
+const stepFn = (z) => (z >= 0 ? 1 : 0);                      // degrau: 1 se z >= 0, senão 0
+const sigmoidFn = (z) => 1 / (1 + Math.exp(-z));
+const reluFn = (z) => Math.max(0, z);
+const tanhFn = (z) => Math.tanh(z);
+
+// formata número em pt-BR (vírgula decimal, sinal de menos tipográfico)
+const fmt = (v, d = 2) => {
+  if (v === null || v === undefined || !isFinite(v)) return "?";
+  const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  return String(r).replace("-", "−").replace(".", ",");
+};
+
+// conjuntos de dados das portas lógicas: [x1, x2, alvo]
+const AND_DATA = [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 1]];
+const OR_DATA = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 1]];
+const XOR_DATA = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]];
+const toPoints = (data) => data.map(([x1, x2, t]) => ({ x1, x2, t }));
+
+// Treina o Perceptron com atualização a cada padrão (online).
+//   w_i <- w_i + eta * (t - y) * x_i        b <- b + eta * (t - y)
+// Retorna um registro por padrão apresentado ("steps") e um resumo por época ("epochs").
+// Para na primeira época sem nenhum erro (essa época de verificação também é registrada).
+function trainPerceptron(data, w1, w2, b, eta, maxEpochs) {
+  const steps = [];
+  const epochs = [];
+  let converged = false;
+  for (let epoch = 1; epoch <= maxEpochs; epoch++) {
+    let errors = 0;
+    for (let i = 0; i < data.length; i++) {
+      const [x1, x2, t] = data[i];
+      const z = clean(w1 * x1 + w2 * x2 + b);
+      const y = stepFn(z);
+      const e = t - y;
+      const nw1 = clean(w1 + eta * e * x1);
+      const nw2 = clean(w2 + eta * e * x2);
+      const nb = clean(b + eta * e);
+      steps.push({ n: steps.length + 1, epoch, idx: i, x1, x2, t, z, y, e, before: { w1, w2, b }, after: { w1: nw1, w2: nw2, b: nb } });
+      if (e !== 0) errors++;
+      w1 = nw1; w2 = nw2; b = nb;
+    }
+    epochs.push({ epoch, errors, end: { w1, w2, b } });
+    if (errors === 0) { converged = true; break; }
+  }
+  return { steps, epochs, converged, final: { w1, w2, b } };
+}
+
+// ---------- componentes de layout ----------
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep((s) => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5 flex-wrap justify-center max-w-xs">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep((s) => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+// Caixas coloridas: def (verde) | warn (vermelho) | conn (azul) | formula (amarelo)
+const BOX_STYLES = {
+  def: ["border-emerald-500 bg-emerald-50", "Definição"],
+  warn: ["border-red-500 bg-red-50", "Pegadinha"],
+  conn: ["border-blue-500 bg-blue-50", "Conexão"],
+  formula: ["border-amber-500 bg-amber-50", "Fórmula"],
+};
+function Box({ kind, label, children }) {
+  const [cls, defaultLabel] = BOX_STYLES[kind];
+  return (
+    <div className={"border-l-4 p-3 rounded text-sm my-2 " + cls}>
+      <b>{label || defaultLabel}:</b> {children}
+    </div>
+  );
+}
+
+function SimpleTable({ columns, rows, highlightRow = -1 }) {
+  return (
+    <table className="w-full text-sm border-collapse my-2">
+      <thead>
+        <tr className="bg-neutral-800 text-white">
+          {columns.map((c, i) => <th key={i} className="px-2 py-1.5 text-left">{c.label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i} className={"border-b border-neutral-200 " + (i === highlightRow ? "bg-amber-100" : "")}>
+            {columns.map((c, j) => <td key={j} className="px-2 py-1.5">{r[c.key]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+// Estrutura de toda lição: título, subtítulo e lista de passos [{ title, body }]. Setas do teclado navegam.
+function LessonShell({ title, subtitle, steps }) {
+  const [step, setStep] = useState(0);
+  React.useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowRight") setStep((s) => Math.min(steps.length - 1, s + 1));
+      if (e.key === "ArrowLeft") setStep((s) => Math.max(0, s - 1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [steps.length]);
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{subtitle}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+      <p className="text-xs text-neutral-400 mt-3 text-center">Dica: use as setas ← → do teclado para navegar.</p>
+    </div>
+  );
+}
+
+// ---------- diagrama do neurônio (SVG) ----------
+// x=[x1,x2], w=[w1,w2], b (modo bias, ativação z >= 0)  OU  threshold=w0 (modo limiar, ativação u > w0).
+// Sem valores numéricos, mostra só os símbolos.
+function NeuronDiagram({ x = null, w = null, b = null, threshold = null, maxWidth = 560 }) {
+  const modeThreshold = threshold !== null;
+  const numeric = x !== null && w !== null && (modeThreshold || b !== null);
+  let z = null;
+  let y = null;
+  if (numeric) {
+    if (modeThreshold) { z = clean(w[0] * x[0] + w[1] * x[1]); y = z > threshold ? 1 : 0; }
+    else { z = clean(w[0] * x[0] + w[1] * x[1] + b); y = stepFn(z); }
+  }
+  const lab = (sym, val) => (val === null || val === undefined ? sym : sym + " = " + fmt(val));
+  const C = { cx: 270, cy: 140, r: 44 };
+  const nodes = [
+    { sym: "x1", val: x ? x[0] : null, wsym: "w1", wval: w ? w[0] : null, y: 60 },
+    { sym: "x2", val: x ? x[1] : null, wsym: "w2", wval: w ? w[1] : null, y: 140 },
+  ];
+  if (!modeThreshold) nodes.push({ sym: "x0", val: 1, wsym: "b", wval: b, y: 220, bias: true });
+  const edge = (n) => {
+    const x0 = 70, y0 = n.y;
+    const dx = C.cx - x0, dy = C.cy - y0, L = Math.hypot(dx, dy);
+    return { x1: x0 + (dx / L) * 28, y1: y0 + (dy / L) * 28, x2: C.cx - (dx / L) * C.r, y2: C.cy - (dy / L) * C.r, mx: x0 + dx * 0.5, my: y0 + dy * 0.5 };
+  };
+  return (
+    <svg viewBox="0 0 560 280" width="100%" style={{ maxWidth: maxWidth }} className="bg-white border border-neutral-200 rounded my-2">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+      </defs>
+      {nodes.map((n) => {
+        const e = edge(n);
+        return (
+          <g key={n.sym}>
+            <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+            <text x={e.mx} y={e.my - 7} textAnchor="middle" fontSize="13" fill="#1e3a8a" fontWeight="600">{lab(n.wsym, n.wval)}</text>
+            <circle cx="70" cy={n.y} r="28" fill={n.bias ? "#bbf7d0" : "#dbeafe"} stroke="#334155" strokeWidth="1.5" />
+            <text x="70" y={n.y + 5} textAnchor="middle" fontSize={n.val !== null && !n.bias ? 14 : 15} fill="#0f172a">{n.bias ? "1" : (n.val !== null ? fmt(n.val) : n.sym)}</text>
+            {n.bias && <text x="70" y={n.y + 46} textAnchor="middle" fontSize="11" fill="#475569">x0 = 1 (bias)</text>}
+            {!n.bias && n.val !== null && <text x="70" y={n.y + 46} textAnchor="middle" fontSize="11" fill="#475569">{n.sym}</text>}
+          </g>
+        );
+      })}
+      <circle cx={C.cx} cy={C.cy} r={C.r} fill="#fed7aa" stroke="#334155" strokeWidth="1.5" />
+      <text x={C.cx} y={C.cy + 12} textAnchor="middle" fontSize="38" fill="#7c2d12">Σ</text>
+      <text x={C.cx} y={C.cy + 72} textAnchor="middle" fontSize="13" fill="#0f172a">
+        {z !== null ? (modeThreshold ? "u = " : "z = ") + fmt(z) : (modeThreshold ? "u = Σ wi·xi" : "z = Σ wi·xi + b")}
+      </text>
+      <line x1={C.cx + C.r} y1={C.cy} x2="355" y2={C.cy} stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+      <rect x="355" y="112" width="64" height="56" rx="8" fill="#fef08a" stroke="#334155" strokeWidth="1.5" />
+      <path d="M 363 150 H 387 V 130 H 411" fill="none" stroke="#713f12" strokeWidth="2.5" />
+      <text x="387" y="188" textAnchor="middle" fontSize="12" fill="#475569">degrau</text>
+      {modeThreshold && <text x="387" y="204" textAnchor="middle" fontSize="12" fill="#713f12">{"1 se u > w0 = " + fmt(threshold)}</text>}
+      {!modeThreshold && <text x="387" y="204" textAnchor="middle" fontSize="12" fill="#713f12">1 se z ≥ 0</text>}
+      <line x1="419" y1="140" x2="490" y2="140" stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+      <text x="522" y="146" textAnchor="middle" fontSize="18" fontWeight="700" fill="#0f172a">{y !== null ? "y = " + y : "y"}</text>
+    </svg>
+  );
+}
+
+// ---------- gráfico de fronteira de decisão (SVG) ----------
+// points: [{x1, x2, t}]. A reta é w1*x1 + w2*x2 + b = 0; fundo azul = região y=1, vermelho = região y=0.
+function starPath(cx, cy, r) {
+  const pts = [];
+  for (let k = 0; k < 10; k++) {
+    const ang = -Math.PI / 2 + (k * Math.PI) / 5;
+    const rad = k % 2 === 0 ? r : r * 0.45;
+    pts.push((cx + rad * Math.cos(ang)).toFixed(1) + "," + (cy + rad * Math.sin(ang)).toFixed(1));
+  }
+  return pts.join(" ");
+}
+
+function BoundaryPlot({ points, w1, w2, b, highlight = -1, size = 280, markErrors = true, showRegions = true, caption = "" }) {
+  const MIN = -0.5, MAX = 1.5, PAD = 30;
+  const sx = (v) => PAD + ((v - MIN) / (MAX - MIN)) * (size - 2 * PAD);
+  const sy = (v) => size - PAD - ((v - MIN) / (MAX - MIN)) * (size - 2 * PAD);
+  const N = 24;
+  const d = (MAX - MIN) / N;
+  const cells = [];
+  if (showRegions) {
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const c1 = MIN + (i + 0.5) * d;
+        const c2 = MIN + (j + 0.5) * d;
+        const pos = stepFn(clean(w1 * c1 + w2 * c2 + b)) === 1;
+        cells.push(
+          <rect key={i + "-" + j} x={sx(MIN + i * d)} y={sy(MIN + (j + 1) * d)}
+            width={sx(MIN + d) - sx(MIN)} height={sy(MIN) - sy(MIN + d)} fill={pos ? "#dbeafe" : "#fee2e2"} />
+        );
+      }
+    }
+  }
+  const eps = 1e-9;
+  const cands = [];
+  if (Math.abs(w2) > eps) {
+    [MIN, MAX].forEach((v1) => { const v2 = -(w1 * v1 + b) / w2; if (v2 >= MIN - eps && v2 <= MAX + eps) cands.push([v1, v2]); });
+  }
+  if (Math.abs(w1) > eps) {
+    [MIN, MAX].forEach((v2) => { const v1 = -(w2 * v2 + b) / w1; if (v1 >= MIN - eps && v1 <= MAX + eps) cands.push([v1, v2]); });
+  }
+  let seg = null;
+  let best = -1;
+  for (let i = 0; i < cands.length; i++) {
+    for (let j = i + 1; j < cands.length; j++) {
+      const dist = Math.hypot(cands[i][0] - cands[j][0], cands[i][1] - cands[j][1]);
+      if (dist > best) { best = dist; seg = [cands[i], cands[j]]; }
+    }
+  }
+  return (
+    <div className="inline-block">
+      <svg viewBox={"0 0 " + size + " " + size} width={size} height={size} className="bg-white border border-neutral-300 rounded">
+        {cells}
+        <line x1={sx(MIN)} y1={sy(0)} x2={sx(MAX)} y2={sy(0)} stroke="#94a3b8" strokeWidth="1" />
+        <line x1={sx(0)} y1={sy(MIN)} x2={sx(0)} y2={sy(MAX)} stroke="#94a3b8" strokeWidth="1" />
+        <text x={sx(MAX) - 4} y={sy(0) + 14} textAnchor="end" fontSize="12" fill="#334155">x1</text>
+        <text x={sx(0) + 6} y={sy(MAX) + 12} fontSize="12" fill="#334155">x2</text>
+        <text x={sx(1)} y={sy(0) + 14} textAnchor="middle" fontSize="10" fill="#64748b">1</text>
+        <text x={sx(0) - 8} y={sy(1) + 4} textAnchor="end" fontSize="10" fill="#64748b">1</text>
+        {seg && <line x1={sx(seg[0][0])} y1={sy(seg[0][1])} x2={sx(seg[1][0])} y2={sy(seg[1][1])} stroke="#15803d" strokeWidth="3" />}
+        {points.map((p, i) => {
+          const wrong = markErrors && stepFn(clean(w1 * p.x1 + w2 * p.x2 + b)) !== p.t;
+          const cx = sx(p.x1), cy = sy(p.x2);
+          return (
+            <g key={i}>
+              {wrong && <circle cx={cx} cy={cy} r="16" fill="none" stroke="#f59e0b" strokeWidth="3" />}
+              {highlight === i && <circle cx={cx} cy={cy} r="20" fill="none" stroke="#111827" strokeWidth="2" strokeDasharray="4 3" />}
+              {p.t === 1
+                ? <polygon points={starPath(cx, cy, 11)} fill="#2563eb" stroke="#1e3a8a" strokeWidth="1" />
+                : <circle cx={cx} cy={cy} r="9" fill="#dc2626" stroke="#7f1d1d" strokeWidth="1" />}
+              <text x={cx + 14} y={cy - 12} fontSize="10" fill="#334155">{"(" + p.x1 + "," + p.x2 + ")"}</text>
+            </g>
+          );
+        })}
+      </svg>
+      {caption && <p className="text-xs text-neutral-500 mt-1 max-w-xs">{caption}</p>}
+    </div>
+  );
+}
+
+// ---------- gráfico de uma função (curva de ativação) ----------
+function FunctionPlot({ fn, xmin = -4, xmax = 4, ymin = -1.5, ymax = 1.5, color = "#2563eb", width = 250, height = 170, title = "", ticksY = [] }) {
+  const PAD = 24;
+  const sx = (v) => PAD + ((v - xmin) / (xmax - xmin)) * (width - 2 * PAD);
+  const sy = (v) => height - PAD - ((v - ymin) / (ymax - ymin)) * (height - 2 * PAD);
+  const pts = [];
+  const N = 240;
+  for (let i = 0; i <= N; i++) {
+    const v = xmin + (i / N) * (xmax - xmin);
+    const out = Math.max(ymin, Math.min(ymax, fn(v)));
+    pts.push(sx(v).toFixed(1) + "," + sy(out).toFixed(1));
+  }
+  return (
+    <div className="inline-block m-1 align-top">
+      <svg viewBox={"0 0 " + width + " " + height} width={width} height={height} className="bg-white border border-neutral-300 rounded">
+        <line x1={sx(xmin)} y1={sy(0)} x2={sx(xmax)} y2={sy(0)} stroke="#94a3b8" strokeWidth="1" />
+        <line x1={sx(0)} y1={sy(ymin)} x2={sx(0)} y2={sy(ymax)} stroke="#94a3b8" strokeWidth="1" />
+        {ticksY.map((t) => (
+          <g key={t}>
+            <line x1={sx(0) - 3} y1={sy(t)} x2={sx(0) + 3} y2={sy(t)} stroke="#64748b" />
+            <text x={sx(0) - 6} y={sy(t) + 4} textAnchor="end" fontSize="10" fill="#475569">{fmt(t, 0)}</text>
+          </g>
+        ))}
+        <polyline points={pts.join(" ")} fill="none" stroke={color} strokeWidth="2.5" />
+      </svg>
+      {title && <p className="text-xs text-center font-semibold text-neutral-700">{title}</p>}
+    </div>
+  );
+}
+
+
+
+// ===================== FRAMEWORK DE EXERCÍCIOS — Aula 22 (Perceptron) =====================
+// Flag usada só pelo teste automático (renderiza tudo aberto); no navegador é sempre false.
+const REVEAL_ALL = typeof globalThis !== "undefined" && globalThis.__REVEAL_ALL__ === true;
+
+// número entre parênteses quando negativo: 3 · (−2)
+const pn = (v, d = 3) => (v < 0 ? "(" + fmt(v, d) + ")" : fmt(v, d));
+const sub = ["₀", "₁", "₂", "₃"];
+
+// ---------- leitura e correção de respostas ----------
+// aceita "0,4", "0.4", "−1", "-1", "1/2"
+function parseNum(raw) {
+  if (raw === null || raw === undefined) return NaN;
+  const s = String(raw).trim().replace(/\s+/g, "").replace(/[−–]/g, "-").replace(",", ".");
+  if (s === "") return NaN;
+  const frac = s.match(/^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/);
+  if (frac) return parseFloat(frac[1]) / parseFloat(frac[2]);
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+
+// field: { key, label, kind: "num" | "choice", expected, tol, options: [{value,label}], check(v, vals), sample }
+function gradeField(f, raw, vals) {
+  if (f.kind === "choice") return raw !== undefined && String(raw) === String(f.expected);
+  const v = parseNum(raw);
+  if (isNaN(v)) return false;
+  if (f.check) return !!f.check(v, vals);
+  return Math.abs(v - f.expected) <= (f.tol === undefined ? 1e-6 : f.tol);
+}
+
+function expectedText(f) {
+  if (f.kind === "choice") {
+    const o = f.options.find((o) => String(o.value) === String(f.expected));
+    return o ? o.label : String(f.expected);
+  }
+  if (f.check) return f.sampleText !== undefined ? f.sampleText : fmt(f.sample, 3);
+  return fmt(f.expected, f.digits === undefined ? 3 : f.digits);
+}
+
+function prefill(ex) {
+  const vals = {};
+  ex.fields.forEach((f) => {
+    if (f.kind === "heading") return;
+    if (f.kind === "choice") vals[f.key] = String(f.expected);
+    else vals[f.key] = String(f.check ? f.sample : f.expected).replace(".", ",");
+  });
+  return vals;
+}
+
+// ---------- cartão de exercício ----------
+function Level({ n }) {
+  return <span className="text-amber-600 tracking-widest" title={"Nível " + n + " de 3"}>{"●".repeat(n) + "○".repeat(3 - n)}</span>;
+}
+
+function ExerciseCard({ ex, index, onResult }) {
+  const [vals, setVals] = useState(() => (REVEAL_ALL ? prefill(ex) : {}));
+  const [checked, setChecked] = useState(REVEAL_ALL);
+  const [open, setOpen] = useState(REVEAL_ALL);
+  const graded = ex.fields.filter((f) => f.kind !== "heading");
+  const res = {};
+  graded.forEach((f) => { res[f.key] = gradeField(f, vals[f.key], vals); });
+  const nOk = graded.filter((f) => res[f.key]).length;
+  const groupRes = ex.group ? ex.group(vals) : null;
+  const allOk = nOk === graded.length && (!groupRes || groupRes.ok);
+
+  const check = () => { setChecked(true); if (onResult) onResult(ex.id, allOk); };
+  const clear = () => { setVals({}); setChecked(false); setOpen(false); if (onResult) onResult(ex.id, false); };
+  const setV = (k, v) => { setVals((o) => ({ ...o, [k]: v })); setChecked(false); };
+
+  return (
+    <div className="border border-neutral-300 rounded-xl p-5 bg-white mb-6" id={ex.id}>
+      <div className="flex items-baseline justify-between flex-wrap gap-2 mb-2">
+        <h2 className="text-lg font-bold text-indigo-950">Exercício {index + 1} — {ex.title}</h2>
+        <span className="text-xs text-neutral-500">Nível <Level n={ex.level} /></span>
+      </div>
+      <div className="text-sm leading-relaxed space-y-2">{ex.statement}</div>
+
+      <div className="mt-4 bg-neutral-50 border border-neutral-200 rounded-lg p-3">
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-2">Suas respostas</p>
+        <div className="flex flex-wrap gap-x-6 gap-y-3">
+          {ex.fields.map((f, i) => {
+            if (f.kind === "heading") return <div key={"h" + i} className="w-full text-xs font-bold text-neutral-700 mt-1">{f.text}</div>;
+            const ok = res[f.key];
+            const mark = checked ? (ok ? <span className="text-emerald-600 font-bold">✓</span> : <span className="text-red-600 font-bold">✗</span>) : null;
+            return (
+              <div key={f.key} className="text-sm">
+                <label className="block text-xs text-neutral-600 mb-0.5">{f.label}</label>
+                {f.kind === "choice" ? (
+                  <div className="flex gap-3 flex-wrap items-center">
+                    {f.options.map((o) => (
+                      <label key={o.value} className="flex items-center gap-1 cursor-pointer">
+                        <input type="radio" name={ex.id + "-" + f.key} value={o.value} checked={String(vals[f.key]) === String(o.value)} onChange={() => setV(f.key, String(o.value))} />
+                        <span>{o.label}</span>
+                      </label>
+                    ))}
+                    {mark}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <input type="text" inputMode="decimal" value={vals[f.key] || ""} placeholder="?" onChange={(e) => setV(f.key, e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") check(); }}
+                      className={"w-24 px-2 py-1 border rounded text-center font-mono " + (checked ? (ok ? "border-emerald-500 bg-emerald-50" : "border-red-500 bg-red-50") : "border-neutral-300")} />
+                    {mark}
+                    {open && <span className="text-xs text-neutral-500">= <b className="text-neutral-800">{expectedText(f)}</b></span>}
+                  </div>
+                )}
+                {f.kind === "choice" && open && <span className="text-xs text-neutral-500">correta: <b className="text-neutral-800">{expectedText(f)}</b></span>}
+              </div>
+            );
+          })}
+        </div>
+        {checked && groupRes && <p className={"text-sm mt-3 " + (groupRes.ok ? "text-emerald-700" : "text-red-700")}><b>{groupRes.ok ? "✓ " : "✗ "}</b>{groupRes.msg}</p>}
+        <div className="flex items-center gap-3 mt-3 flex-wrap">
+          <button onClick={check} className="px-4 py-1.5 rounded bg-indigo-700 text-white text-sm font-semibold hover:bg-indigo-800">Conferir</button>
+          <button onClick={() => setOpen((o) => !o)} className="px-4 py-1.5 rounded bg-neutral-200 text-neutral-800 text-sm font-semibold hover:bg-neutral-300">{open ? "Esconder gabarito" : "Ver gabarito e passo a passo"}</button>
+          <button onClick={clear} className="px-3 py-1.5 rounded text-neutral-500 text-sm hover:text-neutral-800">Limpar</button>
+          {checked && (
+            <span className={"text-sm font-semibold " + (allOk ? "text-emerald-700" : "text-amber-700")}>
+              {allOk ? "Tudo certo!" : nOk + " de " + graded.length + " campos corretos" + (open ? "" : " — tente de novo antes de abrir o gabarito")}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {open && (
+        <div className="mt-4 border-l-4 border-emerald-500 bg-emerald-50/40 rounded p-4 text-sm leading-relaxed space-y-2 fadein">
+          <p className="text-xs uppercase tracking-wide text-emerald-800 font-bold">Gabarito</p>
+          {ex.solution}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- página de exercícios ----------
+function ExercisePage({ title, subtitle, conventions, exercises }) {
+  const [done, setDone] = useState({});
+  const nDone = Object.values(done).filter(Boolean).length;
+  const onResult = (id, ok) => setDone((d) => ({ ...d, [id]: ok }));
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+      <p className="text-sm text-neutral-600 mb-4">{subtitle}</p>
+      <Box kind="def" label="Como usar">Resolva <b>no papel</b>, como na prova. Digite as respostas (vírgula ou ponto; frações como 1/2 também valem) e clique em <b>Conferir</b>. Só abra o gabarito depois de tentar. As bolinhas ●○○ indicam o nível de dificuldade.</Box>
+      {conventions}
+      <div className="sticky top-0 z-10 bg-neutral-50/95 backdrop-blur border-b border-neutral-200 py-2 mb-6 text-sm flex items-center gap-3">
+        <span className="font-semibold text-indigo-950">Acertos completos: {nDone} de {exercises.length}</span>
+        <div className="flex gap-1">{exercises.map((e) => <a key={e.id} href={"#" + e.id} title={e.title} className={"w-3 h-3 rounded-full " + (done[e.id] ? "bg-emerald-500" : "bg-neutral-300")}></a>)}</div>
+      </div>
+      {exercises.map((ex, i) => <ExerciseCard key={ex.id} ex={ex} index={i} onResult={onResult} />)}
+    </div>
+  );
+}
+
+// ---------- blocos de gabarito ----------
+function Eq({ children }) {
+  return <p className="font-mono text-[13px] bg-white border border-neutral-200 rounded px-2 py-1 overflow-x-auto">{children}</p>;
+}
+
+// tabela da saída de um neurônio para uma lista de padrões. rule: "bias" (z >= 0) ou "limiar" (u > w0)
+function OutputTable({ patterns, w, b = 0, w0 = null, targets = null, showTarget = false, dec = null }) {
+  const fp = (v) => (dec === null ? fmt(v) : v.toFixed(dec).replace(".", ","));    // dec: casas fixas nos padrões (ex.: 1,0)
+  const rows = patterns.map((p, i) => {
+    const z = clean(p.reduce((s, xi, j) => s + w[j] * xi, 0) + (w0 === null ? b : 0));
+    const y = w0 === null ? stepFn(z) : (z > w0 ? 1 : 0);
+    const expr = p.map((xi, j) => pn(w[j]) + "·" + fp(xi)).join(" + ") + (w0 === null ? " + " + pn(b) : "");
+    const t = targets ? targets[i] : null;
+    return {
+      x: "(" + p.map((v) => fp(v)).join(dec === null ? ", " : "; ") + ")",
+      expr, z: fmt(z, 3), cmp: w0 === null ? (z >= 0 ? "z ≥ 0" : "z < 0") : (z > w0 ? "u > " + fmt(w0) : "u ≤ " + fmt(w0)),
+      y: <b>{y}</b>,
+      t: t === null ? "" : t,
+      ok: t === null ? "" : (t === y ? "✓" : "✗"),
+    };
+  });
+  const cols = [{ label: "Padrão", key: "x" }, { label: "Conta", key: "expr" }, { label: w0 === null ? "z" : "u", key: "z" }, { label: "Teste", key: "cmp" }, { label: "Saída y", key: "y" }];
+  if (showTarget) { cols.push({ label: "Alvo", key: "t" }); cols.push({ label: "", key: "ok" }); }
+  return <SimpleTable columns={cols} rows={rows} />;
+}
+
+// tabela de épocas: erros e pesos no fim de cada uma
+function EpochTable({ epochs }) {
+  return <SimpleTable columns={[{ label: "Época", key: "e" }, { label: "Erros", key: "n" }, { label: "w₁", key: "w1" }, { label: "w₂", key: "w2" }, { label: "b", key: "b" }]}
+    rows={epochs.map((e) => ({ e: e.epoch, n: e.errors, w1: fmt(e.end.w1, 3), w2: fmt(e.end.w2, 3), b: fmt(e.end.b, 3) }))} />;
+}
+
+// texto de um passo de treino, gerado do registro da simulação
+function explainStep(s, eta) {
+  const { x1, x2, t, z, y, e, before: B, after: A } = s;
+  const etaT = fmt(eta, 4);
+  const lines = [];
+  lines.push(<span key="a"><b>Época {s.epoch}, padrão ({x1}, {x2}), alvo t = {t}.</b></span>);
+  lines.push(<span key="b">z = w₁·x₁ + w₂·x₂ + b = {pn(B.w1)}·{x1} + {pn(B.w2)}·{x2} + {pn(B.b)} = <b>{fmt(z, 3)}</b> → {z >= 0 ? "z ≥ 0" : "z < 0"} → <b>y = {y}</b>.</span>);
+  if (e === 0) {
+    lines.push(<span key="c">Erro e = t − y = {t} − {y} = <b>0</b> → acertou, nada muda: w = ({fmt(B.w1, 3)}; {fmt(B.w2, 3)}), b = {fmt(B.b, 3)}.</span>);
+  } else {
+    lines.push(<span key="c">Erro e = t − y = {t} − {y} = <b className={e > 0 ? "text-emerald-700" : "text-red-700"}>{e > 0 ? "+1" : "−1"}</b> → {e > 0 ? "previu 0, devia ser 1: z precisa subir" : "previu 1, devia ser 0: z precisa descer"}.</span>);
+    lines.push(<span key="d">w₁ ← {pn(B.w1)} + {etaT}·{pn(e)}·{x1} = <b>{fmt(A.w1, 3)}</b>{x1 === 0 ? " (x₁ = 0: w₁ não muda)" : ""}</span>);
+    lines.push(<span key="e">w₂ ← {pn(B.w2)} + {etaT}·{pn(e)}·{x2} = <b>{fmt(A.w2, 3)}</b>{x2 === 0 ? " (x₂ = 0: w₂ não muda)" : ""}</span>);
+    lines.push(<span key="f">b ← {pn(B.b)} + {etaT}·{pn(e)} = <b>{fmt(A.b, 3)}</b></span>);
+  }
+  return lines;
+}
+
+// passo a passo animado de um treino: setas, "tocar" e tabela que cresce a cada padrão
+function TraceStepper({ data, w1, w2, b, eta, maxEpochs = 12, limit = null, plot = true }) {
+  const run = trainPerceptron(data, w1, w2, b, eta, maxEpochs);
+  const steps = limit ? run.steps.slice(0, limit) : run.steps;
+  const n = steps.length;
+  const [k, setK] = useState(REVEAL_ALL ? n : 0);
+  const [playing, setPlaying] = useState(false);
+  const [full, setFull] = useState(REVEAL_ALL);
+  React.useEffect(() => {
+    if (!playing) return undefined;
+    if (k >= n) { setPlaying(false); return undefined; }
+    const id = setTimeout(() => setK((v) => Math.min(n, v + 1)), 1200);
+    return () => clearTimeout(id);
+  }, [playing, k, n]);
+  const cur = k === 0 ? { w1, w2, b } : steps[k - 1].after;
+  const shown = full ? steps : steps.slice(0, k);
+  const last = k === n ? steps[n - 1] : null;
+  const epochEnd = k > 0 && steps[k - 1].idx === data.length - 1;
+  const epochInfo = epochEnd ? run.epochs.find((ep) => ep.epoch === steps[k - 1].epoch) : null;
+  return (
+    <div className="border border-indigo-200 rounded-lg p-3 bg-white my-2">
+      <div className="flex items-center gap-2 flex-wrap mb-2">
+        <button onClick={() => { setPlaying(false); setK((v) => Math.max(0, v - 1)); }} disabled={k === 0} className="px-3 py-1 rounded bg-neutral-200 text-sm font-semibold disabled:opacity-40">← Anterior</button>
+        <button onClick={() => { setPlaying(false); setK((v) => Math.min(n, v + 1)); }} disabled={k === n} className="px-3 py-1 rounded bg-indigo-700 text-white text-sm font-semibold disabled:opacity-40">Próximo →</button>
+        <button onClick={() => { if (k >= n) setK(0); setPlaying((p) => !p); }} className="px-3 py-1 rounded bg-amber-200 text-amber-900 text-sm font-semibold">{playing ? "⏸ Pausar" : "▶ Tocar"}</button>
+        <button onClick={() => setFull((f) => !f)} className="px-3 py-1 rounded text-neutral-600 text-sm hover:text-neutral-900">{full ? "Tabela passo a passo" : "Mostrar tabela completa"}</button>
+        <span className="text-xs text-neutral-500 ml-auto">Apresentação {k} de {n}</span>
+      </div>
+      <div className="flex gap-4 flex-wrap items-start">
+        <div className="flex-1 min-w-[300px]">
+          <div className="bg-neutral-50 border border-neutral-200 rounded p-2 text-[13px] leading-relaxed space-y-0.5 min-h-[7rem]">
+            {k === 0
+              ? <p>Estado inicial: w₁ = {fmt(w1, 3)}, w₂ = {fmt(w2, 3)}, b = {fmt(b, 3)}, η = {fmt(eta, 4)}. Clique em <b>Próximo</b> (ou ▶) para apresentar o primeiro padrão.</p>
+              : explainStep(steps[k - 1], eta).map((l, i) => <div key={i}>{l}</div>)}
+            {epochInfo && <div className="mt-1 font-semibold text-indigo-900">Fim da época {epochInfo.epoch}: {epochInfo.errors} erro(s) · w = ({fmt(epochInfo.end.w1, 3)}; {fmt(epochInfo.end.w2, 3)}), b = {fmt(epochInfo.end.b, 3)}{epochInfo.errors === 0 ? " → época sem erro: o treino para." : ""}</div>}
+          </div>
+        </div>
+        {plot && (
+          <div className="shrink-0">
+            <BoundaryPlot points={toPoints(data)} w1={cur.w1} w2={cur.w2} b={cur.b} highlight={k > 0 ? steps[k - 1].idx : -1} size={210} caption={"Reta atual: w = (" + fmt(cur.w1, 2) + "; " + fmt(cur.w2, 2) + "), b = " + fmt(cur.b, 2)} />
+          </div>
+        )}
+      </div>
+      <div className="overflow-x-auto mt-2">
+        <SimpleTable highlightRow={shown.length - 1}
+          columns={[{ label: "Época", key: "ep" }, { label: "Padrão", key: "p" }, { label: "Alvo", key: "t" }, { label: "z", key: "z" }, { label: "y", key: "y" }, { label: "e", key: "e" }, { label: "w₁", key: "w1" }, { label: "w₂", key: "w2" }, { label: "b", key: "b" }]}
+          rows={shown.map((s) => ({ ep: s.epoch, p: "(" + s.x1 + ", " + s.x2 + ")", t: s.t, z: fmt(s.z, 3), y: s.y, e: s.e > 0 ? "+1" : (s.e < 0 ? "−1" : "0"), w1: fmt(s.after.w1, 3), w2: fmt(s.after.w2, 3), b: fmt(s.after.b, 3) }))} />
+      </div>
+      {last && <p className="text-xs text-neutral-500">Últimas colunas = pesos <i>depois</i> de cada apresentação.</p>}
+    </div>
+  );
+}
+
+// ---------- utilidades de verificação por tabela-verdade ----------
+const PATTERNS = [[0, 0], [0, 1], [1, 0], [1, 1]];
+const GATES = { AND: [0, 0, 0, 1], OR: [0, 1, 1, 1], NAND: [1, 1, 1, 0], NOR: [1, 0, 0, 0], XOR: [0, 1, 1, 0] };
+const outputsOf = (w1, w2, b) => PATTERNS.map(([x1, x2]) => stepFn(clean(w1 * x1 + w2 * x2 + b)));
+const sameVec = (a, c) => a.length === c.length && a.every((v, i) => v === c[i]);
+const gateOf = (w1, w2, b) => { const o = outputsOf(w1, w2, b); return Object.keys(GATES).find((g) => sameVec(GATES[g], o)) || null; };
+const countHits = (out, target) => out.reduce((s, v, i) => s + (v === target[i] ? 1 : 0), 0);
+
+// tabela-verdade de uma porta calculada por um neurônio (bias, z >= 0)
+function GateTable({ w1, w2, b, target = null }) {
+  const rows = PATTERNS.map(([x1, x2], i) => {
+    const z = clean(w1 * x1 + w2 * x2 + b);
+    const y = stepFn(z);
+    return { x: "(" + x1 + ", " + x2 + ")", conta: pn(w1) + "·" + x1 + " + " + pn(w2) + "·" + x2 + " + " + pn(b), z: fmt(z, 3), y: <b>{y}</b>, t: target ? target[i] : "", ok: target ? (target[i] === y ? "✓" : "✗") : "" };
+  });
+  const cols = [{ label: "Padrão", key: "x" }, { label: "Conta", key: "conta" }, { label: "z", key: "z" }, { label: "y", key: "y" }];
+  if (target) { cols.push({ label: "Alvo", key: "t" }); cols.push({ label: "", key: "ok" }); }
+  return <SimpleTable columns={cols} rows={rows} />;
+}
+
+const GATE_OPTIONS = ["AND", "OR", "NAND", "NOR", "XOR"].map((g) => ({ value: g, label: g }));
+const BIN = [{ value: 0, label: "0" }, { value: 1, label: "1" }];
+const VF = [{ value: "V", label: "Verdadeiro" }, { value: "F", label: "Falso" }];
+
+
+
+
+// ===================== MOTOR DE AGRUPAMENTO — Aula 26 (k-means, WCSS, linkage, silhueta, fuzzy) =====================
+// points: [[x, y, ...], ...]. Convenções da Lista 6: distância euclidiana; empate vai para o centróide de MENOR índice;
+// o k-means de Lloyd para quando nenhum exemplo troca de grupo (a iteração que só confirma conta); centróide = média do grupo.
+const dist2 = (a, b) => clean(a.reduce((s, v, i) => s + (v - b[i]) * (v - b[i]), 0));
+const dist = (a, b) => Math.sqrt(dist2(a, b));
+const meanPt = (pts) => pts[0].map((_, j) => clean(pts.reduce((s, p) => s + p[j], 0) / pts.length));
+const wcssOf = (points, assign, cents) => clean(points.reduce((s, p, i) => s + dist2(p, cents[assign[i]]), 0));
+
+// k-means de Lloyd. init: lista de centróides iniciais. Devolve cada iteração (distâncias², grupos, centróides novos, WCSS).
+function kmeansRun(points, init, maxIter = 100) {
+  let cents = init.map((c) => c.slice());
+  let prev = null;
+  const iters = [];
+  for (let it = 1; it <= maxIter; it++) {
+    const d2 = points.map((p) => cents.map((c) => dist2(p, c)));
+    const assign = d2.map((row) => row.indexOf(Math.min(...row)));          // empate → menor índice
+    const changed = prev === null ? points.length : assign.filter((g, i) => g !== prev[i]).length;
+    const after = cents.map((c, j) => { const m = points.filter((_, i) => assign[i] === j); return m.length ? meanPt(m) : c; });
+    iters.push({ iter: it, before: cents, d2, assign, changed, after, wcssBefore: wcssOf(points, assign, cents), wcssAfter: wcssOf(points, assign, after) });
+    prev = assign; cents = after;
+    if (changed === 0) break;
+  }
+  const last = iters[iters.length - 1];
+  return { iters, assign: last.assign, centroids: last.after, wcss: last.wcssAfter, nIter: iters.length };
+}
+
+// silhueta (distância euclidiana). Cluster de 1 ponto → s = 0 (como o scikit-learn). Devolve a, b, s por ponto e a média.
+function silhouetteAll(points, labels) {
+  const ks = Array.from(new Set(labels)).sort((a, b) => a - b);
+  const res = points.map((p, i) => {
+    const own = points.map((q, j) => (labels[j] === labels[i] && j !== i ? dist(p, q) : null)).filter((v) => v !== null);
+    const a = own.length ? clean(own.reduce((s, v) => s + v, 0) / own.length) : 0;
+    let b = Infinity, nearest = null;
+    ks.filter((k) => k !== labels[i]).forEach((k) => {
+      const ds = points.map((q, j) => (labels[j] === k ? dist(p, q) : null)).filter((v) => v !== null);
+      const m = ds.reduce((s, v) => s + v, 0) / ds.length;
+      if (m < b) { b = m; nearest = k; }
+    });
+    const s = own.length === 0 ? 0 : (b - a) / Math.max(a, b);
+    return { a, b: clean(b), s, nearest };
+  });
+  return { per: res, mean: res.reduce((s, r) => s + r.s, 0) / res.length };
+}
+
+// distância entre dois clusters (listas de pontos): min (single), max (complete), média dos pares, entre centróides
+function clusterDistances(A, B) {
+  const all = A.flatMap((p) => B.map((q) => dist(p, q)));
+  return { single: Math.min(...all), complete: Math.max(...all), average: all.reduce((s, v) => s + v, 0) / all.length, centroid: dist(meanPt(A), meanPt(B)), pairs: all };
+}
+
+// fuzzy → hard: grupo de maior pertinência; ties = grupos empatados no máximo (regra ambígua)
+function fuzzyToHard(row) {
+  const mx = Math.max(...row);
+  const idx = row.map((v, i) => (Math.abs(v - mx) < 1e-9 ? i : -1)).filter((i) => i >= 0);
+  return { group: idx[0], ties: idx };
+}
+
+const GROUP_COLORS = ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#ea580c", "#0891b2"];
+const cname = (i) => "z" + (i + 1);
+
+// ---------- gráfico de dispersão (SVG) ----------
+// pts: [{ x, y, label, g }]  g = índice do grupo (cor) ou null. cents: [{ x, y, g }]. links: [{ from:[x,y], to:[x,y], g }] (linhas ponto→centróide)
+// oneD: desenha só o eixo x (dados unidimensionais). hulls: não usado. extra: SVG livre em coordenadas do gráfico via fn(sx, sy).
+function ScatterPlot({ pts, cents = [], links = [], xlim = [0, 10], ylim = [0, 10], width = 360, height = 300, oneD = false, caption = "", extra = null, grid = true }) {
+  const PAD = 34, W = width, H = oneD ? 110 : height;
+  const sx = (v) => PAD + ((v - xlim[0]) / (xlim[1] - xlim[0])) * (W - 2 * PAD);
+  const sy = (v) => (oneD ? H / 2 : H - PAD - ((v - ylim[0]) / (ylim[1] - ylim[0])) * (H - 2 * PAD));
+  const ticksX = []; const stepX = Math.max(1, Math.ceil((xlim[1] - xlim[0]) / 10));
+  for (let v = Math.ceil(xlim[0]); v <= xlim[1]; v += stepX) ticksX.push(v);
+  const ticksY = []; const stepY = Math.max(1, Math.ceil((ylim[1] - ylim[0]) / 10));
+  if (!oneD) for (let v = Math.ceil(ylim[0]); v <= ylim[1]; v += stepY) ticksY.push(v);
+  const col = (g) => (g === null || g === undefined ? "#64748b" : GROUP_COLORS[g % GROUP_COLORS.length]);
+  return (
+    <div className="inline-block">
+      <svg viewBox={"0 0 " + W + " " + H} width="100%" style={{ maxWidth: W }} className="bg-white border border-neutral-200 rounded">
+        {grid && ticksX.map((v) => <line key={"gx" + v} x1={sx(v)} y1={oneD ? H / 2 - 8 : PAD / 2} x2={sx(v)} y2={oneD ? H / 2 + 8 : H - PAD} stroke="#e5e7eb" strokeWidth="1" />)}
+        {grid && !oneD && ticksY.map((v) => <line key={"gy" + v} x1={PAD} y1={sy(v)} x2={W - PAD / 2} y2={sy(v)} stroke="#e5e7eb" strokeWidth="1" />)}
+        <line x1={PAD} y1={oneD ? H / 2 : H - PAD} x2={W - PAD / 2} y2={oneD ? H / 2 : H - PAD} stroke="#334155" strokeWidth="1.3" />
+        {!oneD && <line x1={PAD} y1={PAD / 2} x2={PAD} y2={H - PAD} stroke="#334155" strokeWidth="1.3" />}
+        {ticksX.map((v) => <text key={"tx" + v} x={sx(v)} y={oneD ? H / 2 + 24 : H - PAD + 14} fontSize="10" textAnchor="middle" fill="#475569">{v}</text>)}
+        {ticksY.map((v) => <text key={"ty" + v} x={PAD - 6} y={sy(v) + 3} fontSize="10" textAnchor="end" fill="#475569">{v}</text>)}
+        {links.map((l, i) => <line key={"l" + i} x1={sx(l.from[0])} y1={sy(l.from[1])} x2={sx(l.to[0])} y2={sy(l.to[1])} stroke={col(l.g)} strokeWidth="1" strokeDasharray="4 3" opacity="0.65" />)}
+        {extra && extra(sx, sy)}
+        {pts.map((p, i) => (
+          <g key={"p" + i}>
+            <circle cx={sx(p.x)} cy={sy(p.y)} r="5.5" fill={col(p.g)} stroke="#fff" strokeWidth="1.2" opacity="0.92" />
+            {p.label && <text x={sx(p.x) + 7} y={sy(p.y) - 7} fontSize="10" fill="#0f172a">{p.label}</text>}
+          </g>
+        ))}
+        {cents.map((c, i) => (
+          <g key={"c" + i}>
+            <path d={"M " + (sx(c.x) - 7) + " " + (sy(c.y) - 7) + " L " + (sx(c.x) + 7) + " " + (sy(c.y) + 7) + " M " + (sx(c.x) + 7) + " " + (sy(c.y) - 7) + " L " + (sx(c.x) - 7) + " " + (sy(c.y) + 7)} stroke={col(c.g)} strokeWidth="3" />
+            <text x={sx(c.x) + 9} y={sy(c.y) + 14} fontSize="10" fontWeight="700" fill={col(c.g)}>{c.label || cname(c.g)}</text>
+          </g>
+        ))}
+      </svg>
+      {caption && <p className="text-[11px] text-neutral-500 text-center">{caption}</p>}
+    </div>
+  );
+}
+
+// converte pontos [[x,y]...] + rótulos + grupos em itens do ScatterPlot
+const toScatter = (points, names, assign, oneD = false) => points.map((p, i) => ({ x: p[0], y: oneD ? 0 : p[1], label: names ? names[i] : null, g: assign ? assign[i] : null }));
+const toCents = (cents, oneD = false) => cents.map((c, j) => ({ x: c[0], y: oneD ? 0 : c[1], g: j }));
+const fmtPt = (p, d = 2) => "(" + p.map((v) => fmt(v, d)).join("; ") + ")";
+
+// ---------- onde a média é tirada: a conta, coordenada por coordenada ----------
+function KmMeanLine({ j, mem, points, nm, c }) {
+  const dims = points[0].length;
+  const axes = dims === 1 ? ["x"] : (dims === 2 ? ["x", "y"] : points[0].map((_, t) => "x" + (t + 1)));
+  if (mem.length === 0) return <p className="mb-1"><b style={{ color: GROUP_COLORS[j % 6] }}>{cname(j)}</b>: nenhum ponto ficou com este centróide; ele não se move e continua em <b>{fmtPt(c, 3)}</b>.</p>;
+  return (
+    <div className="mb-2">
+      <p><b style={{ color: GROUP_COLORS[j % 6] }}>{cname(j)}</b> = média de {"{" + mem.map((i) => nm[i]).join(", ") + "}"}: some as coordenadas dos {mem.length} ponto(s) e divida por {mem.length}.</p>
+      <ul className="list-disc pl-6 text-xs">
+        {axes.map((a, t) => <li key={a}>{a}: ({mem.map((i) => fmt(points[i][t], 3)).join(" + ")}) / {mem.length} = <b>{fmt(c[t], 3)}</b></li>)}
+      </ul>
+      <p className="text-xs">→ novo {cname(j)} = <b>{fmtPt(c, 3)}</b></p>
+    </div>
+  );
+}
+
+// ---------- caixa "o que fazer agora" (prop detailed do KMeansPlayer) ----------
+function KmGuide({ kind, it, K }) {
+  let t = null;
+  if (kind === "init") t = <>Passo 0: escolha o <b>k</b> (aqui k = {K}) e os <b>{K} centróides iniciais</b> (aqui são pontos do próprio conjunto). Depois comece a iteração 1.</>;
+  if (kind === "assign") t = <>Passo 1, atribuição: para <b>cada ponto</b> calcule o d² até <b>cada centróide</b> (a tabela) e coloque o ponto no centróide de <b>menor d²</b> (empate: menor índice). Depois, se quiser medir, calcule o <b>WCSS</b> desses grupos com os centróides de agora, que ainda são os antigos (o quadro verde abaixo).</>;
+  if (kind === "update") t = <>Passo 2, atualização: para <b>cada grupo</b>, tire a <b>média</b>: some os x dos pontos do grupo e divida pela quantidade; faça o mesmo com os y. O resultado é o novo centróide. Passo 3: calcule o <b>WCSS</b> de novo, agora com os centróides novos. Passo 4, teste de parada: {it.changed === 0 ? <b>ninguém trocou de grupo nesta iteração: o algoritmo para.</b> : <>houve troca de grupo nesta iteração, então <b>volte ao passo 1</b> com os centróides novos.</>}</>;
+  return <div className="border-l-4 border-amber-500 bg-amber-50 rounded px-3 py-2 my-2 text-sm"><b>O que fazer agora. </b>{t}</div>;
+}
+
+// ---------- cálculo do WCSS passo a passo (opcional no KMeansPlayer: prop showWcss) ----------
+// Para cada ponto: distância² até o centróide do SEU grupo; soma por grupo; soma total (a fórmula do slide 22).
+function KmWcssBlock({ points, nm, assign, cents, kind, seq, curIdx }) {
+  const nG = cents.length;
+  const rows = [];
+  const subs = [];
+  for (let j = 0; j < nG; j++) {
+    const mem = points.map((p, i) => i).filter((i) => assign[i] === j);
+    if (mem.length === 0) continue;
+    let sub = 0;
+    mem.forEach((i) => {
+      const p = points[i], c = cents[j];
+      const d2v = dist2(p, c);
+      sub += d2v;
+      rows.push({ p: nm[i] + " " + fmtPt(p), c: cname(j) + " " + fmtPt(c, 3), conta: p.map((v, t) => "(" + fmt(v, 3) + "−" + fmt(c[t], 3) + ")²").join(" + "), d: fmt(d2v, 3) });
+    });
+    sub = clean(sub);
+    subs.push(sub);
+    rows.push({ p: <b>Soma do grupo {cname(j)}</b>, c: "", conta: mem.map((i) => fmt(dist2(points[i], cents[j]), 3)).join(" + "), d: <b>{fmt(sub, 3)}</b> });
+  }
+  const total = clean(subs.reduce((t, v) => t + v, 0));
+  const prev = curIdx > 0 ? seq[curIdx - 1].v : null;
+  const title = kind === "assign"
+    ? "WCSS logo depois da atribuição: os grupos novos, medidos com os centróides ATUAIS (ainda os antigos)"
+    : "WCSS depois da atualização: os mesmos grupos, medidos com os centróides NOVOS (as médias)";
+  return (
+    <div className="mt-3 border-t border-neutral-200 pt-2">
+      <p className="text-sm font-bold text-emerald-900 mb-1">{title}</p>
+      <div className="overflow-x-auto">
+        <SimpleTable columns={[{ label: "Ponto", key: "p" }, { label: "Centróide do seu grupo", key: "c" }, { label: "Conta: (x − μ)² em cada coordenada", key: "conta" }, { label: "d²", key: "d" }]} rows={rows} />
+      </div>
+      <p className="text-sm">WCSS = {subs.map((v) => fmt(v, 3)).join(" + ")} = <b>{fmt(total, 3)}</b>
+        {prev === null ? " (primeira medida)" : (Math.abs(prev - total) < 1e-9 ? ". Igual ao valor anterior (" + fmt(prev, 3) + "): nada mudou." : ". Caiu de " + fmt(prev, 3) + " para " + fmt(total, 3) + " (queda de " + fmt(prev - total, 3) + ").")}
+      </p>
+      <p className="text-xs text-neutral-600 mt-1">Fórmula do slide 22: soma, sobre os grupos, da distância² de cada ponto ao centróide do grupo dele. Em cada iteração, as duas medidas (depois da atribuição e depois da atualização) usam os mesmos grupos; só mudam os centróides.</p>
+      <KmWcssProgress seq={seq} curIdx={curIdx} />
+    </div>
+  );
+}
+
+// Progressão do WCSS ao longo das etapas já mostradas (barras) + a cadeia de valores
+function KmWcssProgress({ seq, curIdx }) {
+  const W = 420, H = 120, padL = 10, padB = 28, padT = 16;
+  const mx = Math.max(...seq.map((e) => e.v), 1e-9);
+  const bw = Math.min(46, (W - padL * 2) / seq.length - 8);
+  return (
+    <div className="mt-2">
+      <p className="text-xs font-semibold text-neutral-700 mb-1">Progressão do WCSS (cada barra é uma medida; a destacada é a etapa atual)</p>
+      <svg viewBox={"0 0 " + W + " " + H} width="100%" style={{ maxWidth: W }} className="bg-white border border-neutral-200 rounded">
+        {seq.map((e, i) => {
+          const x = padL + 4 + i * ((W - padL * 2) / seq.length);
+          const h = Math.max(1.5, ((H - padB - padT) * e.v) / mx);
+          const reached = i <= curIdx;
+          return (
+            <g key={i}>
+              <rect x={x} y={H - padB - h} width={bw} height={h} rx="2" fill={i === curIdx ? "#059669" : (reached ? "#93c5fd" : "#e5e7eb")} stroke={i === curIdx ? "#065f46" : "none"} />
+              {reached && <text x={x + bw / 2} y={H - padB - h - 3} textAnchor="middle" fontSize="9.5" fill="#0f172a">{fmt(e.v, 3)}</text>}
+              <text x={x + bw / 2} y={H - 14} textAnchor="middle" fontSize="9" fill="#475569">{"it " + e.iter}</text>
+              <text x={x + bw / 2} y={H - 4} textAnchor="middle" fontSize="9" fill="#475569">{e.kind === "assign" ? "atribuição" : "atualização"}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <p className="text-sm mt-1">{seq.slice(0, curIdx + 1).map((e, i) => (i === curIdx ? <b key={i}>{fmt(e.v, 3)}</b> : <span key={i}>{fmt(e.v, 3)}</span>)).reduce((acc, el, i) => (i === 0 ? [el] : acc.concat([" → ", el])), [])}</p>
+    </div>
+  );
+}
+
+// ---------- passo a passo animado do k-means ----------
+// Cada iteração tem 2 passos: atribuição (tabela de d², grupos, linhas) e atualização (novos centróides = média, WCSS).
+function KMeansPlayer({ points, names = null, init, xlim, ylim, oneD = false, d2Label = "d²", maxIter = 30, width = 340, showWcss = false, detailed = false }) {
+  const run = kmeansRun(points, init, maxIter);
+  const steps = [{ kind: "init" }];
+  run.iters.forEach((it) => { steps.push({ kind: "assign", it }); steps.push({ kind: "update", it }); });
+  const n = steps.length - 1;
+  const wcssSeq = steps.filter((st) => st.kind !== "init").map((st) => ({ iter: st.it.iter, kind: st.kind, v: st.kind === "assign" ? st.it.wcssBefore : st.it.wcssAfter }));
+  const [k, setK] = useState(REVEAL_ALL ? n : 0);
+  const [playing, setPlaying] = useState(false);
+  React.useEffect(() => {
+    if (!playing) return undefined;
+    if (k >= n) { setPlaying(false); return undefined; }
+    const id = setTimeout(() => setK((v) => Math.min(n, v + 1)), 1500);
+    return () => clearTimeout(id);
+  }, [playing, k, n]);
+  const s = steps[k];
+  const nm = names || points.map((_, i) => "P" + (i + 1));
+  const K = init.length;
+  let cents = init, assign = null, links = [];
+  if (s.kind === "assign") { cents = s.it.before; assign = s.it.assign; links = points.map((p, i) => ({ from: p, to: cents[assign[i]], g: assign[i] })); }
+  if (s.kind === "update") { cents = s.it.after; assign = s.it.assign; }
+  const header = s.kind === "init" ? "Centróides iniciais" : "Iteração " + s.it.iter + (s.kind === "assign" ? " — atribuição ao centróide mais próximo" : " — atualização: cada centróide vira a média do seu grupo");
+  return (
+    <div className="border border-indigo-200 rounded-lg p-3 bg-white my-2">
+      <div className="flex items-center gap-2 flex-wrap mb-2">
+        <button onClick={() => { setPlaying(false); setK((v) => Math.max(0, v - 1)); }} disabled={k === 0} className="px-3 py-1 rounded bg-neutral-200 text-sm font-semibold disabled:opacity-40">← Anterior</button>
+        <button onClick={() => { setPlaying(false); setK((v) => Math.min(n, v + 1)); }} disabled={k === n} className="px-3 py-1 rounded bg-indigo-700 text-white text-sm font-semibold disabled:opacity-40">Próxima etapa →</button>
+        <button onClick={() => { if (k >= n) setK(0); setPlaying((p) => !p); }} className="px-3 py-1 rounded bg-amber-200 text-amber-900 text-sm font-semibold">{playing ? "⏸ Pausar" : "▶ Tocar"}</button>
+        <span className="text-xs text-neutral-500 ml-auto">Etapa {k} de {n}</span>
+      </div>
+      <p className="text-sm font-bold text-indigo-950 mb-1">{header}</p>
+      {detailed && <KmGuide kind={s.kind} it={s.it} K={K} />}
+      <div className="flex gap-4 flex-wrap items-start">
+        <ScatterPlot pts={toScatter(points, nm, assign, oneD)} cents={toCents(cents, oneD)} links={oneD ? [] : links} xlim={xlim} ylim={ylim} oneD={oneD} width={width}
+          caption={s.kind === "assign" ? "linhas tracejadas: ponto → centróide mais próximo" : (s.kind === "update" ? "× = centróides já atualizados (médias)" : "× = centróides iniciais")} />
+        <div className="flex-1 min-w-[280px] text-sm">
+          {s.kind === "init" && <p>{init.map((c, j) => cname(j) + " = " + fmtPt(c)).join(" · ")}. Ainda nenhum ponto foi atribuído.</p>}
+          {s.kind === "assign" && (
+            <div>
+              <SimpleTable columns={[{ label: "Ponto", key: "p" }, ...s.it.before.map((c, j) => ({ label: d2Label + " a " + cname(j) + " " + fmtPt(c), key: "d" + j })), { label: "Grupo", key: "g" }]}
+                rows={points.map((p, i) => { const r = { p: nm[i] + " " + fmtPt(p), g: <b style={{ color: GROUP_COLORS[s.it.assign[i] % 6] }}>{cname(s.it.assign[i])}</b> }; s.it.d2.forEach((row, _) => {}); s.it.before.forEach((c, j) => { r["d" + j] = fmt(s.it.d2[i][j], 3); }); return r; })} />
+              <p className="text-xs text-neutral-600">{s.it.changed === 0 ? "Ninguém trocou de grupo: o algoritmo para (esta iteração só confirmou)." : (s.it.iter === 1 ? "Primeira atribuição." : s.it.changed + " ponto(s) trocou(aram) de grupo.")} Empate vai para o menor índice.</p>
+            </div>
+          )}
+          {s.kind === "update" && (
+            <div>
+              {s.it.after.map((c, j) => {
+                const m = points.map((p, i) => (s.it.assign[i] === j ? nm[i] : null)).filter(Boolean);
+                if (detailed) return <KmMeanLine key={j} j={j} mem={points.map((p, i) => i).filter((i) => s.it.assign[i] === j)} points={points} nm={nm} c={c} />;
+                return <p key={j}><b style={{ color: GROUP_COLORS[j % 6] }}>{cname(j)}</b> = média de {"{" + m.join(", ") + "}"} = <b>{fmtPt(c, 3)}</b></p>;
+              })}
+              <p className="mt-1">WCSS com esses grupos e centróides: <b>{fmt(s.it.wcssAfter, 3)}</b>{s.it.iter > 1 ? " (antes da atualização: " + fmt(s.it.wcssBefore, 3) + ")" : ""}</p>
+              {s.it.changed === 0 && <p className="text-xs text-emerald-700 font-semibold">Centróides iguais aos anteriores: convergiu.</p>}
+            </div>
+          )}
+        </div>
+      </div>
+      {(showWcss || detailed) && s.kind === "init" && <p className="mt-2 text-xs text-neutral-600">WCSS: ainda não existe, porque nenhum ponto foi atribuído a um grupo. Ele aparece a partir da primeira atribuição.</p>}
+      {(showWcss || detailed) && s.kind !== "init" && <KmWcssBlock points={points} nm={nm} assign={assign} cents={cents} kind={s.kind} seq={wcssSeq} curIdx={k - 1} />}
+    </div>
+  );
+}
+
+
+// ===================== TREINO: k-means — o algoritmo na prática (Aula 26, slides 13–18) =====================
+// Todos os valores esperados e as tabelas dos gabaritos vêm de kmeansRun (motor com 0 divergências contra Python em frações exatas).
+const KT_P = [[2, 2], [2, 3], [7, 5], [8, 6], [9, 7], [2, 1]];
+const KT_INIT = [[8, 6], [7, 5]];                                   // z1 = P4, z2 = P3
+const KT_NM = KT_P.map((_, i) => "P" + (i + 1));
+const KT_RUN = kmeansRun(KT_P, KT_INIT);
+const KT_IT = KT_RUN.iters;                                         // 3 iterações: 6 trocas (1ª atribuição), 1 troca, 0 trocas
+if (KT_IT.length !== 3 || KT_IT[1].changed !== 1 || KT_IT[2].changed !== 0) throw new Error("KT: o cenário mudou");
+KT_IT.forEach((it) => { it.d2.forEach((row) => { if (Math.abs(row[0] - row[1]) < 1e-9) throw new Error("KT: empate de distância"); }); });
+const ktSeq = KT_IT.flatMap((it) => [{ iter: it.iter, kind: "assign", v: it.wcssBefore }, { iter: it.iter, kind: "update", v: it.wcssAfter }]);
+const ktGroupOpts = [{ value: "z1", label: "z1" }, { value: "z2", label: "z2" }];
+const ktG = (it, i) => "z" + (it.assign[i] + 1);
+const ktMemb = (it, j) => KT_P.map((_, i) => i).filter((i) => it.assign[i] === j);
+const ktSum = (arr) => clean(arr.reduce((t, v) => t + v, 0));
+const ktGroupSum = (it, cents, j) => ktSum(ktMemb(it, j).map((i) => dist2(KT_P[i], cents[j])));
+const ktPtList = <SimpleTable columns={[{ label: "Ponto", key: "p" }, { label: "(x; y)", key: "c" }]} rows={KT_P.map((p, i) => ({ p: KT_NM[i], c: fmtPt(p, 0) }))} />;
+
+// bloco "resolução no papel" de UMA iteração (os cinco blocos da receita)
+function KtIter({ it }) {
+  const nm = KT_NM;
+  const lineWcss = (cents) => cents.map((_, j) => { const t = ktMemb(it, j).map((i) => clean(dist2(KT_P[i], cents[j]))); return t.length ? cname(j) + ": " + t.map((v) => fmt(v, 3)).join(" + ") + " = " + fmt(ktSum(t), 3) : cname(j) + ": sem pontos (0)"; });
+  const total = (cents) => ktSum(cents.map((_, j) => ktGroupSum(it, cents, j)));
+  return (
+    <div className="border border-neutral-300 rounded-lg p-3 mb-3 bg-white text-sm">
+      <p className="font-bold text-indigo-950">Iteração {it.iter}</p>
+      <p className="text-xs mb-2">Centróides no início: {it.before.map((c, j) => cname(j) + " = " + fmtPt(c, 3)).join("  ·  ")}</p>
+      <p className="font-semibold">1) Atribuição: d² de cada ponto a cada centróide</p>
+      <SimpleTable
+        columns={[{ label: "Ponto", key: "p" }, ...it.before.map((c, j) => ({ label: "d² a " + cname(j) + " " + fmtPt(c, 3), key: "d" + j })), { label: "Grupo (menor d²)", key: "g" }]}
+        rows={KT_P.map((p, i) => { const r = { p: nm[i] + " " + fmtPt(p, 0), g: <b>{cname(it.assign[i])}</b> }; it.before.forEach((c, j) => { r["d" + j] = fmt(it.d2[i][j], 3); }); return r; })}
+      />
+      <p className="mb-2">{it.iter === 1 ? "Primeira atribuição." : (it.changed === 0 ? "Ninguém trocou de grupo." : it.changed + " ponto(s) trocou(aram) de grupo.")} Grupos: {it.before.map((_, j) => cname(j) + " = {" + ktMemb(it, j).map((i) => nm[i]).join(", ") + "}").join("  ·  ")}</p>
+      <p className="font-semibold">2) WCSS dos grupos novos, com os centróides ainda antigos</p>
+      <div className="font-mono text-xs bg-neutral-50 border border-neutral-200 rounded px-2 py-1 mb-2">{lineWcss(it.before).map((l, i) => <div key={i}>{l}</div>)}<div className="font-bold">WCSS = {fmt(total(it.before), 3)}</div></div>
+      <p className="font-semibold">3) Atualização: a média de cada grupo</p>
+      {it.after.map((c, j) => <KmMeanLine key={j} j={j} mem={ktMemb(it, j)} points={KT_P} nm={nm} c={c} />)}
+      <p className="font-semibold">4) WCSS dos mesmos grupos, agora com os centróides novos</p>
+      <div className="font-mono text-xs bg-neutral-50 border border-neutral-200 rounded px-2 py-1 mb-2">{lineWcss(it.after).map((l, i) => <div key={i}>{l}</div>)}<div className="font-bold">WCSS = {fmt(total(it.after), 3)}</div></div>
+      <p className="font-semibold">5) Parar?</p>
+      <p>{it.changed === 0 ? <b>Ninguém trocou de grupo: o algoritmo para. Esta iteração conta no total.</b> : <>Houve troca de grupo: nova iteração, começando por {it.after.map((c, j) => cname(j) + " = " + fmtPt(c, 3)).join(" · ")}.</>}</p>
+    </div>
+  );
+}
+
+const ktScenario = (
+  <>
+    <p>Cenário dos exercícios 1 a 6: seis pontos no plano, <b>k = 2</b>, centróides iniciais <b>z1 = P4 = (8; 6)</b> e <b>z2 = P3 = (7; 5)</b>. Use a <b>distância euclidiana ao quadrado</b> (d²) e, em caso de empate, o centróide de menor índice (não ocorre aqui). O algoritmo para quando <b>nenhum ponto troca de grupo</b>; a iteração que só confirma isso conta no total.</p>
+    {ktPtList}
+  </>
+);
+
+// ---------- E7: 1-D, duas inicializações ----------
+const KT7_P = [3, 5, 13, 20, 25, 28].map((v) => [v]);
+const KT7A = kmeansRun(KT7_P, [[3], [25]]);
+const KT7B = kmeansRun(KT7_P, [[3], [5]]);
+if (KT7A.nIter !== 2 || KT7B.nIter !== 3) throw new Error("KT7: cenário mudou");
+
+const EXERCISES = [
+  {
+    id: "k1", title: "Atribuição: de quem cada ponto é (iteração 1)", level: 1,
+    statement: (<>{ktScenario}<p><b>Iteração 1, passo 1 — atribuição:</b> calcule o d² de cada ponto a z1 e a z2 e coloque o ponto no centróide de menor d². Dê os d² de P1 e P6 e o grupo de cada ponto.</p></>),
+    fields: [
+      { kind: "heading", text: "d² (conta: (x do ponto − x do centróide)² + (y do ponto − y do centróide)²)" },
+      { key: "p1a", label: "d² de P1 a z1", kind: "num", expected: KT_IT[0].d2[0][0], tol: 0.01 },
+      { key: "p1b", label: "d² de P1 a z2", kind: "num", expected: KT_IT[0].d2[0][1], tol: 0.01 },
+      { key: "p6a", label: "d² de P6 a z1", kind: "num", expected: KT_IT[0].d2[5][0], tol: 0.01 },
+      { key: "p6b", label: "d² de P6 a z2", kind: "num", expected: KT_IT[0].d2[5][1], tol: 0.01 },
+      { kind: "heading", text: "Grupo de cada ponto (o de menor d²)" },
+      ...KT_P.map((_, i) => ({ key: "g" + i, label: KT_NM[i], kind: "choice", options: ktGroupOpts, expected: ktG(KT_IT[0], i) })),
+    ],
+    solution: (<>
+      <SimpleTable
+        columns={[{ label: "Ponto", key: "p" }, { label: "d² a z1 = (8; 6)", key: "a" }, { label: "d² a z2 = (7; 5)", key: "b" }, { label: "Grupo", key: "g" }]}
+        rows={KT_P.map((p, i) => ({ p: KT_NM[i] + " " + fmtPt(p, 0), a: "(" + p[0] + "−8)² + (" + p[1] + "−6)² = " + fmt(KT_IT[0].d2[i][0], 0), b: "(" + p[0] + "−7)² + (" + p[1] + "−5)² = " + fmt(KT_IT[0].d2[i][1], 0), g: <b>{ktG(KT_IT[0], i)}</b> }))}
+      />
+      <p>Grupos: z1 = {"{"}{ktMemb(KT_IT[0], 0).map((i) => KT_NM[i]).join(", ")}{"}"} e z2 = {"{"}{ktMemb(KT_IT[0], 1).map((i) => KT_NM[i]).join(", ")}{"}"}. Repare que os dois centróides iniciais começam <i>no mesmo bloco de pontos</i>: z2 = P3 fica com P1, P2 e P6, que estão longe dele. Isso se corrige com as iterações seguintes.</p>
+      <Box kind="def" label="Como conferir rápido">Cada linha tem dois números; o menor decide. Se dois valores forem iguais, vale o centróide de menor índice.</Box>
+    </>),
+  },
+  {
+    id: "k2", title: "Atualização: onde a média é tirada", level: 1,
+    statement: (<>{ktScenario}<p><b>Iteração 1, passo 2 — atualização.</b> Depois da atribuição, os grupos são z1 = {"{"}{ktMemb(KT_IT[0], 0).map((i) => KT_NM[i]).join(", ")}{"}"} e z2 = {"{"}{ktMemb(KT_IT[0], 1).map((i) => KT_NM[i]).join(", ")}{"}"}. Calcule os novos centróides: a média dos x e a média dos y de cada grupo.</p></>),
+    fields: [
+      { key: "z1x", label: "novo z1: x", kind: "num", expected: KT_IT[0].after[0][0], tol: 0.01 },
+      { key: "z1y", label: "novo z1: y", kind: "num", expected: KT_IT[0].after[0][1], tol: 0.01 },
+      { key: "z2x", label: "novo z2: x", kind: "num", expected: KT_IT[0].after[1][0], tol: 0.01 },
+      { key: "z2y", label: "novo z2: y", kind: "num", expected: KT_IT[0].after[1][1], tol: 0.01 },
+      { key: "etapa", label: "Em qual etapa a média é tirada?", kind: "choice", options: [{ value: "atr", label: "atribuição" }, { value: "atu", label: "atualização" }], expected: "atu" },
+    ],
+    solution: (<>
+      {KT_IT[0].after.map((c, j) => <KmMeanLine key={j} j={j} mem={ktMemb(KT_IT[0], j)} points={KT_P} nm={KT_NM} c={c} />)}
+      <Box kind="warn" label="Pegadinha">A média é de cada coordenada separadamente (todos os x juntos, todos os y juntos) e só dos pontos <b>daquele grupo</b>. Ela é tirada uma vez por grupo, na atualização, e nunca na atribuição.</Box>
+    </>),
+  },
+  {
+    id: "k3", title: "WCSS da iteração 1, passo a passo", level: 2,
+    statement: (<>{ktScenario}<p>Com os grupos da iteração 1 (z1 = {"{"}P4, P5{"}"}, z2 = {"{"}P1, P2, P3, P6{"}"}), calcule o WCSS em dois momentos: (a) logo depois da atribuição, com os centróides ainda <b>antigos</b> z1 = (8; 6) e z2 = (7; 5); (b) depois da atualização, com os centróides <b>novos</b> z1 = ({fmt(KT_IT[0].after[0][0], 2)}; {fmt(KT_IT[0].after[0][1], 2)}) e z2 = ({fmt(KT_IT[0].after[1][0], 2)}; {fmt(KT_IT[0].after[1][1], 2)}). Lembre: para cada ponto, o d² vai até o centróide do <b>próprio</b> grupo, e tudo se soma.</p></>),
+    fields: [
+      { kind: "heading", text: "(a) centróides antigos" },
+      { key: "sa1", label: "soma do grupo z1", kind: "num", expected: ktGroupSum(KT_IT[0], KT_IT[0].before, 0), tol: 0.01 },
+      { key: "sa2", label: "soma do grupo z2", kind: "num", expected: ktGroupSum(KT_IT[0], KT_IT[0].before, 1), tol: 0.01 },
+      { key: "wa", label: "WCSS total (a)", kind: "num", expected: KT_IT[0].wcssBefore, tol: 0.01 },
+      { kind: "heading", text: "(b) centróides novos" },
+      { key: "wb", label: "WCSS total (b)", kind: "num", expected: KT_IT[0].wcssAfter, tol: 0.01 },
+      { key: "dir", label: "Do (a) para o (b) o WCSS…", kind: "choice", options: [{ value: "sobe", label: "subiu" }, { value: "desce", label: "desceu" }], expected: "desce" },
+    ],
+    solution: (<>
+      <KmWcssBlock points={KT_P} nm={KT_NM} assign={KT_IT[0].assign} cents={KT_IT[0].before} kind="assign" seq={ktSeq} curIdx={0} />
+      <KmWcssBlock points={KT_P} nm={KT_NM} assign={KT_IT[0].assign} cents={KT_IT[0].after} kind="update" seq={ktSeq} curIdx={1} />
+      <Box kind="def" label="O que isso mostra">Mover cada centróide para a média do seu grupo só pode baixar (ou manter) a soma dos quadrados: aqui, de {fmt(KT_IT[0].wcssBefore, 0)} para {fmt(KT_IT[0].wcssAfter, 1)}. A média é o ponto que deixa essa soma a menor possível.</Box>
+    </>),
+  },
+  {
+    id: "k4", title: "Quem troca de grupo? (iteração 2)", level: 2,
+    statement: (<>{ktScenario}<p>Ao fim da iteração 1 os centróides viraram z1 = ({fmt(KT_IT[0].after[0][0], 2)}; {fmt(KT_IT[0].after[0][1], 2)}) e z2 = ({fmt(KT_IT[0].after[1][0], 2)}; {fmt(KT_IT[0].after[1][1], 2)}). Na iteração 2, refaça a atribuição com <b>esses</b> centróides. O ponto P3 = (7; 5) era o centróide z2 na iteração 1 e ficou no grupo z2. O que acontece com ele agora?</p></>),
+    fields: [
+      { key: "d1", label: "d² de P3 ao novo z1", kind: "num", expected: KT_IT[1].d2[2][0], tol: 0.01 },
+      { key: "d2", label: "d² de P3 ao novo z2", kind: "num", expected: KT_IT[1].d2[2][1], tol: 0.01 },
+      { key: "troca", label: "P3 muda de grupo?", kind: "choice", options: [{ value: "s", label: "sim" }, { value: "n", label: "não" }], expected: "s" },
+      { key: "nmuda", label: "Quantos pontos mudam de grupo na iteração 2?", kind: "num", expected: KT_IT[1].changed, tol: 0 },
+    ],
+    solution: (<>
+      <SimpleTable
+        columns={[{ label: "Ponto", key: "p" }, { label: "d² ao novo z1", key: "a" }, { label: "d² ao novo z2", key: "b" }, { label: "Grupo na it. 1", key: "g1" }, { label: "Grupo na it. 2", key: "g2" }]}
+        rows={KT_P.map((p, i) => ({ p: KT_NM[i] + " " + fmtPt(p, 0), a: fmt(KT_IT[1].d2[i][0], 3), b: fmt(KT_IT[1].d2[i][1], 3), g1: ktG(KT_IT[0], i), g2: <b>{ktG(KT_IT[1], i)}{KT_IT[0].assign[i] !== KT_IT[1].assign[i] ? "  ← trocou" : ""}</b> }))}
+      />
+      <p>P3 ao novo z1: ({fmt(KT_P[2][0], 0)}−{fmt(KT_IT[0].after[0][0], 2)})² + ({fmt(KT_P[2][1], 0)}−{fmt(KT_IT[0].after[0][1], 2)})² = {fmt(KT_IT[1].d2[2][0], 3)}; ao novo z2: ({fmt(KT_P[2][0], 0)}−{fmt(KT_IT[0].after[1][0], 2)})² + ({fmt(KT_P[2][1], 0)}−{fmt(KT_IT[0].after[1][1], 2)})² = {fmt(KT_IT[1].d2[2][1], 3)}. O menor é o de z1: P3 passa de z2 para z1.</p>
+      <Box kind="def" label="Por que um ponto troca">Os centróides se movem quando viram a média. O z2 saiu de (7; 5) para ({fmt(KT_IT[0].after[1][0], 2)}; {fmt(KT_IT[0].after[1][1], 2)}), longe de P3, e o z1 foi para perto dele. Por isso o centróide mais próximo de P3 mudou. É isso que mantém o algoritmo andando; ele para quando ninguém mais troca.</Box>
+    </>),
+  },
+  {
+    id: "k5", title: "Uma iteração completa (iteração 2)", level: 2,
+    statement: (<>{ktScenario}<p>Faça a <b>iteração 2</b> inteira, começando pelos centróides z1 = ({fmt(KT_IT[0].after[0][0], 2)}; {fmt(KT_IT[0].after[0][1], 2)}) e z2 = ({fmt(KT_IT[0].after[1][0], 2)}; {fmt(KT_IT[0].after[1][1], 2)}): atribuição, WCSS dos grupos novos com os centróides antigos, médias, WCSS com os centróides novos.</p></>),
+    fields: [
+      { key: "wa", label: "WCSS após a atribuição (centróides antigos)", kind: "num", expected: KT_IT[1].wcssBefore, tol: 0.01 },
+      { key: "z1x", label: "novo z1: x", kind: "num", expected: KT_IT[1].after[0][0], tol: 0.01 },
+      { key: "z1y", label: "novo z1: y", kind: "num", expected: KT_IT[1].after[0][1], tol: 0.01 },
+      { key: "z2x", label: "novo z2: x", kind: "num", expected: KT_IT[1].after[1][0], tol: 0.01 },
+      { key: "z2y", label: "novo z2: y", kind: "num", expected: KT_IT[1].after[1][1], tol: 0.01 },
+      { key: "wb", label: "WCSS após a atualização (centróides novos)", kind: "num", expected: KT_IT[1].wcssAfter, tol: 0.01 },
+    ],
+    solution: (<><KtIter it={KT_IT[1]} /><p>Neste ponto o WCSS caiu de {fmt(KT_IT[0].wcssAfter, 1)} (fim da iteração 1) para {fmt(KT_IT[1].wcssBefore, 3)} só com a troca de P3, e para {fmt(KT_IT[1].wcssAfter, 3)} com as médias.</p></>),
+  },
+  {
+    id: "k6", title: "Rodar até parar", level: 3,
+    statement: (<>{ktScenario}<p>Rode o k-means até o fim, anotando para cada iteração a atribuição, as médias e o WCSS. Responda sobre o resultado final.</p></>),
+    fields: [
+      { key: "nit", label: "Número de iterações (contando a que só confirma)", kind: "num", expected: KT_RUN.nIter, tol: 0 },
+      { key: "z1x", label: "z1 final: x", kind: "num", expected: KT_RUN.centroids[0][0], tol: 0.01 },
+      { key: "z1y", label: "z1 final: y", kind: "num", expected: KT_RUN.centroids[0][1], tol: 0.01 },
+      { key: "z2x", label: "z2 final: x", kind: "num", expected: KT_RUN.centroids[1][0], tol: 0.01 },
+      { key: "z2y", label: "z2 final: y", kind: "num", expected: KT_RUN.centroids[1][1], tol: 0.01 },
+      { key: "w", label: "WCSS final", kind: "num", expected: KT_RUN.wcss, tol: 0.01 },
+      { key: "ult", label: "Para que serve a última iteração?", kind: "choice", options: [{ value: "a", label: "mover os centróides mais uma vez" }, { value: "b", label: "confirmar que ninguém trocou de grupo" }], expected: "b" },
+    ],
+    solution: (<>
+      <p>Animação etapa a etapa (a caixa amarela diz o que fazer, e o WCSS aparece em cada etapa):</p>
+      <KMeansPlayer points={KT_P} names={KT_NM} init={KT_INIT} xlim={[0, 10]} ylim={[0, 8]} width={340} detailed />
+      <p className="font-semibold mt-2">As três iterações, como ficariam no papel:</p>
+      {KT_IT.map((it) => <KtIter key={it.iter} it={it} />)}
+      <p>WCSS ao longo do processo: {ktSeq.map((e) => fmt(e.v, 3)).join(" → ")}. Os grupos finais são os dois blocos naturais, {"{"}P3, P4, P5{"}"} e {"{"}P1, P2, P6{"}"}, com centróides inteiros (8; 6) e (2; 2).</p>
+    </>),
+  },
+  {
+    id: "k7", title: "Duas inicializações, dois resultados (1-D)", level: 2,
+    statement: (<>
+      <p>Valores unidimensionais: 3, 5, 13, 20, 25, 28, com <b>k = 2</b> e distância ao quadrado (|a − b|²). Rode o k-means com duas inicializações: <b>A</b>: z = (3, 25) e <b>B</b>: z = (3, 5). Para em: ninguém troca de grupo.</p>
+    </>),
+    fields: [
+      { key: "ia", label: "Iterações (A)", kind: "num", expected: KT7A.nIter, tol: 0 },
+      { key: "wa", label: "WCSS final (A)", kind: "num", expected: KT7A.wcss, tol: 0.05 },
+      { key: "ib", label: "Iterações (B)", kind: "num", expected: KT7B.nIter, tol: 0 },
+      { key: "wb", label: "WCSS final (B)", kind: "num", expected: KT7B.wcss, tol: 0.05 },
+      { key: "melhor", label: "Qual inicialização dá o melhor agrupamento?", kind: "choice", options: [{ value: "A", label: "A" }, { value: "B", label: "B" }], expected: "A" },
+      { key: "causa", label: "Por que os resultados diferem?", kind: "choice", options: [{ value: "init", label: "o resultado depende dos centróides iniciais (mínimo local)" }, { value: "dist", label: "a distância usada muda entre A e B" }], expected: "init" },
+    ],
+    solution: (<>
+      <p><b>Inicialização A</b> — z = (3, 25): termina em {KT7A.nIter} iterações com centróides {KT7A.centroids.map((c) => fmt(c[0], 2)).join(" e ")} e WCSS = {fmt(KT7A.wcss, 3)}.</p>
+      <KMeansPlayer points={KT7_P} names={KT7_P.map((p) => String(p[0]))} init={[[3], [25]]} xlim={[0, 31]} ylim={[0, 1]} oneD width={460} detailed />
+      <p><b>Inicialização B</b> — z = (3, 5): termina em {KT7B.nIter} iterações com centróides {KT7B.centroids.map((c) => fmt(c[0], 2)).join(" e ")} e WCSS = {fmt(KT7B.wcss, 3)}.</p>
+      <KMeansPlayer points={KT7_P} names={KT7_P.map((p) => String(p[0]))} init={[[3], [5]]} xlim={[0, 31]} ylim={[0, 1]} oneD width={460} detailed />
+      <Box kind="warn" label="O que isso mostra">O k-means converge nos dois casos, mas não garante o melhor agrupamento: ele para num mínimo local que depende dos centróides iniciais (slide 28: "resultados muito dependentes dos centróides iniciais"). A inicialização A separa os dois blocos naturais (3, 5, 13 e 20, 25, 28) e tem o WCSS menor ({fmt(KT7A.wcss, 2)} contra {fmt(KT7B.wcss, 0)}). Por isso se costuma rodar mais de uma vez e ficar com o menor WCSS.</Box>
+    </>),
+  },
+  {
+    id: "k8", title: "Verdadeiro ou falso: o algoritmo", level: 1,
+    statement: <p>Julgue cada afirmação sobre o k-means (distância euclidiana ao quadrado, atribuir e atualizar).</p>,
+    fields: [
+      { key: "v1", label: "1) A média dos pontos de cada grupo é calculada na etapa de atribuição.", kind: "choice", options: VF, expected: "F" },
+      { key: "v2", label: "2) O WCSS é necessário para decidir a que grupo cada ponto pertence.", kind: "choice", options: VF, expected: "F" },
+      { key: "v3", label: "3) Depois da primeira atribuição, nenhum ponto pode mudar de grupo.", kind: "choice", options: VF, expected: "F" },
+      { key: "v4", label: "4) O WCSS medido ao fim de cada etapa nunca aumenta de uma etapa para a seguinte.", kind: "choice", options: VF, expected: "V" },
+      { key: "v5", label: "5) O número k pode ser alterado no meio da execução para melhorar o WCSS.", kind: "choice", options: VF, expected: "F" },
+      { key: "v6", label: "6) A iteração que só confirma que ninguém trocou de grupo conta no total de iterações.", kind: "choice", options: VF, expected: "V" },
+    ],
+    solution: (<ol className="list-decimal pl-6 space-y-1.5">
+      <li><b>Falso.</b> A atribuição só compara d² e escolhe o menor. A média é tirada na <b>atualização</b>, depois, uma vez por grupo.</li>
+      <li><b>Falso.</b> A atribuição usa só as distâncias dos pontos aos centróides. O WCSS é uma <b>medida</b> (a nota do agrupamento), usada para acompanhar o progresso, comparar inicializações e valores de k.</li>
+      <li><b>Falso.</b> Os centróides se movem na atualização, e por isso o mais próximo de um ponto pode mudar. No exercício 4, P3 trocou de z2 para z1 na iteração 2.</li>
+      <li><b>Verdadeiro.</b> Atribuir ao mais próximo e usar a média só podem manter ou diminuir a soma dos quadrados. Aqui: {ktSeq.map((e) => fmt(e.v, 3)).join(" → ")}.</li>
+      <li><b>Falso.</b> O k é escolhido antes e fixa quantos centróides existem. Trocar o k é recomeçar o algoritmo do zero (e comparar os WCSS é o método do cotovelo).</li>
+      <li><b>Verdadeiro.</b> Ela é a que verifica que a atribuição saiu igual à anterior; no exercício 6, foram 3 iterações.</li>
+    </ol>),
+  },
+];
+
+function App() {
+  return (
+    <ExercisePage
+      title="Treino — k-means: o algoritmo na prática"
+      subtitle="Aula 26 · 8 exercícios: atribuição (d²), a média, o WCSS passo a passo, quem troca de grupo, rodar até parar e duas inicializações."
+      conventions={<Box kind="warn" label="Antes de começar">A sequência de cada iteração é: <b>1)</b> atribuição (d² de cada ponto a todos os centróides, fica com o menor); <b>2)</b> WCSS dos grupos novos com os centróides ainda antigos (medida); <b>3)</b> atualização: <b>média</b> de x e de y de cada grupo = novo centróide; <b>4)</b> WCSS com os centróides novos; <b>5)</b> alguém trocou de grupo? Sim: repete. Não: para. A média só é tirada no passo 3; o WCSS é só uma medida, e ele usa o d² ao centróide do <b>próprio</b> grupo e soma tudo.</Box>}
+      exercises={EXERCISES}
+    />
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+
+</body>
+</html>

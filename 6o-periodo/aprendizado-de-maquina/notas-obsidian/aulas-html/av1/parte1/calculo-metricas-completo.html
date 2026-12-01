@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Cálculo completo de métricas de classificação</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+<!-- gerado: agente metricas (AV1 Parte 1, Aula 05) -->
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 1 · 02/09/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 03 — KNN</p>
+  <a href="conceito-knn-distancia-normalizacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN: distância e normalização</a>
+  <a href="calculo-knn-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 04 — Validação</p>
+  <a href="conceito-validacao-holdout.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Hold-out</a>
+  <a href="conceito-validacao-kfold-loo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">K-Fold e Leave-one-out</a>
+  <a href="conceito-validacao-vazamento-temporal.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vazamento, regressão, séries</a>
+  <a href="calculo-validacao-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Validação: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 05 — Métricas</p>
+  <a href="conceito-metricas-matriz-confusao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Matriz de confusão</a>
+  <a href="conceito-metricas-acuracia-precisao-recall-f1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Acurácia, precisão, recall, F1</a>
+  <a href="conceito-metricas-multiclasse-averaging.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Multiclasse: macro/micro/ponderada</a>
+  <a href="calculo-metricas-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Métricas: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 07 — Árvore de Decisão</p>
+  <a href="conceito-arvore-estrutura.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Estrutura, nós e folhas</a>
+  <a href="conceito-arvore-impureza-gini.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Impureza e Gini</a>
+  <a href="conceito-arvore-entropia-ganho.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Entropia e ganho</a>
+  <a href="calculo-arvore-gini-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Árvore: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 1 — Treino e prova</p>
+  <a href="gabarito-av1-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (validação)</a>
+  <a href="gabarito-av1-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (árvore Gini)</a>
+  <a href="gabarito-av1-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (métricas)</a>
+  <a href="treino-av1p1-validacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Validação</a>
+  <a href="treino-av1p1-arvore-gini.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore e Gini</a>
+  <a href="treino-av1p1-metricas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Métricas</a>
+  <a href="simulado-av1p1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado AV1 Parte 1</a>
+  <a href="cheatsheet-av1p1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet AV1 Parte 1</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 2 · 05/10/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+
+const { useState } = React;
+
+function Rich({ text }) {
+  const parts = String(text).split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return <>{parts.map((p, i) =>
+    p.startsWith("**") ? <b key={i}>{p.slice(2, -2)}</b>
+    : p.startsWith("`") ? <code key={i} className="font-mono bg-neutral-100 px-1 rounded">{p.slice(1, -1)}</code>
+    : <span key={i}>{p}</span>)}</>;
+}
+
+const HLC = { vp: "bg-emerald-200", fp: "bg-red-200", fn: "bg-orange-200", vn: "bg-neutral-100", used: "bg-indigo-200", gone: "bg-neutral-300 line-through text-neutral-500" };
+const KIND = { amber: "border-amber-500 bg-amber-50", emerald: "border-emerald-500 bg-emerald-50", red: "border-red-500 bg-red-50", blue: "border-blue-500 bg-blue-50" };
+
+function Matrix({ labels, M, hl, caption, corner }) {
+  hl = hl || {};
+  return (
+    <div className="my-3 overflow-x-auto">
+      <table className="text-sm border border-neutral-300 border-collapse">
+        <thead>
+          <tr>
+            <th className="p-2 border border-neutral-300 bg-neutral-100 text-xs text-left">{corner || "Real ↓ / Predito →"}</th>
+            {labels.map((l, j) => <th key={j} className="p-2 border border-neutral-300 bg-neutral-100">{l}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {M.map((r, i) => (
+            <tr key={i}>
+              <th className="p-2 border border-neutral-300 bg-neutral-100 text-left">{labels[i]}</th>
+              {r.map((v, j) => (
+                <td key={j} className={"p-2 border border-neutral-300 text-center font-mono " + (HLC[hl[i + "," + j]] || "")}>{v}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {caption && <p className="text-xs text-neutral-500 mt-1"><Rich text={caption} /></p>}
+    </div>
+  );
+}
+
+function Table({ head, rows, caption }) {
+  return (
+    <div className="my-3 overflow-x-auto">
+      <table className="w-full text-sm border border-neutral-300">
+        <thead className="bg-neutral-100">
+          <tr>{head.map((h, i) => <th key={i} className="p-2 text-left border-b border-neutral-300">{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i} className="border-b border-neutral-200">
+              {r.map((c, j) => <td key={j} className="p-2 align-top"><Rich text={c} /></td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {caption && <p className="text-xs text-neutral-500 mt-1"><Rich text={caption} /></p>}
+    </div>
+  );
+}
+
+function Calc({ title, rows }) {
+  return (
+    <div className="my-3 border border-indigo-200 rounded bg-indigo-50 p-3">
+      <p className="text-xs uppercase tracking-wide text-indigo-800 font-semibold mb-2">{title}</p>
+      {rows.map((r, i) => (
+        <div key={i} className="flex flex-wrap items-baseline gap-2 mb-1.5 text-sm">
+          <span className="text-xs bg-indigo-100 text-indigo-900 rounded px-1.5 py-0.5">{r.origin}</span>
+          <span className="font-mono">{r.expr}</span>
+          <span className="font-mono font-semibold">{r.value}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Blocks({ blocks, widgets }) {
+  return (
+    <div>
+      {blocks.map((b, i) => {
+        switch (b.t) {
+          case "p": return <p key={i} className="mb-2"><Rich text={b.text} /></p>;
+          case "h": return <h3 key={i} className="font-semibold mt-4 mb-1 text-indigo-900">{b.text}</h3>;
+          case "eq": return <pre key={i} className="font-mono text-sm bg-neutral-100 border border-neutral-300 rounded p-3 my-2 whitespace-pre-wrap">{b.text}</pre>;
+          case "box": return (
+            <div key={i} className={"border-l-4 p-3 rounded text-sm my-2 " + KIND[b.kind]}>
+              {b.title && <b>{b.title} </b>}<Rich text={b.text} />
+            </div>);
+          case "matrix": return <Matrix key={i} labels={b.labels} M={b.M} hl={b.hl} caption={b.caption} />;
+          case "table": return <Table key={i} head={b.head} rows={b.rows} caption={b.caption} />;
+          case "calc": return <Calc key={i} title={b.title} rows={b.rows} />;
+          case "list": return <ul key={i} className="list-disc ml-5 mb-2 text-sm space-y-1">{b.items.map((t, j) => <li key={j}><Rich text={t} /></li>)}</ul>;
+          case "qa": return (
+            <div key={i} className="my-2 space-y-2">
+              {b.items.map((it, j) => (
+                <details key={j} className="border border-neutral-300 rounded p-2 text-sm">
+                  <summary className="cursor-pointer font-semibold"><Rich text={it.q} /></summary>
+                  <div className="mt-2"><Rich text={it.a} /></div>
+                </details>))}
+            </div>);
+          case "widget": { const Wg = widgets[b.name]; return <Wg key={i} {...b.props} />; }
+          default: return null;
+        }
+      })}
+    </div>
+  );
+}
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function StepsView({ steps, widgets }) {
+  const [step, setStep] = useState(0);
+  const s = steps[Math.min(step, steps.length - 1)];
+  return (
+    <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+      <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+      <h2 className="text-lg font-bold mb-3">{s.title}</h2>
+      <Blocks blocks={s.blocks} widgets={widgets} />
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+
+// ---- cálculo puro (testável fora do navegador) ----
+function computeMetrics(M) {
+  const k = M.length;
+  const n = M.reduce((a, r) => a + r.reduce((x, y) => x + y, 0), 0);
+  const classes = [];
+  for (let i = 0; i < k; i++) {
+    const vp = M[i][i];
+    let colsum = 0; for (let r = 0; r < k; r++) colsum += M[r][i];
+    const rowsum = M[i].reduce((x, y) => x + y, 0);
+    const fp = colsum - vp, fn = rowsum - vp, vn = n - vp - fp - fn;
+    const P = vp + fp > 0 ? vp / (vp + fp) : null;
+    const R = vp + fn > 0 ? vp / (vp + fn) : null;
+    const S = vn + fp > 0 ? vn / (vn + fp) : null;
+    const F1 = (P !== null && R !== null && P + R > 0) ? 2 * P * R / (P + R) : null;
+    classes.push({ vp, fp, fn, vn, P, R, S, F1, sup: rowsum });
+  }
+  const diag = classes.reduce((a, c) => a + c.vp, 0);
+  const meanOf = (key) => classes.some(c => c[key] === null) ? null : classes.reduce((a, c) => a + c[key], 0) / k;
+  const wOf = (key) => classes.some(c => c[key] === null) ? null : classes.reduce((a, c) => a + c[key] * c.sup, 0) / n;
+  return {
+    n, k, classes, acc: n > 0 ? diag / n : null,
+    macro: { P: meanOf("P"), R: meanOf("R"), F1: meanOf("F1") },
+    weighted: { P: wOf("P"), R: wOf("R"), F1: wOf("F1") },
+  };
+}
+const f3 = (x) => x === null ? "indefinida" : x.toFixed(3).replace(".", ",");
+
+const DATA = {"titulo": "Cálculo completo de métricas de classificação", "sub": "Aula 05 — fórmulas, de onde pegar cada termo, calculadora e exercícios dos slides 11, 14, 21, 27, 28 e 29", "formulas": {"t": "table", "head": ["Termo", "Fórmula", "De onde pegar (matriz Real × Predito)", "Slide"], "rows": [["VP", "M[i][i]", "célula da diagonal da classe i", "23"], ["FP", "Σ coluna i − VP", "somar a **coluna** Predito = i, tirar a diagonal", "23"], ["FN", "Σ linha i − VP", "somar a **linha** Real = i, tirar a diagonal", "23"], ["VN", "n − VP − FP − FN", "todas as células fora da linha e da coluna de i", "23–24"], ["Acurácia", "Σ diagonal / n", "diagonal e total da matriz inteira", "13, 22"], ["Precisão", "VP / (VP + FP)", "numerador: diagonal; denominador: soma da coluna", "16, 25"], ["Recall (sensibilidade)", "VP / (VP + FN)", "numerador: diagonal; denominador: soma da linha (support)", "17, 25"], ["Especificidade", "VN / (VN + FP)", "VN e FP da mesma classe i", "18, 25"], ["F1", "2·P·R / (P + R)", "P e R da **mesma** classe", "20, 25"], ["Macro", "(v₁ + v₂ + … + v_k) / k", "valor de cada classe, média simples", "22, 26"], ["Weighted", "Σ (v_i × support_i) / n", "support_i = soma da linha i", "26"], ["Micro", "ΣVP / (ΣVP + ΣFP)", "somar VP, FP e FN de todas as classes antes; = acurácia", "22"]], "caption": "Para toda classe: VP + FP + FN + VN = n."}, "presets": [{"nome": "Slide 23 (A,B,C)", "labels": ["A", "B", "C"], "M": [[8, 2, 0], [2, 9, 1], [0, 1, 7]]}, {"nome": "Q3 PDF", "labels": ["Normal", "Atenção", "Alagamento"], "M": [[11, 5, 0], [2, 9, 8], [0, 5, 11]]}, {"nome": "Q3 versão A", "labels": ["Fiel", "Risco leve", "Risco alto"], "M": [[16, 2, 0], [4, 8, 2], [0, 4, 9]]}, {"nome": "Q3 versão B", "labels": ["No prazo", "Atraso leve", "Atraso grave"], "M": [[13, 3, 0], [2, 10, 4], [0, 3, 13]]}, {"nome": "Slide 14", "labels": ["Positivo", "Negativo"], "M": [[40, 10], [20, 30]]}, {"nome": "Slide 21", "labels": ["Choveu", "Não-choveu"], "M": [[40, 15], [10, 35]]}], "exs": [{"id": "1", "title": "1 · Slide 11: fraude (binária)", "steps": [{"title": "Enunciado e dados", "blocks": [{"t": "p", "text": "Real `N N F N F F N N F F`, Predito `N F F N N F N N F N`. Construa a matriz e identifique VP, VN, FP e FN (e calcule as métricas)."}, {"t": "box", "kind": "amber", "text": "o slide não diz qual é a positiva; usamos Fraude (F).", "title": "Classe positiva (complemento):"}, {"t": "table", "head": ["#", "Real", "Predito", "Resultado"], "rows": [["1", "N", "N", "VN"], ["2", "N", "F", "FP"], ["3", "F", "F", "VP"], ["4", "N", "N", "VN"], ["5", "F", "N", "FN"], ["6", "F", "F", "VP"], ["7", "N", "N", "VN"], ["8", "N", "N", "VN"], ["9", "F", "F", "VP"], ["10", "F", "N", "FN"]], "caption": null}]}, {"title": "Monte a matriz (linhas = Real, colunas = Predito)", "blocks": [{"t": "matrix", "labels": ["F", "N"], "M": [[3, 2], [1, 4]], "hl": {"0,0": "vp", "0,1": "fn", "1,0": "fp", "1,1": "vn"}, "caption": "Cada linha da tabela de pares soma 1 na célula (Real, Predito)."}, {"t": "p", "text": "Conferência: soma de todas as células = 10 = número de amostras."}]}, {"title": "VP, FP, FN, VN e as métricas", "blocks": [{"t": "calc", "title": "De onde vem cada valor", "rows": [{"origin": "célula (linha F, coluna F)", "expr": "M[1,1]", "value": "VP = 3"}, {"origin": "resto da coluna Predito = F", "expr": "1", "value": "FP = 1"}, {"origin": "resto da linha Real = F", "expr": "2", "value": "FN = 2"}, {"origin": "a outra célula (a que não está na linha nem na coluna)", "expr": "4", "value": "VN = 4"}]}, {"t": "eq", "text": "acurácia = (VP+VN)/n = (3+4)/10 = 7/10 = 0,700\nprecisão = 3/(3+1) = 3/4 = 0,750\nrecall   = 3/(3+2) = 3/5 = 0,600\nF1       = 2 × 0,750 × 0,600 / (0,750 + 0,600) = 0,667"}]}, {"title": "Interpretação", "blocks": [{"t": "p", "text": "Em fraude, o FN (fraude não detectada) costuma custar mais que o FP (investigar um alarme falso), então o **recall** é a métrica a vigiar (slide 17)."}]}]}, {"id": "2", "title": "2 · Slide 11: três classes", "steps": [{"title": "Enunciado e dados", "blocks": [{"t": "p", "text": "Real `A A B B C C C A B C`, Predito `A B B C C B A A B C`. Construa a matriz; diga quantos acertos, qual classe teve mais erros e a principal confusão."}, {"t": "table", "head": ["#", "Real", "Predito", "Resultado"], "rows": [["1", "A", "A", "acerto"], ["2", "A", "B", "erro: A→B"], ["3", "B", "B", "acerto"], ["4", "B", "C", "erro: B→C"], ["5", "C", "C", "acerto"], ["6", "C", "B", "erro: C→B"], ["7", "C", "A", "erro: C→A"], ["8", "A", "A", "acerto"], ["9", "B", "B", "acerto"], ["10", "C", "C", "acerto"]], "caption": null}]}, {"title": "Monte a matriz (linhas = Real, colunas = Predito)", "blocks": [{"t": "matrix", "labels": ["A", "B", "C"], "M": [[2, 1, 0], [0, 2, 1], [1, 1, 2]], "hl": {"0,0": "vp", "1,1": "vp", "2,2": "vp"}, "caption": "Cada linha da tabela de pares soma 1 na célula (Real, Predito)."}, {"t": "p", "text": "Conferência: soma de todas as células = 10 = número de amostras."}]}, {"title": "Métricas por classe e médias", "blocks": [{"t": "table", "head": ["Classe", "VP", "FP", "FN", "VN", "Precisão", "Recall", "Espec.", "F1", "Support"], "rows": [["A", 2, 1, 1, 6, "0,667", "0,667", "0,857", "0,667", 3], ["B", 2, 2, 1, 5, "0,500", "0,667", "0,714", "0,571", 3], ["C", 2, 1, 2, 5, "0,667", "0,500", "0,833", "0,571", 4]], "caption": null}, {"t": "eq", "text": "acurácia = diagonal/n = (2 + 2 + 2) / 10 = 3/5 = 0,600\nrecall macro    = (0,667 + 0,667 + 0,500)/3 = 0,611\nrecall micro    = ΣVP/(ΣVP+ΣFN) = 6/10 = 0,600  (igual à acurácia)\nrecall weighted = (0,667×3 + 0,667×3 + 0,500×4)/10 = 0,600"}]}, {"title": "Interpretação", "blocks": [{"t": "p", "text": "Acertos: 6 de 10. A classe C tem 2 erros como classe real (C→B e C→A). Não há confusão dominante: as quatro células fora da diagonal diferentes de zero valem 1 (empate). Declare o empate em vez de escolher."}]}]}, {"title": "3 · Slide 14: acurácia e FP", "steps": [{"title": "Enunciado e dados", "blocks": [{"t": "p", "text": "Matriz: Real Positivo → 40 e 10; Real Negativo → 20 e 30. Identifique TP, FP, TN, FN e explique o impacto de muitos FP."}, {"t": "matrix", "labels": ["Positivo", "Negativo"], "M": [[40, 10], [20, 30]], "hl": {"0,0": "vp", "0,1": "fn", "1,0": "fp", "1,1": "vn"}, "caption": null}]}, {"title": "VP, FP, FN, VN e as métricas", "blocks": [{"t": "calc", "title": "De onde vem cada valor", "rows": [{"origin": "célula (linha Positivo, coluna Positivo)", "expr": "M[1,1]", "value": "VP = 40"}, {"origin": "resto da coluna Predito = Positivo", "expr": "20", "value": "FP = 20"}, {"origin": "resto da linha Real = Positivo", "expr": "10", "value": "FN = 10"}, {"origin": "a outra célula (a que não está na linha nem na coluna)", "expr": "30", "value": "VN = 30"}]}, {"t": "eq", "text": "acurácia = (VP+VN)/n = (40+30)/100 = 7/10 = 0,700\nprecisão = 40/(40+20) = 40/60 = 0,667\nrecall   = 40/(40+10) = 40/50 = 0,800\nF1       = 2 × 0,667 × 0,800 / (0,667 + 0,800) = 0,727"}]}, {"title": "Interpretação", "blocks": [{"t": "p", "text": "FP = 20: vinte negativos marcados como positivos. A precisão cai para 40/60 = 0,667 enquanto a acurácia (0,70) não mostra isso. Se o alarme toca sem fogo, o custo é irritação e perda de tempo (slide 6)."}]}]}, {"title": "4 · Slide 21: previsão do tempo", "steps": [{"title": "Enunciado e dados", "blocks": [{"t": "p", "text": "Matriz do slide 21 (linhas = Real, colunas = Predito; Positivo = Choveu). Calcule acurácia, precisão, recall e F1."}, {"t": "matrix", "labels": ["Choveu", "Não-choveu"], "M": [[40, 15], [10, 35]], "hl": {"0,0": "vp", "0,1": "fn", "1,0": "fp", "1,1": "vn"}, "caption": "Orientação lida do rótulo girado no slide; se estiver invertida, precisão e recall trocam (0,727 e 0,800), acurácia e F1 não mudam."}]}, {"title": "VP, FP, FN, VN e as métricas", "blocks": [{"t": "calc", "title": "De onde vem cada valor", "rows": [{"origin": "célula (linha Choveu, coluna Choveu)", "expr": "M[1,1]", "value": "VP = 40"}, {"origin": "resto da coluna Predito = Choveu", "expr": "10", "value": "FP = 10"}, {"origin": "resto da linha Real = Choveu", "expr": "15", "value": "FN = 15"}, {"origin": "a outra célula (a que não está na linha nem na coluna)", "expr": "35", "value": "VN = 35"}]}, {"t": "eq", "text": "acurácia = (VP+VN)/n = (40+35)/100 = 3/4 = 0,750\nprecisão = 40/(40+10) = 40/50 = 0,800\nrecall   = 40/(40+15) = 40/55 = 0,727\nF1       = 2 × 0,800 × 0,727 / (0,800 + 0,727) = 0,762"}]}, {"title": "Interpretação", "blocks": [{"t": "p", "text": "Um modelo de chuva que perde 15 dias de chuva (FN) pode ser pior do que um que avisa chuva em 10 dias secos (FP). Aqui recall 0,727 < precisão 0,800."}]}]}, {"id": "5", "title": "5 · Slide 27: cancelamento", "steps": [{"title": "Enunciado e dados", "blocks": [{"t": "p", "text": "10 clientes (Real/Previsto na tabela do slide). Monte a matriz 2×2 e calcule acurácia, precisão, recall e F1."}, {"t": "box", "kind": "amber", "text": "o evento de interesse é cancelar, então Sim = positivo.", "title": "Classe positiva (complemento):"}, {"t": "table", "head": ["#", "Real", "Predito", "Resultado"], "rows": [["1", "Sim", "Sim", "VP"], ["2", "Sim", "Não", "FN"], ["3", "Não", "Não", "VN"], ["4", "Sim", "Sim", "VP"], ["5", "Não", "Sim", "FP"], ["6", "Não", "Não", "VN"], ["7", "Não", "Não", "VN"], ["8", "Sim", "Não", "FN"], ["9", "Sim", "Sim", "VP"], ["10", "Não", "Não", "VN"]], "caption": null}]}, {"title": "Monte a matriz (linhas = Real, colunas = Predito)", "blocks": [{"t": "matrix", "labels": ["Sim", "Não"], "M": [[3, 2], [1, 4]], "hl": {"0,0": "vp", "0,1": "fn", "1,0": "fp", "1,1": "vn"}, "caption": "Cada linha da tabela de pares soma 1 na célula (Real, Predito)."}, {"t": "p", "text": "Conferência: soma de todas as células = 10 = número de amostras."}]}, {"title": "VP, FP, FN, VN e as métricas", "blocks": [{"t": "calc", "title": "De onde vem cada valor", "rows": [{"origin": "célula (linha Sim, coluna Sim)", "expr": "M[1,1]", "value": "VP = 3"}, {"origin": "resto da coluna Predito = Sim", "expr": "1", "value": "FP = 1"}, {"origin": "resto da linha Real = Sim", "expr": "2", "value": "FN = 2"}, {"origin": "a outra célula (a que não está na linha nem na coluna)", "expr": "4", "value": "VN = 4"}]}, {"t": "eq", "text": "acurácia = (VP+VN)/n = (3+4)/10 = 7/10 = 0,700\nprecisão = 3/(3+1) = 3/4 = 0,750\nrecall   = 3/(3+2) = 3/5 = 0,600\nF1       = 2 × 0,750 × 0,600 / (0,750 + 0,600) = 0,667"}]}, {"title": "Interpretação", "blocks": [{"t": "p", "text": "Recall 3/5 = 0,6: o modelo deixa passar 2 de cada 5 cancelamentos (FN). Precisão 3/4 = 0,75: de 4 alertas de cancelamento, 3 estavam certos."}]}]}, {"id": "6", "title": "6 · Slide 28: frutas (3×3)", "steps": [{"title": "Enunciado e dados", "blocks": [{"t": "p", "text": "12 amostras de Maçã, Banana e Laranja. Matriz 3×3, acurácia geral e comparação dos recalls macro, micro e ponderado."}, {"t": "table", "head": ["#", "Real", "Predito", "Resultado"], "rows": [["1", "Maçã", "Maçã", "acerto"], ["2", "Banana", "Banana", "acerto"], ["3", "Laranja", "Banana", "erro: Laranja→Banana"], ["4", "Maçã", "Laranja", "erro: Maçã→Laranja"], ["5", "Laranja", "Laranja", "acerto"], ["6", "Banana", "Maçã", "erro: Banana→Maçã"], ["7", "Maçã", "Maçã", "acerto"], ["8", "Laranja", "Banana", "erro: Laranja→Banana"], ["9", "Banana", "Banana", "acerto"], ["10", "Maçã", "Maçã", "acerto"], ["11", "Laranja", "Laranja", "acerto"], ["12", "Banana", "Laranja", "erro: Banana→Laranja"]], "caption": null}]}, {"title": "Monte a matriz (linhas = Real, colunas = Predito)", "blocks": [{"t": "matrix", "labels": ["Maçã", "Banana", "Laranja"], "M": [[3, 0, 1], [1, 2, 1], [0, 2, 2]], "hl": {"0,0": "vp", "1,1": "vp", "2,2": "vp"}, "caption": "Cada linha da tabela de pares soma 1 na célula (Real, Predito)."}, {"t": "p", "text": "Conferência: soma de todas as células = 12 = número de amostras."}]}, {"title": "Métricas por classe e médias", "blocks": [{"t": "table", "head": ["Classe", "VP", "FP", "FN", "VN", "Precisão", "Recall", "Espec.", "F1", "Support"], "rows": [["Maçã", 3, 1, 1, 7, "0,750", "0,750", "0,875", "0,750", 4], ["Banana", 2, 2, 2, 6, "0,500", "0,500", "0,750", "0,500", 4], ["Laranja", 2, 2, 2, 6, "0,500", "0,500", "0,750", "0,500", 4]], "caption": null}, {"t": "eq", "text": "acurácia = diagonal/n = (3 + 2 + 2) / 12 = 7/12 = 0,583\nrecall macro    = (0,750 + 0,500 + 0,500)/3 = 0,583\nrecall micro    = ΣVP/(ΣVP+ΣFN) = 7/12 = 0,583  (igual à acurácia)\nrecall weighted = (0,750×4 + 0,500×4 + 0,500×4)/12 = 0,583"}]}, {"title": "Interpretação", "blocks": [{"t": "p", "text": "As três classes têm o mesmo support (4 cada), então recall macro = ponderado = micro = acurácia = 7/12 = 0,583. Os três só se separam quando as classes têm tamanhos diferentes (slide 15)."}]}]}, {"title": "Slide 29: KNN com k = 3 e métricas", "steps": [{"title": "Enunciado e dados (slide 29)", "blocks": [{"t": "p", "text": "Três classes de animais pela velocidade (m/s) e pela frequência de vocalização (vezes/h). Usar KNN com k = 3: distâncias, classificação dos 3 de teste, matriz de confusão, métricas e discussão (k = 1 e k = 5)."}, {"t": "table", "head": ["#", "Velocidade", "Vocalizações", "Classe"], "rows": [["t1", "1", "2", "Solitário"], ["t2", "3/2", "8", "Social"], ["t3", "4/5", "1", "Solitário"], ["t4", "17/10", "9", "Social"], ["t5", "2", "10", "Alerta"], ["t6", "8/5", "9", "Social"]], "caption": "Treino"}, {"t": "table", "head": ["#", "Velocidade", "Vocalizações", "Classe verdadeira"], "rows": [["x1", "19/10", "10", "Alerta"], ["x2", "7/5", "8", "Social"], ["x3", "1", "2", "Solitário"]], "caption": "Teste"}]}, {"title": "Distâncias do teste x1 = (19/10; 10), real: Alerta", "blocks": [{"t": "table", "head": ["Treino", "Conta", "Distância", "Posição"], "rows": [["t5 (Alerta)", "√((19/10−2)² + (10−10)²)", "0,1000", "1"], ["t4 (Social)", "√((19/10−17/10)² + (10−9)²)", "1,0198", "2"], ["t6 (Social)", "√((19/10−8/5)² + (10−9)²)", "1,0440", "3"], ["t2 (Social)", "√((19/10−3/2)² + (10−8)²)", "2,0396", "4"], ["t1 (Solitário)", "√((19/10−1)² + (10−2)²)", "8,0505", "5"], ["t3 (Solitário)", "√((19/10−4/5)² + (10−1)²)", "9,0670", "6"]], "caption": null}, {"t": "p", "text": "**k = 3:** vizinhos Alerta, Social, Social → voto **Social** (**erro**: o real era Alerta)"}]}, {"title": "Distâncias do teste x2 = (7/5; 8), real: Social", "blocks": [{"t": "table", "head": ["Treino", "Conta", "Distância", "Posição"], "rows": [["t2 (Social)", "√((7/5−3/2)² + (8−8)²)", "0,1000", "1"], ["t6 (Social)", "√((7/5−8/5)² + (8−9)²)", "1,0198", "2"], ["t4 (Social)", "√((7/5−17/10)² + (8−9)²)", "1,0440", "3"], ["t5 (Alerta)", "√((7/5−2)² + (8−10)²)", "2,0881", "4"], ["t1 (Solitário)", "√((7/5−1)² + (8−2)²)", "6,0133", "5"], ["t3 (Solitário)", "√((7/5−4/5)² + (8−1)²)", "7,0257", "6"]], "caption": null}, {"t": "p", "text": "**k = 3:** vizinhos Social, Social, Social → voto **Social** (acerto)"}]}, {"title": "Distâncias do teste x3 = (1; 2), real: Solitário", "blocks": [{"t": "table", "head": ["Treino", "Conta", "Distância", "Posição"], "rows": [["t1 (Solitário)", "√((1−1)² + (2−2)²)", "0,0000", "1"], ["t3 (Solitário)", "√((1−4/5)² + (2−1)²)", "1,0198", "2"], ["t2 (Social)", "√((1−3/2)² + (2−8)²)", "6,0208", "3"], ["t6 (Social)", "√((1−8/5)² + (2−9)²)", "7,0257", "4"], ["t4 (Social)", "√((1−17/10)² + (2−9)²)", "7,0349", "5"], ["t5 (Alerta)", "√((1−2)² + (2−10)²)", "8,0623", "6"]], "caption": null}, {"t": "p", "text": "**k = 3:** vizinhos Solitário, Solitário, Social → voto **Solitário** (acerto)"}]}, {"title": "Matriz de confusão e métricas (k = 3)", "blocks": [{"t": "matrix", "labels": ["Solitário", "Social", "Alerta"], "M": [[1, 0, 0], [0, 1, 0], [0, 1, 0]], "hl": {"0,0": "vp", "1,1": "vp", "2,2": "vp"}, "caption": null}, {"t": "table", "head": ["Classe", "VP", "FP", "FN", "VN", "Precisão", "Recall", "Espec.", "F1", "Support"], "rows": [["Solitário", 1, 0, 0, 2, "1,000", "1,000", "1,000", "1,000", 1], ["Social", 1, 1, 0, 1, "0,500", "1,000", "0,500", "0,667", 1], ["Alerta", 0, 0, 1, 2, "indefinida", "0,000", "1,000", "indefinida", 1]], "caption": null}, {"t": "eq", "text": "acurácia = 2/3 = 0,667\nprecisão por classe: Solitário 1,000, Social 0,500, Alerta indefinida (0/0: nunca foi prevista)\nrecall (sensibilidade): 1,000, 1,000, 0,000 → macro = 0,667\nmacro-precisão e macro-F1: indefinidas se Alerta ficar 0/0; com a convenção zero_division=0 do scikit-learn: 0,500 e 0,556"}, {"t": "box", "kind": "amber", "text": "o slide pede 'acurácia, precisão, sensibilidade e F1' sem dizer a média. Aqui reportamos por classe e a média macro, com a convenção de zero indicada como complemento.", "title": "(complemento)"}]}, {"title": "Discussão: onde errou, por quê, e k = 1 e k = 5", "blocks": [{"t": "table", "head": ["k", "Previsões para x1, x2, x3", "Acertos", "Acurácia"], "rows": [["k = 1", "Alerta, Social, Solitário", "3/3", "1,000"], ["k = 3", "Social, Social, Solitário", "2/3", "0,667"], ["k = 5", "Social, Social, Social", "1/3", "0,333"]], "caption": null}, {"t": "list", "items": ["**Qual errou (k = 3):** x1 (real Alerta) foi classificado como Social. Seus três vizinhos são t5 (Alerta, distância 0,1) e dois Sociais (distâncias 1,02 e 1,04). Dois votos a um.", "**Causa principal (complemento):** a classe Alerta tem **um único** exemplo de treino. Com k ≥ 3, para vencer a votação seria preciso ao menos 2 vizinhos Alerta, o que é impossível. Com esse treino, o KNN com k ≥ 3 nunca prevê Alerta.", "**Escala:** a vocalização (1 a 10) domina a distância sobre a velocidade (0,8 a 2,0). Padronizar as variáveis é boa prática (Aula 03, slide 21), mas aqui, calculado, **não muda** as previsões para k = 3, porque a causa é a falta de exemplos da classe.", "**k = 1** acerta os três neste teste; **k = 5** acerta só 1 de 3 (o k grande suaviza demais e deixa a classe majoritária vencer). Isso confirma a Aula 03: k muito pequeno ou muito grande é ruim; o valor se escolhe por busca em grade com validação cruzada.", "**Estratégias:** coletar mais exemplos de Alerta, padronizar os atributos, usar validação cruzada para escolher k, e pesar os votos pela distância (complemento)."]}]}]}]};
+
+function Calculator({ presets }) {
+  const [pi, setPi] = useState(1);
+  const [M, setM] = useState(presets[1].M.map(r => r.slice()));
+  const labels = presets[pi].labels;
+  const load = (i) => { setPi(i); setM(presets[i].M.map(r => r.slice())); };
+  const setCell = (r, c, v) => {
+    const n = Math.max(0, Math.floor(Number(v) || 0));
+    setM(M.map((row, i) => row.map((x, j) => (i === r && j === c) ? n : x)));
+  };
+  const m = computeMetrics(M);
+  return (
+    <div className="border border-neutral-300 rounded-xl p-5 bg-white mb-6">
+      <h2 className="text-lg font-bold mb-2">Calculadora (edite as células)</h2>
+      <div className="flex flex-wrap gap-2 mb-3">
+        {presets.map((p, i) => (
+          <button key={i} onClick={() => load(i)} className={"px-3 py-1 rounded text-sm font-semibold " + (i === pi ? "bg-indigo-700 text-white" : "bg-neutral-200 hover:bg-neutral-300")}>{p.nome}</button>
+        ))}
+      </div>
+      <table className="text-sm border border-neutral-300 border-collapse mb-3">
+        <thead><tr>
+          <th className="p-2 border border-neutral-300 bg-neutral-100 text-xs text-left">Real ↓ / Predito →</th>
+          {labels.map((l, j) => <th key={j} className="p-2 border border-neutral-300 bg-neutral-100">{l}</th>)}
+        </tr></thead>
+        <tbody>
+          {M.map((row, i) => (
+            <tr key={i}>
+              <th className="p-2 border border-neutral-300 bg-neutral-100 text-left">{labels[i]}</th>
+              {row.map((v, j) => (
+                <td key={j} className={"border border-neutral-300 " + (i === j ? "bg-emerald-100" : "")}>
+                  <input type="number" min="0" value={v} onChange={e => setCell(i, j, e.target.value)} className="w-16 p-1 text-center font-mono bg-transparent" />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-sm font-mono mb-2">n = {m.n} · acurácia = {m.classes.reduce((a, c) => a + c.vp, 0)}/{m.n} = {f3(m.acc)}</p>
+      <Table head={["Classe", "VP", "FP", "FN", "VN", "Precisão", "Recall", "Espec.", "F1", "Support"]}
+        rows={m.classes.map((c, i) => [labels[i], c.vp, c.fp, c.fn, c.vn,
+          c.P === null ? "0/0" : c.vp + "/" + (c.vp + c.fp) + " = " + f3(c.P),
+          c.R === null ? "0/0" : c.vp + "/" + (c.vp + c.fn) + " = " + f3(c.R),
+          f3(c.S), f3(c.F1), c.sup])} />
+      <p className="text-sm font-mono">macro: P = {f3(m.macro.P)} · R = {f3(m.macro.R)} · F1 = {f3(m.macro.F1)}</p>
+      <p className="text-sm font-mono">weighted: P = {f3(m.weighted.P)} · R = {f3(m.weighted.R)} · F1 = {f3(m.weighted.F1)}</p>
+      <p className="text-sm font-mono">micro (= acurácia): {f3(m.acc)}</p>
+      <p className="text-xs text-neutral-500 mt-2">"indefinida" significa divisão 0/0 (classe nunca prevista ou ausente nos casos reais).</p>
+    </div>
+  );
+}
+const WIDGETS = {};
+function App() {
+  const [ex, setEx] = useState(0);
+  return (
+    <div className="max-w-3xl mx-auto p-6">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{DATA.titulo}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{DATA.sub}</p>
+      <div className="border border-neutral-300 rounded-xl p-5 bg-white mb-6">
+        <h2 className="text-lg font-bold mb-2">Fórmula → de onde pegar cada termo</h2>
+        <Table head={DATA.formulas.head} rows={DATA.formulas.rows} caption={DATA.formulas.caption} />
+      </div>
+      <Calculator presets={DATA.presets} />
+      <h2 className="text-lg font-bold mb-2">Exercícios resolvidos passo a passo</h2>
+      <div className="flex flex-wrap gap-2 mb-3">
+        {DATA.exs.map((e, i) => (
+          <button key={i} onClick={() => setEx(i)} className={"px-3 py-1 rounded text-sm font-semibold " + (i === ex ? "bg-indigo-700 text-white" : "bg-neutral-200 hover:bg-neutral-300")}>{e.title}</button>
+        ))}
+      </div>
+      <StepsView key={ex} steps={DATA.exs[ex].steps} widgets={WIDGETS} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Cheatsheet — Perceptron (AV2 · Aula 22)</title>
+<style>
+  :root {
+    --ink: #1b2a4a;
+    --red: #b3261e;
+    --green: #2e7d32;
+    --gold: #8a6d00;
+    --gray: #6b6b6b;
+    --rule: #c9c9c9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: #111;
+    font-size: 11.5px;
+    line-height: 1.35;
+    margin: 0;
+    padding: 18px 22px;
+  }
+  h1 { font-size: 17px; color: var(--ink); margin: 0 0 2px 0; }
+  .subtitle { font-size: 11px; color: var(--gray); margin: 0 0 14px 0; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+  section.block {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 7px 9px;
+    margin-bottom: 9px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  section.block > h3 {
+    font-size: 12px;
+    color: var(--ink);
+    margin: 0 0 4px 0;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 2px;
+  }
+  .aula-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 2px 0 8px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  ul { margin: 0; padding-left: 15px; }
+  li { margin-bottom: 2px; }
+  ol { margin: 0; padding-left: 17px; }
+  ol li { margin-bottom: 2px; }
+  .def { color: var(--green); font-weight: 600; }
+  .warn { color: var(--red); font-weight: 600; }
+  .conn { color: #1565c0; font-weight: 600; }
+  .formula {
+    background: #f5f5f5;
+    border-left: 3px solid var(--ink);
+    padding: 3px 6px;
+    margin: 3px 0;
+    display: block;
+  }
+  .num { font-weight: 700; }
+  .small { font-size: 10px; color: var(--gray); }
+  code { font-family: Menlo, Consolas, monospace; font-size: 0.95em; }
+  table.mini { width: 100%; border-collapse: collapse; margin: 3px 0; font-size: 10.5px; }
+  table.mini td, table.mini th { border: 1px solid var(--rule); padding: 2px 5px; text-align: left; }
+  table.mini th { background: #f0f2f7; }
+  footer {
+    margin-top: 10px;
+    font-size: 9.5px;
+    color: var(--gray);
+    border-top: 1px solid var(--rule);
+    padding-top: 4px;
+  }
+  @media print {
+    body { padding: 0; font-size: 9.6px; line-height: 1.28; margin-left: 0 !important; }
+    h1 { font-size: 15px; }
+    .subtitle { margin-bottom: 8px; font-size: 9.5px; }
+    .aula-title { font-size: 12px; margin-bottom: 5px; }
+    section.block { padding: 5px 7px; margin-bottom: 6px; }
+    section.block > h3 { font-size: 10.5px; }
+    table.mini { font-size: 9.2px; }
+    table.mini td, table.mini th { padding: 1px 4px; }
+    a { color: inherit; text-decoration: none; }
+    .sidebar-nav { display: none !important; }
+    .calc-section { page-break-before: always; break-before: page; }
+  }
+  @page { margin: 10mm; size: A4; }
+
+  body { margin-left: 212px; }
+  .sidebar-nav { position: fixed; top: 0; left: 0; height: 100vh; width: 200px; background: #171717; color: #d4d4d4; padding: 16px; overflow-y: auto; z-index: 20; font-size: 11px; box-sizing: border-box; }
+  .sidebar-nav p.cat { font-size: 10px; text-transform: uppercase; letter-spacing: .03em; color: #888; margin: 14px 0 6px 0; }
+  .sidebar-nav p.cat:first-child { margin-top: 0; }
+  .sidebar-nav a { display: block; padding: 5px 7px; border-radius: 5px; margin-bottom: 2px; color: #d4d4d4; text-decoration: none; }
+  .sidebar-nav a:hover { background: #333; }
+  .sidebar-nav a.current { background: #b3261e; color: #fff; }
+
+  /* --- seção de cálculos detalhados: respira mais, não é "enxuta" --- */
+  .calc-section { margin-top: 18px; border-top: 3px double var(--ink); padding-top: 10px; }
+  .calc-section > h2 { font-size: 16px; color: var(--ink); margin: 0 0 10px 0; }
+  .calc-block {
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .calc-block > h3 { font-size: 13.5px; color: var(--ink); margin: 0 0 6px 0; }
+  .calc-block .step-label { font-weight: 700; color: var(--ink); }
+  .calc-block p { margin: 6px 0; }
+  .calc-block table.mini { font-size: 11.5px; margin: 6px 0; }
+  .calc-block .result {
+    background: #f0f4ff;
+    border-left: 3px solid #1565c0;
+    padding: 4px 8px;
+    display: inline-block;
+    margin: 4px 0;
+  }
+  /* tabelas de treino: erro em vermelho claro, fim de época com traço grosso, ciclo do XOR em cinza */
+  table.trace td, table.trace th { text-align: center; }
+  table.trace tr.err td { background: #fdecea; }
+  table.trace tr.endep td { border-bottom: 2px solid var(--ink); }
+  table.trace tr.cyc td { color: #444; font-style: italic; }
+  table.trace td:nth-child(n+7) { font-weight: 600; }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+
+</style>
+</head>
+<body>
+
+<nav class="sidebar-nav">
+  <a href="../index.html">← Todas as provas</a>
+  <p class="cat">AV2 · 02/12/2026</p>
+  <a href="index.html">Visão geral e ordem de estudo</a>
+  <p class="cat">Aula 22 — Perceptron</p>
+  <a href="conceito-perceptron-historia.html">Do neurônio ao Perceptron</a>
+  <a href="conceito-perceptron-entradas-pesos.html">Entradas e pesos</a>
+  <a href="conceito-perceptron-bias.html">Bias</a>
+  <a href="conceito-perceptron-ativacao.html">Função de ativação</a>
+  <a href="conceito-perceptron-calculo-saida.html">Calculando a saída</a>
+  <a href="conceito-perceptron-treinamento.html">Treinamento (regra)</a>
+  <a href="conceito-perceptron-xor.html">XOR e separabilidade</a>
+  <a href="conceito-perceptron-mlp.html">Múltiplas camadas (MLP)</a>
+  <a href="conceito-perceptron-taxa-aprendizagem.html">Taxa de aprendizagem</a>
+  <a href="conceito-perceptron-epocas-convergencia.html">Épocas e convergência</a>
+  <p class="cat">Aula 22 — Treinos</p>
+  <a href="treino-perceptron-calculo-saida.html">Treino: calcular a saída</a>
+  <a href="treino-perceptron-treinamento.html">Treino: treinar à mão</a>
+  <a href="treino-perceptron-xor-mlp.html">Treino: XOR e 2 camadas</a>
+  <p class="cat">Aula 24 — MLP</p>
+  <a href="conceito-mlp-perceptron-para-mlp.html">Do Perceptron à MLP</a>
+  <a href="conceito-mlp-camadas-parametros.html">Camadas e parâmetros</a>
+  <a href="conceito-mlp-profundidade.html">Quantas camadas?</a>
+  <a href="conceito-mlp-forward.html">Forward passo a passo</a>
+  <a href="conceito-mlp-por-que-ativacao.html">Por que ativação?</a>
+  <a href="conceito-mlp-sigmoide.html">Sigmoide</a>
+  <a href="conceito-mlp-tanh.html">Tangente hiperbólica</a>
+  <a href="conceito-mlp-relu.html">ReLU e comparação</a>
+  <p class="cat">Aula 25 — Backpropagation</p>
+  <a href="conceito-backprop-forward-loss.html">Forward e Loss</a>
+  <a href="conceito-backprop-gradiente-descendente.html">Gradiente descendente</a>
+  <a href="conceito-backprop-regra-cadeia.html">Regra da cadeia</a>
+  <a href="conceito-backprop-camada-saida.html">Camada de saída (δ)</a>
+  <a href="conceito-backprop-camadas-ocultas.html">Camadas ocultas</a>
+  <a href="conceito-backprop-ciclo-treino.html">Ciclo de treino</a>
+  <a href="conceito-backprop-exemplo-slide.html">Exemplo do slide (XOR)</a>
+  <a href="calculo-backprop-completo.html">Cálculo completo (sem derivada)</a>
+  <a href="conceito-backprop-derivacao.html">Derivadas: o mínimo (Q27, Q39)</a>
+  <a href="conceito-backprop-derivada-sigmoide.html">Derivada da sigmoide</a>
+  <p class="cat">Treinos (Aulas 24–25)</p>
+  <a href="treino-mlp-camadas-ativacao.html">Treino: camadas e ativação</a>
+  <a href="treino-backprop-calculo.html">Treino: backpropagation</a>
+  <p class="cat">Aula 26 — Agrupamento</p>
+  <a href="conceito-agrup-o-que-e.html">O que é agrupamento</a>
+  <a href="conceito-agrup-distancia.html">Distância e similaridade</a>
+  <a href="conceito-agrup-hard-fuzzy.html">Hard x Fuzzy</a>
+  <a href="conceito-agrup-dimensionalidade.html">Maldição da dimensionalidade</a>
+  <a href="conceito-kmeans-algoritmo.html">k-means: o algoritmo</a>
+  <a href="conceito-kmeans-media-centroide.html">Por que a média?</a>
+  <a href="conceito-kmeans-exemplos-slide.html">k-means: exemplos do slide</a>
+  <a href="conceito-kmeans-wcss-cotovelo.html">WCSS e cotovelo</a>
+  <a href="conceito-agrup-linkage.html">Distância entre clusters</a>
+  <a href="conceito-agrup-silhueta.html">Silhueta</a>
+  <a href="treino-kmeans-algoritmo.html">Treino: o algoritmo k-means</a>
+  <p class="cat">Gabaritos animados (Listas 5 e 6)</p>
+  <a href="gabarito-lista5-a.html">Lista 5 · Q1–6 (neurônio e treino)</a>
+  <a href="gabarito-lista5-b.html">Lista 5 · Q7–13 (XOR, η, épocas)</a>
+  <a href="gabarito-lista5-c.html">Lista 5 · Q14–18 (camadas)</a>
+  <a href="gabarito-lista5-d.html">Lista 5 · Q19–26 (ativações)</a>
+  <a href="gabarito-lista5-e.html">Lista 5 · Q27–30 (cadeia, GD)</a>
+  <a href="gabarito-lista5-f.html">Lista 5 · Q31–34 (backprop)</a>
+  <a href="gabarito-lista5-g.html">Lista 5 · Q35–38 (backprop)</a>
+  <a href="gabarito-lista5-h.html">Lista 5 · Q39–45 (teoria)</a>
+  <a href="gabarito-lista6-a.html">Lista 6 · Q1–4 (conceitos)</a>
+  <a href="gabarito-lista6-b.html">Lista 6 · Q5–9 (k-means)</a>
+  <a href="gabarito-lista6-c.html">Lista 6 · Q10–13 (cotovelo, linkage)</a>
+  <a href="gabarito-lista6-d.html">Lista 6 · Q14–20 (silhueta)</a>
+  <p class="cat">Cheatsheets</p>
+  <a href="cheatsheet-perceptron.html" class="current">Cheatsheet: Perceptron</a>
+  <a href="cheatsheet-mlp-backprop.html">Cheatsheet: MLP e Backprop</a>
+  <a href="cheatsheet-agrupamento.html">Cheatsheet: Agrupamento</a>
+  <p class="cat">Simulados (AV2)</p>
+  <a href="simulado-perceptron.html">Perceptron (estilo prova)</a>
+  <a href="simulado-redes-neurais.html">Redes Neurais (estilo prova)</a>
+  <a href="simulado-av2-a.html">AV2 · Simulado A (Perceptron e MLP)</a>
+  <a href="simulado-av2-b.html">AV2 · Simulado B (Backpropagation)</a>
+  <a href="simulado-av2-c.html">AV2 · Simulado C (Agrupamento)</a>
+  <a href="simulado-av2-d.html">AV2 · Simulado D (misto)</a>
+  <a href="simulado-av2-treino-perceptron.html">AV2 · Simulado T (treino do Perceptron)</a>
+  <p class="cat">Outras provas</p>
+  <a href="../av1/parte1/index.html">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../av1/parte2/index.html">AV1 · Parte 2 · 05/10/2026</a>
+</nav>
+
+  <h1>Cheatsheet — Perceptron (AV2 · Aula 22)</h1>
+  <p class="subtitle">Aprendizado de Máquina · Prof. Diego Bezerra · CESAR School 2026.2 — <span class="def">verde</span> = definição · <span class="warn">vermelho</span> = pegadinha · <span class="conn">azul</span> = conexão entre aulas · <i>(complemento)</i> = não está no slide, vem da nota/Géron cap. 10</p>
+
+  <div class="cols">
+
+  <!-- ============ COLUNA 1: O QUE O NEURÔNIO CALCULA E COMO TREINA ============ -->
+  <div>
+  <p class="aula-title">Aula 22 — Calcular e treinar</p>
+
+  <section class="block">
+    <h3>1 · O neurônio: soma ponderada + ativação</h3>
+    <span class="formula">z = w₁x₁ + w₂x₂ + b &nbsp;(b = peso da entrada extra x₀ = 1) &nbsp;·&nbsp; sem bias: u = Σⱼ xⱼwⱼ</span>
+    <ul>
+      <li><span class="def">Regra do limiar</span> (Problema 1 do slide): <b>y = 1 se u &gt; w₀</b>; y = 0 se u ≤ w₀. Desigualdade <u>estrita</u>: u = w₀ dá <b>0</b>.</li>
+      <li><span class="def">Regra do bias</span> (Problemas 2 a 4): <b>y = 1 se z ≥ 0</b>. Empate (z = 0) dá <b>1</b>.</li>
+      <li class="warn">w₀ = −b, mas a desigualdade muda: com u = w₀ o limiar dá 0 e o bias dá 1. Leia sempre a desigualdade do enunciado.</li>
+      <li>Peso positivo favorece 1; negativo inibe; zero ignora; |w| grande = influência forte.</li>
+      <li>Sem bias, (0,0) dá z = 0 → saída 1 sempre; a reta passa pela origem. O bias <b>desloca a fronteira</b>.</li>
+      <li class="warn">Pesos só são comparáveis se as entradas estiverem em escalas parecidas.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>2 · Funções de ativação</h3>
+    <table class="mini">
+      <tr><th>Função</th><th>f(z)</th><th>Faixa</th></tr>
+      <tr><td>Degrau</td><td>0 se z &lt; 0; 1 se z ≥ 0</td><td>{0, 1}</td></tr>
+      <tr><td>Sigmoide</td><td>1 / (1 + e<sup>−βz</sup>)</td><td>(0, 1)</td></tr>
+      <tr><td>Tanh</td><td>tangente hiperbólica</td><td>(−1, 1)</td></tr>
+      <tr><td>ReLU</td><td>max(0, z)</td><td>[0, +∞)</td></tr>
+      <tr><td>Linear</td><td>f(z) = z</td><td>(−∞, +∞)</td></tr>
+    </table>
+    <ul>
+      <li class="warn">O slide diz que a ativação "converte qualquer real em 0 a 1": só vale para degrau e sigmoide. Responda pela função citada.</li>
+      <li>Sigmoide (β = 1): f(0) = <span class="num">0,5</span> · f(2) ≈ <span class="num">0,881</span> · f(−2) ≈ <span class="num">0,119</span> · f(−z) = 1 − f(z). β maior → mais parecida com o degrau.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>3 · Regra de treino (atualiza a cada padrão)</h3>
+    <span class="formula">w<sub>i</sub> ← w<sub>i</sub> + η·(t − y)·x<sub>i</sub> &nbsp;&nbsp;·&nbsp;&nbsp; b ← b + η·(t − y)</span>
+    <table class="mini">
+      <tr><th>e = t − y</th><th>Situação</th><th>Efeito</th></tr>
+      <tr><td>0</td><td>acertou</td><td>nada muda</td></tr>
+      <tr><td>+1</td><td>previu 0, devia ser 1</td><td>w das entradas ativas e b <b>sobem</b> (z aumenta)</td></tr>
+      <tr><td>−1</td><td>previu 1, devia ser 0</td><td>w das entradas ativas e b <b>descem</b> (z diminui)</td></tr>
+    </table>
+    <ul>
+      <li>t = alvo (y_true); y = saída (y_pred); e só vale −1, 0 ou +1.</li>
+      <li class="warn">x<sub>i</sub> = 0 → w<sub>i</sub> não muda; só o bias muda (ele é um peso com entrada sempre 1).</li>
+      <li>O padrão seguinte já usa os pesos novos (atualização imediata).</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>4 · Receita para fazer à mão</h3>
+    <ol>
+      <li><b>Declare</b>: pesos iniciais (w₁, w₂, b), <b>η</b>, <b>ordem</b> dos padrões e critério de parada. O slide não fixa η nem ordem.</li>
+      <li>Para cada padrão: z = w₁x₁ + w₂x₂ + b.</li>
+      <li>y = 1 se z ≥ 0, senão 0.</li>
+      <li>e = t − y.</li>
+      <li>Se e ≠ 0: atualize w₁, w₂ e b (fórmulas do bloco 3).</li>
+      <li>Fim da época: conte os erros. <b>0 erros → pare</b> (essa época de verificação conta no total). Senão, nova época.</li>
+    </ol>
+    <ul>
+      <li><span class="def">Época</span> = cada padrão atualizou a rede exatamente 1× (N padrões → N apresentações). <span class="warn">Época ≠ iteração.</span></li>
+      <li class="warn">A resposta final depende de η e da ordem. Confira pela tabela-verdade, não por "bater" com um gabarito (o AND tem infinitas soluções).</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>5 · Portas com um neurônio de bias (z ≥ 0) <span class="small">(complemento: conferidas pela tabela-verdade)</span></h3>
+    <table class="mini">
+      <tr><th>Porta</th><th>w₁</th><th>w₂</th><th>b</th><th>Saídas em (0,0) (0,1) (1,0) (1,1)</th></tr>
+      <tr><td><b>AND</b></td><td>1</td><td>1</td><td>−1,5</td><td>0001</td></tr><tr><td><b>OR</b></td><td>1</td><td>1</td><td>−0,5</td><td>0111</td></tr><tr><td><b>NAND</b></td><td>−1</td><td>−1</td><td>1,5</td><td>1110</td></tr><tr><td><b>NOR</b></td><td>−1</td><td>−1</td><td>0,5</td><td>1000</td></tr>
+    </table>
+    <ul>
+      <li>Com w = (1, 1): <b>AND</b> vale para −2 ≤ b &lt; −1; <b>OR</b> vale para −1 ≤ b &lt; 0. (b = −1 dá OR: é o Problema 2.)</li>
+      <li>Achar pesos de uma porta: escreva as 4 desigualdades (z ≥ 0 onde o alvo é 1, z &lt; 0 onde é 0) e escolha valores no meio do intervalo.</li>
+    </ul>
+  </section>
+  </div>
+
+  <!-- ============ COLUNA 2: LIMITES, MLP, HIPERPARÂMETROS ============ -->
+  <div>
+  <p class="aula-title">Aula 22 — Limites, 2 camadas e hiperparâmetros</p>
+
+  <section class="block">
+    <h3>6 · Separabilidade linear e o XOR</h3>
+    <ul>
+      <li>Um Perceptron só separa classes por uma <b>reta</b> (plano/hiperplano em mais dimensões). Slide: não captura padrões complexos; tem só 1 camada.</li>
+      <li class="warn">XOR (alvos 0, 1, 1, 0) <u>não</u> é separável por 1 Perceptron — nem com mais épocas, outro η ou outros pesos iniciais.</li>
+    </ul>
+    <p style="margin:3px 0"><b>Prova em 3 linhas</b> (z ≥ 0 → 1):</p>
+    <ol>
+      <li>(0,0)→0: <b>b &lt; 0</b> · (0,1)→1: <b>w₂ + b ≥ 0</b> · (1,0)→1: <b>w₁ + b ≥ 0</b> · (1,1)→0: <b>w₁ + w₂ + b &lt; 0</b></li>
+      <li>Somando as duas do meio: w₁ + w₂ + 2b ≥ 0 → w₁ + w₂ + b ≥ −b.</li>
+      <li>Como b &lt; 0, −b &gt; 0 → w₁ + w₂ + b &gt; 0, contradizendo a 4ª desigualdade. <b>Nenhuma combinação serve.</b></li>
+    </ol>
+  </section>
+
+  <section class="block">
+    <h3>7 · XOR com 2 camadas <span class="small">(complemento)</span></h3>
+    <span class="formula">XOR = (x₁ OU x₂) E NÃO(x₁ E x₂)</span>
+    <ul>
+      <li>h₁ = OR: w = (1, 1), b = −1 · h₂ = NAND: w = (−1, −1), b = 1,5 · y = AND(h₁, h₂): w = (1, 1), b = −2.</li>
+    </ul>
+    <table class="mini">
+      <tr><th>(x₁, x₂)</th><th>z₁</th><th>h₁</th><th>z₂</th><th>h₂</th><th>z₃</th><th>y</th><th>XOR</th></tr>
+      <tr><td>(0, 0)</td><td>−1</td><td>0</td><td>1,5</td><td>1</td><td>−1</td><td><b>0</b></td><td>0</td></tr><tr><td>(0, 1)</td><td>0</td><td>1</td><td>0,5</td><td>1</td><td>0</td><td><b>1</b></td><td>1</td></tr><tr><td>(1, 0)</td><td>0</td><td>1</td><td>0,5</td><td>1</td><td>0</td><td><b>1</b></td><td>1</td></tr><tr><td>(1, 1)</td><td>1</td><td>1</td><td>−0,5</td><td>0</td><td>−1</td><td><b>0</b></td><td>0</td></tr>
+    </table>
+    <ul>
+      <li>No espaço oculto (h₁, h₂) os pontos viram (0,1), (1,1), (1,1), (1,0): uma reta já separa. A camada oculta <b>transforma a representação</b>.</li>
+      <li class="warn">Ativação <u>linear</u> empilhada continua linear: a não linearidade é essencial. E a regra do Perceptron não treina a camada oculta (sem alvo para h) → <i>backpropagation</i> (próximas aulas).</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>8 · η, épocas e convergência</h3>
+    <ul>
+      <li>η é <span class="def">hiperparâmetro</span>: você escolhe, o treino não aprende. Slide: η pequeno → convergência <b>lenta</b>; η grande → pode oscilar e <b>não convergir</b>. Sugestão: diminuir η a cada época (ex.: η<sub>t</sub> = η₀/t <i>(compl.)</i>).</li>
+      <li>AND (w = (1,1), b = −1): η = 1 → 5 épocas · η = 0,5 → 2 · η = 0,1 → 2.</li>
+      <li>Início distante (w = (−3,−3), b = 2): η = 1 / 0,5 / 0,1 / 0,01 → <span class="num">10 / 14 / 46 / 406</span> épocas.</li>
+      <li class="warn">Com w e b iniciais <u>nulos</u>, η só escala os pesos: o nº de épocas é o mesmo para qualquer η (AND: 6; conferido por simulação). Não use pesos nulos para mostrar o efeito de η.</li>
+      <li><span class="def">Convergência</span>: lenta, pede muitas épocas, e só é <b>garantida se os dados forem linearmente separáveis</b> (teorema, Géron cap. 10 <i>(compl.)</i>). No XOR nunca para sozinho → <b>sempre limite as épocas</b>.</li>
+      <li><span class="def">Parada (slide)</span>: nº fixo de épocas; ou erro máximo no <b>conjunto de validação</b> (partição do treino, testada a cada 10 ou 100 épocas). Na prática <i>(compl.)</i>: 1ª época sem erro.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3 class="warn">9 · Pegadinhas</h3>
+    <ul>
+      <li class="warn">Problema 1: u = 0 não é "saída 0 automática": o que decide é 0 &gt; w₀ (falso → 0).</li>
+      <li class="warn">Problema 2: com w = (1,1) e b = −1 o neurônio calcula <u>OR</u>, não AND (erra (0,1) e (1,0), onde z = 0).</li>
+      <li class="warn">Problema 3: sem η nem ordem no enunciado, <u>declare</u> os seus. Ao fim, confira o AND pela tabela-verdade.</li>
+      <li class="warn">Problema 4: XOR não converge; o ciclo nasce da estrutura do problema, não de η.</li>
+      <li class="warn">Contar épocas: a época final, sem erros, <u>entra</u> na contagem.</li>
+      <li class="small">A AV2 é escrita, papel e caneta (Plano de Ensino). Que os Problemas 1 a 4 caiam é inferência da nota, não confirmada pelo professor.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3 class="conn">Conexões com as Aulas 14 e 15</h3>
+    <ul>
+      <li class="conn">RNAs são guiadas a minimizar o erro quadrático — a mesma ideia de erro previsto × real do MSE (Aula 15).</li>
+      <li class="conn">Conjunto de validação = medir erro em dados fora do ajuste, como o OOB (Aula 14) e a avaliação em dados de teste (Aula 15).</li>
+      <li class="conn">η como hiperparâmetro: mesmo espírito do Grid/Random Search (Aula 15).</li>
+      <li class="conn">Escala das entradas importa para ler pesos: mesmo motivo de padronizar os dados no KNN (Aula 15).</li>
+    </ul>
+  </section>
+  </div>
+
+  </div>
+
+  <section class="calc-section">
+    <h2>Cálculos detalhados — passo a passo (nada resumido aqui)</h2>
+
+    <div class="calc-block">
+      <h3>1. Problema 1 — saída com limiar estrito</h3>
+      <p>w₁ = −1, w₂ = 2, limiar w₀ = 0,5. Ativação: y = 1 se u &gt; w₀, senão 0, com u = −1·x₁ + 2·x₂.</p>
+      <table class="mini">
+        <tr><th>Padrão (x₁; x₂)</th><th>Conta</th><th>u</th><th>u &gt; 0,5?</th><th>Saída</th></tr>
+        <tr><td>(0,6; 0,5)</td><td>−1·0,6 + 2·0,5</td><td>0,4</td><td>não</td><td><b>0</b></td></tr><tr><td>(0,6; 0,7)</td><td>−1·0,6 + 2·0,7</td><td>0,8</td><td>sim</td><td><b>1</b></td></tr><tr><td>(1,0; 0,5)</td><td>−1·1,0 + 2·0,5</td><td>0</td><td>não</td><td><b>0</b></td></tr>
+      </table>
+      <p class="result">Saídas 0, 1, 0. O neurônio dispara quando 2x₂ − x₁ &gt; 0,5: x₂ pesa a favor, x₁ pesa contra. No 3º padrão u = 0, e 0 &gt; 0,5 é falso.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>2. Problema 2 — o neurônio resolve o AND?</h3>
+      <p>w₁ = 1, w₂ = 1, b = −1; y = 1 se z ≥ 0; z = x₁ + x₂ − 1.</p>
+      <table class="mini">
+        <tr><th>(x₁, x₂)</th><th>Conta</th><th>z</th><th>y</th><th>AND esperado</th><th>Acertou?</th></tr>
+        <tr><td>(0, 0)</td><td>0 + 0 − 1</td><td>−1</td><td><b>0</b></td><td>0</td><td>sim</td></tr><tr><td>(0, 1)</td><td>0 + 1 − 1</td><td>0</td><td><b>1</b></td><td>0</td><td><b>não</b></td></tr><tr><td>(1, 0)</td><td>1 + 0 − 1</td><td>0</td><td><b>1</b></td><td>0</td><td><b>não</b></td></tr><tr><td>(1, 1)</td><td>1 + 1 − 1</td><td>1</td><td><b>1</b></td><td>1</td><td>sim</td></tr>
+      </table>
+      <p class="result">Saídas 0, 1, 1, 1: acerta 2 de 4 e calcula a porta <b>OR</b>. Com esses pesos ele ainda não resolve o AND; o treinamento do Problema 3 corrige isso.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>3. Problema 3 — treino completo do AND (η = 1)</h3>
+      <p>Pesos iniciais w = (1, 1), b = −1 · η = 1 · ordem (0,0), (0,1), (1,0), (1,1) · alvos 0, 0, 0, 1 · para na 1ª época sem erro. Linhas em vermelho claro = houve erro (e ≠ 0); traço grosso = fim de época; w₁, w₂, b = pesos <i>depois</i> da atualização.</p>
+      <table class="mini trace"><tr><th>Época</th><th>(x₁, x₂)</th><th>t</th><th>z</th><th>y</th><th>e</th><th>w₁</th><th>w₂</th><th>b</th></tr>
+<tr><td>1</td><td>(0, 0)</td><td>0</td><td>−1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>−1</td></tr>
+<tr class="err"><td>1</td><td>(0, 1)</td><td>0</td><td>0</td><td>1</td><td>−1</td><td>1</td><td>0</td><td>−2</td></tr>
+<tr><td>1</td><td>(1, 0)</td><td>0</td><td>−1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>−2</td></tr>
+<tr class="err endep"><td>1</td><td>(1, 1)</td><td>1</td><td>−1</td><td>0</td><td>+1</td><td>2</td><td>1</td><td>−1</td></tr>
+<tr><td>2</td><td>(0, 0)</td><td>0</td><td>−1</td><td>0</td><td>0</td><td>2</td><td>1</td><td>−1</td></tr>
+<tr class="err"><td>2</td><td>(0, 1)</td><td>0</td><td>0</td><td>1</td><td>−1</td><td>2</td><td>0</td><td>−2</td></tr>
+<tr class="err"><td>2</td><td>(1, 0)</td><td>0</td><td>0</td><td>1</td><td>−1</td><td>1</td><td>0</td><td>−3</td></tr>
+<tr class="err endep"><td>2</td><td>(1, 1)</td><td>1</td><td>−2</td><td>0</td><td>+1</td><td>2</td><td>1</td><td>−2</td></tr>
+<tr><td>3</td><td>(0, 0)</td><td>0</td><td>−2</td><td>0</td><td>0</td><td>2</td><td>1</td><td>−2</td></tr>
+<tr><td>3</td><td>(0, 1)</td><td>0</td><td>−1</td><td>0</td><td>0</td><td>2</td><td>1</td><td>−2</td></tr>
+<tr class="err"><td>3</td><td>(1, 0)</td><td>0</td><td>0</td><td>1</td><td>−1</td><td>1</td><td>1</td><td>−3</td></tr>
+<tr class="err endep"><td>3</td><td>(1, 1)</td><td>1</td><td>−1</td><td>0</td><td>+1</td><td>2</td><td>2</td><td>−2</td></tr>
+<tr><td>4</td><td>(0, 0)</td><td>0</td><td>−2</td><td>0</td><td>0</td><td>2</td><td>2</td><td>−2</td></tr>
+<tr class="err"><td>4</td><td>(0, 1)</td><td>0</td><td>0</td><td>1</td><td>−1</td><td>2</td><td>1</td><td>−3</td></tr>
+<tr><td>4</td><td>(1, 0)</td><td>0</td><td>−1</td><td>0</td><td>0</td><td>2</td><td>1</td><td>−3</td></tr>
+<tr class="endep"><td>4</td><td>(1, 1)</td><td>1</td><td>0</td><td>1</td><td>0</td><td>2</td><td>1</td><td>−3</td></tr>
+<tr><td>5</td><td>(0, 0)</td><td>0</td><td>−3</td><td>0</td><td>0</td><td>2</td><td>1</td><td>−3</td></tr>
+<tr><td>5</td><td>(0, 1)</td><td>0</td><td>−2</td><td>0</td><td>0</td><td>2</td><td>1</td><td>−3</td></tr>
+<tr><td>5</td><td>(1, 0)</td><td>0</td><td>−1</td><td>0</td><td>0</td><td>2</td><td>1</td><td>−3</td></tr>
+<tr class="endep"><td>5</td><td>(1, 1)</td><td>1</td><td>0</td><td>1</td><td>0</td><td>2</td><td>1</td><td>−3</td></tr></table>
+      <p><span class="step-label">Erros por época:</span> 2, 3, 2, 1, 0. <span class="step-label">Pesos (w₁; w₂; b) no fim de cada época:</span> época 1: (2; 1; −1); época 2: (2; 1; −2); época 3: (2; 2; −2); época 4: (2; 1; −3); época 5: (2; 1; −3).</p>
+      <p class="result">A época 5 passa sem nenhum erro → o treino terminou em w = (2; 1), b = −3 (5 épocas, 4 delas com ajustes). Conferência: z = 2x₁ + x₂ − 3 dá (1,1) → 0 ⇒ y = 1 · (1,0) → −1 ⇒ 0 · (0,1) → −2 ⇒ 0 · (0,0) → −3 ⇒ 0. Tabela-verdade do AND confirmada.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>4. O mesmo AND com outras taxas (mesmos pesos iniciais, mesma ordem)</h3>
+      <p>Só o padrão (0,1) erra na época 1 (z = 0 → y = 1, e = −1). Como x₁ = 0, w₁ não muda. Depois disso a época 2 passa sem erros.</p>
+      <div class="twocol">
+        <div><p><span class="step-label">η = 0,5</span> → w = (1; 0,5), b = −1,5, 2 épocas</p><table class="mini trace"><tr><th>Época</th><th>(x₁, x₂)</th><th>t</th><th>z</th><th>y</th><th>e</th><th>w₁</th><th>w₂</th><th>b</th></tr>
+<tr><td>1</td><td>(0, 0)</td><td>0</td><td>−1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>−1</td></tr>
+<tr class="err"><td>1</td><td>(0, 1)</td><td>0</td><td>0</td><td>1</td><td>−1</td><td>1</td><td>0,5</td><td>−1,5</td></tr>
+<tr><td>1</td><td>(1, 0)</td><td>0</td><td>−0,5</td><td>0</td><td>0</td><td>1</td><td>0,5</td><td>−1,5</td></tr>
+<tr class="endep"><td>1</td><td>(1, 1)</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0,5</td><td>−1,5</td></tr>
+<tr><td>2</td><td>(0, 0)</td><td>0</td><td>−1,5</td><td>0</td><td>0</td><td>1</td><td>0,5</td><td>−1,5</td></tr>
+<tr><td>2</td><td>(0, 1)</td><td>0</td><td>−1</td><td>0</td><td>0</td><td>1</td><td>0,5</td><td>−1,5</td></tr>
+<tr><td>2</td><td>(1, 0)</td><td>0</td><td>−0,5</td><td>0</td><td>0</td><td>1</td><td>0,5</td><td>−1,5</td></tr>
+<tr class="endep"><td>2</td><td>(1, 1)</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0,5</td><td>−1,5</td></tr></table></div>
+        <div><p><span class="step-label">η = 0,1</span> → w = (1; 0,9), b = −1,1, 2 épocas</p><table class="mini trace"><tr><th>Época</th><th>(x₁, x₂)</th><th>t</th><th>z</th><th>y</th><th>e</th><th>w₁</th><th>w₂</th><th>b</th></tr>
+<tr><td>1</td><td>(0, 0)</td><td>0</td><td>−1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>−1</td></tr>
+<tr class="err"><td>1</td><td>(0, 1)</td><td>0</td><td>0</td><td>1</td><td>−1</td><td>1</td><td>0,9</td><td>−1,1</td></tr>
+<tr><td>1</td><td>(1, 0)</td><td>0</td><td>−0,1</td><td>0</td><td>0</td><td>1</td><td>0,9</td><td>−1,1</td></tr>
+<tr class="endep"><td>1</td><td>(1, 1)</td><td>1</td><td>0,8</td><td>1</td><td>0</td><td>1</td><td>0,9</td><td>−1,1</td></tr>
+<tr><td>2</td><td>(0, 0)</td><td>0</td><td>−1,1</td><td>0</td><td>0</td><td>1</td><td>0,9</td><td>−1,1</td></tr>
+<tr><td>2</td><td>(0, 1)</td><td>0</td><td>−0,2</td><td>0</td><td>0</td><td>1</td><td>0,9</td><td>−1,1</td></tr>
+<tr><td>2</td><td>(1, 0)</td><td>0</td><td>−0,1</td><td>0</td><td>0</td><td>1</td><td>0,9</td><td>−1,1</td></tr>
+<tr class="endep"><td>2</td><td>(1, 1)</td><td>1</td><td>0,8</td><td>1</td><td>0</td><td>1</td><td>0,9</td><td>−1,1</td></tr></table></div>
+      </div>
+      <p class="result">Soluções diferentes, todas corretas: toda reta que separe o ponto (1,1) dos outros três serve. Ex.: com η = 0,5, z = x₁ + 0,5x₂ − 1,5 dá (1,1) → 0 ⇒ 1 e (0,1) → −1 ⇒ 0.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>5. Efeito de η depende de onde o treino começa (AND, ordem fixa)</h3>
+      <table class="mini">
+        <tr><th>Pesos iniciais</th><th>η = 1</th><th>η = 0,5</th><th>η = 0,1</th><th>η = 0,01</th></tr>
+        <tr><td>w = (1, 1), b = −1 (os do slide)</td><td>5 épocas</td><td>2</td><td>2</td><td>2</td></tr>
+        <tr><td>w = (−3, −3), b = 2 (longe da solução)</td><td>10</td><td>14</td><td>46</td><td>406</td></tr>
+        <tr><td>w = (0, 0), b = 0 (nulos)</td><td>6</td><td>6</td><td>6</td><td>6</td></tr>
+      </table>
+      <p class="result">Perto da solução, η grande "passa do ponto" (zigue-zague) e η pequeno é mais rápido; longe, η pequeno é muito mais lento (como diz o slide). Com pesos nulos todo z é múltiplo de η e o sinal de z não muda: mesma sequência de erros e mesmas 6 épocas; os pesos finais só escalam com η (η = 1 → (2; 1; −3); η = 0,1 → (0,2; 0,1; −0,3)).</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>6. Problema 4 — XOR (η = 1, mesmos pesos iniciais): nunca converge</h3>
+      <p>Alvos 0, 1, 1, 0 para (0,0), (0,1), (1,0), (1,1). Épocas 1 a 6 (linhas em itálico = ciclo já instalado).</p>
+      <table class="mini trace"><tr><th>Época</th><th>(x₁, x₂)</th><th>t</th><th>z</th><th>y</th><th>e</th><th>w₁</th><th>w₂</th><th>b</th></tr>
+<tr><td>1</td><td>(0, 0)</td><td>0</td><td>−1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>−1</td></tr>
+<tr><td>1</td><td>(0, 1)</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>−1</td></tr>
+<tr><td>1</td><td>(1, 0)</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>−1</td></tr>
+<tr class="err endep"><td>1</td><td>(1, 1)</td><td>0</td><td>1</td><td>1</td><td>−1</td><td>0</td><td>0</td><td>−2</td></tr>
+<tr><td>2</td><td>(0, 0)</td><td>0</td><td>−2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>−2</td></tr>
+<tr class="err"><td>2</td><td>(0, 1)</td><td>1</td><td>−2</td><td>0</td><td>+1</td><td>0</td><td>1</td><td>−1</td></tr>
+<tr class="err"><td>2</td><td>(1, 0)</td><td>1</td><td>−1</td><td>0</td><td>+1</td><td>1</td><td>1</td><td>0</td></tr>
+<tr class="err endep"><td>2</td><td>(1, 1)</td><td>0</td><td>2</td><td>1</td><td>−1</td><td>0</td><td>0</td><td>−1</td></tr>
+<tr><td>3</td><td>(0, 0)</td><td>0</td><td>−1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>−1</td></tr>
+<tr class="err"><td>3</td><td>(0, 1)</td><td>1</td><td>−1</td><td>0</td><td>+1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>3</td><td>(1, 0)</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+<tr class="err endep"><td>3</td><td>(1, 1)</td><td>0</td><td>1</td><td>1</td><td>−1</td><td>−1</td><td>0</td><td>−1</td></tr>
+<tr><td>4</td><td>(0, 0)</td><td>0</td><td>−1</td><td>0</td><td>0</td><td>−1</td><td>0</td><td>−1</td></tr>
+<tr class="err"><td>4</td><td>(0, 1)</td><td>1</td><td>−1</td><td>0</td><td>+1</td><td>−1</td><td>1</td><td>0</td></tr>
+<tr class="err"><td>4</td><td>(1, 0)</td><td>1</td><td>−1</td><td>0</td><td>+1</td><td>0</td><td>1</td><td>1</td></tr>
+<tr class="err endep"><td>4</td><td>(1, 1)</td><td>0</td><td>2</td><td>1</td><td>−1</td><td>−1</td><td>0</td><td>0</td></tr>
+<tr class="err cyc"><td>5</td><td>(0, 0)</td><td>0</td><td>0</td><td>1</td><td>−1</td><td>−1</td><td>0</td><td>−1</td></tr>
+<tr class="err cyc"><td>5</td><td>(0, 1)</td><td>1</td><td>−1</td><td>0</td><td>+1</td><td>−1</td><td>1</td><td>0</td></tr>
+<tr class="err cyc"><td>5</td><td>(1, 0)</td><td>1</td><td>−1</td><td>0</td><td>+1</td><td>0</td><td>1</td><td>1</td></tr>
+<tr class="err endep cyc"><td>5</td><td>(1, 1)</td><td>0</td><td>2</td><td>1</td><td>−1</td><td>−1</td><td>0</td><td>0</td></tr>
+<tr class="err cyc"><td>6</td><td>(0, 0)</td><td>0</td><td>0</td><td>1</td><td>−1</td><td>−1</td><td>0</td><td>−1</td></tr>
+<tr class="err cyc"><td>6</td><td>(0, 1)</td><td>1</td><td>−1</td><td>0</td><td>+1</td><td>−1</td><td>1</td><td>0</td></tr>
+<tr class="err cyc"><td>6</td><td>(1, 0)</td><td>1</td><td>−1</td><td>0</td><td>+1</td><td>0</td><td>1</td><td>1</td></tr>
+<tr class="err endep cyc"><td>6</td><td>(1, 1)</td><td>0</td><td>2</td><td>1</td><td>−1</td><td>−1</td><td>0</td><td>0</td></tr></table>
+      <p><span class="step-label">Erros por época:</span> 1, 3, 2, 3, 4, 4, 4, 4, … <span class="step-label">Pesos (w₁; w₂; b) no fim das épocas 1 a 4:</span> época 1: (0; 0; −2); época 2: (0; 0; −1); época 3: (−1; 0; −1); época 4: (−1; 0; 0).</p>
+      <p class="result">Da época 5 em diante o estado ao fim de cada época se repete — w = (−1; 0), b = 0 — com 4 erros por época: o treino entra em ciclo e nunca chega a 0 erros. Com η = 0,5 ou 0,1 também não converge. Por isso é indispensável um limite de épocas.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>7. Rede de 2 camadas resolvendo o XOR (forward, pesos escolhidos à mão)</h3>
+      <p>h₁ = degrau(x₁ + x₂ − 1) (OR) · h₂ = degrau(−x₁ − x₂ + 1,5) (NAND) · y = degrau(h₁ + h₂ − 2) (AND), todos com z ≥ 0 → 1.</p>
+      <table class="mini">
+        <tr><th>(x₁, x₂)</th><th>z₁</th><th>h₁</th><th>z₂</th><th>h₂</th><th>z₃</th><th>y</th><th>XOR esperado</th></tr>
+        <tr><td>(0, 0)</td><td>−1</td><td>0</td><td>1,5</td><td>1</td><td>−1</td><td><b>0</b></td><td>0</td></tr><tr><td>(0, 1)</td><td>0</td><td>1</td><td>0,5</td><td>1</td><td>0</td><td><b>1</b></td><td>1</td></tr><tr><td>(1, 0)</td><td>0</td><td>1</td><td>0,5</td><td>1</td><td>0</td><td><b>1</b></td><td>1</td></tr><tr><td>(1, 1)</td><td>1</td><td>1</td><td>−0,5</td><td>0</td><td>−1</td><td><b>0</b></td><td>0</td></tr>
+      </table>
+      <p class="result">y = 0, 1, 1, 0 = XOR. Cada pedaço (OR, NAND, AND) é linearmente separável, então um neurônio basta para cada um; a camada de saída combina o que a oculta separou.</p>
+    </div>
+
+  </section>
+
+  <footer>
+    Gerado a partir de <code>22 Perceptron.md</code> (nota feita do slide real <code>[CESAR School] - AM - Aula 22 - Perceptron.pptx</code>). Todas as tabelas numéricas foram recalculadas por simulação com frações exatas. Itens marcados <i>(complemento)</i> não estão no slide. Este cheatsheet é resumo, não substitui a leitura da nota.
+  </footer>
+
+</body>
+</html>

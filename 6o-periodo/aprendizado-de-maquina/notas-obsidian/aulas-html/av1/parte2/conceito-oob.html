@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Out-of-Bag (OOB)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function Tree({ label, inBag, highlight }) {
+  return (
+    <div className={"border rounded-lg p-2 text-center " + (highlight ? "border-indigo-600 bg-indigo-50" : "border-neutral-300 bg-white")}>
+      <div className="text-xs font-bold text-neutral-700 mb-1">{label}</div>
+      <div className="text-[11px] text-neutral-600">
+        {inBag.map((ok, i) => (
+          <span key={i} className={"inline-block w-4 h-4 leading-4 mx-0.5 rounded " + (ok ? "bg-emerald-200 text-emerald-800" : "bg-red-200 text-red-800")}>
+            {ok ? "✓" : "✗"}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "De onde vem o ≈36,8%: revisão rápida do bootstrap",
+      body: (
+        <div>
+          <p className="mb-2">
+            Numa Random Forest, cada árvore é treinada numa amostra <b>bootstrap</b>: sorteia-se n exemplos
+            com reposição a partir do dataset original de tamanho n. Como é "com reposição", alguns exemplos
+            são sorteados várias vezes — e outros não são sorteados nenhuma vez.
+          </p>
+          <p className="mb-2">
+            A probabilidade de um exemplo específico NÃO ser sorteado em uma única tentativa é (n-1)/n.
+            Repetindo isso n vezes (reposição), a probabilidade de ele nunca ser sorteado é
+            [(n-1)/n]ⁿ, que converge para e⁻¹ ≈ 0,368 conforme n cresce.
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> P(exemplo nunca sorteado) = (1 - 1/n)ⁿ → e⁻¹ ≈ 0,368 quando n é grande.
+            Ou seja, ≈36,8% dos exemplos originais ficam de fora da amostra bootstrap de cada árvore.
+          </div>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> os exemplos que ficaram de fora da amostra bootstrap usada para treinar uma
+            árvore específica são chamados de <b>Out-of-Bag (OOB)</b> daquela árvore. Cada árvore da floresta
+            tem seu próprio bootstrap, então cada árvore tem seu próprio conjunto OOB — diferente das demais.
+          </div>
+          <div className="grid grid-cols-3 gap-2 mt-3">
+            <Tree label="Árvore 1" inBag={[true, true, false, true, false, true]} />
+            <Tree label="Árvore 2" inBag={[true, false, true, true, true, false]} />
+            <Tree label="Árvore 3" inBag={[false, true, true, false, true, true]} />
+          </div>
+          <p className="text-xs text-neutral-500 mt-1">
+            ✓ = exemplo entrou no bootstrap daquela árvore (in-bag). ✗ = exemplo é OOB para aquela árvore.
+            Note que o exemplo 3 é OOB na árvore 1, mas in-bag nas árvores 2 e 3.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "O insight-chave: OOB é teste de graça",
+      body: (
+        <div>
+          <p className="mb-2">
+            Para uma árvore específica, os exemplos OOB dela nunca foram vistos durante o treino dessa
+            árvore. Isso é exatamente a propriedade que você quer de um conjunto de teste: dados que o
+            modelo não usou para aprender.
+          </p>
+          <p className="mb-2">
+            A diferença é que, normalmente, você precisaria separar esse conjunto de teste <i>antes</i> de
+            treinar (ou fazer k-fold, treinando k modelos). Com o bootstrap, esse "conjunto de teste" aparece
+            automaticamente como subproduto do processo — ninguém precisou reservar nada de propósito.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> para uma árvore T, seus exemplos OOB funcionam como um mini conjunto de teste
+            "grátis" — dados reais, nunca vistos por T, que já vieram junto do próprio treino do Random Forest.
+          </div>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> isso é parecido em espírito com validação cruzada (k-fold), onde cada "fold" fica
+            de fora do treino de um modelo e depois é usado para avaliá-lo. A diferença é que aqui isso surge
+            de graça, sem desenhar folds manualmente.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Calculando a previsão OOB de um exemplo X",
+      body: (
+        <div>
+          <p className="mb-2">
+            Pegue um exemplo X do dataset original. Algumas árvores da floresta tiveram X no bootstrap delas
+            (in-bag) — essas NÃO servem para avaliar X, porque já o viram no treino. Outras árvores não
+            sortearam X (X é OOB para elas) — essas sim servem.
+          </p>
+          <p className="mb-2">Processo prático:</p>
+          <ol className="list-decimal list-inside text-sm space-y-1 mb-2">
+            <li>Liste todas as árvores para as quais X é OOB (≈36,8% da floresta, em média).</li>
+            <li>Peça a previsão de X a cada uma dessas árvores (e só essas).</li>
+            <li>Agregue as previsões: voto majoritário (classificação) ou média (regressão).</li>
+            <li>Essa agregação é a <b>previsão OOB de X</b>.</li>
+          </ol>
+          <div className="grid grid-cols-3 gap-2 mt-3">
+            <Tree label="Árvore 1 (X é ✗)" inBag={[true, true, false, true, false, true]} highlight={true} />
+            <Tree label="Árvore 2 (X é ✓)" inBag={[true, false, true, true, true, false]} />
+            <Tree label="Árvore 3 (X é ✗)" inBag={[false, true, true, false, true, true]} highlight={true} />
+          </div>
+          <p className="text-xs text-neutral-500 mt-1">
+            Suponha que X seja o exemplo de índice 2 (terceira coluna). Para calcular a previsão OOB de X,
+            use só as árvores 1 e 3 (destacadas), onde X aparece como ✗. A árvore 2 é ignorada, pois já viu X.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> não é "pegar a previsão de todas as árvores da floresta para X". É pegar a
+            previsão SÓ das árvores que não treinaram com X. Incluir as árvores in-bag contaminaria a
+            estimativa (seria como testar com dados de treino).
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Repetindo para todo o dataset: o erro OOB global",
+      body: (
+        <div>
+          <p className="mb-2">
+            O passo anterior calculou a previsão OOB de um único exemplo X. Agora repita exatamente o mesmo
+            processo para TODOS os exemplos do dataset de treino — cada um usando apenas as árvores para as
+            quais ele foi OOB.
+          </p>
+          <p className="mb-2">
+            Comparando cada previsão OOB com o valor real daquele exemplo, você consegue agregar um erro
+            global sobre o dataset inteiro:
+          </p>
+          <ul className="list-disc list-inside text-sm space-y-1 mb-2">
+            <li><b>Classificação:</b> acurácia-OOB = proporção de previsões OOB corretas.</li>
+            <li><b>Regressão:</b> MSE-OOB ou RMSE-OOB = erro quadrático médio (ou sua raiz) entre previsão
+              OOB e valor real.</li>
+          </ul>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> o erro OOB é uma estimativa de erro de generalização do Random Forest completo,
+            construída agregando as previsões OOB de todos os exemplos do dataset de treino.
+          </div>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> em espírito, o erro OOB tenta responder a mesma pergunta que k-fold cross-validation
+            responde — "quão bem esse modelo generaliza para dados não vistos?" — só que usando a estrutura
+            que o bootstrap já criou, em vez de particionar o dataset manualmente.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Vantagem: avaliação praticamente gratuita",
+      body: (
+        <div>
+          <p className="mb-2">
+            Para fazer k-fold cross-validation "de verdade", você precisa treinar k modelos completos
+            (um para cada fold deixado de fora) — isso multiplica o custo computacional por k.
+          </p>
+          <p className="mb-2">
+            O erro OOB não exige nenhum treino extra: as árvores do Random Forest já foram treinadas de
+            qualquer forma, e os conjuntos OOB de cada árvore já existem como subproduto natural do
+            bootstrap. Calcular as previsões OOB é só reaproveitar árvores que já estão prontas.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> o erro OOB é essencialmente "cross-validation de graça" — uma estimativa de
+            erro obtida sem re-treinar nada e sem separar um conjunto de validação à parte antes do treino.
+          </div>
+          <p className="text-sm text-neutral-700">
+            Isso é especialmente valioso quando o dataset é pequeno (não "desperdiçar" dados reservando um
+            conjunto de validação) ou quando treinar k modelos seria caro demais.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Limitação e resumo final",
+      body: (
+        <div>
+          <p className="mb-2">
+            A previsão OOB de um exemplo X não usa a floresta completa — usa só a fração (~36,8%) das
+            árvores que deixaram X de fora. Isso é um modelo mais "fraco" (menos árvores) do que o Random
+            Forest final que você realmente vai usar em produção (que usa todas as árvores para toda previsão).
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> por avaliar cada exemplo com um subconjunto menor e diferente de árvores
+            (variando exemplo a exemplo), a estimativa de erro OOB tende a ter mais ruído/variância do que
+            k-fold tradicional, que avalia com modelos completos e consistentes entre os folds. Ainda assim,
+            na prática, OOB costuma ser uma estimativa boa e muito usada — só não é idêntica a k-fold.
+          </div>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> isso fecha o ciclo com o bootstrap (passo 1) — a mesma amostragem com reposição
+            que cria diversidade entre as árvores da Random Forest também gera, como efeito colateral, uma
+            forma de validação praticamente gratuita.
+          </div>
+          <p className="font-semibold mt-3 mb-1">Para a prova, a ideia essencial é:</p>
+          <p className="text-sm">
+            OOB = exemplos (≈36,8%) fora do bootstrap de cada árvore → usados para estimar erro sem custo
+            extra de retreino → mas cada exemplo é avaliado por um subconjunto parcial de árvores, não pela
+            floresta inteira.
+          </p>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">Out-of-Bag (OOB)</h1>
+      <p className="text-sm text-neutral-600 mb-6">Como o Random Forest obtém uma estimativa de erro quase gratuita a partir do próprio bootstrap</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

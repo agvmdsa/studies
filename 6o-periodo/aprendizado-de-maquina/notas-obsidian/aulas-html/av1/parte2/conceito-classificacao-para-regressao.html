@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Da classificação para a regressão</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function AlgoCard({ nome, antes, agora, igual }) {
+  return (
+    <div className="border border-neutral-200 rounded-lg p-4 bg-neutral-50 my-2">
+      <p className="font-bold text-indigo-900 mb-2">{nome}</p>
+      <div className="grid md:grid-cols-2 gap-3 text-sm">
+        <div className="bg-white border border-neutral-200 rounded p-3">
+          <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Classificação (antes)</p>
+          <p>{antes}</p>
+        </div>
+        <div className="bg-white border border-indigo-200 rounded p-3">
+          <p className="text-xs uppercase tracking-wide text-indigo-500 mb-1">Regressão (agora)</p>
+          <p>{agora}</p>
+        </div>
+      </div>
+      <p className="text-xs text-neutral-600 mt-2"><b>Continua igual:</b> {igual}</p>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "A única diferença estrutural",
+      body: (
+        <div>
+          <p className="mb-2">
+            Classificação e regressão são as duas faces do aprendizado supervisionado: em ambas, você tem dados de
+            entrada (features) e quer prever uma saída. A pergunta que separa as duas é simples: <b>qual é o tipo
+            da variável-alvo?</b>
+          </p>
+          <ul className="list-disc pl-5 text-sm space-y-1 mb-2">
+            <li><b>Classificação</b> → alvo é uma categoria (ex.: "spam"/"não-spam", "setosa"/"versicolor").</li>
+            <li><b>Regressão</b> → alvo é um número contínuo (ex.: preço de um imóvel, temperatura, salário).</li>
+          </ul>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> regressão é a tarefa supervisionada em que o modelo aprende a prever um valor numérico
+            contínuo a partir de variáveis de entrada, em vez de uma classe discreta.
+          </div>
+          <p className="text-sm">
+            Como o "motor" dos algoritmos (medir distância, dividir dados, agregar árvores) não depende do tipo do
+            alvo, os mesmos algoritmos de classificação reaparecem em regressão quase sem alteração — só muda a
+            peça final: como agregar a resposta.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "KNN: de votação para média",
+      body: (
+        <div>
+          <AlgoCard
+            nome="K-Nearest Neighbors (KNN)"
+            antes='Encontra os k vizinhos mais próximos e conta os votos: a classe mais frequente entre eles vence (votação majoritária).'
+            agora='Encontra os mesmos k vizinhos mais próximos e calcula a MÉDIA dos valores-alvo (numéricos) desses vizinhos — essa média é a previsão.'
+            igual="o cálculo de distância (euclidiana, etc.) e o processo de achar os k vizinhos mais próximos."
+          />
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> previsão = (y₁ + y₂ + ... + yₖ) ÷ k, onde y₁...yₖ são os valores-alvo dos k vizinhos
+            mais próximos do ponto que você quer prever.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Árvore de Decisão: de Gini/Entropia para MSE",
+      body: (
+        <div>
+          <AlgoCard
+            nome="Árvore de Decisão"
+            antes="Cada split é escolhido minimizando a impureza (Gini ou Entropia) dos nós filhos. Cada folha retorna a classe majoritária dos exemplos que caíram nela."
+            agora="Cada split é escolhido minimizando o MSE (erro quadrático médio) dos nós filhos. Cada folha retorna a MÉDIA dos valores-alvo dos exemplos que caíram nela."
+            igual="o processo de divisões sucessivas, as regras de parada (profundidade máxima, mínimo de exemplos por folha) e a lógica recursiva de construção da árvore."
+          />
+          <p className="text-sm">
+            Note o paralelo direto: Gini/Entropia medem "quão misturadas estão as classes" num nó; MSE mede
+            "quão dispersos estão os valores numéricos" num nó. Em ambos os casos, o split ideal é o que deixa os
+            nós filhos mais "homogêneos" — só a métrica de homogeneidade muda de tipo.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Random Forest: de voto majoritário para média",
+      body: (
+        <div>
+          <AlgoCard
+            nome="Random Forest"
+            antes="Constrói várias árvores de decisão (via bootstrap + seleção aleatória de features por split) e agrega as previsões por VOTO MAJORITÁRIO entre elas."
+            agora="Constrói as mesmas várias árvores (agora árvores de regressão) e agrega as previsões pela MÉDIA das saídas numéricas de todas as árvores."
+            igual="as duas fontes de aleatoriedade: bootstrap dos exemplos de treino para cada árvore e seleção aleatória de um subconjunto de features em cada split."
+          />
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> essa troca de "voto" por "média" é exatamente a mesma lógica da Árvore de Decisão
+            individual (passo anterior) e do KNN — em todos os três algoritmos, a única peça trocada é a função de
+            agregação final.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Por que acurácia e matriz de confusão não servem mais",
+      body: (
+        <div>
+          <p className="mb-2">
+            Acurácia, matriz de confusão, precisão, recall e F1 todas respondem à mesma pergunta: <b>a classe
+            prevista é EXATAMENTE igual à classe real?</b> Isso faz sentido quando o alvo tem um número finito de
+            categorias — ou acertou a categoria, ou não acertou.
+          </p>
+          <p className="mb-2">
+            Em regressão, o alvo é um número contínuo. A chance de o modelo prever o valor <i>exato</i> (ex.: prever
+            R$ 312.450,00 quando o real é R$ 312.450,00) é praticamente zero. Isso não é falha do modelo — é a
+            natureza do problema.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> "o modelo não acertou nenhum valor exato" não significa que o modelo é ruim em
+            regressão. A pergunta certa nunca é "acertou ou errou", é "o quão próximo da resposta certa o modelo
+            chegou".
+          </div>
+          <p className="text-sm">
+            Essa mudança de pergunta exige um conjunto de métricas totalmente novo, baseado em distância numérica
+            entre previsão e valor real: MAE, MSE, RMSE, MAPE — assunto das próximas páginas desta série.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Conexão com a Aula 14: a sabedoria das multidões",
+      body: (
+        <div>
+          <p className="mb-2">
+            Lembra do experimento clássico que abriu Ensemble Learning: pedir a um grupo de pessoas para estimar
+            quantas moedas há dentro de um pote? Ninguém adivinha o número exato — mas a média das estimativas do
+            grupo costuma ficar surpreendentemente próxima do valor real. É o chamado efeito "Vox populi"
+            (voz do povo).
+          </p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> em classificação por votação (ensemble), a pergunta era "a maioria do grupo vota na
+            classe certa?". Em regressão por média (KNN, árvore, floresta), a pergunta é "a média do grupo chega
+            perto do valor certo?". É o mesmo raciocínio de agregação coletiva — só troca "votar na categoria certa"
+            por "estimar perto do número certo".
+          </div>
+          <p className="text-sm">
+            Essa é a razão profunda pela qual "trocar voto por média" é a mudança natural e única necessária para
+            levar um algoritmo de classificação para o mundo da regressão.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Resumo: uma peça trocada, uma avaliação nova",
+      body: (
+        <div>
+          <p className="mb-2">Três algoritmos, mesma estrutura, uma única peça trocada em cada:</p>
+          <ul className="list-disc pl-5 text-sm space-y-1 mb-2">
+            <li><b>KNN</b> → voto majoritário entre vizinhos vira média entre vizinhos.</li>
+            <li><b>Árvore de Decisão</b> → classe majoritária na folha (via Gini/Entropia) vira média na folha (via MSE).</li>
+            <li><b>Random Forest</b> → voto majoritário entre árvores vira média entre árvores.</li>
+          </ul>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> em todo algoritmo que você já conhece de classificação, a adaptação para regressão
+            segue o mesmo padrão — tudo que envolvia "escolher a categoria mais comum" passa a ser "calcular a
+            média numérica".
+          </div>
+          <p className="text-sm">
+            O que muda de verdade é a avaliação: como a resposta certa quase nunca é batida exatamente, a pergunta
+            vira "o quão perto chegamos?" — e isso exige métricas novas (MAE, MSE, RMSE, MAPE), que são o próximo
+            passo desta série.
+          </p>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">Da classificação para a regressão</h1>
+      <p className="text-sm text-neutral-600 mb-6">O que muda e o que não muda nos algoritmos que você já conhece</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

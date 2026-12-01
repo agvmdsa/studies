@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Cheatsheet — Ensemble Learning &amp; Regressão (AV1 Parte 2)</title>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+  :root {
+    --ink: #1b2a4a;
+    --red: #b3261e;
+    --green: #2e7d32;
+    --gold: #8a6d00;
+    --gray: #6b6b6b;
+    --rule: #c9c9c9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: #111;
+    font-size: 11.5px;
+    line-height: 1.35;
+    margin: 0;
+    padding: 18px 22px;
+  }
+  h1 {
+    font-size: 17px;
+    color: var(--ink);
+    margin: 0 0 2px 0;
+  }
+  .subtitle {
+    font-size: 11px;
+    color: var(--gray);
+    margin: 0 0 14px 0;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 22px;
+  }
+  section.block {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 7px 9px;
+    margin-bottom: 9px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  section.block > h3 {
+    font-size: 12px;
+    color: var(--ink);
+    margin: 0 0 4px 0;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 2px;
+  }
+  .aula-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 2px 0 8px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  ul { margin: 0; padding-left: 15px; }
+  li { margin-bottom: 2px; }
+  .def { color: var(--green); font-weight: 600; }
+  .warn { color: var(--red); font-weight: 600; }
+  .conn { color: #1565c0; font-weight: 600; }
+  .formula {
+    background: #f5f5f5;
+    border-left: 3px solid var(--ink);
+    padding: 3px 6px;
+    margin: 3px 0;
+    display: block;
+  }
+  .num { font-weight: 700; }
+  .small { font-size: 10px; color: var(--gray); }
+  table.mini { width: 100%; border-collapse: collapse; margin: 3px 0; font-size: 10.5px; }
+  table.mini td, table.mini th { border: 1px solid var(--rule); padding: 2px 5px; text-align: left; }
+  footer {
+    margin-top: 10px;
+    font-size: 9.5px;
+    color: var(--gray);
+    border-top: 1px solid var(--rule);
+    padding-top: 4px;
+  }
+  @media print {
+    body { padding: 0; font-size: 10.5px; margin-left: 0 !important; }
+    a { color: inherit; text-decoration: none; }
+    .sidebar-nav { display: none !important; }
+  }
+  @page { margin: 10mm; size: A4; }
+
+  body { margin-left: 212px; }
+  .sidebar-nav { position: fixed; top: 0; left: 0; height: 100vh; width: 200px; background: #171717; color: #d4d4d4; padding: 16px; overflow-y: auto; z-index: 20; font-size: 11px; box-sizing: border-box; }
+  .sidebar-nav p.cat { font-size: 10px; text-transform: uppercase; letter-spacing: .03em; color: #888; margin: 14px 0 6px 0; }
+  .sidebar-nav p.cat:first-child { margin-top: 0; }
+  .sidebar-nav a { display: block; padding: 5px 7px; border-radius: 5px; margin-bottom: 2px; color: #d4d4d4; text-decoration: none; }
+  .sidebar-nav a:hover { background: #333; }
+  .sidebar-nav a.current { background: #b3261e; color: #fff; }
+
+  /* --- seção de cálculos detalhados: respira mais, não é "enxuta" --- */
+  .calc-section {
+    margin-top: 18px;
+    border-top: 3px double var(--ink);
+    padding-top: 10px;
+  }
+  .calc-section > h2 {
+    font-size: 16px;
+    color: var(--ink);
+    margin: 0 0 10px 0;
+  }
+  .calc-block {
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .calc-block > h3 {
+    font-size: 13.5px;
+    color: var(--ink);
+    margin: 0 0 6px 0;
+  }
+  .calc-block .step-label {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .calc-block p { margin: 6px 0; }
+  .calc-block table.mini { font-size: 11.5px; margin: 6px 0; }
+  .calc-block .result {
+    background: #f0f4ff;
+    border-left: 3px solid #1565c0;
+    padding: 4px 8px;
+    display: inline-block;
+    margin: 4px 0;
+  }
+</style>
+</head>
+<body>
+
+<nav class="sidebar-nav">
+  <a href="../../index.html">← Todas as provas</a>
+  <p class="cat">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html">Visão geral e ordem de estudo</a>
+  <p class="cat">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html">Random Forest</a>
+  <a href="conceito-oob.html">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html">Qual estratégia usar?</a>
+  <p class="cat">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html">Random Forest Regressor</a>
+  <a href="conceito-mae.html">MAE</a>
+  <a href="conceito-mse.html">MSE</a>
+  <a href="conceito-rmse.html">RMSE</a>
+  <a href="conceito-mape.html">MAPE</a>
+  <a href="conceito-grid-search.html">Grid Search</a>
+  <a href="conceito-random-search.html">Random Search</a>
+  <p class="cat">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="current">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html">Animação: RMSE ≥ MAE</a>
+  <p class="cat">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html">Gabarito: Lista Ex. 4</a>
+  <p class="cat">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="cat">Outras provas</p>
+  <a href="../parte1/index.html">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html">AV2 · 02/12/2026</a>
+</nav>
+
+  <h1>Cheatsheet — Ensemble Learning &amp; Regressão</h1>
+  <p class="subtitle">AV1 Parte 2 · Aprendizado de Máquina · Prof. Diego Bezerra · CESAR School 2026.2 — <span class="def">verde</span> = definição · <span class="warn">vermelho</span> = pegadinha confirmada · <span class="conn">azul</span> = conexão entre aulas</p>
+
+  <div class="cols">
+
+  <!-- ============ COLUNA 1: ENSEMBLE LEARNING ============ -->
+  <div>
+  <p class="aula-title">Aula 14 — Ensemble Learning</p>
+
+  <section class="block">
+    <h3>Por que combinar modelos funciona</h3>
+    <ul>
+      <li><span class="def">Ensemble/comitê</span> = coleção de preditores que, combinados, superam qualquer um isolado.</li>
+      <li>Base teórica: Lei dos Grandes Números / Teorema do Júri de Condorcet.</li>
+      <li>Exemplo: 5 classificadores a 60%, voto majoritário → <span class="num">68,3%</span> (binomial, $n{=}5,p{=}0{,}6$).</li>
+      <li class="warn">Só funciona se os erros forem <u>independentes</u>. Erros correlacionados não cancelam.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>Viés e variância (vocabulário-base)</h3>
+    <ul>
+      <li><span class="def">Viés</span> = distância da <i>média</i> dos resultados treinados até o valor verdadeiro. Erro sistemático.</li>
+      <li><span class="def">Variância</span> = distância de <i>cada</i> resultado até a <i>média do grupo</i>, ao quadrado, em média. Instabilidade.</li>
+      <li class="warn">Variância ≠ "distância entre dois resultados" — sempre em relação à média do grupo.</li>
+      <li>Árvore profunda: viés baixo, variância alta. Árvore rasa: viés alto, variância baixa.</li>
+      <li class="conn">Mesmo "viés/variância de estimador" da estatística clássica — não é conceito exclusivo de ML.</li>
+      <li>Analogia do alvo: viés = tiro fora do centro; variância = tiros espalhados entre si.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>Bagging (Bootstrap Aggregating)</h3>
+    <ul>
+      <li>Amostra bootstrap: tamanho <b>$n$</b> (igual ao original), <b>com reposição</b>, do dataset <b>inteiro</b>.</li>
+      <li class="warn">Não é "dividir em subconjuntos" (partição) — amostras do mesmo tamanho $n$, sobrepostas.</li>
+      <li class="warn">Reposição existe pra criar <u>diversidade</u>, não "pra completar até $n$" (sem reposição também completaria $n$, só que sempre = original).</li>
+      <li>Exemplo duplicado numa amostra = peso 2 nas estatísticas daquela árvore.</li>
+      <li class="formula">in-bag ≈ <span class="num">63,2%</span> · out-of-bag ≈ <span class="num">36,8%</span> = $\lim_{n\to\infty}(1-\tfrac1n)^n = e^{-1}$</li>
+      <li>Reduz <b>variância</b>, não necessariamente o viés.</li>
+      <li>Cadeia completa: reposição → peso variável → diversidade entre árvores → variância do estimador → média cancela.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>Random Forest = Bagging + features aleatórias</h3>
+    <ul>
+      <li class="warn">Seleção de features só existe no RF, não no Bagging genérico.</li>
+      <li class="warn">Duas frequências diferentes: bootstrap = <u>1×/árvore</u>; subconjunto de features = <u>a cada split</u>.</li>
+      <li>Critério do split continua Gini (classificação) ou MSE (regressão) — não muda.</li>
+      <li>Típico: $m=\sqrt{p}$ features candidatas por split (ex.: $p{=}9\Rightarrow m{=}3$).</li>
+      <li class="warn">Não há "36,8% fixo" pra features. P(excluída de 1 split) $=1-\tfrac{m}{p}$. P(excluída de <u>toda</u> árvore, $k$ splits) $=(1-\tfrac{m}{p})^k$ — <u>encolhe</u> com mais splits.</li>
+      <li>Tolera árvores profundas: 3 mecanismos (bootstrap, features, agregação) — efeito é conjunto, não isolado.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>Out-of-Bag (OOB) &amp; Feature Importance</h3>
+    <ul>
+      <li>OOB = validação "de graça" com exemplos não vistos no treino daquela árvore.</li>
+      <li class="warn">OOB é <u>diferente por árvore</u> — não são "os mesmos 33%".</li>
+      <li>Feature importance = soma (normalizada) da redução de impureza/MSE por feature.</li>
+      <li class="warn">Importância ≠ causalidade.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>Boosting</h3>
+    <ul>
+      <li><span class="def">Sequencial</span>: cada modelo corrige o erro do comitê anterior.</li>
+      <li class="warn">Paralelo (Bagging) só cancela ruído <u>independente</u>; sequencial (Boosting) corrige viés <u>compartilhado</u>.</li>
+      <li>3 consequências: (1) custo — Boosting é fila, não paraleliza; (2) overfit cresce com mais rodadas (RF não); (3) exige <i>weak learner</i>.</li>
+      <li><span class="def">Weak learner</span>: acurácia pouco &gt;50%. <span class="warn">Só vale para binário.</span></li>
+      <li class="formula">AdaBoost: $\alpha=\tfrac12\ln\!\frac{1-\varepsilon}{\varepsilon}$ (peso de voto, erro menor → α maior)</li>
+      <li>Gradient Boosting: ajusta erro residual. XGBoost = implementação otimizada, não família nova.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>Voting Classifier</h3>
+    <ul>
+      <li>Hard voting = voto majoritário da classe prevista.</li>
+      <li>Soft voting = média das probabilidades estimadas.</li>
+      <li class="warn">Podem divergir na decisão final pro mesmo exemplo.</li>
+    </ul>
+  </section>
+  </div>
+
+  <!-- ============ COLUNA 2: REGRESSÃO ============ -->
+  <div>
+  <p class="aula-title">Aula 15 — Regressão &amp; Métricas &amp; Hiperparâmetros</p>
+
+  <section class="block">
+    <h3>KNN / Árvore / RF Regressor</h3>
+    <ul>
+      <li>Mesma estrutura da classificação — só muda a agregação final (média, não voto).</li>
+      <li class="warn">KNN Regressor não caiu na AV1 Parte 1 — professor sinalizou que deve cair agora.</li>
+      <li>Árvore: folha = <b>média</b> dos exemplos; critério de split = minimizar <b>MSE</b> (não Gini).</li>
+      <li class="warn">Folha com 1 exemplo → MSE=0, mas é overfitting, não resultado ideal.</li>
+      <li>RF Regressor = "média das médias" (cada árvore já é média; a floresta tira a média delas).</li>
+      <li class="conn">Random Forest Regressor usa exatamente as mesmas 2 aleatoriedades da Aula 14.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>Métricas de regressão</h3>
+    <span class="formula">$\text{MAE}=\dfrac{1}{n}\sum|y_i-\hat y_i|$</span>
+    <span class="formula">$\text{MSE}=\dfrac{1}{n}\sum(y_i-\hat y_i)^2$</span>
+    <span class="formula">$\text{RMSE}=\sqrt{\text{MSE}}$</span>
+    <span class="formula">$\text{MAPE}=\dfrac{1}{n}\sum\left|\dfrac{y_i-\hat y_i}{y_i}\right|\times100\%$</span>
+    <ul>
+      <li class="warn">Este professor: MAE também é <u>sensível a outliers</u> (não "robusto") — diferença de <i>grau</i> vs. MSE, não de categoria.</li>
+      <li>MSE: penalização quadrática — amplifica erros grandes (ex.: erro 5× maior pesa 25× mais).</li>
+      <li class="warn">RMSE ≥ MAE <u>sempre</u>. Gap grande entre os dois = sinal de outliers.</li>
+      <li>MAPE: erro relativo, bom pra comparar escalas diferentes.</li>
+      <li class="warn">MAPE quebra (÷0) quando valor real ≈ 0.</li>
+      <li class="warn">sklearn correto: <code>mean_absolute_percentage_error</code> (slide do professor tem erro de digitação: "percentual").</li>
+      <li><b>Usar as 4 métricas juntas</b> — cada uma revela algo diferente.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>Grid Search vs. Random Search</h3>
+    <ul>
+      <li><span class="def">Grid Search</span>: testa <u>todas</u> as combinações; treinos = (combinações) × <code>cv</code>.</li>
+      <li>Vantagem: garante o melhor <i>dentro da grade</i>. Desvantagem: custo explode combinatorialmente.</li>
+      <li><span class="def">Random Search</span>: amostra aleatória de combinações; muito menos treinos.</li>
+      <li>Funciona quase tão bem porque <u>nem todo hiperparâmetro importa igualmente</u> — poucos têm impacto grande.</li>
+      <li class="small">Analogia do professor: Grid = provar o cardápio inteiro; Random = pedir 20 pratos aleatórios e já achar os melhores.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>Gaps confirmados (não cobertos no material real)</h3>
+    <ul>
+      <li>R² — citado no Plano de Ensino, ausente do slide real.</li>
+      <li>Optuna — citado no Plano de Ensino, ausente do slide real.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3 class="warn">Confirmado pelo professor</h3>
+    <ul>
+      <li class="warn">A prova <u>não cobra código</u> — escrita, papel e caneta, só calculadora.</li>
+      <li class="warn">Escopo da AV1 Parte 2 = só Aula 14 + Aula 15 (não as Aulas 11–13).</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h3>Padrão de prova (confirmado, 2 versões reais da Parte 1)</h3>
+    <table class="mini">
+      <tr><th>Questão</th><th>Pontos</th><th>Formato</th></tr>
+      <tr><td>1</td><td>1,0</td><td>Tabela numérica + 3 sub-perguntas (variabilidade / avaliar valor específico / recomendar + trade-offs)</td></tr>
+      <tr><td>2</td><td>1,5</td><td>Construir estrutura à mão + bloco V/F (4 afirmações, 5 alternativas A–E)</td></tr>
+      <tr><td>3</td><td>1,5</td><td>Tabela + cadeia de 4 contrafactuais recalculando métricas</td></tr>
+    </table>
+  </section>
+  </div>
+
+  </div>
+
+  <section class="calc-section">
+    <h2>Cálculos detalhados — passo a passo (nada resumido aqui)</h2>
+
+    <div class="calc-block">
+      <h3>1. Por que combinar modelos funciona — a conta binomial completa</h3>
+      <p>5 classificadores <b>independentes</b>, cada um com 60% de acurácia ($p=0{,}6$). Votação majoritária: o comitê acerta se <b>3, 4 ou 5</b> dos 5 acertarem. Isso é a soma de três termos de uma distribuição binomial:</p>
+      <p>$$P(\text{maioria acerta}) = \binom{5}{3}p^3(1-p)^2 + \binom{5}{4}p^4(1-p)^1 + \binom{5}{5}p^5$$</p>
+      <p><span class="step-label">Termo com 3 acertos:</span></p>
+      <p>$$\binom{5}{3}(0{,}6)^3(0{,}4)^2 = 10 \times 0{,}216 \times 0{,}16 = 0{,}3456$$</p>
+      <p><span class="step-label">Termo com 4 acertos:</span></p>
+      <p>$$\binom{5}{4}(0{,}6)^4(0{,}4)^1 = 5 \times 0{,}1296 \times 0{,}4 = 0{,}2592$$</p>
+      <p><span class="step-label">Termo com 5 acertos:</span></p>
+      <p>$$\binom{5}{5}(0{,}6)^5 = 1 \times 0{,}07776 = 0{,}07776$$</p>
+      <p><span class="step-label">Somando os três:</span> $0{,}3456+0{,}2592+0{,}07776=0{,}68256$</p>
+      <p class="result">O comitê acerta ≈ <b>68,3%</b> das vezes — mais que qualquer classificador individual (60%), sem nenhum deles ter melhorado. Isso só vale porque os 5 classificadores erram em exemplos <i>diferentes e independentes</i> — se todos errassem nos mesmos exemplos, a soma acima não representaria a situação real.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>2. Bootstrap — de onde vem o ≈36,8%/≈63,2%</h3>
+      <p>Em cada um dos $n$ sorteios (com reposição) de um universo de $n$ exemplos, a chance de <b>não</b> sortear um exemplo específico num único sorteio é $1-\frac1n$. Como os $n$ sorteios são independentes, a chance de esse exemplo não ser sorteado em <b>nenhum</b> dos $n$ sorteios é:</p>
+      <p>$$P(\text{exemplo fica fora}) = \left(1-\frac1n\right)^n$$</p>
+      <p>Esse valor <b>não é fixo</b> — ele converge para $e^{-1}$ conforme $n$ cresce. Veja a convergência:</p>
+      <table class="mini">
+        <tr><th>$n$</th><th>$(1-1/n)^n$</th></tr>
+        <tr><td>5</td><td>$(0{,}8)^5 = 0{,}328$</td></tr>
+        <tr><td>10</td><td>$(0{,}9)^{10} \approx 0{,}349$</td></tr>
+        <tr><td>50</td><td>$(0{,}98)^{50} \approx 0{,}364$</td></tr>
+        <tr><td>$\to\infty$</td><td>$\to e^{-1} \approx 0{,}368$</td></tr>
+      </table>
+      <p class="result">Pra qualquer $n$ "grande" (datasets reais costumam ter centenas/milhares de exemplos), ≈<b>36,8%</b> fica de fora de uma amostra bootstrap (out-of-bag) e ≈<b>63,2%</b> entra (in-bag, alguns repetidos). Para $n$ pequeno (ex.: $n=5$), o valor real é um pouco diferente (32,8%), mas a aproximação de 36,8% já é razoável a partir de $n$ na faixa de algumas dezenas.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>3. Random Forest — probabilidade de uma feature ficar de fora</h3>
+      <p>Numa Random Forest, cada split sorteia $m$ features (sem reposição) de um total de $p$ features disponíveis. Por simetria, a chance de uma feature específica <b>entrar</b> no subconjunto sorteado é $\frac{m}{p}$ — logo, a chance de ela <b>ficar de fora</b> desse split específico é:</p>
+      <p>$$P(\text{fora de 1 split}) = 1-\frac{m}{p}$$</p>
+      <p><span class="step-label">Exemplo:</span> $p=9$ features totais, $m=\sqrt{9}=3$ candidatas por split.</p>
+      <p>$$P(\text{fora de 1 split}) = 1-\frac{3}{9} = 1-\frac13 = \frac23 \approx 0{,}667$$</p>
+      <p>Como esse sorteio se repete, de forma independente, em <b>cada</b> split da árvore, a chance de uma feature ficar de fora de <b>todos</b> os $k$ splits de uma árvore é:</p>
+      <p>$$P(\text{fora de todos os } k \text{ splits}) = \left(1-\frac{m}{p}\right)^k = \left(\frac23\right)^k$$</p>
+      <table class="mini">
+        <tr><th>$k$ (nº de splits)</th><th>$(2/3)^k$</th></tr>
+        <tr><td>1</td><td>$0{,}667 = 66{,}7\%$</td></tr>
+        <tr><td>5</td><td>$0{,}132 = 13{,}2\%$</td></tr>
+        <tr><td>10</td><td>$0{,}0173 = 1{,}7\%$</td></tr>
+        <tr><td>20</td><td>$0{,}0003 = 0{,}03\%$</td></tr>
+      </table>
+      <p class="result">Diferente do bootstrap (número fixo ≈36,8%, não importa o tamanho da árvore), a exclusão de uma feature <b>encolhe</b> conforme a árvore tem mais splits — numa árvore com splits suficientes, é cada vez mais improvável que qualquer feature fique de fora da árvore inteira. A exclusão é local (por split), não global (por árvore).</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>4. AdaBoost — o peso de voto $\alpha$ de cada weak learner</h3>
+      <p>Fórmula padrão para o peso de voto $\alpha$ de um weak learner com taxa de erro $\varepsilon$ (medida nos exemplos ponderados daquela rodada):</p>
+      <p>$$\alpha = \frac12\ln\!\left(\frac{1-\varepsilon}{\varepsilon}\right)$$</p>
+      <p><span class="step-label">Weak learner 1, $\varepsilon=0{,}2$ (acertou 80% dos exemplos ponderados):</span></p>
+      <p>$$\alpha_1 = \frac12\ln\!\left(\frac{0{,}8}{0{,}2}\right) = \frac12\ln(4) = \frac12 \times 1{,}386 \approx 0{,}693$$</p>
+      <p><span class="step-label">Weak learner 2, $\varepsilon=0{,}4$ (acertou só 60%):</span></p>
+      <p>$$\alpha_2 = \frac12\ln\!\left(\frac{0{,}6}{0{,}4}\right) = \frac12\ln(1{,}5) = \frac12 \times 0{,}405 \approx 0{,}203$$</p>
+      <p class="result">$\alpha_1/\alpha_2 \approx 0{,}693/0{,}203 \approx 3{,}4$ — o weak learner mais preciso (erro menor) vota com peso mais de 3× maior na combinação final. Note que $\varepsilon=0{,}5$ (acurácia igual a aleatório) daria $\alpha=\frac12\ln(1)=0$ — um weak learner tão fraco quanto o acaso não contribui nada pro voto final, exatamente como esperado.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>5. MAE, MSE, RMSE e MAPE — exemplo numérico completo, com todas as linhas</h3>
+      <p>Tabela de 5 observações (valor real $y_i$ vs. previsto $\hat y_i$):</p>
+      <table class="mini">
+        <tr><th>$i$</th><th>$y_i$</th><th>$\hat y_i$</th><th>$y_i-\hat y_i$</th><th>$|y_i-\hat y_i|$</th><th>$(y_i-\hat y_i)^2$</th><th>$\left|\frac{y_i-\hat y_i}{y_i}\right|$</th></tr>
+        <tr><td>1</td><td>50</td><td>48</td><td>2</td><td>2</td><td>4</td><td>0,0400</td></tr>
+        <tr><td>2</td><td>55</td><td>54</td><td>1</td><td>1</td><td>1</td><td>0,0182</td></tr>
+        <tr><td>3</td><td>60</td><td>63</td><td>−3</td><td>3</td><td>9</td><td>0,0500</td></tr>
+        <tr><td>4</td><td>65</td><td>68</td><td>−3</td><td>3</td><td>9</td><td>0,0462</td></tr>
+        <tr><td>5</td><td>100</td><td>70</td><td>30</td><td>30</td><td>900</td><td>0,3000</td></tr>
+        <tr><td colspan="4"><b>Soma</b></td><td><b>39</b></td><td><b>923</b></td><td><b>0,4544</b></td></tr>
+      </table>
+      <p><span class="step-label">MAE</span> = média da coluna de valor absoluto:</p>
+      <p>$$\text{MAE} = \frac{2+1+3+3+30}{5} = \frac{39}{5} = 7{,}8$$</p>
+      <p><span class="step-label">MSE</span> = média da coluna ao quadrado:</p>
+      <p>$$\text{MSE} = \frac{4+1+9+9+900}{5} = \frac{923}{5} = 184{,}6$$</p>
+      <p><span class="step-label">RMSE</span> = raiz do MSE (não recalcula do zero, só aplica a raiz no resultado acima):</p>
+      <p>$$\text{RMSE} = \sqrt{184{,}6} \approx 13{,}59$$</p>
+      <p><span class="step-label">MAPE</span> = média da coluna de erro relativo, em %:</p>
+      <p>$$\text{MAPE} = \frac{0{,}0400+0{,}0182+0{,}0500+0{,}0462+0{,}3000}{5}\times100\% = \frac{0{,}4544}{5}\times100\% \approx 9{,}09\%$$</p>
+      <p class="result">Note como a observação 5 (erro bruto 30) domina o MSE (contribui 900 dos 923 pontos, ou seja, ≈97,5% do MSE vem só dela) — mas no MAE ela contribui só 30 dos 39 (≈77%), proporcionalmente bem menos. É a amplificação quadrática na prática, com números completos à mostra, não só a conclusão.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>6. Grid Search vs. Random Search — contando os treinos</h3>
+      <p>Grid de hiperparâmetros do exemplo da nota: <code>n_estimators</code> (3 valores), <code>max_depth</code> (3 valores), <code>min_samples_split</code> (3 valores), <code>max_features</code> (2 valores).</p>
+      <p><span class="step-label">Total de combinações no Grid Search</span> = produto do número de valores de cada hiperparâmetro:</p>
+      <p>$$3 \times 3 \times 3 \times 2 = 54 \text{ combinações}$$</p>
+      <p>Cada combinação é avaliada com validação cruzada <code>cv=5</code> (5 dobras) — ou seja, cada combinação exige 5 treinos completos, um por dobra:</p>
+      <p>$$54 \text{ combinações} \times 5 \text{ dobras} = 270 \text{ treinos de modelo}$$</p>
+      <p><span class="step-label">Random Search</span> com <code>n_iter=20</code> (20 combinações sorteadas) e o mesmo <code>cv=5</code>:</p>
+      <p>$$20 \text{ combinações} \times 5 \text{ dobras} = 100 \text{ treinos de modelo}$$</p>
+      <p class="result">Random Search usou $100/270 \approx 37\%$ do custo computacional do Grid Search (menos de 2/5 dos treinos), mesmo sorteando de intervalos mais amplos (<code>randint</code>) do que as listas discretas do Grid Search — e, na prática, costuma chegar perto do resultado ótimo, porque poucos hiperparâmetros concentram a maior parte do impacto no desempenho final.</p>
+    </div>
+
+    <div class="calc-block">
+      <h3>7. Atalho pra calcular variância/MSE na mão (e por que ele funciona)</h3>
+      <p>Construir uma árvore de regressão (Q2-style) exige calcular a variância/MSE de vários subgrupos repetidamente — é a parte mais trabalhosa da prova. O jeito direto (desvio até a média, ao quadrado) funciona, mas gera fração dentro de fração sempre que a média não é um número redondo. Existe uma identidade algébrica que evita isso:</p>
+      <p>$$\text{Var}(X) = \frac{1}{n}\sum_{i=1}^n x_i^2 \;-\; \left(\frac{1}{n}\sum_{i=1}^n x_i\right)^2$$</p>
+      <p>Em palavras: <b>a média dos quadrados dos valores, menos o quadrado da média dos valores</b>.</p>
+      <p><span class="step-label">Por que isso é matematicamente igual à definição original</span> — a definição é $\text{Var}(X)=\frac1n\sum(x_i-\mu)^2$, onde $\mu$ é a média. Expandindo o quadrado de dentro da soma:</p>
+      <p>$$(x_i-\mu)^2 = x_i^2 - 2x_i\mu + \mu^2$$</p>
+      <p>Somando essa expressão para todo $i=1,\dots,n$ e distribuindo a soma termo a termo:</p>
+      <p>$$\sum_{i=1}^n(x_i-\mu)^2 = \sum_{i=1}^n x_i^2 \;-\; 2\mu\sum_{i=1}^n x_i \;+\; \sum_{i=1}^n \mu^2$$</p>
+      <p>O último termo é $\mu^2$ somado $n$ vezes, ou seja, $n\mu^2$. E como $\mu=\frac1n\sum x_i$ é a própria definição de média, temos $\sum x_i = n\mu$ — pode substituir isso no termo do meio:</p>
+      <p>$$= \sum x_i^2 - 2\mu(n\mu) + n\mu^2 = \sum x_i^2 - 2n\mu^2 + n\mu^2 = \sum x_i^2 - n\mu^2$$</p>
+      <p>Dividindo os dois lados por $n$ pra voltar à definição de variância (que já tinha o $\frac1n$ na frente):</p>
+      <p>$$\text{Var}(X) = \frac1n\sum x_i^2 - \mu^2$$</p>
+      <p>Que é exatamente a fórmula do atalho — não é uma aproximação nem um truque numérico "esperto", é a <b>mesma conta</b>, só reorganizada algebricamente pra evitar subtrair a média de cada valor individualmente antes de elevar ao quadrado.</p>
+      <p><span class="step-label">Verificando com números já usados nesta prova:</span> Fácil$=\{3,4,1\}$ (do simulado, Questão 2).</p>
+      <p>$$\text{Var} = \frac{3^2+4^2+1^2}{3} - \left(\frac{3+4+1}{3}\right)^2 = \frac{9+16+1}{3} - \left(\frac{8}{3}\right)^2 = 8{,}667 - 7{,}111 = 1{,}556$$</p>
+      <p class="result">Mesmo resultado de 1,556 calculado do jeito tradicional na nota e no gabarito do simulado — mas aqui só foi preciso elevar ao quadrado números inteiros (9, 16, 1) e fazer uma única subtração decimal no fim, em vez de três subtrações decimais (uma por valor) antes de elevar ao quadrado. Em qualquer nó com média "feia" (tipo 2,667 ou 6,333), esse atalho economiza tempo e reduz erro de arredondamento acumulado — vale a pena usar sempre que for calcular MSE de um subgrupo na prova.</p>
+    </div>
+
+  </section>
+
+  <footer>
+    Gerado a partir de <code>14 Ensemble Learning.md</code>, <code>15 Regressão...md</code>, <code>Checklist de revisão AV1 Parte 2.md</code> e <code>Listas de Exercícios/</code>. Fonte primária sempre citada nas notas completas — este cheatsheet é resumo, não substitui a leitura.
+  </footer>
+
+<script>
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ]
+  });
+</script>
+</body>
+</html>

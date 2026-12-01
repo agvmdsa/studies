@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Sabedoria das Multidões e Teorema de Condorcet</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function JuryRow({ n, acertos, label }) {
+  return (
+    <div className="flex items-center gap-2 my-1">
+      <span className="text-xs text-neutral-600 w-28">{label}</span>
+      <div className="flex gap-1">
+        {Array.from({length: n}).map((_, i) => (
+          <span
+            key={i}
+            className={"w-7 h-7 rounded flex items-center justify-center text-xs font-bold " +
+              (i < acertos ? "bg-emerald-500 text-white" : "bg-red-400 text-white")}
+          >{i < acertos ? "✓" : "✗"}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "A ideia central: juntar palpites imperfeitos",
+      body: (
+        <div>
+          <p className="mb-2">
+            Imagine perguntar a 1000 pessoas, cada uma com conhecimento mediano, qual é o peso de um boi numa feira.
+            Cada palpite individual é ruim — varia muito. Mas se você tirar a <b>média</b> (ou a <b>maioria</b>) de todos
+            os palpites, o resultado coletivo costuma ficar surpreendentemente próximo do peso real. Esse fenômeno é
+            chamado de "sabedoria das multidões" (vox populi).
+          </p>
+          <p className="mb-2">
+            Em Machine Learning, a mesma lógica se aplica a classificadores: combinar vários modelos imperfeitos e
+            razoavelmente independentes pode produzir uma previsão coletiva melhor do que a de qualquer modelo
+            individual isolado.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> essa ideia — combinar vários "juízes" imperfeitos para obter uma decisão coletiva melhor —
+            é a motivação teórica central de todo o Ensemble Learning: Bagging, Random Forest, Boosting, Voting
+            Classifier. Todos são formas diferentes de explorar o mesmo princípio.
+          </div>
+          <p className="text-sm text-neutral-700">
+            Mas isso não funciona sempre, de qualquer jeito. Existem duas condições matemáticas precisas que precisam
+            ser satisfeitas — é isso que vamos construir passo a passo.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Condição 1: cada juiz precisa ser melhor que aleatório",
+      body: (
+        <div>
+          <p className="mb-2">
+            Pense em cada classificador do ensemble como um "juiz" que vota numa classe (ex.: 0 ou 1). Para que a
+            votação da maioria tenda a acertar, cada juiz individual precisa ter probabilidade de acerto <b>maior que
+            50%</b> (no caso binário).
+          </p>
+          <p className="mb-2">
+            Teste mental: suponha que cada juiz seja equivalente a jogar uma moeda honesta — 50% de chance de acerto,
+            50% de erro, totalmente aleatório. Isso significa literalmente que o juiz não aprendeu nada sobre o
+            problema.
+          </p>
+          <p className="mb-2">
+            Se você juntar 3, 5, 101 ou 10.001 desses "juízes-moeda" e tirar a maioria, o resultado da votação
+            continua sendo, em média, 50% de acerto. Não importa quantas moedas você jogue juntas — a maioria dos
+            resultados de moedas honestas também segue sendo 50/50. Juntar aleatoriedade com aleatoriedade só gera
+            mais aleatoriedade.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> ensemble não é mágica que transforma lixo em ouro. Se os classificadores individuais não
+            são melhores que o acaso, combiná-los não ajuda em nada. A primeira exigência é que cada peça do ensemble
+            já carregue algum sinal real sobre o problema.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Com 70% de acerto cada, 3 juízes já superam o individual",
+      body: (
+        <div>
+          <p className="mb-2">
+            Agora suponha 3 classificadores <b>independentes</b>, cada um com 70% de acurácia individual. A decisão
+            final é por voto majoritário: a maioria vence (2 de 3, ou 3 de 3).
+          </p>
+          <p className="mb-2">Precisamos somar a probabilidade de exatamente 2 acertarem com a de os 3 acertarem:</p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b><br/>
+            P(2 de 3 certos) = C(3,2) × 0,7² × 0,3 = 3 × 0,49 × 0,3 = <b>0,441</b><br/>
+            P(3 de 3 certos) = C(3,3) × 0,7³ = <b>0,343</b><br/>
+            P(maioria certa) = 0,441 + 0,343 = <b>0,784 → 78,4%</b>
+          </div>
+          <p className="mb-2">
+            Veja o ganho: cada juiz isolado acerta 70% das vezes, mas o <b>voto da maioria dos 3</b> acerta 78,4% das
+            vezes — melhor que qualquer um deles sozinho.
+          </p>
+          <JuryRow n={3} acertos={2} label="Exemplo: 2 de 3" />
+          <p className="text-xs text-neutral-500 mt-1">
+            (C(3,2) = número de formas de escolher 2 entre 3 juízes para serem os que acertam — coeficiente binomial.)
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Com 5 juízes, o ganho é ainda maior",
+      body: (
+        <div>
+          <p className="mb-2">
+            Repita o raciocínio com 5 classificadores independentes, cada um ainda com 70% de acurácia. Agora a
+            maioria é ≥ 3 de 5 acertos. Precisamos somar P(3 de 5) + P(4 de 5) + P(5 de 5):
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b><br/>
+            P(3 de 5) = C(5,3) × 0,7³ × 0,3² = 10 × 0,343 × 0,09 = <b>0,3087</b><br/>
+            P(4 de 5) = C(5,4) × 0,7⁴ × 0,3 = 5 × 0,2401 × 0,3 = <b>0,36015</b><br/>
+            P(5 de 5) = C(5,5) × 0,7⁵ = <b>0,16807</b><br/>
+            P(maioria certa) = 0,3087 + 0,36015 + 0,16807 ≈ <b>0,837 → 83,7%</b>
+          </div>
+          <p className="mb-2">
+            Saímos de 70% (um juiz) → 78,4% (3 juízes) → 83,7% (5 juízes). A tendência é clara: quanto mais juízes
+            independentes e melhores que aleatório você acrescenta, mais a probabilidade da maioria acertar se
+            aproxima de 100%. Esse resultado é formalizado pelo <b>Teorema do Júri de Condorcet</b> (1785).
+          </p>
+          <JuryRow n={5} acertos={4} label="Exemplo: 4 de 5" />
+        </div>
+      )
+    },
+    {
+      title: "Condição 2 (a pegadinha): os erros precisam ser independentes",
+      body: (
+        <div>
+          <p className="mb-2">
+            Tudo isso só vale se os erros dos classificadores forem — ao menos parcialmente — <b>independentes</b>
+            entre si. A conta de probabilidade binomial que fizemos nos passos anteriores assume justamente isso:
+            que o erro de um classificador não "contamina" o erro dos outros.
+          </p>
+          <p className="mb-2">
+            Agora imagine o caso oposto: você treina 1000 árvores de decisão, mas usa exatamente os mesmos dados de
+            treino, sem nenhuma amostragem diferente, sem nenhuma variação de hiperparâmetros. Resultado: as 1000
+            árvores ficam idênticas (ou quase). Se uma erra num exemplo específico, todas as outras 999 erram
+            exatamente no mesmo exemplo, pelo mesmo motivo.
+          </p>
+          <p className="mb-2">
+            Juntar 1000 cópias do mesmo juiz não é o mesmo que juntar 1000 juízes diferentes. A votação da maioria
+            não melhora nada — você só pagou um custo computacional 1000× maior para obter exatamente a mesma
+            acurácia de um único classificador.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> acurácia individual alta não basta. Se todos os classificadores cometem o mesmo erro
+            sistemático (mesmo viés, mesmos dados, mesma falha estrutural), o ensemble não ganha diversidade nenhuma
+            — e sem diversidade, não há "sabedoria da multidão", só eco da mesma opinião repetida.
+          </div>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> é exatamente por isso que o Bagging (ex.: Random Forest) usa amostras <b>bootstrap</b>
+            diferentes — e o Random Forest ainda sorteia subconjuntos diferentes de features em cada árvore — para
+            forçar diversidade/independência entre os classificadores, em vez de treinar a mesma árvore 10 vezes
+            sobre os mesmos dados idênticos.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Resumo: as duas condições por trás de todo Ensemble Learning",
+      body: (
+        <div>
+          <p className="mb-2">
+            O Teorema de Condorcet (vox populi aplicado a classificadores) é o fundamento teórico de todo o Ensemble
+            Learning. Ele mostra que uma votação coletiva pode superar qualquer membro individual — mas apenas sob
+            duas condições simultâneas:
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b><br/>
+            1. Cada classificador precisa ter acurácia individual melhor que o acaso (&gt; 50% em classificação
+            binária).<br/>
+            2. Os erros dos classificadores precisam ser (ao menos parcialmente) independentes entre si.
+          </div>
+          <p className="mb-2">
+            Bagging, Random Forest, Boosting e Voting Classifier são, cada um à sua maneira, estratégias diferentes
+            para garantir essas duas condições na prática: usar algoritmos razoavelmente bons (condição 1) e criar
+            diversidade — via bootstrap, subamostragem de features, reponderação de erros, ou uso de algoritmos
+            distintos — para satisfazer a condição 2.
+          </p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> toda vez que você estudar uma técnica de ensemble nas próximas aulas, pergunte-se: "como
+            essa técnica garante que os classificadores sejam melhores que aleatório?" e "como ela gera diversidade
+            entre eles?". Essas duas perguntas resumem o que há para entender em Bagging, Random Forest e Boosting.
+          </div>
+        </div>
+      )
+    },
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">Sabedoria das Multidões e Teorema de Condorcet</h1>
+      <p className="text-sm text-neutral-600 mb-6">Por que combinar vários modelos imperfeitos pode gerar um resultado coletivo melhor que qualquer modelo sozinho</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

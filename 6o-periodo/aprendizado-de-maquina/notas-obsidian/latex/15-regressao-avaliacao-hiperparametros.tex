@@ -1,0 +1,441 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  GEOMETRIA, FONTES E IDIOMA
+% ============================================================
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{csquotes}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% ============================================================
+%  CORES
+% ============================================================
+\usepackage{xcolor}
+\definecolor{inkblue}{HTML}{1B2A4A}
+\definecolor{accentgreen}{HTML}{2E7D32}
+\definecolor{accentred}{HTML}{C62828}
+\definecolor{accentgold}{HTML}{B8860B}
+\definecolor{softgray}{HTML}{F5F5F5}
+
+% ============================================================
+%  CAIXAS DE DESTAQUE
+% ============================================================
+\usepackage[most]{tcolorbox}
+
+\newtcolorbox{socratica}{%
+  colback=inkblue!5, colframe=inkblue, arc=2pt, boxrule=0.6pt,
+  title={\faQuestionCircle\ Pare e pense antes de continuar},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=inkblue,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{dica}{%
+  colback=accentgreen!5, colframe=accentgreen, arc=2pt, boxrule=0.6pt,
+  title={\faLightbulb\ Conecta com o que você já sabe},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgreen,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{pegadinha}{%
+  colback=accentred!5, colframe=accentred, arc=2pt, boxrule=0.6pt,
+  title={\faBug\ Pegadinha de prova},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentred,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{moral}{%
+  colback=accentgold!8, colframe=accentgold, arc=2pt, boxrule=0.6pt,
+  title={\faFlagCheckered\ Moral da história},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{citacao}{%
+  colback=softgray, colframe=inkblue!40, arc=2pt, boxrule=0.4pt,
+  fontupper=\itshape, left=8pt, right=8pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{metodologia}{%
+  colback=accentgold!6, colframe=accentgold!70!black, arc=2pt, boxrule=0.5pt,
+  title={\faInfoCircle\ Nota de metodologia},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold!70!black,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{provareal}{%
+  colback=inkblue!4, colframe=accentgold!85!black, arc=2pt, boxrule=0.7pt,
+  title={\faGraduationCap\ Isso já caiu numa prova real},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold!85!black,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+\newcommand{\legenda}[1]{\begin{center}\footnotesize\itshape\color{gray!60!black} #1\end{center}}
+
+% ============================================================
+%  DIAGRAMAS
+% ============================================================
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit, backgrounds}
+
+% ============================================================
+%  TABELAS E LISTAS
+% ============================================================
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{multicol}
+
+% ============================================================
+%  TÍTULOS, CABEÇALHO/RODAPÉ
+% ============================================================
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+\titleformat{\section}{\Large\bfseries\color{inkblue}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries\color{inkblue!80!black}}{\thesubsection.}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Aprendizado de Máquina --- Aula 15}
+\fancyhead[R]{\small\itshape Regressão, Métricas e Hiperparâmetros}
+\fancyfoot[C]{\small \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ============================================================
+%  ÍCONES
+% ============================================================
+\usepackage{fontawesome5}
+
+% ============================================================
+%  LINKS
+% ============================================================
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=inkblue, urlcolor=accentgold!70!black, citecolor=accentgreen}
+\usepackage{bookmark}
+
+% ============================================================
+%  LISTAGEM DE CÓDIGO
+% ============================================================
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{softgray},
+  columns=fullflexible
+}
+
+\begin{document}
+
+% ============================================================
+%  CAPA
+% ============================================================
+\begin{titlepage}
+\centering
+\vspace*{2.5cm}
+{\Huge\bfseries\color{inkblue} Regressão, Avaliação de Regressores}\\[0.3em]
+{\Huge\bfseries\color{inkblue} e Otimização de Hiperparâmetros}\\[0.6em]
+{\Large\color{gray!40!black} KNN, Árvore e Random Forest para valores contínuos --- MAE, MSE, RMSE, MAPE --- Grid Search vs. Random Search}\\[2cm]
+{\large Aprendizado de Máquina --- Aula 15}\\[0.3em]
+{\large Notas de estudo baseadas no slide oficial e na transcrição da aula do prof. Diego Bezerra}\\[0.3em]
+{\large CESAR School --- Bacharelado em Ciência da Computação --- 2026.2}
+\vfill
+{\small Compilado em \today}
+\end{titlepage}
+
+\begin{metodologia}
+Esta nota parte do slide oficial \texttt{[CESAR School] - AM - Aula 15 - Regressão, Avaliação de Regressores e Otimização de Hiperparametros.pptx.pdf} e da transcrição da aula do dia 23/09/2026, colada pelo usuário e processada em \texttt{transcripts/0001-aula-regressao-metricas-hiperparametros.md}. Os exemplos de over-/under-estimation, o caso do BMW X1 e o caso do mercado de ações vêm diretamente da fala do professor em aula, não do slide. Não foi possível consultar a documentação oficial do scikit-learn em tempo real nesta sessão (falha de acesso à internet no ambiente); qualquer nome de função ou parâmetro exato deve ser conferido pelo leitor na documentação antes de uma prova.
+\end{metodologia}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Da classificação para a regressão}
+% ============================================================
+
+Classificação e regressão resolvem o mesmo tipo de problema -- prever uma saída a partir de dados de entrada -- e a única diferença estrutural é o \textbf{tipo da variável alvo}: classificação prevê categorias, regressão prevê valores numéricos contínuos. É por isso que KNN, Árvore de Decisão e Random Forest reaparecem aqui quase intactos: só muda o jeito de agregar a resposta final.
+
+% ============================================================
+\section{KNN Regressor}
+% ============================================================
+
+O algoritmo é o mesmo processo do KNN de classificação -- calcular a distância do novo exemplo para todos os exemplos de treino, localizar os $k$ vizinhos mais próximos, usar esses vizinhos para a predição. A única mudança está no último passo: em vez de votação majoritária, o KNN Regressor calcula a \textbf{média} dos valores-alvo dos $k$ vizinhos.
+
+\textbf{Exemplo:} prever o preço de um imóvel pela área. Os 3 vizinhos mais próximos têm preços R\$~48.000, R\$~50.000 e R\$~58.000. A predição é a média: $\frac{48.000+50.000+58.000}{3}=52.000$. Não há votação -- só aritmética.
+
+\begin{lstlisting}[language=Python]
+from sklearn.neighbors import KNeighborsRegressor
+knn_reg = KNeighborsRegressor(n_neighbors=5)
+knn_reg.fit(X_train_scaled, y_train)
+y_pred = knn_reg.predict(X_test_scaled)
+\end{lstlisting}
+
+\begin{pegadinha}
+\textbf{KNN não caiu na AV1 Parte 1} (que cobrou KNN classificador, árvore de decisão e métricas de classificação, mas não a versão de regressão). Segundo o professor, KNN Regressor \textbf{deve cair na AV1 Parte 2} -- exatamente por não ter caído ainda. Não é prioridade baixa: é candidato específico a aparecer, inclusive como cálculo manual com $k$ pequeno, no mesmo estilo da questão de árvore/Gini que caiu na AV1 Parte 1.
+\end{pegadinha}
+
+% ============================================================
+\section{Decision Tree Regressor}
+% ============================================================
+
+A lógica de construção da árvore permanece a mesma, mas duas coisas mudam: o que cada folha retorna, e o critério de divisão.
+
+\textbf{O que a folha retorna:} a \textbf{média dos valores-alvo} dos exemplos que caíram nela -- não a classe majoritária. Exemplo: um dataset de veículos com preço como alvo; uma folha com 10 veículos retorna a média do preço desses 10.
+
+\textbf{O critério de divisão:} em vez de minimizar impureza de Gini/entropia, cada split minimiza o \textbf{erro quadrático médio (MSE)} dentro dos nós resultantes. O resto (poda, profundidade máxima, regras de parada) funciona exatamente igual.
+
+\textbf{Exemplo numérico:} uma folha com preços R\$~40.000, R\$~42.000 e R\$~44.000 tem média R\$~42.000 e MSE $\frac{(40-42)^2+(42-42)^2+(44-42)^2}{3}=\frac{4+0+4}{3}\approx 2{,}67$ (em milhares ao quadrado). Uma folha com um único exemplo de R\$~42.000 tem MSE $=0$.
+
+\begin{pegadinha}
+MSE $=0$ numa folha não é o resultado perfeito -- é a árvore memorizando aquele exemplo, \textbf{overfitting} no estado mais extremo, a mesma lógica de overfitting já vista em árvores de classificação, só que o sintoma numérico é ``erro zero'' em vez de ``impureza zero''. O ideal é MSE diferente de zero, mas o menor possível -- o que implica ter mais de um exemplo por folha.
+\end{pegadinha}
+
+\begin{lstlisting}[language=Python]
+from sklearn.tree import DecisionTreeRegressor
+dt_reg = DecisionTreeRegressor(max_depth=5, random_state=42)
+dt_reg.fit(X_train, y_train)
+y_pred = dt_reg.predict(X_test)
+\end{lstlisting}
+
+% ============================================================
+\section{Random Forest Regressor}
+% ============================================================
+
+Mesma dupla fonte de aleatoriedade do Random Forest de classificação (bootstrap + seleção aleatória de features por split), aplicada a árvores de regressão. A agregação final também muda: em vez de votação majoritária, a floresta calcula a \textbf{média das saídas} de todas as árvores.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small, align=center}]
+\node[draw, rounded corners, fill=inkblue!6, draw=inkblue, minimum width=3cm, minimum height=1cm] (t1) at (0,0) {Árvore 1\\média da folha};
+\node[draw, rounded corners, fill=inkblue!6, draw=inkblue, minimum width=3cm, minimum height=1cm] (t2) at (3.6,0) {Árvore 2\\média da folha};
+\node[draw, rounded corners, fill=inkblue!6, draw=inkblue, minimum width=3cm, minimum height=1cm] (t3) at (7.2,0) {Árvore N\\média da folha};
+\node[draw, rounded corners, fill=accentgold!14, draw=accentgold, minimum width=6cm, minimum height=1cm, below=1cm of t2] (final) {Floresta: média das médias};
+\draw[-{Latex}, thick] (t1) -- (final);
+\draw[-{Latex}, thick] (t2) -- (final);
+\draw[-{Latex}, thick] (t3) -- (final);
+\end{tikzpicture}
+\end{center}
+\legenda{Cada árvore já retorna a média da sua folha; a floresta retorna a média dessas médias -- ``tirar a média'' aplicado duas vezes, em dois níveis diferentes.}
+
+\begin{lstlisting}[language=Python]
+from sklearn.ensemble import RandomForestRegressor
+rf = RandomForestRegressor(n_estimators=100, random_state=42)
+rf.fit(X_train, y_train)
+y_pred = rf.predict(X_test)
+\end{lstlisting}
+
+% ============================================================
+\section{Por que métricas de classificação não servem aqui}
+% ============================================================
+
+Acurácia, matriz de confusão, precisão/recall/F1 contam acertos e erros discretos. Em regressão a pergunta relevante não é ``acertou ou errou'', é \textbf{o quão próximo o modelo chegou do valor real}.
+
+\begin{socratica}
+O experimento clássico de colocar moedas num pote e pedir a um grupo para estimar quantas há: como você mediria a qualidade de cada estimativa, já que ninguém vai acertar o número exato?
+\end{socratica}
+
+A resposta -- proximidade do valor real, não acerto exato -- é essencialmente a mesma lógica da ``sabedoria das multidões'' que abriu a Aula 14 (\emph{Vox populi, vox Dei}), só que ali a pergunta era ``a maioria acerta a classe certa?'' e aqui é ``a média chega perto do valor certo?''.
+
+% ============================================================
+\section{Mean Absolute Error (MAE)}
+% ============================================================
+
+\[
+\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} |y_i - \hat{y}_i|
+\]
+
+Média do valor absoluto do erro de cada exemplo, sem distinguir se a previsão foi para cima ou para baixo. Quanto maior o MAE, maior o erro do modelo.
+
+\begin{pegadinha}
+Muita fonte de ML ensina ``MAE é robusto a outliers, MSE não''. \textbf{Este professor caracteriza o MAE explicitamente como ``sensível a outliers'' também}, porque busca minimizar o erro de todos os pontos igualmente -- um outlier ainda pesa na média, proporcionalmente ao seu valor absoluto (não ao quadrado, como no MSE). A diferença correta é \textbf{``sensível, porém linear'' vs. ``sensível, e além disso amplificado''} -- grau, não categoria. Siga a caracterização deste professor na prova dele.
+\end{pegadinha}
+
+\subsection{O sinal do erro importa? Depende do domínio}
+
+Usar valor absoluto significa que o MAE não distingue superestimar de subestimar -- mas isso não torna a direção do erro irrelevante \emph{na prática}. Três exemplos discutidos em aula:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Preço de imóvel:} depende de quem pergunta (corretor vs. comprador) -- sem consenso único, genuinamente ``mão dupla''.
+  \item \textbf{Dimensionamento de infraestrutura de atendimento:} \textbf{superestimar é preferível} -- estimativa alta demais só gera capacidade ociosa; baixa demais deixa gente sem atendimento.
+  \item \textbf{Tempo até falha de instância redundante:} \textbf{subestimar} leva a substituir cedo demais, deixando o cliente sem serviço; \textbf{superestimar} ajuda a cumprir o SLA sem interrupção prematura -- a preferência aqui se inverte em relação ao exemplo anterior.
+\end{itemize}
+
+\begin{moral}
+Não existe regra universal de ``sempre superestimar'' ou ``sempre subestimar'' -- cada domínio tem sua própria assimetria de custo, e o MAE agregado não captura essa assimetria por si só.
+\end{moral}
+
+\subsection{Vantagem prática: está na escala dos dados}
+
+Exemplo do professor: avaliando um Fiat Strada 99 diesel bem conservado, se o modelo estima R\$~50.000 e o valor real é R\$~53.000, o erro é comunicável direto em reais, sem tradução.
+
+\begin{lstlisting}[language=Python]
+from sklearn.metrics import mean_absolute_error
+mae = mean_absolute_error(y_test, y_pred)
+\end{lstlisting}
+
+% ============================================================
+\section{Mean Squared Error (MSE)}
+% ============================================================
+
+\[
+\text{MSE} = \frac{1}{n}\sum_{i=1}^{n} (y_i - \hat{y}_i)^2
+\]
+
+Elevar ao quadrado penaliza erros grandes desproporcionalmente. \textbf{Exemplo:} erro 2 vs. erro 10 -- razão linear $10/2=5$; ao quadrado, $4$ vs.\ $100$, razão $25$. Um erro 5 vezes maior pesa 25 vezes mais.
+
+\begin{pegadinha}
+MSE perde a escala original -- fica em unidades \emph{ao quadrado}. Exemplo do professor: um BMW X1 de $\sim$R\$~120.000 com erro absoluto de R\$~10.000 contribui com $(10.000)^2=100.000.000$ para o MSE. Comunicar ``o erro é de 100 milhões'' para quem só entende reais causa alarme desproporcional -- ``dá um ataque cardíaco'' em quem recebe o número sem contexto.
+\end{pegadinha}
+
+\begin{lstlisting}[language=Python]
+from sklearn.metrics import mean_squared_error
+mse = mean_squared_error(y_test, y_pred)
+\end{lstlisting}
+
+% ============================================================
+\section{Root Mean Squared Error (RMSE)}
+% ============================================================
+
+\[
+\text{RMSE} = \sqrt{\text{MSE}}
+\]
+
+Recupera a escala original tirando a raiz do MSE.
+
+\begin{pegadinha}
+RMSE não é matematicamente igual ao MAE, mesmo estando na mesma unidade. A amplificação quadrática já ocorreu \emph{dentro} do MSE, antes da raiz -- ela só recalibra a unidade, não desfaz a amplificação. Fato geral: \textbf{RMSE $\geq$ MAE sempre}, para o mesmo conjunto de previsões. Se RMSE $\approx$ MAE, os erros são homogêneos em tamanho; se RMSE $\gg$ MAE, há poucos erros bem maiores que os demais escondidos ali.
+\end{pegadinha}
+
+\begin{lstlisting}[language=Python]
+from sklearn.metrics import mean_squared_error
+import numpy as np
+mse = mean_squared_error(y_test, y_pred)
+rmse = np.sqrt(mse)
+\end{lstlisting}
+
+% ============================================================
+\section{Mean Absolute Percentage Error (MAPE)}
+% ============================================================
+
+\[
+\text{MAPE} = \frac{1}{n}\sum_{i=1}^{n} \left|\frac{y_i - \hat{y}_i}{y_i}\right| \times 100\%
+\]
+
+Expressa o erro em termos percentuais, facilitando comparação entre datasets/modelos de escalas diferentes.
+
+\textbf{Exemplo do professor (mercado de ações):} um erro absoluto de previsão de ``4 milhões de reais'' parece enorme isoladamente, mas se o volume de referência é de $\sim$100 milhões, esse erro representa uma fração pequena do total -- MAPE captura essa relatividade, enquanto MAE/MSE/RMSE reportariam só o número absoluto, sem contexto de escala.
+
+\begin{moral}
+Nenhuma métrica isolada conta a história completa. MAE/MSE/RMSE alertam sobre magnitude na escala original (RMSE ainda sinaliza outliers). MAPE contextualiza a gravidade \emph{relativa}. Reporte as quatro juntas, não escolha uma só.
+\end{moral}
+
+\begin{dica}
+Cuidado não mencionado no slide: MAPE divide pelo valor real de cada exemplo -- se algum exemplo tiver valor real igual ou muito próximo de zero, a divisão explode ou fica indefinida. Atenção em datasets com muitos zeros (contagens esparsas).
+\end{dica}
+
+\begin{pegadinha}
+O código do slide oficial importa \texttt{mean\_absolute\_percentual\_error} -- esse nome não existe no scikit-learn (a função real é \texttt{mean\_absolute\_percentage\_error}, em inglês). Parece erro de digitação do próprio material do professor; copiar o código do slide literalmente gera \texttt{ImportError}.
+\end{pegadinha}
+
+\begin{lstlisting}[language=Python]
+from sklearn.metrics import mean_absolute_percentage_error
+mape = mean_absolute_percentage_error(y_test, y_pred)
+\end{lstlisting}
+
+% ============================================================
+\section{Otimização de hiperparâmetros: Grid Search vs. Random Search}
+% ============================================================
+
+Testar hiperparâmetros ``no olho'' é ineficiente e arriscado: escolhas ruins levam a modelo fraco, overfitting ou underfitting.
+
+\subsection{Grid Search: busca exaustiva}
+
+Testa \textbf{todas} as combinações de um conjunto de valores especificados, avaliando cada uma via validação cruzada.
+
+\begin{lstlisting}[language=Python]
+param_grid = {
+    'n_estimators': [50, 100, 200],
+    'max_depth': [5, 10, None],
+    'min_samples_split': [2, 5, 10],
+    'max_features': ['sqrt', 'log2']
+}
+grid_rf = GridSearchCV(rf, param_grid, cv=5, n_jobs=-1, scoring='accuracy')
+grid_rf.fit(X_train, y_train)
+\end{lstlisting}
+
+\begin{provareal}
+\textbf{Quantos modelos o Grid Search testou?} $3\times3\times3\times2=54$ combinações; com \texttt{cv=5}, o total de treinos é $54\times5=\mathbf{270}$. É a própria pergunta que o slide faz -- vale saber responder com a conta exata.
+\end{provareal}
+
+\textbf{Vantagens:} garante a melhor combinação \emph{dentro da grade}; fácil de interpretar. \textbf{Desvantagens:} custo computacional alto (combinatória explode); pode testar combinações irrelevantes (ex.: \texttt{max\_depth=10} com \texttt{n\_estimators=10}).
+
+\subsection{Random Search: amostragem aleatória}
+
+Sorteia um número fixo de combinações aleatórias em vez de testar tudo.
+
+\begin{lstlisting}[language=Python]
+param_dist = {
+    'n_estimators': randint(50, 300),
+    'max_depth': randint(3, 20),
+    'min_samples_split': randint(2, 10),
+    'min_samples_leaf': randint(1, 5),
+    'max_features': ['sqrt', 'log2']
+}
+rand_rf = RandomizedSearchCV(rf, param_distributions=param_dist,
+                              n_iter=20, cv=5, n_jobs=-1,
+                              scoring='accuracy', random_state=42)
+rand_rf.fit(X_train, y_train)
+\end{lstlisting}
+
+\begin{provareal}
+\textbf{Quantos modelos o Random Search testou?} Com \texttt{n\_iter=20} e \texttt{cv=5}: $20\times5=\mathbf{100}$ treinos -- bem menos que os 270 do Grid Search, mesmo cobrindo intervalos mais amplos.
+\end{provareal}
+
+\begin{dica}
+\textbf{Por que o Random Search chega perto do ótimo testando menos?} Na maioria dos problemas reais, nem todos os hiperparâmetros importam igualmente -- só um ou dois têm impacto grande. Grid Search desperdiça combinações variando hiperparâmetros pouco importantes; Random Search, sorteando cada um independentemente, cobre melhor a faixa dos hiperparâmetros que realmente importam, mesmo com menos tentativas totais.
+\end{dica}
+
+\begin{moral}
+Analogia do professor: Grid Search é experimentar todos os pratos do cardápio; Random Search é pedir 20 pratos aleatórios e ainda assim descobrir os melhores. A diferença é tempo e dinheiro economizados, geralmente sem perda relevante de qualidade.
+\end{moral}
+
+\begin{metodologia}
+O título oficial da Aula 15 no Plano de Ensino menciona também \textbf{Optuna}, mas o slide efetivamente usado só cobre Grid Search e Random Search -- Optuna ainda não apareceu no material real. Ver gap em \texttt{RESOURCES.md}.
+\end{metodologia}
+
+% ============================================================
+\section{A prática indicada: Bike Sharing Dataset}
+% ============================================================
+
+Prever demanda de aluguel de bicicletas a partir de condições climáticas e temporais (dados por hora ou por dia):
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Grupo} & \textbf{Variáveis} \\
+\midrule
+Tempo & \texttt{yr}, \texttt{mnth}, \texttt{weekday}, \texttt{workingday} \\
+Clima & \texttt{weathersit}, \texttt{temp}, \texttt{hum}, \texttt{windspeed} \\
+Contexto & \texttt{season}, \texttt{holiday} \\
+Usuários & \texttt{casual}, \texttt{registered} \\
+Target & \texttt{cnt} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Exercício mais completo da aula: treinar um regressor para prever \texttt{cnt}, avaliar com as quatro métricas, e escolher hiperparâmetros via Grid ou Random Search -- juntando todos os blocos desta nota num único fluxo.
+
+% ============================================================
+\section{Referências}
+% ============================================================
+
+\begin{itemize}[leftmargin=1.4em]
+  \item GÉRON, Aurélien. \emph{Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow}, 2ª ed., O'Reilly, 2019 -- Capítulos 2 e 4.
+  \item Slide oficial: \texttt{Slides 2026.2/[CESAR School] - AM - Aula 15 - Regressão, Avaliação de Regressores e Otimização de Hiperparametros.pptx.pdf}.
+  \item BERGSTRA, James; BENGIO, Yoshua. ``Random Search for Hyper-Parameter Optimization.'' \emph{JMLR}, 2012 -- conhecimento consolidado, não verificado via busca online nesta sessão.
+  \item \href{https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html}{scikit-learn --- \texttt{GridSearchCV}} e \href{https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.RandomizedSearchCV.html}{\texttt{RandomizedSearchCV}} -- conferir manualmente.
+\end{itemize}
+
+\end{document}

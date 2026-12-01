@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Gabarito animado — Lista de Exercícios 4 (Ensemble Learning e Avaliação de Regressores)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+  .node-box { border: 2px solid; border-radius: 8px; padding: 6px 12px; display: inline-block; background: #fff; font-size: 13px; }
+  .node-root  { border-color: #1b2a4a; background: #eef4ff; font-weight: 700; }
+  .node-split { border-color: #8a6d00; background: #fffbea; font-weight: 700; }
+  .node-leaf  { border-color: #2e7d32; background: #ecfdf3; }
+  .node-pending { border-color: #bbb; border-style: dashed; background: #fafafa; color: #999; }
+  .tree-diagram, .tree-diagram ul { padding-top: 20px; position: relative; display: flex; justify-content: center; margin: 0; }
+  .tree-diagram li { list-style-type: none; text-align: center; position: relative; padding: 20px 10px 0 10px; }
+  .tree-diagram li::before, .tree-diagram li::after {
+    content: ''; position: absolute; top: 0; right: 50%;
+    border-top: 1px solid #999; width: 50%; height: 20px;
+  }
+  .tree-diagram li::after { right: auto; left: 50%; border-left: 1px solid #999; }
+  .tree-diagram li:only-child::after, .tree-diagram li:only-child::before { display: none; }
+  .tree-diagram li:only-child { padding-top: 0; }
+  .tree-diagram li:first-child::before, .tree-diagram li:last-child::after { border: 0 none; }
+  .tree-diagram li:last-child::before { border-right: 1px solid #999; border-radius: 0 5px 0 0; }
+  .tree-diagram li:first-child::after { border-radius: 5px 0 0 0; }
+  .tree-diagram ul ul::before { content: ''; position: absolute; top: 0; left: 50%; border-left: 1px solid #999; width: 0; height: 20px; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+const COLOR_CLASSES = {
+  base: "bg-indigo-100 border-indigo-500",
+  g1:   "bg-amber-100 border-amber-500",
+  g2:   "bg-teal-100 border-teal-500",
+  dim:  "bg-neutral-50 border-neutral-200 text-neutral-400",
+  leafA: "bg-emerald-100 border-emerald-500",
+  leafB: "bg-violet-100 border-violet-500",
+  leafC: "bg-sky-100 border-sky-500",
+  leafD: "bg-orange-100 border-orange-500",
+};
+const LEGEND_DOT = {
+  base: "bg-indigo-500", g1: "bg-amber-500", g2: "bg-teal-500", dim: "bg-neutral-300",
+  leafA: "bg-emerald-500", leafB: "bg-violet-500", leafC: "bg-sky-500", leafD: "bg-orange-500",
+};
+
+function DataTable({ columns, rows, rowColors }) {
+  return (
+    <table className="w-full text-sm border-collapse">
+      <thead>
+        <tr className="bg-neutral-800 text-white">
+          {columns.map((c, i) => <th key={i} className="px-3 py-1.5 text-left">{c.label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i} className={"transition-colors duration-300 border-l-4 " + COLOR_CLASSES[rowColors[i]]}>
+            {columns.map((c, j) => <td key={j} className="px-3 py-1.5">{r[c.key]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Legend({ items }) {
+  return (
+    <div className="flex flex-wrap gap-3 mt-2 text-xs text-neutral-600">
+      {items.map((it, i) => (
+        <span key={i} className="flex items-center gap-1.5">
+          <span className={"w-2.5 h-2.5 rounded-full inline-block " + LEGEND_DOT[it.key]}></span>
+          {it.label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-4">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-3 py-1.5 rounded bg-neutral-200 text-neutral-800 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1 flex-wrap justify-center max-w-xs">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2 h-2 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-3 py-1.5 rounded bg-indigo-700 text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function AnimatedQA({ num, title, enun, steps }) {
+  const [step, setStep] = useState(0);
+  return (
+    <div className="border border-neutral-300 rounded-xl p-5 bg-white mb-6" id={"q" + num}>
+      <p className="text-xs uppercase tracking-wide text-indigo-700 font-bold mb-1">Questão {num}</p>
+      <h3 className="font-bold text-lg mb-2">{title}</h3>
+      {enun && <div className="text-sm italic text-neutral-600 bg-neutral-50 p-2 rounded mb-3">{enun}</div>}
+      <div key={step} className="fadein text-sm min-h-[50px]">
+        {steps[step]}
+      </div>
+      <p className="text-xs text-neutral-400 mt-2">Passo {step + 1} de {steps.length}</p>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">Gabarito animado — Lista de Exercícios 4</h1>
+      <p className="text-sm text-neutral-600 mb-2">Ensemble Learning e Avaliação de Regressores · prof. Diego Bezerra · 29 questões, em ordem numérica, cada uma com resposta revelada passo a passo.</p>
+      <div className="text-sm bg-amber-50 border border-amber-300 rounded p-3 mb-8">
+        Gabarito próprio, feito pra estudo — não é o gabarito oficial do professor (que não foi divulgado). Clique em "Próximo" dentro de cada questão pra revelar cada parte da resposta, uma de cada vez.
+      </div>
+
+<AnimatedQA num={1} title="Entropia e ganho de informação (e-commerce, Preço/Avaliação/Estoque)"
+  enun="8 produtos, categorias A(3)/B(3)/C(2). a) entropia total; b) entropia após dividir por Preço; c) ganho de informação; d) Preço é boa raiz?; e) atributos multiclasse."
+  steps={[
+    <div><p><b>a)</b> p(A)=3/8=0,375; p(B)=3/8=0,375; p(C)=2/8=0,25.</p><p>H = −(0,375·log₂0,375 + 0,375·log₂0,375 + 0,25·log₂0,25) = −(0,375·(−1,415)×2 + 0,25·(−2)) = 1,061 + 0,5 = <b>≈1,561 bits</b>.</p></div>,
+    <div><p><b>b)</b> Separando por Preço: Baixo→{"{A,A,A}"} (puro!), Médio→{"{B,B,B}"} (puro!), Alto→{"{C,C}"} (puro!). Cada subgrupo tem entropia <b>0</b>. Entropia ponderada após split = <b>0</b>.</p></div>,
+    <div><p><b>c)</b> Ganho = H(total) − H(após) = 1,561 − 0 = <b>1,561 bits</b> — o ganho máximo possível, porque o split é perfeito.</p></div>,
+    <div><p><b>d)</b> Sim, Preço seria a <b>melhor</b> escolha possível pra raiz — nesse dataset, Preço sozinho já determina 100% a Categoria, zerando toda a impureza de uma vez.</p></div>,
+    <div><p><b>e)</b> Pra atributos multiclasse (como Avaliação: Ruim/Boa/Excelente), o algoritmo cria uma ramificação pra <b>cada</b> valor possível do atributo (split multiway), calcula a entropia de cada subconjunto e combina numa entropia ponderada — igual se fosse binário, só que com mais ramos saindo do mesmo nó.</p></div>,
+  ]} />
+
+<AnimatedQA num={2} title="Entropia vs. Gini de um nó (A:4, B:3, C:3)"
+  enun="a) entropia; b) Gini; c) recalcular pra (A:3,B:3,C:4); d) comparar; e) qual critério é mais sensível."
+  steps={[
+    <div><p><b>a)</b> p=0,4/0,3/0,3. H = −(0,4·log₂0,4 + 0,3·log₂0,3×2) = 0,529 + 1,042 = <b>≈1,571 bits</b>.</p></div>,
+    <div><p><b>b)</b> Gini = 1 − (0,4²+0,3²+0,3²) = 1 − 0,34 = <b>0,66</b>.</p></div>,
+    <div><p><b>c)</b> (A:3,B:3,C:4) é a mesma distribuição de proporções {"{0,4;0,3;0,3}"}, só com os rótulos trocados — então H e Gini saem idênticos: <b>1,571</b> e <b>0,66</b>.</p></div>,
+    <div><p><b>d)</b> Os dois nós têm exatamente a mesma impureza — rótulo da classe não importa pro cálculo, só a proporção.</p></div>,
+    <div><p><b>e)</b> Entropia é mais sensível a mudanças de proporção, porque usa log₂ (cresce mais abruptamente perto de proporções pequenas/desbalanceadas) — Gini usa só p², uma função mais "suave", reagindo de forma mais atenuada à mesma variação.</p></div>,
+  ]} />
+
+<AnimatedQA num={3} title="Diagnóstico de overfitting (3 árvores, acurácia treino/teste)"
+  enun="Modelo A (depth=3,leaf=10,75%/73%), B (depth=12,leaf=1,99%/65%), C (depth=8,leaf=5,88%/80%)."
+  steps={[
+    <div><p><b>a)</b> <b className="text-red-700">Modelo B</b> tem overfitting — gap de 34 pontos percentuais (99%→65%) contra 2pp (A) e 8pp (C).</p></div>,
+    <div><p><b>b)</b> Aumentar min_samples_leaf impede folhas hiper-específicas (de 1-2 exemplos), forçando generalização — reduz overfitting. B tem leaf=1 (sem restrição), por isso overfita.</p></div>,
+    <div><p><b>c)</b> max_depth maior = mais divisões = fronteiras mais complexas = mais capacidade, mas mais risco de overfitting se não controlado.</p></div>,
+    <div><p><b>d)</b> (1) Aumentar min_samples_leaf/min_samples_split; (2) poda pós-treino (cost-complexity pruning) ou agregar via Random Forest.</p></div>,
+  ]} />
+
+<AnimatedQA num={4} title="Construir árvore de regressão (Preço/Desconto → Vendas)"
+  enun="6 exemplos; árvore divide por Preço≤60. a) média por folha; b) erro quadrático total; c) por que MSE; d) e se dividisse até 1 exemplo/folha."
+  steps={[
+    <div>
+      <p className="mb-2">Dataset completo (6 exemplos):</p>
+      <div className="rounded-lg border border-neutral-200 overflow-hidden bg-white">
+        <DataTable
+          columns={[{key:"preco",label:"Preço"},{key:"desconto",label:"Desconto"},{key:"vendas",label:"Vendas"}]}
+          rows={[{preco:50,desconto:5,vendas:200},{preco:60,desconto:10,vendas:180},{preco:70,desconto:0,vendas:150},{preco:55,desconto:15,vendas:220},{preco:65,desconto:5,vendas:190},{preco:75,desconto:10,vendas:160}]}
+          rowColors={["base","base","base","base","base","base"]}
+        />
+      </div>
+      <Legend items={[{key:"base",label:"Todos os 6 exemplos (raiz)"}]} />
+      <div className="tree-diagram mt-4"><ul><li><div className="node-box node-root">? (raiz)</div></li></ul></div>
+    </div>,
+    <div>
+      <p className="mb-2">Testando o corte <b>Preço ≤ 60</b>:</p>
+      <div className="rounded-lg border border-neutral-200 overflow-hidden bg-white">
+        <DataTable
+          columns={[{key:"preco",label:"Preço"},{key:"desconto",label:"Desconto"},{key:"vendas",label:"Vendas"}]}
+          rows={[{preco:50,desconto:5,vendas:200},{preco:60,desconto:10,vendas:180},{preco:70,desconto:0,vendas:150},{preco:55,desconto:15,vendas:220},{preco:65,desconto:5,vendas:190},{preco:75,desconto:10,vendas:160}]}
+          rowColors={["g1","g1","g2","g1","g2","g2"]}
+        />
+      </div>
+      <Legend items={[{key:"g1",label:"Preço ≤ 60"},{key:"g2",label:"Preço > 60"}]} />
+      <div className="tree-diagram mt-4"><ul><li><div className="node-box node-split">Preço ≤ 60?</div><ul><li><div className="node-box node-pending">Sim → ?</div></li><li><div className="node-box node-pending">Não → ?</div></li></ul></li></ul></div>
+    </div>,
+    <div>
+      <p className="mb-2"><b>a)</b> Preço≤60 → {"{200,180,220}"}, média=<b>200,00</b>. Preço&gt;60 → {"{150,190,160}"}, média=<b>166,67</b>.</p>
+      <div className="rounded-lg border border-neutral-200 overflow-hidden bg-white">
+        <DataTable
+          columns={[{key:"preco",label:"Preço"},{key:"desconto",label:"Desconto"},{key:"vendas",label:"Vendas"}]}
+          rows={[{preco:50,desconto:5,vendas:200},{preco:60,desconto:10,vendas:180},{preco:70,desconto:0,vendas:150},{preco:55,desconto:15,vendas:220},{preco:65,desconto:5,vendas:190},{preco:75,desconto:10,vendas:160}]}
+          rowColors={["leafA","leafA","leafB","leafA","leafB","leafB"]}
+        />
+      </div>
+      <Legend items={[{key:"leafA",label:"Preço≤60 → ŷ=200,00 (3 ex.)"},{key:"leafB",label:"Preço>60 → ŷ=166,67 (3 ex.)"}]} />
+      <div className="tree-diagram mt-4"><ul><li><div className="node-box node-root">Preço ≤ 60?</div><ul><li><div className="node-box node-leaf">Sim<br/>ŷ=200,00 (3 ex.)</div></li><li><div className="node-box node-leaf">Não<br/>ŷ=166,67 (3 ex.)</div></li></ul></li></ul></div>
+    </div>,
+    <div><p><b>b)</b> Erros: 0,−20,−16,67,20,23,33,−6,67 → quadrados: 0,400,277,78,400,544,44,44,44 → soma ≈ <b>1.666,67</b>.</p></div>,
+    <div><p><b>c)</b> Minimizar MSE dentro de um nó é matematicamente equivalente a prever a média daquele nó — dá uma régua natural pra comparar splits, generalizando a lógica de impureza (Gini/entropia) pro caso de valores contínuos.</p></div>,
+    <div><p><b>d)</b> Cada folha teria erro zero nela mesma (decorou o treino), mas generalizaria mal — overfitting puro, mesma lógica de "folha com 1 exemplo = MSE=0 não é bom sinal".</p></div>,
+  ]} />
+
+<AnimatedQA num={5} title="Classificar pontos com uma árvore já construída (x1, x2)"
+  enun="Árvore: x1≤50? → Sim→x2≤20?→[A,B]; Não→x2≤60?→[B,C]. Pontos: P1(45,15), P2(40,25), P3(55,50), P4(60,70)."
+  steps={[
+    <div>
+      <p className="mb-2">A árvore dada (já construída, não precisamos treinar):</p>
+      <div className="tree-diagram mt-2">
+        <ul><li><div className="node-box node-root">x1 ≤ 50?</div>
+          <ul>
+            <li><div className="node-box node-split">Sim → x2 ≤ 20?</div>
+              <ul><li><div className="node-box node-leaf">Sim → A</div></li><li><div className="node-box node-leaf">Não → B</div></li></ul>
+            </li>
+            <li><div className="node-box node-split">Não → x2 ≤ 60?</div>
+              <ul><li><div className="node-box node-leaf">Sim → B</div></li><li><div className="node-box node-leaf">Não → C</div></li></ul>
+            </li>
+          </ul>
+        </li></ul>
+      </div>
+    </div>,
+    <div>
+      <p className="mb-2"><b>a)</b> Percorrendo a árvore pra cada ponto:</p>
+      <div className="rounded-lg border border-neutral-200 overflow-hidden bg-white">
+        <DataTable
+          columns={[{key:"ponto",label:"Ponto"},{key:"x1",label:"x1"},{key:"x2",label:"x2"},{key:"classe",label:"Classe prevista"}]}
+          rows={[{ponto:"P1",x1:45,x2:15,classe:"A"},{ponto:"P2",x1:40,x2:25,classe:"B"},{ponto:"P3",x1:55,x2:50,classe:"B"},{ponto:"P4",x1:60,x2:70,classe:"C"}]}
+          rowColors={["leafA","leafB","leafB","leafC"]}
+        />
+      </div>
+      <Legend items={[{key:"leafA",label:"Classe A"},{key:"leafB",label:"Classe B"},{key:"leafC",label:"Classe C"}]} />
+      <p className="mt-2">P1: x1≤50 Sim, x2≤20 Sim → <b>A</b>. P2: x1≤50 Sim, x2≤20 Não → <b>B</b>. P3: x1≤50 Não, x2≤60 Sim → <b>B</b>. P4: x1≤50 Não, x2≤60 Não → <b>C</b>.</p>
+    </div>,
+    <div><p><b>b)</b> Regiões retangulares: à esquerda de x1=50, dividida horizontalmente em x2=20 (A abaixo, B acima); à direita de x1=50, dividida em x2=60 (B abaixo, C acima).</p></div>,
+    <div><p><b>c)</b> Árvores dividem o espaço com cortes perpendiculares a um eixo por vez (um atributo, um limiar) — a interseção desses cortes sempre forma regiões retangulares/ortogonais, nunca diagonais ou curvas.</p></div>,
+    <div><p><b>d)</b> Não conseguem representar bem fronteiras diagonais/curvas de forma eficiente — precisariam de muitos splits (uma "escada" fina) pra aproximar uma linha diagonal.</p></div>,
+    <div><p><b>e)</b> SVM com kernel e Redes Neurais (MLP) — ambos produzem fronteiras não-lineares suaves/diagonais diretamente.</p></div>,
+  ]} />
+
+<AnimatedQA num={6} title="O que é Bagging"
+  steps={[
+    <div><p><b>a)</b> Bagging treina modelos em amostras bootstrap (com reposição) do dataset original e agrega as previsões (voto/média). Resolve o problema de <b>alta variância</b> de estimadores instáveis (como árvores profundas).</p></div>,
+    <div><p><b>b)</b> Reduz variância porque a média cancela o "tremor" aleatório entre modelos diversos — mas não corrige um viés <b>sistemático</b> que todos os modelos compartilhem igualmente (a média de cópias igualmente erradas continua errada).</p></div>,
+    <div><p><b>c)</b> Random Forest; Bagged Decision Trees / Extra Trees.</p></div>,
+    <div><p><b>d)</b> O bootstrap gera a diversidade entre as amostras de treino de cada modelo — sem ele, todo modelo veria exatamente os mesmos dados e não haveria nada a cancelar na média.</p></div>,
+  ]} />
+
+<AnimatedQA num={7} title="Árvore única vs. Random Forest (50k exemplos, 20 atributos)"
+  steps={[
+    <div><p><b>a)</b> Árvore única: um modelo determinístico, alta variância, usa todos os dados e atributos disponíveis em cada split. RF: muitos modelos, cada um numa amostra bootstrap, com subconjunto aleatório de atributos por split — reduz variância via agregação.</p></div>,
+    <div><p><b>b)</b> Pra decorrelacionar as árvores — se todas vissem todos os atributos, a feature mais forte dominaria o topo de quase toda árvore, deixando-as parecidas (correlacionadas) mesmo com bootstrap diferente.</p></div>,
+    <div><p><b>c)</b> (1) Menor variância/overfitting que uma árvore isolada; (2) permite estimar feature importance e erro OOB "de graça".</p></div>,
+    <div><p><b>d)</b> Acurácia: tende a melhorar e estabilizar (retorno marginal decrescente). Tempo de treino: aumenta aproximadamente linearmente com o número de árvores.</p></div>,
+  ]} />
+
+<AnimatedQA num={8} title="Overfitting em Random Forest (500 árvores profundas, dataset pequeno)"
+  steps={[
+    <div><p><b>a)</b> Sim, ainda corre risco — com dataset pequeno, a diversidade real entre amostras bootstrap é limitada (árvores ficam parecidas/correlacionadas), e cada árvore profunda ainda pode se ajustar demais às particularidades daquela amostra pequena.</p></div>,
+    <div><p><b>b)</b> max_depth maior permite cada árvore memorizar mais detalhes específicos do treino — reduzir max_depth diminui esse risco por árvore.</p></div>,
+    <div><p><b>c)</b> Agregando várias árvores que overfitam de formas diferentes (viram ruído diferente), a média cancela parte desse overfitting individual — efeito agregado, não de uma árvore isolada.</p></div>,
+    <div><p><b>d)</b> max_depth e max_features (ou min_samples_leaf).</p></div>,
+  ]} />
+
+<AnimatedQA num={9} title="Interpretando uma tabela de feature importance (Idade 0,40 / Renda 0,30 / Sexo 0,10 / Experiência 0,20)"
+  steps={[
+    <div><p><b>a)</b> Soma (normalizada) da redução de impureza (Gini/Entropia) que cada variável proporciona, somando todos os splits de todas as árvores da floresta.</p></div>,
+    <div><p><b>b)</b> Idade (0,40) — maior valor da tabela.</p></div>,
+    <div><p><b>c)</b> Não necessariamente — baixa importância pode ser por redundância/correlação com outra feature, não por falta de valor real. Melhor confirmar o efeito real no desempenho antes de remover.</p></div>,
+    <div><p><b>d)</b> (1) Features correlacionadas "dividem" a importância entre si, parecendo menos importantes individualmente do que são; (2) importância alta não implica causalidade — pode ser só correlação com a causa real.</p></div>,
+  ]} />
+
+<AnimatedQA num={10} title="Boosting vs. Bagging (conceitual)"
+  steps={[
+    <div><p><b>a)</b> Bagging treina modelos em paralelo, independentes, reduzindo variância. Boosting treina sequencialmente, cada modelo corrigindo o erro do anterior, reduzindo viés.</p></div>,
+    <div><p><b>b)</b> AdaBoost e Gradient Boosting (ou XGBoost).</p></div>,
+    <div><p><b>c)</b> Reponderando os exemplos mal classificados (dando mais peso a eles) pra que o próximo modelo foque exatamente nesses casos difíceis.</p></div>,
+    <div><p><b>d)</b> Porque o Boosting corrige ativamente o erro sistemático (viés) do comitê a cada rodada, e, ao combinar vários modelos (ainda que sequenciais), também amortece parte do ruído individual — enquanto o Bagging, sendo paralelo e às cegas, só cancela ruído independente, nunca viés compartilhado.</p></div>,
+  ]} />
+
+<AnimatedQA num={11} title="Out-of-Bag (OOB) em Random Forest"
+  steps={[
+    <div><p><b>a)</b> Exemplos que não foram sorteados na amostra bootstrap usada pra treinar uma árvore específica (≈36,8% dos exemplos, em média).</p></div>,
+    <div><p><b>b)</b> Pra cada exemplo, usa-se só as árvores que não o usaram no treino pra prever e comparar com o valor real — é uma estimativa "fora da amostra" sem precisar separar dados de validação.</p></div>,
+    <div><p><b>c)</b> Vantagem: praticamente gratuito computacionalmente, sem custo de re-treinar k vezes. Limitação: cada exemplo é avaliado só por uma fração das árvores, não pelo modelo completo.</p></div>,
+    <div><p><b>d)</b> Porque cada árvore é treinada numa amostra bootstrap diferente (sorteada independentemente) — por construção, uma parcela dos exemplos sempre fica de fora de cada amostra específica.</p></div>,
+  ]} />
+
+<AnimatedQA num={12} title="Hiperparâmetros de Random Forest"
+  steps={[
+    <div><p><b>a)</b> Aumentar n_estimators: reduz variância (mais estável), aumenta custo computacional, com retorno marginal decrescente.</p></div>,
+    <div><p><b>b)</b> Reduzir max_depth: reduz complexidade de cada árvore — aumenta viés, mas reduz variância/overfitting.</p></div>,
+    <div><p><b>c)</b> Menos max_features por split = árvores mais decorrelacionadas (mais diversas) = melhor redução de variância do ensemble, ao custo de cada árvore individual ser um pouco menos precisa.</p></div>,
+    <div><p><b>d)</b> Ex.: max_depth=5 + min_samples_split=20 — restringe cada árvore de crescer excessivamente complexa.</p></div>,
+  ]} />
+
+<AnimatedQA num={13} title="Random Forest para regressão (preço de casas)"
+  steps={[
+    <div><p><b>a)</b> A previsão final é a média das previsões de todas as árvores da floresta.</p></div>,
+    <div><p><b>b)</b> Reduz variância/overfitting em relação a uma árvore isolada — mais estável e geralmente mais preciso em dados novos.</p></div>,
+    <div><p><b>c)</b> Cada split de cada árvore é escolhido minimizando o MSE ponderado dos subgrupos resultantes — exatamente como numa árvore de regressão isolada.</p></div>,
+  ]} />
+
+<AnimatedQA num={14} title="Bagging ou Boosting com classes desbalanceadas (100k exemplos, 30 atributos)"
+  steps={[
+    <div><p><b>a)</b> Geralmente Boosting (com ajuste de peso) tende a lidar melhor, porque foca iterativamente nos exemplos difíceis — tipicamente a classe minoritária mal classificada.</p></div>,
+    <div><p><b>b)</b> class_weight='balanced' (pesos inversamente proporcionais à frequência) ou bootstrap balanceado por classe.</p></div>,
+    <div><p><b>c)</b> Quando o padrão é sutil e precisa de correção sequencial fina, com dataset que permite tuning sem overfitting excessivo.</p></div>,
+    <div><p><b>d)</b> Quando os dados têm muito ruído/outliers nos rótulos — Boosting tenderia a se ajustar repetidamente a esse ruído; Bagging é mais conservador/estável nesse cenário. Também quando paralelização de treino é prioridade.</p></div>,
+  ]} />
+
+<AnimatedQA num={15} title="MAE/MSE/RMSE/MAPE da árvore da Questão 4"
+  enun="Real: 200,180,150,220,190,160. Previsto (folha): 200,200,166,67,200,166,67,166,67."
+  steps={[
+    <div>
+      <table className="w-full text-xs border-collapse my-2">
+        <thead><tr className="bg-neutral-800 text-white"><th className="px-2 py-1">Métrica</th><th className="px-2 py-1">Cálculo</th><th className="px-2 py-1">Resultado</th></tr></thead>
+        <tbody>
+          <tr className="border-b border-neutral-200"><td className="px-2 py-1">MAE</td><td className="px-2 py-1">(0+20+16,67+20+23,33+6,67)/6</td><td className="px-2 py-1 font-bold">14,44</td></tr>
+          <tr className="border-b border-neutral-200"><td className="px-2 py-1">MSE</td><td className="px-2 py-1">(0+400+277,78+400+544,44+44,44)/6</td><td className="px-2 py-1 font-bold">277,78</td></tr>
+          <tr className="border-b border-neutral-200"><td className="px-2 py-1">RMSE</td><td className="px-2 py-1">√277,78</td><td className="px-2 py-1 font-bold">16,67</td></tr>
+          <tr><td className="px-2 py-1">MAPE</td><td className="px-2 py-1">(0+11,11+11,11+9,09+12,28+4,17)%/6</td><td className="px-2 py-1 font-bold">7,96%</td></tr>
+        </tbody>
+      </table>
+    </div>,
+    <div><p><b>b)</b> MAPE (ou MAE) — mais interpretável pra quem não entende de estatística: "o modelo erra, em média, cerca de 8% do valor real" é mais direto que falar em MSE (fora de escala) ou até RMSE.</p></div>,
+  ]} />
+
+<AnimatedQA num={16} title="Dois modelos com mesmo MAE, RMSE diferente (Real=100, 5 obs.)"
+  enun="X: 102,98,102,98,102. Y: 100,100,100,100,110."
+  steps={[
+    <div><p><b>a)</b> X → MAE=2, MSE=4, RMSE=2, MAPE=2%. Y → MAE=2, MSE=20, RMSE≈4,47, MAPE=2%. <b>MAE e MAPE iguais, MSE/RMSE bem diferentes.</b></p></div>,
+    <div><p><b>b)</b> MAE (e MAPE) não distinguem <i>como</i> o erro está distribuído — muitos erros pequenos uniformes (X) ou poucos erros grandes concentrados (Y) podem dar exatamente o mesmo MAE.</p></div>,
+    <div><p><b>c)</b> RMSE de Y é maior porque a penalização quadrática amplifica desproporcionalmente o único erro grande (10²=100), enquanto X tem 5 erros pequenos iguais (2²×5=20) — o quadrado concentra "dano" no outlier de Y.</p></div>,
+    <div><p><b>d)</b> Quando pequenos erros constantes são mais toleráveis que um erro grande ocasional (ex.: estoque com folga recorrente pequena é administrável, mas uma ruptura grande é grave) — RMSE reflete essa aversão a erro extremo melhor que MAE.</p></div>,
+  ]} />
+
+<AnimatedQA num={17} title="MAPE quebrando com valor real = 0"
+  enun="Produto esgotado: real=0, previsto=3 unidades."
+  steps={[
+    <div><p><b>a)</b> MAPE = |0−3|/0 → divisão por zero, matematicamente indefinido.</p></div>,
+    <div><p><b>b)</b> Assimetria: subestimar tem erro percentual máximo de 100% (previsto=0 quando real&gt;0), mas sobreestimar não tem limite superior (pode passar de 100%, até infinito) — MAPE penaliza as duas direções de forma desigual.</p></div>,
+    <div><p><b>c)</b> Para o catálogo inteiro: evitar MAPE puro (quebra com zeros); usar MAE agregado, ou variantes como SMAPE/WMAPE (ponderado pelo volume), que evitam a divisão por zero e a assimetria.</p></div>,
+  ]} />
+
+<AnimatedQA num={18} title="Diagnóstico de overfitting via RMSE treino/teste (3 árvores de regressão)"
+  enun="Modelo A (18,0/19,5), B (1,2/27,0), C (10,0/11,0) — RMSE treino/teste."
+  steps={[
+    <div><p><b>a)</b> <b className="text-red-700">Modelo B</b> — gap de 25,8 (1,2→27,0), contra 1,5 (A) e 1,0 (C).</p></div>,
+    <div><p><b>b)</b> Indicam o mesmo tipo de problema (gap grande = overfitting), mas reagem diferente a um único exemplo mal previsto: acurácia é "tudo ou nada" por exemplo; RMSE amplifica um erro grande ao quadrado — um outlier no teste pode inflar o RMSE desproporcionalmente mais do que infla (1−acurácia).</p></div>,
+    <div><p><b>c)</b> Poderia mudar — RMSE é mais sensível a outliers que MAE; se o RMSE de teste alto de B vier de poucos erros extremos (não de erro consistente), o MAE relativizaria isso.</p></div>,
+    <div><p><b>d)</b> Aumentar min_samples_leaf (de 1 pra algo maior), ou agregar via Bagging/Random Forest em vez de confiar numa árvore só.</p></div>,
+  ]} />
+
+<AnimatedQA num={19} title="Random Forest Regressor numérico (5 árvores + 4 casas)"
+  enun="5 árvores previram: 300,310,295,320,290 pra uma casa de preço real 305."
+  steps={[
+    <div><p><b>a)</b> Previsão final = média = (300+310+295+320+290)/5 = 303.</p></div>,
+    <div><p><b>b)</b> Erros individuais: 5,5,10,15,15 (média=10). Erro da agregação: |303−305|=2. A agregação erra bem menos que a árvore "típica" — ilustra a redução de variância do Bagging na prática.</p></div>,
+    <div>
+      <p><b>c)</b> 4 casas (real/previsto): 305/303, 210/225, 450/430, 150/155.</p>
+      <table className="w-full text-xs border-collapse my-2">
+        <thead>
+          <tr className="bg-neutral-800 text-white">
+            <th className="p-1 text-left">MAE</th>
+            <th className="p-1 text-left">MSE</th>
+            <th className="p-1 text-left">RMSE</th>
+            <th className="p-1 text-left">MAPE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr className="border-b border-neutral-200">
+            <td className="p-1">10,5</td>
+            <td className="p-1">163,5</td>
+            <td className="p-1">12,79</td>
+            <td className="p-1">3,89%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>,
+    <div><p><b>d)</b> MAPE coloca os erros em termos relativos — permite comparar justamente o erro numa casa de 150k (3,33%) com uma de 450k (4,44%) sem que a casa mais cara domine a métrica agregada em termos absolutos.</p></div>,
+  ]} />
+
+<AnimatedQA num={20} title="Gradient Boosting com números reais (3 rodadas)"
+  enun="Real=100, previsão inicial=80, learning rate=0,8. Rodada 1: resíduo 20→contribuição 16. Rodada 2: resíduo 4→contribuição 3,2."
+  steps={[
+    <div>
+      <p><b>a)</b> Erro (resíduo) e MSE caem muito rápido:</p>
+      <table className="w-full text-xs border-collapse my-2">
+        <thead>
+          <tr className="bg-neutral-800 text-white">
+            <th className="p-1 text-left">Rodada</th>
+            <th className="p-1 text-left">Resíduo</th>
+            <th className="p-1 text-left">MSE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr className="border-b border-neutral-200">
+            <td className="p-1">0</td>
+            <td className="p-1">20</td>
+            <td className="p-1">400</td>
+          </tr>
+          <tr className="border-b border-neutral-200">
+            <td className="p-1">1</td>
+            <td className="p-1">4</td>
+            <td className="p-1">16</td>
+          </tr>
+          <tr className="border-b border-neutral-200">
+            <td className="p-1">2</td>
+            <td className="p-1">0,8</td>
+            <td className="p-1">0,64</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Sim, cai muito rápido (400→16→0,64).</p>
+    </div>,
+    <div><p><b>b)</b> Cada nova árvore é treinada especificamente sobre o resíduo da previsão acumulada — aprende a corrigir exatamente o que sobrou errado, não tenta prever o valor original de novo.</p></div>,
+    <div><p><b>c)</b> A previsão inicial (80) tinha erro sistemático grande (viés) — cada rodada corrige essa discrepância de forma dirigida (não aleatória como no Bagging), reduzindo viés passo a passo, não só cancelando ruído entre modelos independentes.</p></div>,
+    <div><p><b>d)</b> O RMSE de treino tenderia a zero (o modelo encaixa cada vez mais fino nos resíduos, eventualmente memorizando ruído do treino) — overfitting clássico: treino cada vez melhor, teste pode piorar depois de certo ponto.</p></div>,
+  ]} />
+
+<AnimatedQA num={21} title="Out-of-Bag em Random Forest de regressão"
+  steps={[
+    <div><p><b>a)</b> Pra cada exemplo, calcula-se o erro quadrático entre o real e a previsão feita só pelas árvores pras quais aquele exemplo era OOB — tira-se a média desses erros quadráticos sobre todo o dataset = MSE-OOB.</p></div>,
+    <div><p><b>b)</b> Cada previsão OOB usa só árvores que nunca viram aquele exemplo — estruturalmente equivalente a testar em dados nunca vistos, sem precisar separar um conjunto de validação.</p></div>,
+    <div><p><b>c)</b> Vantagem: praticamente gratuito (subproduto do próprio treino). Limitação: cada exemplo é avaliado só pela fração (~37%) de árvores que o deixaram de fora, não pelo modelo completo — pode ter mais ruído que k-fold tradicional.</p></div>,
+  ]} />
+
+<AnimatedQA num={22} title="Impureza em regressão: variância de um nó (Vendas: 200,180,150,220,190,160)"
+  enun="a) média e variância do nó; b) analogia Entropia/Gini vs. variância; c) relação com Ganho de Informação; d) por que variância não tem máximo fixo."
+  steps={[
+    <div>
+      <p className="mb-2">O nó (um único grupo, ainda sem split):</p>
+      <div className="rounded-lg border border-neutral-200 overflow-hidden bg-white max-w-xs">
+        <DataTable
+          columns={[{key:"vendas",label:"Vendas"}]}
+          rows={[{vendas:200},{vendas:180},{vendas:150},{vendas:220},{vendas:190},{vendas:160}]}
+          rowColors={["base","base","base","base","base","base"]}
+        />
+      </div>
+      <div className="tree-diagram mt-4"><ul><li><div className="node-box node-root">ŷ=183,33 (6 ex.)</div></li></ul></div>
+      <p className="mt-2"><b>a)</b> Média = 1.100/6 = 183,33. Variância = (soma dos quadrados/6) − média² = 34.166,67 − 33.611,11 = ≈555,56.</p>
+    </div>,
+    <div><p><b>b)</b> As duas medem "o quão misturado" um nó está: em classificação, mistura de classes; em regressão, dispersão de valores numéricos em torno da média. Impureza zero = nó perfeitamente puro nos dois casos.</p></div>,
+    <div><p><b>c)</b> É exatamente o mesmo princípio do Ganho de Informação: a redução de variância ponderada (pai vs. filhos) é o "ganho" que decide se vale dividir e por qual atributo — mesma lógica usada ao comparar MSE ponderado dos splits.</p></div>,
+    <div><p><b>d)</b> Entropia tem máximo teórico porque o nº de categorias é finito e conhecido (log₂k pra k classes). Variância mede dispersão de uma variável contínua, sem limite superior teórico — os valores podem estar arbitrariamente espalhados, sem "categorias" pra normalizar.</p></div>,
+  ]} />
+
+<AnimatedQA num={23} title={"Por que a árvore de regressão nunca tem RMSE=0 e cria “degraus”"}
+  steps={[
+    <div><p><b>a)</b> Dentro de qualquer folha com mais de 1 exemplo, os valores reais variam entre si — a árvore só prevê UM valor constante (a média) pra toda a folha, então sempre sobra diferença entre esse valor e os valores individuais, a menos que todos sejam coincidentemente iguais.</p></div>,
+    <div><p><b>b)</b> Árvore rasa: RMSE de treino E teste altos (poucos degraus, aproxima mal uma reta suave — underfitting). Árvore muito profunda: RMSE de treino cai bastante (mais degraus, aproximação fina) mas RMSE de teste tende a subir (decorou ruído do treino, não a tendência suave real — overfitting).</p></div>,
+    <div><p><b>c)</b> Regressão Linear/Polinomial e Redes Neurais (MLP) — ambos ajustam uma função contínua, sem os "saltos" de uma árvore, reduzindo o RMSE quando a relação real é suave.</p></div>,
+  ]} />
+
+<AnimatedQA num={24} title="Árvore única vs. RF vs. Gradient Boosting (5 observações)"
+  enun="Real: 200,180,150,220,190. Árvore: 230,140,190,180,230. RF: 205,190,160,215,195. GB: 202,183,152,218,188."
+  steps={[
+    <div>
+      <table className="w-full text-xs border-collapse my-2">
+        <thead>
+          <tr className="bg-neutral-800 text-white">
+            <th className="p-1 text-left">Modelo</th>
+            <th className="p-1 text-left">MAE</th>
+            <th className="p-1 text-left">MSE</th>
+            <th className="p-1 text-left">RMSE</th>
+            <th className="p-1 text-left">MAPE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr className="border-b border-neutral-200">
+            <td className="p-1">Árvore única</td>
+            <td className="p-1">38</td>
+            <td className="p-1">1.460</td>
+            <td className="p-1">38,21</td>
+            <td className="p-1">20,62%</td>
+          </tr>
+          <tr className="border-b border-neutral-200">
+            <td className="p-1">Random Forest</td>
+            <td className="p-1">7</td>
+            <td className="p-1">55</td>
+            <td className="p-1">7,42</td>
+            <td className="p-1">3,93%</td>
+          </tr>
+          <tr className="border-b border-neutral-200">
+            <td className="p-1">Gradient Boosting</td>
+            <td className="p-1">2,2</td>
+            <td className="p-1">5</td>
+            <td className="p-1">2,24</td>
+            <td className="p-1">1,19%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>,
+    <div><p><b>b)</b> A ordem é a mesma em todas as métricas aqui: GB &lt; RF &lt; Árvore única (do melhor pro pior).</p></div>,
+    <div><p><b>c)</b> Árvore única tem erros grandes e uniformemente ruins — confirma alta variância de um modelo isolado. GB tem os menores erros de todos — confirma redução de viés via correção sequencial. RF melhora bastante sobre a árvore única (confirma redução de variância via Bagging), mas fica atrás de GB nesse caso.</p></div>,
+    <div><p><b>d)</b> Pra evitar poucos erros muito grandes: priorizar RMSE/MSE (penaliza mais forte os extremos). Pra noção intuitiva de erro percentual pra diretoria: MAPE.</p></div>,
+  ]} />
+
+<AnimatedQA num={25} title="Random Forest com 500 árvores profundas, dataset pequeno (regressão)"
+  steps={[
+    <div><p><b>a)</b> Sim, ainda corre risco (retomando a lógica da Questão 18-a) — com dataset pequeno, a diversidade real entre bootstraps é limitada, e o gap RMSE treino/teste pode continuar grande mesmo agregando 500 árvores.</p></div>,
+    <div><p><b>b)</b> Reduzir max_depth tende a aumentar o RMSE de treino (menos ajuste fino) mas diminuir o RMSE de teste (menos overfitting) — reduzindo o gap.</p></div>,
+    <div><p><b>c)</b> <code className="bg-neutral-100 px-1 rounded text-xs">max_depth</code> (árvores menos complexas individualmente) e <code className="bg-neutral-100 px-1 rounded text-xs">max_features</code> (árvores mais decorrelacionadas, ensemble mais robusto).</p></div>,
+  ]} />
+
+<AnimatedQA num={26} title="RMSE não é comparável entre escalas diferentes (imóveis vs. temperatura)"
+  enun="RMSE imóveis = R$25.000. RMSE temperatura = 2°C."
+  steps={[
+    <div><p><b>a)</b> <b className="text-red-700">Não</b> é correto — RMSE está na escala da variável-alvo, e as escalas (R$150k–R$1M vs. 15–35°C) são completamente diferentes; comparar os números brutos não diz nada sobre erro proporcional.</p></div>,
+    <div><p><b>b)</b> MAPE independe da escala/unidade — um MAPE de 5% significa a mesma coisa relativa nos dois modelos, enquanto R$25.000 e 2°C não são diretamente comparáveis.</p></div>,
+    <div><p><b>c)</b> Sim — divisão por zero se a temperatura real for 0°C, e resultado sem sentido intuitivo se for negativa (mesma limitação da Questão 17, agora num contexto onde zero é plausível).</p></div>,
+    <div><p><b>d)</b> Normalizar o RMSE pelo desvio-padrão (ou pela amplitude) da variável-alvo de cada modelo — um "RMSE normalizado" (NRMSE) fica numa escala relativa comparável, sem os problemas de zero do MAPE.</p></div>,
+  ]} />
+
+<AnimatedQA num={27} title="Feature importance em regressão vs. classificação"
+  steps={[
+    <div><p><b>a)</b> Em classificação, a importância vem da redução de Gini/Entropia; em regressão, vem da redução de MSE/variância — mesmo princípio (quanto a variável ajuda a homogeneizar os nós), métrica de impureza diferente.</p></div>,
+    <div><p><b>b)</b> <b className="text-red-700">Não</b> — Idade ter maior importância é correlação estatística útil pro modelo, não prova de causalidade (pode haver confundidores, ex.: Idade correlacionada com Experiência, o fator causal real).</p></div>,
+    <div><p><b>c)</b> <b className="text-red-700">Não</b> só por importância baixa — reconectando com a lógica da Questão 19-c: features correlacionadas dividem importância entre si; melhor confirmar o efeito real no RMSE de teste antes de remover.</p></div>,
+  ]} />
+
+<AnimatedQA num={28} title="Outliers legítimos num problema de regressão (100k exemplos, 30 atributos)"
+  steps={[
+    <div><p><b>a)</b> Bagging/Random Forest — cada árvore vê só uma amostra bootstrap, diluindo o efeito de qualquer outlier específico; Boosting, corrigindo resíduos sequencialmente, tende a focar cada vez mais nos outliers (que têm os maiores resíduos), podendo overfit neles.</p></div>,
+    <div><p><b>b)</b> MAE (ou MAPE) como principal — mais estável/representativo do desempenho típico, já que RMSE seria dominado pelos outliers (raros, mas importantes pro negócio).</p></div>,
+    <div><p><b>c)</b> A maioria das transações é de valor baixo, dominando numericamente a média — erro grande nas poucas transações de alto valor fica "diluído" no RMSE global. Proposta: calcular métricas separadamente pro subgrupo de alto valor (ex.: top 5%).</p></div>,
+    <div><p><b>d)</b> Quando o risco de Boosting se ajustar demais aos poucos exemplos extremos é alto — Bagging, mais conservador/estável, evita essa "obsessão" com os extremos.</p></div>,
+  ]} />
+
+<AnimatedQA num={29} title="Síntese: pipeline completo pra prever tempo de entrega"
+  steps={[
+    <div><p><b>a)</b> Comparar RMSE de treino e teste em cada candidato (árvore, RF, GB) — gap grande indica overfitting; gap pequeno com teste competitivamente baixo é o ideal.</p></div>,
+    <div><p><b>b)</b> Um modelo pode ter menor MAE (erro típico menor) mas maior RMSE (erros extremos piores) que outro — "o melhor" depende do que importa pro negócio. Critério combinado: usar RMSE como filtro pra evitar erros extremos perigosos, MAE pro desempenho típico, MAPE pra comunicação — só escolher um modelo bom em todas as métricas relevantes.</p></div>,
+    <div><p><b>c)</b> Minimizar atrasos extremos favorece Bagging/RF (reduz variância, evita previsões ocasionalmente muito erradas). Minimizar o atraso médio típico favorece Boosting (tipicamente menor erro médio geral, menor viés).</p></div>,
+    <div><p><b>d)</b> Pra diretoria: MAE (ou MAPE) em minutos — interpretável, direto. Internamente, manter o RMSE como diagnóstico técnico, pra não deixar erros extremos ocasionais passarem despercebidos sob um MAE aparentemente bom.</p></div>,
+  ]} />
+
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

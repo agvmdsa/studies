@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Random Forest Regressor</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function Tree({ label, valor, destaque }) {
+  return (
+    <div className={"flex flex-col items-center gap-1 p-3 rounded-lg border " + (destaque ? "border-indigo-400 bg-indigo-50" : "border-neutral-300 bg-white")}>
+      <div className="text-2xl">🌲</div>
+      <div className="text-xs text-neutral-500">{label}</div>
+      <div className="text-sm font-bold text-indigo-900">{valor}</div>
+    </div>
+  );
+}
+
+function PassoAgregacao() {
+  const [fase, setFase] = useState(0);
+  const valores = [300, 310, 295, 320, 290];
+  const soma = valores.reduce((a,b) => a+b, 0);
+
+  useEffect(() => {
+    setFase(0);
+    const t1 = setTimeout(() => setFase(1), 700);
+    const t2 = setTimeout(() => setFase(2), 1600);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []);
+
+  return (
+    <div>
+      <p className="text-sm mb-3">5 árvores da floresta já previram (cada uma via a média da sua própria folha) o valor de uma casa cujo valor real é <b>305</b> (mil):</p>
+      <div className="grid grid-cols-5 gap-2 mb-4">
+        {valores.map((v, i) => <Tree key={i} label={"Árvore " + (i+1)} valor={v} />)}
+      </div>
+
+      <div className="min-h-[90px]">
+        {fase >= 1 && (
+          <div className="fadein text-center text-sm mb-2">
+            <span className="text-neutral-500">Soma: </span>
+            <span className="font-mono">{valores.join(" + ")} = <b>{soma}</b></span>
+          </div>
+        )}
+        {fase >= 2 && (
+          <div className="fadein text-center">
+            <span className="text-sm text-neutral-500">Divide pelo nº de árvores: </span>
+            <span className="font-mono text-sm">{soma} ÷ 5 = </span>
+            <span className="text-xl font-bold text-emerald-700">303</span>
+          </div>
+        )}
+      </div>
+
+      <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+        <b>Fórmula:</b> previsão da floresta = (300+310+295+320+290) ÷ 5 = 1515 ÷ 5 = <b>303</b> (mil). O valor real era 305 — a média das árvores ficou bem próxima, mesmo nenhuma árvore individual tendo acertado exatamente.
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "Nenhuma novidade estrutural",
+      body: (
+        <div>
+          <p className="mb-2">Random Forest Regressor <b>não é um algoritmo novo</b>. É exatamente o Random Forest que você já estudou — a mesma receita, os mesmos dois ingredientes de aleatoriedade:</p>
+          <ul className="list-disc pl-5 text-sm space-y-1 mb-2">
+            <li><b>Bootstrap de exemplos:</b> cada árvore da floresta é treinada em uma amostra aleatória (com reposição) dos dados de treino — sorteada 1 vez por árvore.</li>
+            <li><b>Subconjunto aleatório de features:</b> em cada split dentro de cada árvore, só um subconjunto aleatório das colunas é considerado para decidir o melhor corte.</li>
+          </ul>
+          <p className="mb-2">A única diferença é que, por dentro, cada árvore agora é uma <b>árvore de regressão</b> em vez de árvore de classificação: cada split minimiza o erro quadrático médio (MSE) dos valores numéricos nos dois lados do corte, e cada folha retorna a <b>média</b> dos valores dos exemplos de treino que caíram ali — não uma classe.</p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> Random Forest Regressor = Random Forest (bootstrap + features aleatórias por split) + árvores internas trocadas de "classificação" para "regressão".
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "A única mudança real: a agregação final",
+      body: (
+        <div>
+          <p className="mb-3">Se o treino das árvores é igual, onde entra a diferença entre classificar e regredir numa floresta? Só no último passo: como combinar as respostas das várias árvores em UMA previsão final.</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-2">
+            <div className="border border-neutral-300 rounded p-3 bg-white">
+              <p className="text-xs uppercase text-neutral-500 mb-1">Random Forest Classifier</p>
+              <p className="text-sm">Cada árvore "vota" numa classe. A floresta decide pela <b>classe mais votada</b> (votação majoritária).</p>
+            </div>
+            <div className="border border-indigo-300 rounded p-3 bg-indigo-50">
+              <p className="text-xs uppercase text-indigo-600 mb-1">Random Forest Regressor</p>
+              <p className="text-sm">Cada árvore devolve um número. A floresta calcula a <b>média</b> desses números.</p>
+            </div>
+          </div>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> isso é o mesmo padrão de "árvore única → floresta" que você já viu na classificação. Trocou-se "votar" por "tirar a média" porque agora as saídas são números contínuos, não categorias.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "O ponto que confunde: \"média das médias\"",
+      body: (
+        <div>
+          <p className="mb-2">Aqui está o detalhe que costuma gerar confusão em prova. Pense em dois níveis separados:</p>
+          <div className="space-y-2 mb-2">
+            <div className="border border-neutral-300 rounded p-3 bg-white">
+              <p className="text-sm"><b>Nível 1 — dentro de cada árvore:</b> uma árvore de regressão já funciona por médias. Quando um exemplo novo cai numa folha, a previsão dessa árvore é a média dos valores de treino que pararam naquela folha durante o treinamento. Isso é uma média que já existia antes de qualquer floresta.</p>
+            </div>
+            <div className="border border-indigo-300 rounded p-3 bg-indigo-50">
+              <p className="text-sm"><b>Nível 2 — entre as árvores:</b> a floresta tem várias árvores, cada uma já tendo retornado sua própria média (nível 1). A previsão da floresta é a média DESSAS respostas — uma segunda média, calculada sobre as saídas das árvores.</p>
+            </div>
+          </div>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> "média das médias" não é um mecanismo novo nem uma fórmula estatística especial — é literalmente a mesma operação (tirar a média) aplicada duas vezes, em dois níveis diferentes da hierarquia: folha→árvore e árvore→floresta.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Exemplo numérico completo",
+      body: <PassoAgregacao />
+    },
+    {
+      title: "O que não muda: as duas fontes de aleatoriedade",
+      body: (
+        <div>
+          <p className="mb-2">Vale reforçar: nada no mecanismo de aleatoriedade é diferente entre o Random Forest de classificação e o de regressão.</p>
+          <ul className="list-disc pl-5 text-sm space-y-1 mb-2">
+            <li><b>Bootstrap:</b> continua sendo 1 amostra aleatória com reposição por árvore, igual antes.</li>
+            <li><b>Features por split:</b> continua sendo um subconjunto aleatório de colunas sorteado a cada divisão de nó, igual antes.</li>
+          </ul>
+          <p className="mb-2">O que muda está só nas duas pontas:</p>
+          <ul className="list-disc pl-5 text-sm space-y-1 mb-2">
+            <li>O que cada árvore retorna numa folha: <b>média</b> dos valores, em vez de <b>classe</b> majoritária.</li>
+            <li>Como a floresta agrega as respostas das árvores: <b>média</b>, em vez de <b>voto</b>.</li>
+          </ul>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> por isso, tudo que você já sabe sobre por que o Random Forest reduz overfitting em relação a uma árvore única (decorrelacionar árvores via bootstrap + features aleatórias) vale igualzinho aqui — a justificativa não muda, só o tipo de saída.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Resumo — o que cai na prova",
+      body: (
+        <div>
+          <p className="mb-2">Random Forest Regressor em uma frase:</p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> Random Forest Regressor = Random Forest (bootstrap de exemplos + subconjunto aleatório de features por split) + árvores de regressão por dentro (split minimiza MSE, folha retorna média) + agregação final por <b>média</b> das árvores, em vez de voto.
+          </div>
+          <p className="mb-2">E o ponto que mais confunde, resumido de novo:</p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> "média das médias" não é conceito novo. É a mesma operação de tirar a média, aplicada em dois níveis: dentro da árvore (folha = média dos exemplos) e entre as árvores (floresta = média das previsões de cada árvore). Exemplo: árvores previram 300, 310, 295, 320, 290 → floresta prevê 303.
+          </div>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">Random Forest Regressor</h1>
+      <p className="text-sm text-neutral-600 mb-6">A "média das médias": o mesmo Random Forest, agora prevendo números em vez de classes</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

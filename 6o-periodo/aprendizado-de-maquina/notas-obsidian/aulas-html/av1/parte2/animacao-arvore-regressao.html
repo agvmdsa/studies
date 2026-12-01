@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Construindo a árvore de regressão com foco nos dados</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+  .node-box { border: 2px solid; border-radius: 8px; padding: 6px 12px; display: inline-block; background: #fff; font-size: 13px; }
+  .node-root  { border-color: #1b2a4a; background: #eef4ff; font-weight: 700; }
+  .node-split { border-color: #8a6d00; background: #fffbea; font-weight: 700; }
+  .node-leaf  { border-color: #2e7d32; background: #ecfdf3; }
+  .node-pending { border-color: #bbb; border-style: dashed; background: #fafafa; color: #999; }
+  .tree-diagram, .tree-diagram ul { padding-top: 20px; position: relative; display: flex; justify-content: center; margin: 0; }
+  .tree-diagram li { list-style-type: none; text-align: center; position: relative; padding: 20px 10px 0 10px; }
+  .tree-diagram li::before, .tree-diagram li::after {
+    content: ''; position: absolute; top: 0; right: 50%;
+    border-top: 1px solid #999; width: 50%; height: 20px;
+  }
+  .tree-diagram li::after { right: auto; left: 50%; border-left: 1px solid #999; }
+  .tree-diagram li:only-child::after, .tree-diagram li:only-child::before { display: none; }
+  .tree-diagram li:only-child { padding-top: 0; }
+  .tree-diagram li:first-child::before, .tree-diagram li:last-child::after { border: 0 none; }
+  .tree-diagram li:last-child::before { border-right: 1px solid #999; border-radius: 0 5px 0 0; }
+  .tree-diagram li:first-child::after { border-radius: 5px 0 0 0; }
+  .tree-diagram ul ul::before { content: ''; position: absolute; top: 0; left: 50%; border-left: 1px solid #999; width: 0; height: 20px; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+const ROWS = [
+  { dif: "Fácil",   exp: "Novato",     horas: 3 },
+  { dif: "Fácil",   exp: "Novato",     horas: 4 },
+  { dif: "Fácil",   exp: "Experiente", horas: 1 },
+  { dif: "Difícil", exp: "Novato",     horas: 8 },
+  { dif: "Difícil", exp: "Experiente", horas: 5 },
+  { dif: "Difícil", exp: "Experiente", horas: 6 },
+];
+
+const COLOR_CLASSES = {
+  base: "bg-indigo-100 border-indigo-500",
+  g1:   "bg-amber-100 border-amber-500",
+  g2:   "bg-teal-100 border-teal-500",
+  dim:  "bg-neutral-50 border-neutral-200 text-neutral-400",
+  leafA: "bg-emerald-100 border-emerald-500",
+  leafB: "bg-violet-100 border-violet-500",
+  leafC: "bg-sky-100 border-sky-500",
+  leafD: "bg-orange-100 border-orange-500",
+};
+
+const LEGEND_DOT = {
+  base: "bg-indigo-500", g1: "bg-amber-500", g2: "bg-teal-500", dim: "bg-neutral-300",
+  leafA: "bg-emerald-500", leafB: "bg-violet-500", leafC: "bg-sky-500", leafD: "bg-orange-500",
+};
+
+function DataTable({ rowColors }) {
+  return (
+    <table className="w-full text-sm border-collapse">
+      <thead>
+        <tr className="bg-neutral-800 text-white">
+          <th className="px-3 py-1.5 text-left">Dificuldade</th>
+          <th className="px-3 py-1.5 text-left">Experiência</th>
+          <th className="px-3 py-1.5 text-left">Horas</th>
+        </tr>
+      </thead>
+      <tbody>
+        {ROWS.map((r, i) => (
+          <tr key={i} className={"transition-colors duration-300 border-l-4 " + COLOR_CLASSES[rowColors[i]]}>
+            <td className="px-3 py-1.5">{r.dif}</td>
+            <td className="px-3 py-1.5">{r.exp}</td>
+            <td className="px-3 py-1.5">{r.horas}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Legend({ items }) {
+  return (
+    <div className="flex flex-wrap gap-3 mt-2 text-xs text-neutral-600">
+      {items.map((it, i) => (
+        <span key={i} className="flex items-center gap-1.5">
+          <span className={"w-2.5 h-2.5 rounded-full inline-block " + LEGEND_DOT[it.key]}></span>
+          {it.label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function TreeFocus() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "Passo 1 — Média e MSE da raiz",
+      rowColors: ["base","base","base","base","base","base"],
+      legend: [{key:"base", label:"Todos os 6 exemplos (nó raiz)"}],
+      calc: (
+        <div>
+          <p className="mb-1">Primeiro de tudo, sempre: a média e o MSE do nó inteiro — antes de pensar em qualquer atributo.</p>
+          <p className="mb-1">Média = (3+4+1+8+5+6) / 6 = <b>4,5</b></p>
+          <p>MSE ≈ <b>4,92</b> — diferente de zero, e restam 2 atributos → continua.</p>
+        </div>
+      ),
+      tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul>
+    },
+    {
+      title: "Passo 2 — Testando o atributo Dificuldade",
+      rowColors: ["g1","g1","g1","g2","g2","g2"],
+      legend: [{key:"g1", label:"Fácil"}, {key:"g2", label:"Difícil"}],
+      calc: (
+        <div>
+          <p className="mb-1"><b>Fácil</b> (linhas destacadas em âmbar): média 2,667, MSE≈1,556.</p>
+          <p className="mb-1"><b>Difícil</b> (linhas destacadas em verde-água): média 6,333, MSE≈1,556.</p>
+          <p>MSE ponderado de Dificuldade ≈ <b>1,556</b>.</p>
+        </div>
+      ),
+      tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul>
+    },
+    {
+      title: "Passo 3 — Testando o atributo Experiência",
+      rowColors: ["g1","g1","g2","g1","g2","g2"],
+      legend: [{key:"g1", label:"Novato"}, {key:"g2", label:"Experiente"}],
+      calc: (
+        <div>
+          <p className="mb-1">Mesmas 6 linhas, agora agrupadas de outro jeito — repare que o destaque "corta" a tabela diferente do passo anterior.</p>
+          <p className="mb-1"><b>Novato</b>: média 5, MSE≈4,667. <b>Experiente</b>: média 4, MSE≈4,667.</p>
+          <p>MSE ponderado de Experiência ≈ <b>4,667</b>.</p>
+        </div>
+      ),
+      tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul>
+    },
+    {
+      title: "Passo 4 — Comparando e escolhendo",
+      rowColors: ["g1","g1","g1","g2","g2","g2"],
+      legend: [{key:"g1", label:"Fácil"}, {key:"g2", label:"Difícil"}],
+      calc: (
+        <div>
+          <p className="mb-1">Dificuldade: 1,556 &nbsp;&nbsp;vs.&nbsp;&nbsp; Experiência: 4,667</p>
+          <p className="font-bold text-green-700">1,556 é menor → Dificuldade vence. É o split da raiz.</p>
+          <p className="text-neutral-500 mt-1">Nunca escolhe antes de testar os dois; nunca pega "o primeiro atributo da tabela" por hábito.</p>
+        </div>
+      ),
+      tree: (
+        <ul>
+          <li>
+            <div className="node-box node-split">Dificuldade?</div>
+            <ul>
+              <li><div className="node-box node-pending">Fácil → ?</div></li>
+              <li><div className="node-box node-pending">Difícil → ?</div></li>
+            </ul>
+          </li>
+        </ul>
+      )
+    },
+    {
+      title: "Passo 5 — Dentro do ramo Fácil, testando Experiência",
+      rowColors: ["g1","g1","g2","dim","dim","dim"],
+      legend: [{key:"g1", label:"Novato (dentro de Fácil)"}, {key:"g2", label:"Experiente (dentro de Fácil)"}, {key:"dim", label:"Fora de foco agora — é o outro ramo"}],
+      calc: (
+        <div>
+          <p className="mb-1">As linhas de Difícil saem de foco — não fazem parte desta decisão específica.</p>
+          <p className="mb-1"><b>Novato</b> {"{3,4}"}: média 3,5, MSE=0,25 (continua, resta nada pra testar → folha).</p>
+          <p><b>Experiente</b> {"{1}"}: 1 exemplo, MSE=0 → folha.</p>
+        </div>
+      ),
+      tree: (
+        <ul>
+          <li>
+            <div className="node-box node-root">Dificuldade?</div>
+            <ul>
+              <li>
+                <div className="node-box node-split">Fácil → Experiência?</div>
+                <ul>
+                  <li><div className="node-box node-leaf">Novato<br/>ŷ=3,5 (2 ex.)</div></li>
+                  <li><div className="node-box node-leaf">Experiente<br/>ŷ=1 (1 ex.)</div></li>
+                </ul>
+              </li>
+              <li><div className="node-box node-pending">Difícil → ?</div></li>
+            </ul>
+          </li>
+        </ul>
+      )
+    },
+    {
+      title: "Passo 6 — Dentro do ramo Difícil, testando Experiência",
+      rowColors: ["dim","dim","dim","g1","g2","g2"],
+      legend: [{key:"g1", label:"Novato (dentro de Difícil)"}, {key:"g2", label:"Experiente (dentro de Difícil)"}, {key:"dim", label:"Fora de foco agora — já foi resolvido"}],
+      calc: (
+        <div>
+          <p className="mb-1">Agora o foco troca pro outro ramo — as linhas de Fácil saem, já estão resolvidas.</p>
+          <p className="mb-1"><b>Novato</b> {"{8}"}: 1 exemplo, MSE=0 → folha.</p>
+          <p><b>Experiente</b> {"{5,6}"}: média 5,5, MSE=0,25 → folha.</p>
+        </div>
+      ),
+      tree: (
+        <ul>
+          <li>
+            <div className="node-box node-root">Dificuldade?</div>
+            <ul>
+              <li>
+                <div className="node-box node-split">Fácil → Experiência?</div>
+                <ul>
+                  <li><div className="node-box node-leaf">Novato<br/>ŷ=3,5 (2 ex.)</div></li>
+                  <li><div className="node-box node-leaf">Experiente<br/>ŷ=1 (1 ex.)</div></li>
+                </ul>
+              </li>
+              <li>
+                <div className="node-box node-split">Difícil → Experiência?</div>
+                <ul>
+                  <li><div className="node-box node-leaf">Novato<br/>ŷ=8 (1 ex.)</div></li>
+                  <li><div className="node-box node-leaf">Experiente<br/>ŷ=5,5 (2 ex.)</div></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      )
+    },
+    {
+      title: "Árvore completa — cada linha já sabe em qual folha caiu",
+      rowColors: ["leafA","leafA","leafB","leafC","leafD","leafD"],
+      legend: [
+        {key:"leafA", label:"Folha: Fácil+Novato → ŷ=3,5"},
+        {key:"leafB", label:"Folha: Fácil+Experiente → ŷ=1"},
+        {key:"leafC", label:"Folha: Difícil+Novato → ŷ=8"},
+        {key:"leafD", label:"Folha: Difícil+Experiente → ŷ=5,5"},
+      ],
+      calc: (
+        <div>
+          <p className="font-bold mb-2">A ordem foi sempre a mesma: nó atual → média+MSE → parou? → testa os atributos restantes → pega o menor → repete no filho.</p>
+          <p className="text-amber-800 bg-amber-50 border border-amber-300 rounded px-2 py-1.5">
+            <b>Importante:</b> a raiz conta como nó — "nó" é o termo pra qualquer ponto da árvore (raiz, nó interno e folha são tipos de nó, não categorias separadas). Essa árvore tem <b>1 raiz + 2 nós internos + 4 folhas = 7 nós no total</b>, nunca "2 nós e 4 folhas" (isso deixaria a raiz de fora).
+          </p>
+        </div>
+      ),
+      tree: (
+        <ul>
+          <li>
+            <div className="node-box node-root">Dificuldade?</div>
+            <ul>
+              <li>
+                <div className="node-box node-split">Fácil → Experiência?</div>
+                <ul>
+                  <li><div className="node-box node-leaf">Novato<br/>ŷ=3,5 (2 ex.)</div></li>
+                  <li><div className="node-box node-leaf">Experiente<br/>ŷ=1 (1 ex.)</div></li>
+                </ul>
+              </li>
+              <li>
+                <div className="node-box node-split">Difícil → Experiência?</div>
+                <ul>
+                  <li><div className="node-box node-leaf">Novato<br/>ŷ=8 (1 ex.)</div></li>
+                  <li><div className="node-box node-leaf">Experiente<br/>ŷ=5,5 (2 ex.)</div></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      )
+    }
+  ];
+
+  const cur = steps[step];
+
+  return (
+    <div className="bg-white rounded-xl shadow p-6">
+      <h2 className="text-lg font-bold text-indigo-900 mb-1">Construindo a árvore com foco nos dados</h2>
+      <p className="text-xs text-neutral-500 mb-4">Passo {step + 1} de {steps.length}</p>
+
+      <div className="rounded-lg border border-neutral-200 overflow-hidden">
+        <DataTable rowColors={cur.rowColors} />
+      </div>
+      <Legend items={cur.legend} />
+
+      <div key={step} className="fadein mt-4 min-h-[90px]">
+        <h3 className="font-semibold text-neutral-800 mb-2">{cur.title}</h3>
+        <div className="text-sm">{cur.calc}</div>
+        {cur.tree && <div className="tree-diagram mt-4">{cur.tree}</div>}
+      </div>
+
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-neutral-900 mb-1">Animação — Árvore de Regressão</h1>
+      <p className="text-sm text-neutral-600 mb-8">Clique em "Próximo" pra avançar passo a passo. A tabela fica fixa; só o destaque muda de lugar.</p>
+      <TreeFocus />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

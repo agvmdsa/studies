@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Grid Search</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function HiperparamCard({ nome, valores, cor }) {
+  return (
+    <div className={"border rounded-lg p-3 " + cor}>
+      <p className="text-xs font-mono text-neutral-600 mb-1">{nome}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {valores.map((v, i) => (
+          <span key={i} className="px-2 py-0.5 bg-white border border-neutral-300 rounded text-xs font-mono">{v}</span>
+        ))}
+      </div>
+      <p className="text-xs text-neutral-500 mt-1.5">{valores.length} valores</p>
+    </div>
+  );
+}
+
+const gridCode = "param_grid = {\n    'n_estimators':      [50, 100, 200],\n    'max_depth':         [5, 10, None],\n    'min_samples_split': [2, 5, 10],\n    'max_features':      ['sqrt', 'log2']\n}";
+
+const gridSearchCode = "from sklearn.model_selection import GridSearchCV\n\ngrid = GridSearchCV(\n    estimator=RandomForestRegressor(),\n    param_grid=param_grid,\n    cv=5\n)\ngrid.fit(X_train, y_train)";
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "O problema: escolher hiperparâmetros \"no olho\"",
+      body: (
+        <div>
+          <p className="mb-3">
+            Todo modelo de ML tem hiperparâmetros — valores que você define antes do treino (profundidade de uma árvore, número de estimadores, etc). A tentação é escolher esses valores de forma manual, por intuição ou tentativa e erro.
+          </p>
+          <p className="mb-3">
+            Isso é ineficiente e arriscado: uma escolha ruim pode gerar um modelo fraco, ou empurrar o modelo pra um extremo indesejado.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> hiperparâmetros que dão <i>liberdade demais</i> ao modelo (ex.: árvores muito profundas, muitos estimadores sem regularização) tendem a <b>overfitting</b>. Hiperparâmetros que <i>restringem demais</i> (árvores muito rasas, poucos estimadores) tendem a <b>underfitting</b>. Escolher no olho é apostar nesse equilíbrio sem método.
+          </div>
+          <p>
+            A solução: em vez de adivinhar, <b>automatizar a busca</b> pela melhor combinação de hiperparâmetros. É isso que Grid Search faz.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "O que é Grid Search",
+      body: (
+        <div>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> Grid Search é uma busca exaustiva de hiperparâmetros. Você especifica uma grade (<i>grid</i>) com um conjunto de valores possíveis para cada hiperparâmetro, e o algoritmo testa <b>todas as combinações possíveis</b> entre esses valores.
+          </div>
+          <p className="mb-3">
+            Para cada combinação, um modelo é treinado e avaliado — tipicamente usando <b>validação cruzada</b> (cross-validation), não um único treino. Isso garante que a avaliação de cada combinação seja robusta, e não fruto de sorte com uma divisão específica de treino/teste.
+          </p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> por isso Grid Search é implementado em cima de validação cruzada — no scikit-learn, a classe se chama <code className="font-mono text-xs">GridSearchCV</code>, onde o "CV" não é acidente.
+          </div>
+          <p>
+            Ao final, a combinação com a melhor média de desempenho na validação cruzada é escolhida como a melhor configuração de hiperparâmetros.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Montando a grade: um exemplo com 4 hiperparâmetros",
+      body: (
+        <div>
+          <p className="mb-3">
+            Suponha que você quer otimizar um <code className="font-mono text-xs">RandomForestRegressor</code> e defina esta grade:
+          </p>
+          <pre className="bg-neutral-900 text-neutral-100 p-3 rounded text-xs overflow-x-auto mb-4">{gridCode}</pre>
+          <div className="grid grid-cols-2 gap-3 mb-3">
+            <HiperparamCard nome="n_estimators" valores={["50", "100", "200"]} cor="bg-indigo-50 border-indigo-200" />
+            <HiperparamCard nome="max_depth" valores={["5", "10", "None"]} cor="bg-amber-50 border-amber-200" />
+            <HiperparamCard nome="min_samples_split" valores={["2", "5", "10"]} cor="bg-emerald-50 border-emerald-200" />
+            <HiperparamCard nome="max_features" valores={["'sqrt'", "'log2'"]} cor="bg-rose-50 border-rose-200" />
+          </div>
+          <p>
+            Grid Search não escolhe um valor de cada vez — ele cruza <b>todos com todos</b>. O total de combinações é o produto do número de valores de cada hiperparâmetro:
+          </p>
+          <p className="text-center text-xl font-mono mt-3 text-neutral-800">
+            <span className="text-indigo-700 font-bold">3</span> × <span className="text-amber-700 font-bold">3</span> × <span className="text-emerald-700 font-bold">3</span> × <span className="text-rose-700 font-bold">2</span>
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Calculando o total de combinações",
+      body: (
+        <div>
+          <p className="mb-3">
+            Multiplicando o número de valores de cada hiperparâmetro, passo a passo:
+          </p>
+          <div className="space-y-1.5 font-mono text-sm bg-neutral-100 rounded p-3 mb-3">
+            <p>3 (n_estimators) × 3 (max_depth) = 9</p>
+            <p>9 × 3 (min_samples_split) = 27</p>
+            <p>27 × 2 (max_features) = <b>54</b></p>
+          </div>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> 3 × 3 × 3 × 2 = <b>54 combinações diferentes</b> de hiperparâmetros. Grid Search vai treinar e avaliar um modelo para cada uma dessas 54 combinações.
+          </div>
+          <p>
+            Note que essa grade parece pequena — só 4 hiperparâmetros, com 2 ou 3 valores cada. Mesmo assim, já chegamos a 54 combinações. O próximo passo mostra que o custo real é ainda maior.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "O custo real: multiplicando pela validação cruzada",
+      body: (
+        <div>
+          <p className="mb-3">
+            Cada uma das 54 combinações não é avaliada com um único treino — ela passa por validação cruzada. Se usarmos <code className="font-mono text-xs">cv=5</code> (5 dobras), cada combinação exige <b>5 treinos de modelo</b> (um por dobra).
+          </p>
+          <pre className="bg-neutral-900 text-neutral-100 p-3 rounded text-xs overflow-x-auto mb-4">{gridSearchCode}</pre>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> 54 combinações × 5 dobras = <b>270 treinos de modelo</b> executados no total.
+          </div>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> 270 é um número alto para uma grade que, à primeira vista, parecia modesta (só 4 hiperparâmetros). É fácil subestimar o custo computacional do Grid Search só olhando pra grade sem fazer essa conta.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Vantagens e desvantagens",
+      body: (
+        <div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="border border-emerald-300 rounded-lg p-3 bg-emerald-50">
+              <p className="font-bold text-emerald-800 mb-2">Vantagens</p>
+              <ul className="list-disc pl-4 space-y-1.5 text-sm">
+                <li>Garante encontrar a melhor combinação <b>dentro da grade</b> especificada — não existe combinação melhor que ele deixe passar, desde que ela esteja na grade.</li>
+                <li>Fácil de entender e interpretar: é só força bruta sobre valores que você escolheu.</li>
+              </ul>
+            </div>
+            <div className="border border-red-300 rounded-lg p-3 bg-red-50">
+              <p className="font-bold text-red-800 mb-2">Desvantagens</p>
+              <ul className="list-disc pl-4 space-y-1.5 text-sm">
+                <li>Custo computacional alto, especialmente com muitos hiperparâmetros ou muitos valores por hiperparâmetro — a combinatória explode rápido.</li>
+                <li>Testa combinações sem sentido prático do mesmo jeito que testa combinações promissoras.</li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-3">
+            <b>Pegadinha:</b> adicionar só mais um valor a qualquer um dos 4 hiperparâmetros já aumenta o total proporcionalmente (ex.: 4 × 3 × 3 × 2 = 72). E Grid Search não tem nenhum conhecimento prévio pra descartar combinações ruins de antemão — ele testaria, por exemplo, <code className="font-mono text-xs">max_depth=10</code> junto com <code className="font-mono text-xs">n_estimators=10</code> (uma combinação possivelmente subótima: pouquíssimos estimadores com árvores relativamente profundas) com o mesmo esforço de qualquer outra combinação da grade.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Resumo e o que vem a seguir",
+      body: (
+        <div>
+          <p className="mb-3">
+            Grid Search resolve o problema de escolher hiperparâmetros no olho: ele testa exaustivamente todas as combinações de uma grade e usa validação cruzada pra avaliar cada uma. Isso garante achar a melhor combinação <b>dentro da grade</b> que você definiu.
+          </p>
+          <p className="mb-3">
+            O preço dessa garantia é o custo computacional: no nosso exemplo, uma grade de aparência modesta (4 hiperparâmetros, 2 ou 3 valores cada) já exigiu <b>270 treinos de modelo</b>. Em grades maiores, com mais hiperparâmetros ou mais valores, esse número cresce de forma combinatória — rápido demais pra ser prático em muitos cenários reais.
+          </p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> é exatamente esse crescimento combinatório explosivo que motiva a próxima técnica desta série: <b>Random Search</b>. Em vez de testar todas as combinações, Random Search amostra um número fixo de combinações aleatórias da grade — trocando a garantia de exaustividade por um custo computacional controlável.
+          </div>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">Grid Search</h1>
+      <p className="text-sm text-neutral-600 mb-6">Busca exaustiva de hiperparâmetros via validação cruzada</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

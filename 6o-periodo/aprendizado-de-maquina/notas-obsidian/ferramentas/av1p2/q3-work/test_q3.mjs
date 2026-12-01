@@ -1,0 +1,24 @@
+import fs from 'fs';
+import { createRequire } from 'module';
+const NM = '/Users/agvms/Developer/never-paying-excalidraw-again/node_modules';
+const require = createRequire(NM + '/x.js');
+const esbuild = require('esbuild');
+const React = require('react');
+const { renderToString } = require('react-dom/server');
+const html = fs.readFileSync('/tmp/parte2-out/gabarito-av1p2-q3.html', 'utf8');
+const m = html.match(/<script type="text\/babel">([\s\S]*?)<\/script>/);
+let src = m[1].replace(/ReactDOM\.createRoot\(document\.getElementById\('root'\)\)\.render\(<App \/>\);\s*$/, '');
+src += '\nexport { App, Blocks, DATA, selfCheck, WIDGETS, StepsView, ForestCalc, OOBCalc, Choice, VF };\n';
+const out = esbuild.transformSync(src, { loader: 'jsx', format: 'cjs', jsx: 'transform' });  // erro de sintaxe lança aqui
+globalThis.React = React;
+const mod = { exports: {} };
+new Function('module', 'exports', 'require', 'React', out.code)(mod, mod.exports, require, React);
+const { App, Blocks, DATA, selfCheck, ForestCalc, OOBCalc } = mod.exports;
+let bad = 0;
+const flag = (where, s) => { for (const w of ['NaN', 'undefined', '[object', '�', 'null']) if (s.includes(w)) { console.log('PROBLEMA', where, w); bad++; } };
+console.log('selfCheck ->', JSON.stringify(selfCheck(DATA.check)));
+DATA.steps.forEach((s, i) => { const h = renderToString(React.createElement(Blocks, { blocks: s.blocks })); flag('passo ' + (i + 1), h); console.log('passo', i + 1, s.title.slice(0, 50), '| html', h.length); });
+const app = renderToString(React.createElement(App)); flag('App', app); console.log('App ok', app.length, '| aviso de divergência?', app.includes('divergem'));
+flag('ForestCalc', renderToString(React.createElement(ForestCalc, { initial: [80,100,90,120,110], y0: 105 })));
+flag('OOBCalc', renderToString(React.createElement(OOBCalc, { initial: 5 })));
+console.log('total de problemas:', bad);

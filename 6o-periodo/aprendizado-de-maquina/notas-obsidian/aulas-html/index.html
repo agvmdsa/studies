@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Material de estudo — Aprendizado de Máquina</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.box{border-left:4px solid;border-radius:4px;padding:8px 12px;margin:10px 0;font-size:14px;line-height:1.55}
+.box-def{border-color:#10b981;background:#ecfdf5}.box-conn{border-color:#3b82f6;background:#eff6ff}
+.box-warn{border-color:#f59e0b;background:#fffbeb}.box-gap{border-color:#a855f7;background:#faf5ff}
+table.data{border-collapse:collapse;margin:8px 0;font-size:14px;width:100%}
+table.data th,table.data td{border:1px solid #d4d4d4;padding:6px 10px;text-align:left;vertical-align:top}
+table.data th{background:#e5e5e5}
+.tag{display:inline-block;font-size:11px;border-radius:10px;padding:0 7px;margin:0 2px;font-weight:600;vertical-align:1px}
+.t-enun{background:#dbeafe;color:#1e40af}.t-form{background:#fef3c7;color:#92400e}.t-prev{background:#dcfce7;color:#166534}.t-comp{background:#f3e8ff;color:#6b21a8}
+h2{font-size:20px;font-weight:700;margin:26px 0 6px}
+li.pg{margin:3px 0}
+.muted{color:#737373;font-size:13px}
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3">Provas</p>
+  <a href="av1/parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="av1/parte2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 2 · 05/10/2026</a>
+  <a href="av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+<div class="ml-52">
+<div class="max-w-4xl mx-auto px-6 py-10">
+<h1 class="text-2xl font-bold">Aprendizado de Máquina — material de estudo</h1><p class="text-neutral-600">CESAR School · prof. Diego Bezerra · 2026.2. Organizado por prova.</p><div class="box box-conn">A <b>AV1</b> teve duas provas (Parte 1 e Parte 2) e a <b>AV2</b> teve uma. Cada prova tem uma visão geral com o escopo, o formato, o que caiu, a ordem de estudo e o que ainda falta.</div><div class="grid gap-4 mt-4" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))"><a href="av1/parte1/index.html" class="block border border-neutral-300 rounded-lg bg-white p-4 hover:bg-neutral-100"><div class="text-lg font-bold">AV1 · Parte 1</div><div class="muted">Prova em 02/09/2026 · 22 páginas</div><p class="mt-2 text-sm">Aulas 02 a 09 do Plano de Ensino: aprendizado supervisionado, KNN, estratégias de validação, métricas de classificação, árvores de decisão (entropia, ganho de informação e Gini).</p></a><a href="av1/parte2/index.html" class="block border border-neutral-300 rounded-lg bg-white p-4 hover:bg-neutral-100"><div class="text-lg font-bold">AV1 · Parte 2</div><div class="muted">Prova em 05/10/2026 · 32 páginas</div><p class="mt-2 text-sm">Aula 14 (Ensemble Learning: bagging, Random Forest, OOB, boosting, votação) e Aula 15 (modelos de regressão, métricas MAE, MSE, RMSE e MAPE, Grid e Random Search), escopo confirmado pelo professor.</p></a><a href="av2/index.html" class="block border border-neutral-300 rounded-lg bg-white p-4 hover:bg-neutral-100"><div class="text-lg font-bold">AV2</div><div class="muted">Prova em 02/12/2026 · 66 páginas</div><p class="mt-2 text-sm">Do Perceptron em diante, como disse o professor: Perceptron, Multi-Layer Perceptron, Backpropagation e Agrupamento (k-means, hierárquico).</p></a></div><div class="box box-def"><b>Como ler as páginas:</b> cada gabarito abre <b>um passo por vez</b>. Etiquetas de origem dos valores:
+<span class="tag t-enun">do enunciado</span> <span class="tag t-form">fórmula</span> <span class="tag t-prev">do passo anterior</span> <span class="tag t-comp">complemento</span> (<i>complemento</i> = não está nos slides do professor; veio de fora e está marcado). Tente resolver <b>no papel antes de abrir o gabarito</b>, como na prova, e escreva sempre a conta: o professor penaliza resposta sem demonstração.</div>
+<div class="box box-warn"><b>Antes de abrir:</b> as páginas carregam Tailwind e React por CDN, então a primeira abertura precisa de internet. A numeração "Aula NN" segue os arquivos de slide do professor (por exemplo, Perceptron = Aula 22); o Plano de Ensino numera de outro jeito (Perceptron = Aula 21).</div><h2>Como estudar qualquer prova</h2><ol class="list-decimal ml-6"><li>Leia a visão geral da prova e veja o que caiu.</li><li>Siga a ordem de estudo: uma lição por conceito, depois a página de cálculo completo, que mostra a fórmula e de onde pegar cada termo.</li><li>Faça os treinos no papel.</li><li>Só então abra os gabaritos animados das questões reais.</li><li>Termine com o simulado e o cheatsheet.</li></ol>
+<hr class="my-8">
+<p class="muted">Material de estudo de Aprendizado de Máquina (CESAR School, prof. Diego Bezerra, 2026.2). Os números de cada gabarito foram gerados e conferidos por código. Quando algo não vem do slide do professor, a página marca <span class="tag t-comp">complemento</span>. Erros de digitação encontrados nos slides estão anotados nas notas <code>.md</code> do vault.</p>
+</div>
+</div>
+</body>
+</html>

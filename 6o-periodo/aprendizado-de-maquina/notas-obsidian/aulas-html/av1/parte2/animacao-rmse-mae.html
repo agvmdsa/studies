@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Por que RMSE ≥ MAE sempre</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+function renderMath(ref) {
+  if (ref.current && window.renderMathInElement) {
+    renderMathInElement(ref.current, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ]
+    });
+  }
+}
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function RMSEProof() {
+  const [step, setStep] = useState(0);
+  const ref = useRef(null);
+  useEffect(() => renderMath(ref), [step]);
+
+  const steps = [
+    {
+      title: "O ponto de partida",
+      body: (
+        <div>
+          <p className="mb-2">Pegue a lista dos erros absolutos de cada exemplo (sempre ≥ 0, porque é valor absoluto):</p>
+          <p className="text-lg">$$|e_1|,\ |e_2|,\ \dots,\ |e_n|$$</p>
+          <p className="mt-2 text-neutral-600">É só isso — nenhum truque ainda. Vamos calcular a <b>variância</b> dessa lista de números.</p>
+        </div>
+      )
+    },
+    {
+      title: "Passo 1 — a fórmula da variância",
+      body: (
+        <div>
+          <p className="mb-2">A variância de qualquer lista de números é:</p>
+          <p className="text-lg">{"$$\\text{Var} = (\\text{média dos quadrados}) - (\\text{quadrado da média})$$"}</p>
+          <p className="mt-2 text-neutral-600">É o mesmo atalho que já usamos pra calcular MSE de um nó de árvore — a mesma fórmula, agora aplicada à lista de erros.</p>
+        </div>
+      )
+    },
+    {
+      title: "Passo 2 — variância nunca é negativa",
+      body: (
+        <div>
+          <p className="mb-2">Por definição, variância é uma média de números elevados ao quadrado. Quadrado nunca é negativo — logo a média deles também não é:</p>
+          <p className="text-lg text-indigo-700 font-bold">{"$$\\text{Var}(|e|) \\geq 0$$"}</p>
+          <p className="mt-2 text-neutral-600">Esse é o único fato "externo" que a prova usa. O resto é só substituir e rearranjar.</p>
+        </div>
+      )
+    },
+    {
+      title: "Passo 3 — substituindo e rearranjando",
+      body: (
+        <div>
+          <p className="mb-2">Juntando os passos 1 e 2:</p>
+          <p className="text-lg">{"$$(\\text{média dos quadrados de } |e|) - (\\text{média de } |e|)^2 \\geq 0$$"}</p>
+          <p className="text-lg mt-2">{"$$\\Rightarrow (\\text{média dos quadrados de } |e|) \\geq (\\text{média de } |e|)^2$$"}</p>
+        </div>
+      )
+    },
+    {
+      title: "Passo 4 — reconhecendo quem é quem",
+      body: (
+        <div>
+          <p className="mb-2"><span className="bg-amber-200 px-1 rounded">média dos quadrados de |e|</span> já tem nome — é o <b>MSE</b> (elevar |e| ao quadrado dá o mesmo que elevar o erro original ao quadrado).</p>
+          <p className="mb-2"><span className="bg-sky-200 px-1 rounded">média de |e|</span> também já tem nome — é o <b>MAE</b>.</p>
+          <p className="text-lg mt-3">{"$$\\text{MSE} \\geq \\text{MAE}^2$$"}</p>
+        </div>
+      )
+    },
+    {
+      title: "Passo 5 — tirando a raiz dos dois lados",
+      body: (
+        <div>
+          <p className="mb-2">Os dois lados são ≥ 0, então tirar a raiz quadrada não inverte a desigualdade:</p>
+          <p className="text-lg">{"$$\\sqrt{\\text{MSE}} \\geq \\sqrt{\\text{MAE}^2} = \\text{MAE}$$"}</p>
+          <p className="text-2xl mt-3 text-green-700 font-bold">{"$$\\text{RMSE} \\geq \\text{MAE}$$"}</p>
+        </div>
+      )
+    },
+    {
+      title: "O que isso significa na prática",
+      body: (
+        <div>
+          <p className="mb-2">A igualdade (RMSE = MAE) só acontece quando a variância dos erros absolutos é <b>zero</b> — ou seja, quando <b>todos os erros têm exatamente o mesmo tamanho</b>.</p>
+          <p className="mb-2">Quanto mais heterogêneos os tamanhos dos erros (alguns bem pequenos, um ou dois bem grandes), maior essa variância, e maior o gap entre RMSE e MAE.</p>
+          <p className="font-bold text-red-700">Por isso: gap grande entre RMSE e MAE = sinal de outlier(s) escondido(s) nos erros.</p>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div ref={ref} className="bg-white rounded-xl shadow p-6">
+      <h2 className="text-lg font-bold text-indigo-900 mb-1">Por que RMSE ≥ MAE, sempre</h2>
+      <p className="text-xs text-neutral-500 mb-4">Passo {step + 1} de {steps.length}</p>
+      <div key={step} className="fadein min-h-[150px]">
+        <h3 className="font-semibold text-neutral-800 mb-2">{steps[step].title}</h3>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <div className="max-w-3xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-neutral-900 mb-1">Animação — RMSE ≥ MAE</h1>
+      <p className="text-sm text-neutral-600 mb-8">Clique em "Próximo" pra avançar a prova passo a passo.</p>
+      <RMSEProof />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

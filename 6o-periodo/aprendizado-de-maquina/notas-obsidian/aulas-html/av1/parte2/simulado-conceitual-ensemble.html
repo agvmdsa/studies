@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado conceitual — Ensemble Learning</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div class="max-w-3xl mx-auto px-6 py-10">
+
+  <h1 class="text-xl font-bold mb-2">Simulado conceitual — Bagging, Random Forest, Boosting</h1>
+  <p class="text-sm mb-6 text-neutral-600">Foco só na parte conceitual que você acabou de revisar na conversa: bootstrap vs. partição, por que existe reposição, peso de duplicatas, as duas frequências de aleatoriedade no Random Forest, e por que sequencial vs. paralelo muda o tipo de erro reduzido. 10 questões V/F, 1 ponto cada (score informal — é só pra treino, não é o peso real da prova). Cada questão já mostra a explicação ao marcar.</p>
+
+  <form id="quiz" class="space-y-6">
+
+    <!-- Q1 -->
+    <div class="q border border-neutral-300 rounded p-4" data-correct="F">
+      <p class="mb-2"><b>1.</b> Bagging divide o dataset original em subconjuntos menores e disjuntos, cada um usado para treinar uma árvore diferente.</p>
+      <label class="mr-4"><input type="radio" name="q1" value="V"> Verdadeiro</label>
+      <label><input type="radio" name="q1" value="F"> Falso</label>
+      <div class="exp hidden mt-2 text-sm bg-neutral-100 p-3 rounded">Falso nos dois pontos: as amostras bootstrap não são menores (têm o mesmo tamanho $n$ do dataset original) e não são disjuntas (são sorteadas com reposição, de forma independente, a partir do dataset inteiro — por isso se sobrepõem).</div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q border border-neutral-300 rounded p-4" data-correct="F">
+      <p class="mb-2"><b>2.</b> A reposição no bootstrap existe principalmente para garantir que a amostra consiga atingir o tamanho $n$.</p>
+      <label class="mr-4"><input type="radio" name="q2" value="V"> Verdadeiro</label>
+      <label><input type="radio" name="q2" value="F"> Falso</label>
+      <div class="exp hidden mt-2 text-sm bg-neutral-100 p-3 rounded">Falso. Sem reposição, sortear $n$ itens de um universo de $n$ também preencheria o tamanho $n$ — só que o resultado seria sempre idêntico ao dataset original (um simples embaralhamento). A reposição existe para permitir que a amostra, mesmo tendo tamanho $n$, seja <i>diferente</i> do original e de outras amostras — é isso que gera a diversidade entre árvores que o argumento de independência (Lei dos Grandes Números) precisa.</div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="q border border-neutral-300 rounded p-4" data-correct="V">
+      <p class="mb-2"><b>3.</b> Se um exemplo aparece duas vezes numa amostra bootstrap, isso é matematicamente equivalente a dar peso 2 a esse exemplo no treino daquela árvore específica.</p>
+      <label class="mr-4"><input type="radio" name="q3" value="V"> Verdadeiro</label>
+      <label><input type="radio" name="q3" value="F"> Falso</label>
+      <div class="exp hidden mt-2 text-sm bg-neutral-100 p-3 rounded">Verdadeiro. As duas cópias são idênticas em conteúdo — a diferença está só no efeito: cada cópia conta separadamente nas estatísticas da árvore (soma de impureza, cálculo de média), então aparecer 2× é equivalente a ter peso 2 naquela árvore específica (e peso 0 em árvores onde o exemplo não aparece).</div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="q border border-neutral-300 rounded p-4" data-correct="F">
+      <p class="mb-2"><b>4.</b> No Random Forest, cada árvore sorteia um subconjunto de features uma única vez, no início do seu treino, e usa esse mesmo subconjunto em todos os splits daquela árvore.</p>
+      <label class="mr-4"><input type="radio" name="q4" value="V"> Verdadeiro</label>
+      <label><input type="radio" name="q4" value="F"> Falso</label>
+      <div class="exp hidden mt-2 text-sm bg-neutral-100 p-3 rounded">Falso. O subconjunto de features é sorteado <b>de novo em cada split</b>, não uma vez por árvore. Quem é sorteado só uma vez por árvore é a amostra bootstrap dos <i>exemplos</i>. As duas aleatoriedades têm frequências diferentes.</div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="q border border-neutral-300 rounded p-4" data-correct="F">
+      <p class="mb-2"><b>5.</b> Assim como ≈36,8% dos exemplos ficam fora de uma amostra bootstrap, existe uma porcentagem fixa de ≈36,8% das features que uma árvore de Random Forest nunca considera em nenhum split.</p>
+      <label class="mr-4"><input type="radio" name="q5" value="V"> Verdadeiro</label>
+      <label><input type="radio" name="q5" value="F"> Falso</label>
+      <div class="exp hidden mt-2 text-sm bg-neutral-100 p-3 rounded">Falso. O bootstrap de exemplos é um sorteio único (com reposição) por árvore, por isso dá um número fixo. A seleção de features é sem reposição, repetida a cada split — a chance de uma feature específica ficar de fora de <b>todos</b> os $k$ splits de uma árvore é $(1-m/p)^k$, que <b>encolhe</b> conforme a árvore cresce (mais splits = menos chance de exclusão total). Não é uma fração fixa.</div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="q border border-neutral-300 rounded p-4" data-correct="V">
+      <p class="mb-2"><b>6.</b> Se todas as árvores de uma Random Forest compartilharem o mesmo viés sistemático (por limitação do próprio algoritmo, não por acaso), aumentar o número de árvores não corrige esse viés.</p>
+      <label class="mr-4"><input type="radio" name="q6" value="V"> Verdadeiro</label>
+      <label><input type="radio" name="q6" value="F"> Falso</label>
+      <div class="exp hidden mt-2 text-sm bg-neutral-100 p-3 rounded">Verdadeiro. A média entre árvores só cancela a parte do erro que varia aleatoriamente entre elas (ruído independente). Um viés compartilhado por todas as árvores não é aleatório — não se cancela, não importa quantas árvores você adicione. Por isso Bagging/Random Forest reduz variância, não viés.</div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="q border border-neutral-300 rounded p-4" data-correct="V">
+      <p class="mb-2"><b>7.</b> É possível treinar todas as árvores de uma Random Forest em paralelo (ao mesmo tempo), mas não é possível treinar todos os modelos de um comitê de Boosting em paralelo.</p>
+      <label class="mr-4"><input type="radio" name="q7" value="V"> Verdadeiro</label>
+      <label><input type="radio" name="q7" value="F"> Falso</label>
+      <div class="exp hidden mt-2 text-sm bg-neutral-100 p-3 rounded">Verdadeiro. Nenhuma árvore do Random Forest depende de outra, então todas podem treinar simultaneamente. No Boosting, o modelo $k$ precisa saber o resíduo/erro acumulado dos modelos $1$ a $k-1$ antes de começar — é uma fila sequencial, não paraleliza entre os modelos.</div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="q border border-neutral-300 rounded p-4" data-correct="F">
+      <p class="mb-2"><b>8.</b> Assim como adicionar mais árvores a uma Random Forest quase nunca aumenta o overfitting, adicionar mais rodadas a um comitê de Boosting também nunca aumenta o risco de overfitting.</p>
+      <label class="mr-4"><input type="radio" name="q8" value="V"> Verdadeiro</label>
+      <label><input type="radio" name="q8" value="F"> Falso</label>
+      <div class="exp hidden mt-2 text-sm bg-neutral-100 p-3 rounded">Falso. No Boosting, rodadas demais podem começar a ajustar ruído nos resíduos (overfitting), porque o processo continua perseguindo erro cada vez mais fino, inclusive erro que já é só ruído aleatório do treino. É uma assimetria real entre as duas técnicas — mais árvores no Bagging é quase sempre seguro; mais rodadas no Boosting não é.</div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="q border border-neutral-300 rounded p-4" data-correct="F">
+      <p class="mb-2"><b>9.</b> A definição de <i>weak learner</i> ("acurácia ligeiramente maior que 50%") vale sem adaptação para qualquer problema de classificação, independentemente do número de classes.</p>
+      <label class="mr-4"><input type="radio" name="q9" value="V"> Verdadeiro</label>
+      <label><input type="radio" name="q9" value="F"> Falso</label>
+      <div class="exp hidden mt-2 text-sm bg-neutral-100 p-3 rounded">Falso. A definição é amarrada a classificação <b>binária</b> — "50%" é o acaso só quando há 2 classes balanceadas. Para 5 classes balanceadas, o acaso já acerta 20%, não 50%. Trocar o número de classes exige adaptar o número de referência.</div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="q border border-neutral-300 rounded p-4" data-correct="F">
+      <p class="mb-2"><b>10.</b> O conjunto out-of-bag (OOB) é o mesmo para todas as árvores de uma Random Forest — são sempre os mesmos ≈36,8% dos exemplos que ficam de fora.</p>
+      <label class="mr-4"><input type="radio" name="q10" value="V"> Verdadeiro</label>
+      <label><input type="radio" name="q10" value="F"> Falso</label>
+      <div class="exp hidden mt-2 text-sm bg-neutral-100 p-3 rounded">Falso. Cada árvore tem sua própria amostra bootstrap, sorteada de forma independente — logo cada árvore tem seu próprio conjunto OOB específico, diferente das demais. ≈36,8% é a <i>fração esperada</i> por árvore, não um conjunto fixo de exemplos repetido em todas.</div>
+    </div>
+
+    <div class="text-center pt-4">
+      <button type="button" id="finish-btn" class="bg-green-700 text-white px-6 py-2 rounded font-bold hover:bg-green-800">Corrigir</button>
+      <p id="result" class="mt-4 font-bold text-lg"></p>
+    </div>
+
+  </form>
+
+</div>
+</div>
+
+<script>
+  document.querySelectorAll('input[type=radio]').forEach(input => {
+    input.addEventListener('change', (e) => {
+      const q = e.target.closest('.q');
+      q.querySelector('.exp').classList.remove('hidden');
+    });
+  });
+
+  document.getElementById('finish-btn').addEventListener('click', () => {
+    const qs = document.querySelectorAll('.q');
+    let correct = 0, answered = 0;
+    qs.forEach(q => {
+      const name = q.querySelector('input').name;
+      const picked = q.querySelector(`input[name="${name}"]:checked`);
+      q.querySelector('.exp').classList.remove('hidden');
+      if (picked) {
+        answered++;
+        if (picked.value === q.dataset.correct) {
+          correct++;
+          q.classList.add('ring-2', 'ring-green-500');
+          q.classList.remove('ring-red-500');
+        } else {
+          q.classList.add('ring-2', 'ring-red-500');
+          q.classList.remove('ring-green-500');
+        }
+      }
+    });
+    const resultEl = document.getElementById('result');
+    resultEl.textContent = `${correct} / ${qs.length} corretas (${answered} respondidas)`;
+    resultEl.className = 'mt-4 font-bold text-lg ' + (correct === qs.length ? 'text-green-700' : 'text-red-700');
+  });
+
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ]
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — MSE (Mean Squared Error)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+  @keyframes growbar { from { width: 0%; } }
+  .growbar { animation: growbar .6s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function BarCompare({ labelA, valA, labelB, valB, max, unit, colorA, colorB }) {
+  const pctA = Math.max(4, (valA / max) * 100);
+  const pctB = Math.max(4, (valB / max) * 100);
+  return (
+    <div className="space-y-3 my-3">
+      <div>
+        <div className="flex justify-between text-xs mb-1">
+          <span className="font-semibold">{labelA}</span>
+          <span className="text-neutral-600">{valA}{unit}</span>
+        </div>
+        <div className="h-6 bg-neutral-100 rounded overflow-hidden">
+          <div className={"h-full growbar rounded " + colorA} style={{width: pctA + "%"}}></div>
+        </div>
+      </div>
+      <div>
+        <div className="flex justify-between text-xs mb-1">
+          <span className="font-semibold">{labelB}</span>
+          <span className="text-neutral-600">{valB}{unit}</span>
+        </div>
+        <div className="h-6 bg-neutral-100 rounded overflow-hidden">
+          <div className={"h-full growbar rounded " + colorB} style={{width: pctB + "%"}}></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "A fórmula: erro ao quadrado, depois a média",
+      body: (
+        <div>
+          <p className="mb-2">
+            MSE (Mean Squared Error, erro quadrático médio) é uma métrica de avaliação de regressores.
+            A ideia é: pra cada exemplo, calcule o erro (valor real − valor previsto), eleve esse erro
+            ao quadrado, e depois tire a média desses quadrados em todos os n exemplos.
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> MSE = (1 ÷ n) × Σ (real − previsto)², somando sobre todos os n exemplos do conjunto.
+          </div>
+          <p className="mb-2">
+            Compare com o MAE (Mean Absolute Error), que você já viu: lá o erro passa por valor
+            absoluto, aqui ele passa por quadrado. Essa é a única diferença mecânica entre as duas
+            fórmulas — mas ela muda completamente o comportamento da métrica, como os próximos passos
+            vão mostrar.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> elevar ao quadrado em vez de tirar valor absoluto é o que torna o MSE
+            sensível a outliers e faz com que erros maiores pesem desproporcionalmente mais na métrica
+            final.
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: "Por que o quadrado amplifica erros grandes",
+      body: (
+        <div>
+          <p className="mb-2">
+            Compare dois erros na mesma unidade: um erro de 2 e um erro de 10. No MAE, a relação entre
+            eles é só a razão direta: 10 ÷ 2 = 5. O erro grande pesa 5 vezes mais que o pequeno — nada
+            surpreendente.
+          </p>
+          <p className="mb-2">Agora eleve os dois ao quadrado, como o MSE faz:</p>
+          <BarCompare
+            labelA="Erro = 2 → MAE usa 2"
+            valA={2}
+            labelB="Erro = 10 → MAE usa 10"
+            valB={10}
+            max={100}
+            unit=""
+            colorA="bg-blue-400"
+            colorB="bg-blue-600"
+          />
+          <BarCompare
+            labelA="Erro = 2 → MSE usa 2² = 4"
+            valA={4}
+            labelB="Erro = 10 → MSE usa 10² = 100"
+            valB={100}
+            max={100}
+            unit=""
+            colorA="bg-rose-400"
+            colorB="bg-rose-600"
+          />
+          <p className="mb-2">
+            Agora a razão é 100 ÷ 4 = 25, não mais 5. Um erro apenas 5 vezes maior passa a pesar{" "}
+            <b>25 vezes mais</b> na métrica.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> essa amplificação quadrática é exatamente por que se diz que o MSE é
+            "sensível a outliers e maximiza erros maiores" — uma caracterização mais forte do que a do
+            MAE, que trata todo erro de forma proporcional e linear.
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: "A desvantagem: perder a escala original",
+      body: (
+        <div>
+          <p className="mb-2">
+            Elevar ao quadrado resolve o problema de amplificar erros grandes, mas cria outro problema:
+            a unidade da métrica deixa de ser a unidade original da variável-alvo.
+          </p>
+          <p className="mb-2">
+            Se você está prevendo preços em reais, cada erro individual é medido em reais. Mas ao
+            elevar esse erro ao quadrado, a unidade também vira "ao quadrado": reais × reais = reais².
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> se o alvo está em reais (R$), o MSE está em R$² — "reais ao quadrado" não é
+            uma unidade com significado físico direto, diferente de reais.
+          </div>
+          <p>
+            Isso não é só um detalhe técnico: é um problema de comunicação. Ninguém pensa naturalmente
+            em "reais ao quadrado" no dia a dia, então o número final do MSE é difícil de interpretar
+            olhando pra ele isoladamente. O próximo passo mostra como esse problema aparece na prática.
+          </p>
+        </div>
+      ),
+    },
+    {
+      title: "Exemplo: o BMW X1 e o número que assusta",
+      body: (
+        <div>
+          <p className="mb-2">
+            Um modelo de regressão estima o preço de um BMW X1 avaliado em torno de{" "}
+            <b>R$ 120.000</b>. O modelo erra por <b>R$ 10.000</b> (erro absoluto) — um erro de
+            uns 8% do valor do carro, nada catastrófico.
+          </p>
+          <p className="mb-2">Mas veja a contribuição desse único exemplo pro MSE:</p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> (10.000)² = 100.000.000 — cem milhões. É esse número (em R$²) que entra
+            na soma usada pra calcular o MSE.
+          </div>
+          <p className="mb-2">
+            Se alguém só olha o número final e não entende que a unidade é "reais ao quadrado", ler
+            "o erro do modelo é de 100 milhões" é alarmante — soa como se o modelo estivesse errando
+            o preço do carro por 100 milhões de reais, quando na real o erro absoluto foi de apenas
+            R$ 10.000.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> esse é o tipo de número que, nas palavras do professor, "dá um ataque
+            cardíaco" em quem recebe o relatório sem contexto sobre a unidade. O MSE em si está
+            correto matematicamente — o problema é comunicar um número em R$² pra alguém que só
+            entende reais.
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: "Resumo: dois problemas, uma solução pela frente",
+      body: (
+        <div>
+          <p className="mb-2">O MSE tem dois comportamentos centrais que você precisa guardar:</p>
+          <ul className="list-disc pl-6 space-y-1 mb-2">
+            <li>
+              É <b>mais sensível a outliers</b> que o MAE, porque eleva o erro ao quadrado antes de
+              tirar a média — um erro 5× maior pesa 25× mais (2² = 4 vs. 10² = 100).
+            </li>
+            <li>
+              <b>Perde a escala original</b> dos dados: se o alvo está em reais, o MSE fica em
+              reais², uma unidade sem significado físico direto e difícil de comunicar — como no
+              exemplo do BMW X1, em que um erro de R$ 10.000 virou "100 milhões" no MSE.
+            </li>
+          </ul>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> a próxima métrica da série, o RMSE (Root Mean Squared Error), resolve
+            parcialmente o segundo problema: tirando a raiz quadrada do MSE, a métrica volta pra
+            escala original (reais, não reais²). Mas a raiz quadrada não desfaz a amplificação que
+            já aconteceu internamente — o RMSE continua herdando a sensibilidade a outliers do MSE,
+            só que devolve um número que faz sentido na unidade original dos dados.
+          </div>
+          <p>
+            Se cair uma pergunta de prova sobre "qual métrica penaliza mais erros grandes" ou "qual
+            métrica perde a unidade original", a resposta nos dois casos é o MSE.
+          </p>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">MSE — Mean Squared Error</h1>
+      <p className="text-sm text-neutral-600 mb-6">
+        Aula 15 — Regressão, Avaliação de Regressores e Otimização de Hiperparâmetros
+      </p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

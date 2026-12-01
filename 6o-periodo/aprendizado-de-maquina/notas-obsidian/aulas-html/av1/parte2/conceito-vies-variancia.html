@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Viés e Variância</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function Table1() {
+  const rows = [
+    ["280", "−20", "400"],
+    ["320", "+20", "400"],
+    ["290", "−10", "100"],
+    ["310", "+10", "100"],
+  ];
+  return (
+    <table className="w-full text-sm border-collapse my-2">
+      <thead>
+        <tr className="bg-neutral-100">
+          <th className="border border-neutral-300 p-2 text-left">Previsão</th>
+          <th className="border border-neutral-300 p-2 text-left">Desvio da média (300)</th>
+          <th className="border border-neutral-300 p-2 text-left">Desvio²</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i}>
+            <td className="border border-neutral-300 p-2">{r[0]}</td>
+            <td className="border border-neutral-300 p-2">{r[1]}</td>
+            <td className="border border-neutral-300 p-2">{r[2]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Table2() {
+  const rows = [
+    ["250", "−1,25", "1,56"],
+    ["255", "+3,75", "14,06"],
+    ["248", "−3,25", "10,56"],
+    ["252", "+0,75", "0,56"],
+  ];
+  return (
+    <table className="w-full text-sm border-collapse my-2">
+      <thead>
+        <tr className="bg-neutral-100">
+          <th className="border border-neutral-300 p-2 text-left">Previsão</th>
+          <th className="border border-neutral-300 p-2 text-left">Desvio da média (251,25)</th>
+          <th className="border border-neutral-300 p-2 text-left">Desvio²</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i}>
+            <td className="border border-neutral-300 p-2">{r[0]}</td>
+            <td className="border border-neutral-300 p-2">{r[1]}</td>
+            <td className="border border-neutral-300 p-2">{r[2]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function SummaryTable() {
+  return (
+    <table className="w-full text-sm border-collapse my-2">
+      <thead>
+        <tr className="bg-neutral-100">
+          <th className="border border-neutral-300 p-2 text-left">Modelo</th>
+          <th className="border border-neutral-300 p-2 text-left">Viés</th>
+          <th className="border border-neutral-300 p-2 text-left">Variância</th>
+          <th className="border border-neutral-300 p-2 text-left">Exemplo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td className="border border-neutral-300 p-2">Árvore profunda / complexa</td>
+          <td className="border border-neutral-300 p-2 text-emerald-700 font-semibold">Baixo (0)</td>
+          <td className="border border-neutral-300 p-2 text-red-700 font-semibold">Alta (250)</td>
+          <td className="border border-neutral-300 p-2">Exemplo 1</td>
+        </tr>
+        <tr>
+          <td className="border border-neutral-300 p-2">Árvore rasa / simples</td>
+          <td className="border border-neutral-300 p-2 text-red-700 font-semibold">Alto (48,75)</td>
+          <td className="border border-neutral-300 p-2 text-emerald-700 font-semibold">Baixa (≈6,7)</td>
+          <td className="border border-neutral-300 p-2">Exemplo 2</td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "O mesmo modelo, treinado em dados diferentes, varia",
+      body: (
+        <div>
+          <p className="mb-3">
+            Imagine treinar o mesmo tipo de modelo — por exemplo, uma árvore de regressão — várias vezes,
+            cada vez em uma amostra bootstrap diferente dos mesmos dados (amostragem com reposição, a base
+            do Bagging). Mesmo sendo "o mesmo modelo", cada execução vê dados ligeiramente diferentes e
+            produz uma previsão ligeiramente diferente para o mesmo ponto de teste.
+          </p>
+          <p className="mb-3">
+            Essa variação de execução pra execução pode acontecer de duas formas bem distintas, e a estatística
+            dá nome a cada uma: <b>viés</b> (bias) e <b>variância</b> (variance).
+          </p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> entender viés e variância é o pré-requisito pra entender por que Bagging e Boosting
+            existem como técnicas separadas — cada um ataca um dos dois problemas.
+          </div>
+          <p className="text-sm text-neutral-600">
+            Nos próximos passos vamos definir cada termo com precisão e depois ver exemplos numéricos.
+          </p>
+        </div>
+      ),
+    },
+    {
+      title: "Viés: o erro sistemático da média das execuções",
+      body: (
+        <div>
+          <p className="mb-3">
+            Viés é a distância entre a <b>média</b> das previsões de várias execuções/treinos (em amostras
+            diferentes) e o <b>valor verdadeiro</b> que estamos tentando prever.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> Viés = | média(previsões de N execuções) − valor verdadeiro |. Mede erro sistemático:
+            se o viés é alto, as execuções erram, em média, na mesma direção — o modelo tem uma tendência estrutural
+            de superestimar ou subestimar.
+          </div>
+          <p className="mb-3">
+            Note o que viés NÃO é: não é a distância entre duas previsões quaisquer. É sempre a média de várias
+            execuções contra o valor real.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> um modelo pode ter previsões individuais bem diferentes entre si e ainda assim ter
+            viés baixo — se, na média, elas "se cancelam" em torno do valor verdadeiro. Viés fala sobre a média,
+            não sobre execuções isoladas.
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: "Variância: a dispersão de cada execução em torno da média (não do valor real!)",
+      body: (
+        <div>
+          <p className="mb-3">
+            Variância é a dispersão média ao quadrado de <b>cada execução individual</b> em torno da{" "}
+            <b>média das execuções</b> — e não em torno do valor verdadeiro.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> Variância = média de (previsão da execução i − média das previsões)² , para todas
+            as execuções i. Mede instabilidade: o quanto os resultados pulam de execução pra execução.
+          </div>
+          <p className="mb-3">
+            Essa é a parte mais fácil de confundir: viés compara a média contra o valor real; variância compara
+            cada execução contra a própria média do grupo. São duas referências diferentes.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> variância alta não implica nada sobre estar certo ou errado em relação ao valor
+            verdadeiro — um conjunto de previsões pode ter variância altíssima e, ainda assim, viés zero (média
+            exatamente certa). Vamos ver isso no próximo passo.
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: "Exemplo numérico 1: variância alta, viés zero",
+      body: (
+        <div>
+          <p className="mb-3">
+            Valor verdadeiro do preço da casa: <b>300</b> (mil). Treinamos 4 árvores de regressão profundas, cada
+            uma numa amostra bootstrap diferente. Previsões: 280, 320, 290, 310.
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> média = (280+320+290+310) / 4 = <b>300</b>
+          </div>
+          <p className="mb-2">
+            Viés = |média − valor verdadeiro| = |300 − 300| = <b>0</b>. A média das 4 execuções acertou o valor
+            real em cheio — não há erro sistemático.
+          </p>
+          <Table1 />
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> Variância = (400+400+100+100) / 4 = <b>250</b> — valor alto. As previsões individuais
+            pulam bastante em torno da média, mesmo a média estando certa.
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: "Exemplo numérico 2: viés alto, variância baixa",
+      body: (
+        <div>
+          <p className="mb-3">
+            Mesmo valor verdadeiro (300). Agora um modelo muito simples — uma árvore rasa que ignora boa parte
+            dos atributos e tende a prever perto da média geral de treino — treinado nas mesmas 4 amostras
+            prevê: 250, 255, 248, 252.
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> média = (250+255+248+252) / 4 = <b>251,25</b>
+          </div>
+          <p className="mb-2">
+            Viés = |251,25 − 300| = <b>48,75</b> — grande e sistemático: o modelo erra sempre pra baixo,
+            consistentemente.
+          </p>
+          <Table2 />
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> Variância = (1,56+14,06+10,56+0,56) / 4 ≈ <b>6,7</b> — bem baixa. As execuções são
+            bem consistentes entre si, mesmo estando todas erradas.
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: "O trade-off: complexidade do modelo decide o par viés/variância",
+      body: (
+        <div>
+          <p className="mb-3">
+            Os dois exemplos anteriores não são coincidência — eles ilustram o clássico{" "}
+            <b>trade-off viés-variância</b>: modelos mais complexos tendem a ter viés baixo e variância alta;
+            modelos mais simples tendem a ter viés alto e variância baixa.
+          </p>
+          <SummaryTable />
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> árvore profunda se ajusta tanto aos dados de treino que captura ruído específico de
+            cada amostra bootstrap — por isso varia muito entre execuções (alta variância), mas em média acerta
+            (baixo viés). Árvore rasa simplifica demais, erra sempre do mesmo jeito (alto viés), mas de forma
+            consistente (baixa variância).
+          </div>
+        </div>
+      ),
+    },
+    {
+      title: "Resumo pra prova: Bagging ataca variância, Boosting ataca viés",
+      body: (
+        <div>
+          <p className="mb-3">
+            Bagging treina vários modelos em paralelo, de forma independente (via bootstrap), e agrega por média
+            ou votação. Agregar várias previsões instáveis faz elas se estabilizarem perto da média real do
+            grupo — ou seja, Bagging reduz <b>variância</b>.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> Bagging NÃO corrige viés. Se todos os modelos do ensemble compartilham o mesmo erro
+            sistemático (mesmo viés), a média de "todos errados na mesma direção" continua errada na mesma
+            direção — agregar não ajuda aqui.
+          </div>
+          <p className="mb-3">
+            Boosting, por sua vez, treina modelos sequencialmente, cada um corrigindo o erro residual (resíduo)
+            do anterior. Esse processo de correção sucessiva é o que permite atacar o <b>viés</b> — por isso
+            Boosting consegue reduzir erro sistemático que Bagging não resolveria.
+          </p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> é por isso que os dois ensembles coexistem no curso — eles não são "duas formas de
+            fazer a mesma coisa", são soluções para dois problemas diferentes do par viés-variância.
+          </div>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">Viés e Variância</h1>
+      <p className="text-sm text-neutral-600 mb-6">
+        A base estatística do trade-off que explica por que Bagging e Boosting existem
+      </p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — RMSE</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "RMSE = raiz quadrada do MSE",
+      body: (
+        <div>
+          <p className="mb-2">
+            O MSE (Mean Squared Error) calcula a média dos erros ao quadrado. Isso resolve o problema do erro
+            médio simples (positivos e negativos se cancelando), mas cria um problema novo: a unidade do
+            resultado fica elevada ao quadrado.
+          </p>
+          <p className="mb-2">
+            Se você está prevendo preço de casas em reais, o MSE sai em "reais²" — um número sem significado
+            físico direto. Dizer "o erro quadrático médio é 2.500.000 reais²" não ajuda muita gente a entender
+            o tamanho do erro na prática.
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> RMSE = √MSE = √( (1÷n) × Σ (yᵢ − ŷᵢ)² )
+          </div>
+          <p>
+            Tirar a raiz quadrada do MSE devolve o resultado pra mesma unidade da variável-alvo original
+            (reais, em vez de reais²). O RMSE recupera a interpretabilidade que o MSE tinha perdido: agora
+            você pode dizer "o erro típico do modelo é de ~R$ 1.580" e isso faz sentido direto.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Pegadinha: RMSE não é \"MAE com outro nome\"",
+      body: (
+        <div>
+          <p className="mb-2">
+            Depois de tirar a raiz, RMSE e MAE (Mean Absolute Error) estão na mesma unidade — ambos em reais,
+            por exemplo. É tentador achar que isso os torna iguais, ou pelo menos equivalentes. Não são.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> voltar à escala original não desfaz a amplificação que já aconteceu. Dentro do
+            MSE, cada erro foi elevado ao quadrado antes de entrar na média — um erro de 10 pesa 100, um erro
+            de 2 pesa só 4. Essa penalização desproporcional aos erros grandes já ocorreu <i>antes</i> da raiz
+            ser aplicada. A raiz só recalibra a unidade de volta pro espaço original; ela não "reabre" a conta
+            e remove o efeito do quadrado.
+          </div>
+          <p>
+            Por isso, para o mesmo conjunto de previsões, RMSE e MAE normalmente dão números diferentes — e
+            essa diferença carrega informação, como você vai ver no passo 4.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Fato: RMSE é sempre ≥ MAE",
+      body: (
+        <div>
+          <p className="mb-2">
+            Existe um resultado matemático simples e sempre verdadeiro: para o mesmo conjunto de previsões,
+            RMSE nunca é menor que MAE. No melhor caso (todos os erros exatamente do mesmo tamanho em módulo),
+            RMSE = MAE. Em qualquer outro caso, RMSE &gt; MAE.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> RMSE ≥ MAE, sempre, para o mesmo conjunto de erros — com igualdade apenas quando
+            todos os erros absolutos são idênticos.
+          </div>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> a demonstração matemática completa (passo a passo, usando a desigualdade entre
+            médias quadrática e aritmética) está na página dedicada <b>"Animação: RMSE ≥ MAE"</b>, disponível
+            na barra lateral. Aqui ficamos só com o enunciado — vale a visita se quiser ver a prova por
+            inteiro.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "O que o GAP entre RMSE e MAE revela",
+      body: (
+        <div>
+          <p className="mb-2">
+            Já que RMSE ≥ MAE sempre, a pergunta interessante não é "qual dos dois é maior" — isso já se sabe.
+            A pergunta é: <b>o quanto</b> RMSE é maior que MAE. Essa diferença (o "gap") funciona como um
+            termômetro da homogeneidade dos erros do modelo.
+          </p>
+          <p className="mb-2">
+            <b>RMSE ≈ MAE</b> → os erros do modelo são todos de tamanho parecido. Nenhum exemplo está sendo
+            previsto muito pior que os outros.
+          </p>
+          <p className="mb-2">
+            <b>RMSE {">>"} MAE</b> → há heterogeneidade: a maioria dos erros é pequena, mas alguns poucos
+            exemplos têm erro bem maior que a média — e esses poucos, por serem elevados ao quadrado dentro do
+            MSE antes da raiz, puxam o RMSE pra cima com força desproporcional ao número de exemplos afetados.
+          </p>
+          <p>
+            Exemplo qualitativo: imagine 100 previsões de preço de imóvel. Se 99 delas erram por pouco e 1
+            delas erra por um valor absurdo (um outlier, talvez um imóvel atípico), o MAE praticamente não
+            sente — é média, dividida por 100. O RMSE sente bastante, porque aquele erro gigante entrou ao
+            quadrado. Um gap grande entre os dois é, portanto, um sinal de diagnóstico: "vá procurar outliers
+            ou casos mal previstos", não apenas uma curiosidade de fórmula.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Resumo",
+      body: (
+        <div>
+          <p className="mb-2">
+            RMSE resolve o problema de escala do MSE: ao tirar a raiz quadrada, a métrica volta pra mesma
+            unidade da variável-alvo, recuperando a interpretabilidade que o MSE tinha perdido.
+          </p>
+          <p className="mb-2">
+            Mas RMSE carrega a mesma sensibilidade a outliers do MSE — porque a raiz corrige a unidade, não
+            desfaz a amplificação quadrática que já aconteceu antes dela. Por isso RMSE não é igual nem
+            equivalente ao MAE, mesmo estando na mesma escala.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> RMSE = √MSE; sempre ≥ MAE para o mesmo conjunto de previsões; e o tamanho do gap
+            entre RMSE e MAE é, por si só, um diagnóstico útil sobre a homogeneidade dos erros do modelo.
+          </div>
+          <p>
+            Quer a prova completa de que RMSE ≥ MAE sempre? Veja "Animação: RMSE ≥ MAE" na barra lateral.
+          </p>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">RMSE — Root Mean Squared Error</h1>
+      <p className="text-sm text-neutral-600 mb-6">Fórmula, interpretação e a pegadinha de confundir RMSE com MAE</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

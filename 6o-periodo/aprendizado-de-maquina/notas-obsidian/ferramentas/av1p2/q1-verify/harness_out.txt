@@ -1,0 +1,20 @@
+passo 1 | Enunciado e dados da Q1 (2,0 pontos) | bytes 2678 | flags - | "?" suspeitos: -
+passo 2 | O que a questão pede (em português simples) | bytes 1232 | flags - | "?" suspeitos: -
+passo 3 | Fórmulas e de onde pegar cada termo | bytes 4331 | flags - | "?" suspeitos: -
+passo 4 | A tabela de erros: a base de todas as contas | bytes 4736 | flags - | "?" suspeitos: -
+passo 5 | Afirmação 1: o MAE de X é igual ao de Y? | bytes 1152 | flags - | "?" suspeitos: -
+passo 6 | Afirmação 2: RMSE de Y menor que o de X, "pois" os erros de  | bytes 4739 | flags - | "?" suspeitos: ["ativa é verdadeira?<table","nclusão está certo? (2) a jus","almente leva a ele? Se a conc"]
+passo 7 | Afirmação 3: MAPE de X = 10% e de Y ≈ 8,5%? | bytes 3279 | flags - | "?" suspeitos: -
+passo 8 | Afirmação 4: por que o RMSE e o MAPE discordam? | bytes 3329 | flags - | "?" suspeitos: ["to em cada métrica?<div c"]
+passo 9 | A letra: eliminar alternativas com a sequência V/F | bytes 2611 | flags - | "?" suspeitos: -
+passo 10 | E se mudasse? Teste você mesmo | bytes 3213 | flags - | "?" suspeitos: -
+passo 11 | Interpretação: qual modelo escolher? | bytes 2184 | flags - | "?" suspeitos: -
+passo 12 | Modelo de resposta para copiar o formato na prova | bytes 1372 | flags - | "?" suspeitos: -
+whatIf p= 175 MAE 10 RMSE 13.229 MAPE 8.542
+whatIf p= 160 MAE 6.25 RMSE 6.614 MAPE 6.042
+whatIf p= 150 MAE 3.75 RMSE 4.330 MAPE 4.375
+whatIf p= 190 MAE 13.75 RMSE 20.463 MAPE 11.042
+whatIf p= 100 MAE 16.25 RMSE 25.372 MAPE 12.708
+WhatIf renderiza: true
+{"maeX":"10","maeY":"10","mseX":"150","mseY":"175","rmseX":12.24744871391589,"rmseY":13.228756555322953,"mapeX":"10","mapeY":"205/24","truth":"VFVV","letra":["B"],"stages":[["A","B","E"],["B","E"],["B"],["B"]],"shareSq":{"n":25,"d":28},"shareAbs":{"n":5,"d":8},"shareAbsF":0.625,"shareSqF":0.8928571428571429,"sharePct":0.4878048780487805,"save":[75,375,75,-625],"save3":525,"eRmse":22.9128784747792,"eMape":33.75,"wrongX":9.217171717171716,"wrongY":8.18070818070818,"passos":12}
+passos com flag: 0 | total html: 34856

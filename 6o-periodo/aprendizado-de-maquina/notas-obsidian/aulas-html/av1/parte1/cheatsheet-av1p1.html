@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheatsheet AV1 Parte 1 — Validação, Gini e Métricas — Aprendizado de Máquina</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+table.data{border-collapse:collapse;margin:6px 0;font-size:14px}
+table.data th,table.data td{border:1px solid #a3a3a3;padding:4px 10px;text-align:left}
+table.data th{background:#e5e5e5}
+table.data tr.hl td{background:#fef3c7}
+.mono{font-family:ui-monospace,Menlo,monospace}
+pre.tree{background:#f0f0f0;border:1px solid #ccc;border-radius:4px;padding:8px 12px;font-size:13px;line-height:1.5;overflow-x:auto}
+.ex{border:1px solid #d4d4d4;border-radius:8px;background:#fff;padding:18px 20px;margin:22px 0}
+.ex h2{font-size:20px;font-weight:700;margin-bottom:6px}
+.item{margin:14px 0;padding-top:10px;border-top:1px dashed #d4d4d4}
+.prompt{margin-bottom:8px;line-height:1.55}
+.pts{color:#92400e;font-weight:600}
+.btn{border:1px solid #a3a3a3;background:#f5f5f5;border-radius:6px;padding:4px 12px;font-size:13px;cursor:pointer}
+.btn:hover{background:#e5e5e5}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-dark{background:#262626;color:#fff;border-color:#262626}.btn-dark:hover{background:#404040}
+.btn-blue{background:#4338ca;color:#fff;border-color:#4338ca}.btn-blue:hover{background:#3730a3}
+.gab-body{margin-top:10px;background:#fafafa;border:1px solid #e5e5e5;border-radius:8px;padding:12px}
+.step{margin:10px 0;animation:fadein .45s ease both}
+.step.hidden{display:none}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.step-title{font-weight:700;margin-bottom:4px}
+.step-n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#4338ca;color:#fff;font-size:12px;margin-right:8px}
+.step-body{margin-left:30px;font-size:14.5px;line-height:1.6}
+.step-body p{margin:4px 0}
+.gab-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;border-top:1px solid #e5e5e5;padding-top:10px}
+.gab-count{font-size:13px;color:#525252;min-width:90px;text-align:center}
+.hidden{display:none}
+.tag{display:inline-block;font-size:11px;border-radius:10px;padding:0 7px;margin:0 2px;font-weight:600;vertical-align:1px}
+.t-enun{background:#dbeafe;color:#1e40af}.t-form{background:#fef3c7;color:#92400e}
+.t-prev{background:#dcfce7;color:#166534}.t-slide{background:#e0e7ff;color:#3730a3}.t-comp{background:#f3e8ff;color:#6b21a8}
+.box{border-left:4px solid;border-radius:4px;padding:8px 12px;margin:8px 0;font-size:14px}
+.box-def{border-color:#10b981;background:#ecfdf5}.box-warn{border-color:#ef4444;background:#fef2f2}
+.box-form{border-color:#f59e0b;background:#fffbeb}.box-conn{border-color:#3b82f6;background:#eff6ff}
+.box-comp{border-color:#a855f7;background:#faf5ff}
+.alts{margin-top:16px;padding:12px;background:#f5f5f5;border-radius:8px}
+.alt{display:block;margin:4px 0;font-size:15px}
+.check-out{margin-top:8px;font-weight:700}
+.verdict{font-weight:700;font-size:16px}.verdict.v{color:#15803d}.verdict.f{color:#b91c1c}
+.frac{display:inline-block;vertical-align:middle;text-align:center}
+.frac>span{display:block;padding:0 4px}.frac>span:first-child{border-bottom:1px solid #404040}
+.code{font-family:ui-monospace,Menlo,monospace;background:#f5f5f5;padding:1px 5px;border-radius:3px}
+.cs td,.cs th{vertical-align:top}
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 1 · 02/09/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 03 — KNN</p>
+  <a href="conceito-knn-distancia-normalizacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN: distância e normalização</a>
+  <a href="calculo-knn-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 04 — Validação</p>
+  <a href="conceito-validacao-holdout.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Hold-out</a>
+  <a href="conceito-validacao-kfold-loo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">K-Fold e Leave-one-out</a>
+  <a href="conceito-validacao-vazamento-temporal.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vazamento, regressão, séries</a>
+  <a href="calculo-validacao-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Validação: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 05 — Métricas</p>
+  <a href="conceito-metricas-matriz-confusao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Matriz de confusão</a>
+  <a href="conceito-metricas-acuracia-precisao-recall-f1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Acurácia, precisão, recall, F1</a>
+  <a href="conceito-metricas-multiclasse-averaging.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Multiclasse: macro/micro/ponderada</a>
+  <a href="calculo-metricas-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Métricas: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 07 — Árvore de Decisão</p>
+  <a href="conceito-arvore-estrutura.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Estrutura, nós e folhas</a>
+  <a href="conceito-arvore-impureza-gini.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Impureza e Gini</a>
+  <a href="conceito-arvore-entropia-ganho.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Entropia e ganho</a>
+  <a href="calculo-arvore-gini-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Árvore: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 1 — Treino e prova</p>
+  <a href="gabarito-av1-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (validação)</a>
+  <a href="gabarito-av1-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (árvore Gini)</a>
+  <a href="gabarito-av1-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (métricas)</a>
+  <a href="treino-av1p1-validacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Validação</a>
+  <a href="treino-av1p1-arvore-gini.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore e Gini</a>
+  <a href="treino-av1p1-metricas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Métricas</a>
+  <a href="simulado-av1p1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado AV1 Parte 1</a>
+  <a href="cheatsheet-av1p1.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Cheatsheet AV1 Parte 1</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 2 · 05/10/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+<div class="ml-52">
+<div class="max-w-4xl mx-auto px-6 py-10">
+<h1 class="text-2xl font-bold">Cheatsheet AV1 Parte 1 — Validação, Gini e Métricas</h1>
+<p class="text-neutral-600 mb-4">Fórmulas, de onde pegar cada termo, erros típicos e checklist de demonstração</p>
+
+<div class="box box-def"><b>Definição:</b> Resumo de <b>uma página</b> da AV1 Parte 1 (Aulas 02–07, foco em validação, árvore com Gini e métricas). Cada fórmula vem com <b>de onde pegar cada termo</b> e o <b>erro típico</b>. Etiquetas: <span class="tag t-slide">do slide</span> veio do slide do professor; <span class="tag t-comp">complemento</span> não está nos slides.</div><section class="ex"><h2>0. Checklist de demonstração (o professor escreveu &ldquo;Não demonstrado como chegou a esta resposta!&rdquo;)</h2><ol class='list-decimal pl-6 space-y-1 text-sm'><li><b>Escreva a fórmula</b> antes de colocar números.</li><li><b>Substitua</b> mostrando <i>de onde veio cada número</i> (&ldquo;VP = célula (B,B) = 9&rdquo;; &ldquo;n<sub>esq</sub> = 4 linhas com Chuva Fraca&rdquo;).</li><li><b>Mostre a conta</b> (frações exatas ou 3–4 casas decimais; diga o arredondamento).</li><li><b>Interprete</b> em uma frase (&ldquo;recall baixo = muitos falsos negativos&rdquo;).</li><li>Em <b>V/F</b>: faça o cálculo <b>de cada afirmativa</b>, inclusive das falsas, e então escolha A–E.</li><li><b>Declare suas escolhas</b> quando o enunciado não define: desvio amostral (÷ N−1) ou populacional (÷ N); divisão <b>binária ou múltipla</b>; qual classe é a positiva; qual eixo da matriz é o real. <span class="tag t-comp">complemento</span></li><li>Releia as palavras-armadilha: <b>pois, por isso, sempre, todo, obrigatório, independentemente</b> (um número certo com explicação errada = falsa).</li></ol></section><section class="ex"><h2>1. Validação (Aula 04)</h2><table class="data"><thead><tr><th>Método</th><th>Como funciona</th><th>Viés</th><th>Variância</th><th>Custo</th><th>Quando usar</th></tr></thead><tbody><tr><td>Hold-out</td><td>1 divisão aleatória (treino/validação/teste; ex.: 70/15/15)</td><td>Médio</td><td>Alta</td><td>Baixo</td><td>Muitos dados</td></tr><tr><td>Hold-out repetido</td><td>várias divisões; média das métricas</td><td>—</td><td>Menor que 1 divisão</td><td>Médio</td><td>Reduzir a sorte do sorteio</td></tr><tr><td>K-Fold</td><td>k grupos; cada um é validação 1 vez; k iterações; média</td><td>Baixo</td><td>Média</td><td>Médio</td><td>Padrão (k = 5 ou 10)</td></tr><tr><td>Leave-One-Out</td><td>K-Fold com k = N</td><td>Baixo</td><td>Alta</td><td>Alto (N modelos)</td><td>Datasets muito pequenos</td></tr><tr><td>Estratificado</td><td>mantém a proporção das classes em cada subconjunto</td><td>—</td><td>—</td><td>—</td><td>Classes desbalanceadas</td></tr><tr><td>Temporal (TimeSeriesSplit)</td><td>treino no passado, teste no futuro; sem embaralhar</td><td>—</td><td>—</td><td>—</td><td>Dados com ordem temporal</td></tr></tbody></table><p class='text-xs'><span class="tag t-slide">slides 4–18 e 28</span>. Linhas de hold-out repetido, estratificado e temporal: viés/variância/custo não constam na tabela do slide (campos &ldquo;—&rdquo;).</p><div class="box box-form"><b>Fórmula:</b> <b>Média</b> = Σx ÷ N · <b>Amplitude</b> = máx − mín · <b>Desvio</b> = √[ Σ(x − média)² ÷ (N−1) ] (amostral, calculadora) ou ÷ N (<span class='code'>np.std</span> do slide 15) <span class="tag t-comp">complemento</span></div><table class="data"><thead><tr><th>Termo</th><th>De onde pegar</th><th>Erro típico</th></tr></thead><tbody><tr><td>x</td><td>cada acurácia da tabela do enunciado (uma por execução ou fold)</td><td>misturar hold-out único com repetido</td></tr><tr><td>N</td><td>número de execuções (5 execuções → N = 5; k = 5 folds → N = 5)</td><td>usar o nº de registros do dataset</td></tr><tr><td>Nº de modelos</td><td>hold-out: 1 · k-fold: k · LOO: N registros</td><td>dizer que LOO treina 1 modelo</td></tr><tr><td>Tamanho do teste</td><td>% de teste × total (30% de 30 ≈ 9)</td><td>esquecer que cada registro vale 1/teste de acurácia</td></tr></tbody></table><div class="box box-warn"><b>Pegadinha:</b> Hold-out único com <b>evento raro</b> e <b>teste pequeno</b> não é confiável: uma divisão, alta variância, acurácia engana. Não normalize/ajuste nada com dados de teste: <b>vazamento</b> (ajuste scaler só no treino, slide 19). k pequeno → maior viés; k grande → maior custo (slide 14).</div><div class="box box-def"><b>Definição:</b> Escolha rápida (slide 28): classificação balanceada → hold-out/k-fold · desbalanceada → estratificado · regressão → hold-out/k-fold (estratificar por bins se y assimétrico) · muito pequeno → LOO · temporal → TimeSeriesSplit sem embaralhar.</div></section><section class="ex"><h2>2. Árvore de decisão com Gini (Aula 07)</h2><div class="box box-form"><b>Fórmula:</b> <b>Gini do nó</b> = 1 − Σ p<sub>i</sub>² <span class="tag t-slide">slide 35</span><br><b>Gini da divisão</b> = (n<sub>esq</sub>/n)·Gini<sub>esq</sub> + (n<sub>dir</sub>/n)·Gini<sub>dir</sub> <span class="tag t-slide">slide 35</span>; com k ramos: Σ (n<sub>v</sub>/n)·Gini<sub>v</sub> <span class="tag t-comp">complemento</span><br><b>Entropia</b> H(S) = − Σ p<sub>i</sub> log₂ p<sub>i</sub> <span class="tag t-slide">slide 24</span><br><b>Ganho</b>(S, A) = H(S) − Σ (|S<sub>v</sub>|/|S|)·H(S<sub>v</sub>) <span class="tag t-slide">slide 32</span></div><table class="data"><thead><tr><th>Termo</th><th>De onde pegar</th><th>Erro típico</th></tr></thead><tbody><tr><td>p<sub>i</sub></td><td>contagem da classe i no <b>nó</b> ÷ n do nó</td><td>dividir pelo total do dataset</td></tr><tr><td>n<sub>v</sub></td><td>linhas do nó que têm o valor v do atributo</td><td>contar o dataset inteiro</td></tr><tr><td>n</td><td>linhas do nó que está sendo dividido (não o dataset)</td><td>usar o n da raiz em nós internos</td></tr><tr><td>Gini<sub>v</sub></td><td>Gini do <b>ramo</b>, só com as linhas do ramo</td><td>usar o Gini do pai</td></tr><tr><td>Escolha</td><td><b>menor</b> Gini ponderado (ou <b>maior</b> ganho de informação)</td><td>escolher o maior Gini</td></tr></tbody></table><p class='text-sm font-bold mt-3'>Algoritmo (slide 12):</p><ol class='list-decimal pl-6 text-sm'><li>Calcule o Gini do nó. Se for 0, é folha.</li><li>Para cada atributo, calcule o Gini ponderado dos ramos.</li><li>Escolha o menor e divida.</li><li>Repita em cada ramo impuro; pare quando for puro ou não houver atributo que reduza a impureza.</li></ol><div class="box box-def"><b>Definição:</b> Gini vai de 0 (puro) a 0,5 (2 classes 50/50) <span class="tag t-comp">complemento</span>; entropia vai de 0 a log₂(c) (1 para 2 classes), slide 24. Em geral Gini e entropia dão árvores muito parecidas (slide 41).</div><div class="box box-warn"><b>Pegadinha:</b> <b>Contagem</b>: nó = qualquer caixa; folha = sem filhos; profundidade = nº de decisões até a folha mais funda (slide 7). folhas = 1 + Σ(b−1) por nó interno com b filhos <span class="tag t-comp">complemento</span>. <b>Divisão binária × múltipla</b> muda os totais: declare a escolha e veja qual alternativa A–E fecha. Folha impura (atributos acabaram) prevê a <b>classe majoritária</b>.</div><div class="box box-warn"><b>Pegadinha:</b> Profundidade limitada: nós do último nível viram folha com a maioria; a acurácia de treino pode cair. Árvores profundas = superfície fragmentada e overfitting (slide 42).</div></section><section class="ex"><h2>3. Métricas de classificação (Aula 05)</h2><table class="data"><thead><tr><th></th><th>Previsto Positivo</th><th>Previsto Negativo</th></tr></thead><tbody><tr><td><b>Real Positivo</b></td><td>VP</td><td>FN</td></tr><tr><td><b>Real Negativo</b></td><td>FP</td><td>VN</td></tr></tbody></table><div class="box box-form"><b>Fórmula:</b> Acurácia = (VP+VN) ÷ total · Precisão = VP ÷ (VP+FP) · Recall = VP ÷ (VP+FN) · Especificidade = VN ÷ (VN+FP) · F1 = 2PR ÷ (P+R) <span class="tag t-slide">slides 13–20</span><br>Exemplo: VP=4, FN=1, FP=2, VN=5 → P = 2/3 ≈ 0,667; R = 4/5 = 0,800; F1 = 8/11 ≈ 0,727; acurácia = 3/4 = 0,750.</div><table class="data"><thead><tr><th>Quando usar</th><th>Métrica</th><th>Pista</th></tr></thead><tbody><tr><td>Falso positivo é perigoso (spam: e-mail do chefe no lixo)</td><td>Precisão</td><td>olha a coluna Previsto Positivo</td></tr><tr><td>Falso negativo é perigoso (câncer, fraude)</td><td>Recall</td><td>olha a linha Real Positivo</td></tr><tr><td>FP e FN pesam igual</td><td>F1</td><td>média harmônica de P e R</td></tr><tr><td>Não condenar inocente</td><td>Especificidade</td><td>olha a linha Real Negativo</td></tr></tbody></table><p class='text-sm font-bold mt-3'>Multiclasse, uma classe i por vez (one-vs-rest, slide 23):</p><table class="data"><thead><tr><th>Termo</th><th>De onde pegar na matriz (linhas = real, colunas = previsto)</th></tr></thead><tbody><tr><td>VP</td><td>célula (i, i) da diagonal</td></tr><tr><td>FP</td><td>soma da <b>coluna</b> i, sem o VP</td></tr><tr><td>FN</td><td>soma da <b>linha</b> i, sem o VP</td></tr><tr><td>VN</td><td>todo o resto da matriz (nem linha nem coluna i)</td></tr><tr><td>Acurácia</td><td>soma da diagonal ÷ soma de todas as células</td></tr><tr><td>Macro</td><td>média simples entre as classes (classe pequena pesa igual)</td></tr><tr><td>Weighted</td><td>média ponderada pelo support (nº real da classe = soma da linha)</td></tr><tr><td>Micro</td><td>agrega todos os acertos globais; P = R = F1 = acurácia (slide 22)</td></tr></tbody></table><div class="box box-warn"><b>Pegadinha:</b> Se a prova trouxer a matriz <b>transposta</b> (previsto nas linhas), FP e FN trocam. Recall ponderado <b>sempre</b> = acurácia; recall macro, em geral, não. <span class="tag t-comp">complemento</span> Precisão = 0/0 quando o modelo nunca prevê a classe: <b>indefinida</b>, não zero; recall = 0/n = 0.</div><div class="box box-warn"><b>Pegadinha:</b> <b>Desbalanceamento</b>: 679 A e 21 B, acertando só A, dá 97% de acurácia e recall de B = 0 (slide 15). Sempre olhe por classe.</div></section><div class="box box-conn"><b>Conexão:</b> Para praticar com gabarito passo a passo: treino de validação, treino de árvore/Gini, treino de métricas e o simulado AV1 Parte 1 (arquivos <span class='code'>treino-av1p1-*.html</span> e <span class='code'>simulado-av1p1.html</span>).</div>
+</div>
+</div>
+<script>
+(function(){
+  function render(g,n){
+    var steps=g.querySelectorAll('.step'),tot=steps.length;
+    n=Math.max(1,Math.min(tot,n));g.dataset.n=n;
+    steps.forEach(function(s,i){s.classList.toggle('hidden',i>=n);});
+    g.querySelector('.gab-count').textContent='Passo '+n+' de '+tot;
+    g.querySelector('[data-act=prev]').disabled=(n<=1);
+    g.querySelector('[data-act=next]').disabled=(n>=tot);
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-act]');if(!b)return;
+    var act=b.dataset.act;
+    if(act==='check'){
+      var box=b.closest('.alts'),p=box.querySelector('input:checked'),out=box.querySelector('.check-out');
+      if(!p){out.textContent='Marque uma alternativa antes de conferir.';out.style.color='#525252';return;}
+      var ok=p.value===box.dataset.correct;
+      out.textContent=ok?'Correta! Agora confira o cálculo de cada afirmativa — sem demonstração a prova não vale.':'Incorreta (você marcou '+p.value+'). Refaça o cálculo de cada afirmativa antes de ver a resposta.';
+      out.style.color=ok?'#15803d':'#b91c1c';
+      box.querySelector('.check-ans').classList.remove('hidden');
+      return;
+    }
+    var g=b.closest('.gab');if(!g)return;
+    var n=parseInt(g.dataset.n||'0',10),tot=parseInt(g.dataset.total,10);
+    if(act==='start'){b.classList.add('hidden');g.querySelector('.gab-body').classList.remove('hidden');render(g,1);}
+    else if(act==='next'){render(g,n+1);}
+    else if(act==='prev'){render(g,n-1);}
+    else if(act==='all'){render(g,tot);}
+    else if(act==='hide'){g.querySelector('.gab-body').classList.add('hidden');g.querySelector('[data-act=start]').classList.remove('hidden');}
+  });
+  var tb=document.getElementById('timer-start');
+  if(tb){var t=null,left=90*60,el=document.getElementById('timer');
+    function tick(){left--;var m=Math.floor(left/60),s=left%60;el.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;if(left<=0){clearInterval(t);el.textContent='Tempo esgotado';}}
+    tb.addEventListener('click',function(){if(t){clearInterval(t);t=null;tb.textContent='Retomar cronômetro';}else{t=setInterval(tick,1000);tb.textContent='Pausar cronômetro';}});}
+})();
+</script>
+</body>
+</html>

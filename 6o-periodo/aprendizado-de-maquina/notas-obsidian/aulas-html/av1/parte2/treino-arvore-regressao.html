@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Treino — Árvore de Regressão via MSE (animado)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+  .node-box { border: 2px solid; border-radius: 8px; padding: 6px 12px; display: inline-block; background: #fff; font-size: 13px; }
+  .node-root  { border-color: #1b2a4a; background: #eef4ff; font-weight: 700; }
+  .node-split { border-color: #8a6d00; background: #fffbea; font-weight: 700; }
+  .node-leaf  { border-color: #2e7d32; background: #ecfdf3; }
+  .node-pending { border-color: #bbb; border-style: dashed; background: #fafafa; color: #999; }
+  .tree-diagram, .tree-diagram ul { padding-top: 20px; position: relative; display: flex; justify-content: center; margin: 0; }
+  .tree-diagram li { list-style-type: none; text-align: center; position: relative; padding: 20px 10px 0 10px; }
+  .tree-diagram li::before, .tree-diagram li::after {
+    content: ''; position: absolute; top: 0; right: 50%;
+    border-top: 1px solid #999; width: 50%; height: 20px;
+  }
+  .tree-diagram li::after { right: auto; left: 50%; border-left: 1px solid #999; }
+  .tree-diagram li:only-child::after, .tree-diagram li:only-child::before { display: none; }
+  .tree-diagram li:only-child { padding-top: 0; }
+  .tree-diagram li:first-child::before, .tree-diagram li:last-child::after { border: 0 none; }
+  .tree-diagram li:last-child::before { border-right: 1px solid #999; border-radius: 0 5px 0 0; }
+  .tree-diagram li:first-child::after { border-radius: 5px 0 0 0; }
+  .tree-diagram ul ul::before { content: ''; position: absolute; top: 0; left: 50%; border-left: 1px solid #999; width: 0; height: 20px; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+// ============================================================
+// Peças reutilizáveis
+// ============================================================
+const COLOR_CLASSES = {
+  base: "bg-indigo-100 border-indigo-500",
+  g1:   "bg-amber-100 border-amber-500",
+  g2:   "bg-teal-100 border-teal-500",
+  g3:   "bg-purple-100 border-purple-500",
+  dim:  "bg-neutral-50 border-neutral-200 text-neutral-400",
+  leafA: "bg-emerald-100 border-emerald-500",
+  leafB: "bg-violet-100 border-violet-500",
+  leafC: "bg-sky-100 border-sky-500",
+  leafD: "bg-orange-100 border-orange-500",
+  leafE: "bg-rose-100 border-rose-500",
+  leafF: "bg-cyan-100 border-cyan-500",
+};
+const LEGEND_DOT = {
+  base: "bg-indigo-500", g1: "bg-amber-500", g2: "bg-teal-500", g3: "bg-purple-500", dim: "bg-neutral-300",
+  leafA: "bg-emerald-500", leafB: "bg-violet-500", leafC: "bg-sky-500", leafD: "bg-orange-500",
+  leafE: "bg-rose-500", leafF: "bg-cyan-500",
+};
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function DataTable({ columns, rows, rowColors }) {
+  return (
+    <table className="w-full text-sm border-collapse">
+      <thead>
+        <tr className="bg-neutral-800 text-white">
+          {columns.map((c, i) => <th key={i} className="px-3 py-1.5 text-left">{c.label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i} className={"transition-colors duration-300 border-l-4 " + COLOR_CLASSES[rowColors[i]]}>
+            {columns.map((c, j) => <td key={j} className="px-3 py-1.5">{r[c.key]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Legend({ items }) {
+  return (
+    <div className="flex flex-wrap gap-3 mt-2 text-xs text-neutral-600">
+      {items.map((it, i) => (
+        <span key={i} className="flex items-center gap-1.5">
+          <span className={"w-2.5 h-2.5 rounded-full inline-block " + LEGEND_DOT[it.key]}></span>
+          {it.label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function TreeWalkthrough({ columns, rows, steps }) {
+  const [step, setStep] = useState(0);
+  const cur = steps[step];
+  return (
+    <div className="mt-4 bg-neutral-50 border border-neutral-200 rounded-xl p-4">
+      <p className="text-xs text-neutral-500 mb-2">Passo a passo animado — {step + 1} de {steps.length}</p>
+      <div className="rounded-lg border border-neutral-200 overflow-hidden bg-white">
+        <DataTable columns={columns} rows={rows} rowColors={cur.rowColors} />
+      </div>
+      <Legend items={cur.legend} />
+      <div key={step} className="fadein mt-4 min-h-[90px]">
+        <h4 className="font-semibold text-neutral-800 mb-2">{cur.title}</h4>
+        <div className="text-sm">{cur.calc}</div>
+        {cur.tree && <div className="tree-diagram mt-4">{cur.tree}</div>}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+
+function Question({ qid, title, points, prompt, columns, rows, statements, options, steps }) {
+  const [show, setShow] = useState(false);
+  const [picked, setPicked] = useState(null);
+  return (
+    <div className="question border border-neutral-300 rounded p-4 mb-10 bg-white">
+      <p className="font-bold mb-2">{title} — ({points})</p>
+      <p className="mb-3">{prompt}</p>
+      <div className="rounded-lg border border-neutral-200 overflow-hidden mb-3">
+        <DataTable columns={columns} rows={rows} rowColors={rows.map(() => "base")} />
+      </div>
+      <p className="mb-2">Construa a árvore de regressão completa via MSE. Analise:</p>
+      {statements.map((s, i) => <p key={i} className="mb-1">{["I","II","III","IV"][i]}. {s}</p>)}
+      <div className="space-y-1 my-3">
+        {options.map((opt, i) => (
+          <label key={i} className="block">
+            <input type="radio" name={qid} checked={picked===opt.letter} onChange={() => setPicked(opt.letter)} /> {opt.letter}) {opt.text}
+          </label>
+        ))}
+      </div>
+      <button
+        onClick={() => setShow(s => !s)}
+        className="bg-neutral-800 text-white text-xs px-3 py-1.5 rounded hover:bg-neutral-700"
+      >{show ? "Esconder passo a passo" : "Mostrar passo a passo animado"}</button>
+      {show && <TreeWalkthrough columns={columns} rows={rows} steps={steps} />}
+    </div>
+  );
+}
+
+// ============================================================
+// EXERCÍCIO 1 — Prioridade / Canal → Tempo de resposta (min)
+// ============================================================
+const E1_COLS = [{key:"pri",label:"Prioridade"},{key:"can",label:"Canal"},{key:"tempo",label:"Tempo (min)"}];
+const E1_ROWS = [
+  {pri:"Alta",  can:"Chat",  tempo:5},
+  {pri:"Alta",  can:"Chat",  tempo:7},
+  {pri:"Alta",  can:"Email", tempo:15},
+  {pri:"Baixa", can:"Chat",  tempo:10},
+  {pri:"Baixa", can:"Email", tempo:20},
+  {pri:"Baixa", can:"Email", tempo:22},
+];
+const E1_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média = (5+7+15+10+20+22)/6 ≈ <b>13,17</b></p><p>MSE ≈ <b>40,47</b> — restam Prioridade e Canal.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Prioridade", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Alta"},{key:"g2",label:"Baixa"}],
+    calc: <div><p><b>Alta</b>: média 9, MSE≈18,67. <b>Baixa</b>: média 17,33, MSE≈27,56.</p><p>Ponderado ≈ <b>23,11</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Canal", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"Chat"},{key:"g2",label:"Email"}],
+    calc: <div><p>Mesmas linhas, corte diferente. <b>Chat</b>: média 7,33, MSE≈4,22. <b>Email</b>: média 19, MSE≈8,67.</p><p>Ponderado ≈ <b>6,44</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"Chat"},{key:"g2",label:"Email"}],
+    calc: <div><p>Canal: 6,44 &nbsp;vs.&nbsp; Prioridade: 23,11</p><p className="font-bold text-green-700">Canal vence (venceu a 2ª feature da tabela, não a 1ª — não existe ordem automática).</p></div>,
+    tree: <ul><li><div className="node-box node-split">Canal?</div><ul><li><div className="node-box node-pending">Chat → ?</div></li><li><div className="node-box node-pending">Email → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Dentro de Chat, testando Prioridade", rowColors:["g1","g1","dim","g2","dim","dim"],
+    legend:[{key:"g1",label:"Alta (dentro de Chat)"},{key:"g2",label:"Baixa (dentro de Chat)"},{key:"dim",label:"Fora de foco — ramo Email"}],
+    calc: <div><p><b>Alta</b>{"{5,7}"}: média 6, MSE=1 (folha). <b>Baixa</b>{"{10}"}: 1 ex., MSE=0 (folha).</p></div>,
+    tree: <ul><li><div className="node-box node-root">Canal?</div><ul><li><div className="node-box node-split">Chat → Prioridade?</div><ul><li><div className="node-box node-leaf">Alta<br/>ŷ=6 (2 ex.)</div></li><li><div className="node-box node-leaf">Baixa<br/>ŷ=10 (1 ex.)</div></li></ul></li><li><div className="node-box node-pending">Email → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de Email, testando Prioridade", rowColors:["dim","dim","g1","dim","g2","g2"],
+    legend:[{key:"g1",label:"Alta (dentro de Email)"},{key:"g2",label:"Baixa (dentro de Email)"},{key:"dim",label:"Fora de foco — já resolvido"}],
+    calc: <div><p><b>Alta</b>{"{15}"}: 1 ex., MSE=0 (folha). <b>Baixa</b>{"{20,22}"}: média 21, MSE=1 (folha).</p></div>,
+    tree: <ul><li><div className="node-box node-root">Canal?</div><ul><li><div className="node-box node-split">Chat → Prioridade?</div><ul><li><div className="node-box node-leaf">Alta<br/>ŷ=6 (2 ex.)</div></li><li><div className="node-box node-leaf">Baixa<br/>ŷ=10 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Email → Prioridade?</div><ul><li><div className="node-box node-leaf">Alta<br/>ŷ=15 (1 ex.)</div></li><li><div className="node-box node-leaf">Baixa<br/>ŷ=21 (2 ex.)</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa — resposta: C) V–V–F–V", rowColors:["leafA","leafA","leafC","leafB","leafD","leafD"],
+    legend:[{key:"leafA",label:"Alta|Chat → 6"},{key:"leafB",label:"Baixa|Chat → 10"},{key:"leafC",label:"Alta|Email → 15"},{key:"leafD",label:"Baixa|Email → 21"}],
+    calc: <div><p>7 nós (raiz + 2 internos), 4 folhas — <b>a raiz conta como nó</b>. III é falsa porque "Alta" prevê 6 em Chat mas 15 em Email (não generaliza entre ramos).</p></div>,
+    tree: <ul><li><div className="node-box node-root">Canal?</div><ul><li><div className="node-box node-split">Chat → Prioridade?</div><ul><li><div className="node-box node-leaf">Alta<br/>ŷ=6 (2 ex.)</div></li><li><div className="node-box node-leaf">Baixa<br/>ŷ=10 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Email → Prioridade?</div><ul><li><div className="node-box node-leaf">Alta<br/>ŷ=15 (1 ex.)</div></li><li><div className="node-box node-leaf">Baixa<br/>ŷ=21 (2 ex.)</div></li></ul></li></ul></li></ul> },
+];
+const E1_STATEMENTS = [
+  "A árvore construída possui exatamente 7 nós, sendo 4 folhas.",
+  "Pelo menos um dos nós internos apresenta MSE diferente de zero antes de sua divisão.",
+  "Todo exemplo cuja Prioridade seja \"Alta\" terá previsão igual a 6 minutos, independentemente do Canal.",
+  "Com profundidade limitada a 1, a previsão para \"Chat\" seria 7,33 min e para \"Email\" seria 19 min.",
+];
+const E1_OPTIONS = [
+  {letter:"A", text:"F – V – F – V"}, {letter:"B", text:"V – F – F – V"}, {letter:"C", text:"V – V – F – V"},
+  {letter:"D", text:"V – V – V – V"}, {letter:"E", text:"F – F – V – F"},
+];
+
+// ============================================================
+// EXERCÍCIO 2 — Dispositivo / Conexão → Tempo de carregamento (ms)
+// ============================================================
+const E2_COLS = [{key:"disp",label:"Dispositivo"},{key:"con",label:"Conexão"},{key:"tempo",label:"Tempo (ms)"}];
+const E2_ROWS = [
+  {disp:"Mobile",  con:"4G",   tempo:800},
+  {disp:"Mobile",  con:"4G",   tempo:900},
+  {disp:"Mobile",  con:"WiFi", tempo:300},
+  {disp:"Desktop", con:"4G",   tempo:500},
+  {disp:"Desktop", con:"WiFi", tempo:150},
+  {disp:"Desktop", con:"WiFi", tempo:170},
+];
+const E2_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média = 470. MSE = <b>86.000</b> — restam Dispositivo e Conexão.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Dispositivo", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Mobile"},{key:"g2",label:"Desktop"}],
+    calc: <div><p><b>Mobile</b>: média 666,67, MSE≈68.888. <b>Desktop</b>: média 273,33, MSE≈25.756.</p><p>Ponderado ≈ <b>47.322</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Conexão", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"4G"},{key:"g2",label:"WiFi"}],
+    calc: <div><p><b>4G</b>: média 733,33, MSE≈28.889. <b>WiFi</b>: média 206,67, MSE≈4.422.</p><p>Ponderado ≈ <b>16.656</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"4G"},{key:"g2",label:"WiFi"}],
+    calc: <div><p>Conexão: 16.656 &nbsp;vs.&nbsp; Dispositivo: 47.322</p><p className="font-bold text-green-700">Conexão vence.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Conexão?</div><ul><li><div className="node-box node-pending">4G → ?</div></li><li><div className="node-box node-pending">WiFi → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Dentro de 4G, testando Dispositivo", rowColors:["g1","g1","dim","g2","dim","dim"],
+    legend:[{key:"g1",label:"Mobile (dentro de 4G)"},{key:"g2",label:"Desktop (dentro de 4G)"},{key:"dim",label:"Fora de foco — ramo WiFi"}],
+    calc: <div><p><b>Mobile</b>{"{800,900}"}: média 850, MSE=2.500. <b>Desktop</b>{"{500}"}: 1 ex., MSE=0.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Conexão?</div><ul><li><div className="node-box node-split">4G → Dispositivo?</div><ul><li><div className="node-box node-leaf">Mobile<br/>ŷ=850 (2 ex.)</div></li><li><div className="node-box node-leaf">Desktop<br/>ŷ=500 (1 ex.)</div></li></ul></li><li><div className="node-box node-pending">WiFi → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de WiFi, testando Dispositivo", rowColors:["dim","dim","g1","dim","g2","g2"],
+    legend:[{key:"g1",label:"Mobile (dentro de WiFi)"},{key:"g2",label:"Desktop (dentro de WiFi)"},{key:"dim",label:"Fora de foco — já resolvido"}],
+    calc: <div><p><b>Mobile</b>{"{300}"}: 1 ex., MSE=0. <b>Desktop</b>{"{150,170}"}: média 160, MSE=100.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Conexão?</div><ul><li><div className="node-box node-split">4G → Dispositivo?</div><ul><li><div className="node-box node-leaf">Mobile<br/>ŷ=850 (2 ex.)</div></li><li><div className="node-box node-leaf">Desktop<br/>ŷ=500 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">WiFi → Dispositivo?</div><ul><li><div className="node-box node-leaf">Mobile<br/>ŷ=300 (1 ex.)</div></li><li><div className="node-box node-leaf">Desktop<br/>ŷ=160 (2 ex.)</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa — resposta: E) F–V–F–V", rowColors:["leafA","leafA","leafC","leafB","leafD","leafD"],
+    legend:[{key:"leafA",label:"Mobile|4G → 850"},{key:"leafB",label:"Desktop|4G → 500"},{key:"leafC",label:"Mobile|WiFi → 300"},{key:"leafD",label:"Desktop|WiFi → 160"}],
+    calc: <div><p>7 nós, 4 folhas — a afirmação I dizia 9/5, por isso é falsa. <b>Sempre desenhe e conte, nunca assuma o número.</b></p></div>,
+    tree: <ul><li><div className="node-box node-root">Conexão?</div><ul><li><div className="node-box node-split">4G → Dispositivo?</div><ul><li><div className="node-box node-leaf">Mobile<br/>ŷ=850 (2 ex.)</div></li><li><div className="node-box node-leaf">Desktop<br/>ŷ=500 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">WiFi → Dispositivo?</div><ul><li><div className="node-box node-leaf">Mobile<br/>ŷ=300 (1 ex.)</div></li><li><div className="node-box node-leaf">Desktop<br/>ŷ=160 (2 ex.)</div></li></ul></li></ul></li></ul> },
+];
+const E2_STATEMENTS = [
+  "A árvore construída possui exatamente 9 nós, sendo 5 folhas.",
+  "Pelo menos um dos nós internos apresenta MSE diferente de zero antes de sua divisão.",
+  "Todo exemplo cujo Dispositivo seja \"Mobile\" terá previsão igual a 850ms, independentemente da Conexão.",
+  "Com profundidade limitada a 1, a previsão para \"4G\" seria 733,33ms e para \"WiFi\" seria 206,67ms.",
+];
+const E2_OPTIONS = [
+  {letter:"A", text:"V – V – F – V"}, {letter:"B", text:"F – F – V – F"}, {letter:"C", text:"V – F – F – V"},
+  {letter:"D", text:"F – V – V – V"}, {letter:"E", text:"F – V – F – V"},
+];
+
+// ============================================================
+// EXERCÍCIO 3 — Suporte / Preço → Nota de satisfação
+// ============================================================
+const E3_COLS = [{key:"sup",label:"Suporte"},{key:"preco",label:"Preço"},{key:"nota",label:"Nota"}];
+const E3_ROWS = [
+  {sup:"Rápido", preco:"Caro",   nota:8},
+  {sup:"Rápido", preco:"Caro",   nota:8},
+  {sup:"Rápido", preco:"Barato", nota:9},
+  {sup:"Lento",  preco:"Caro",   nota:4},
+  {sup:"Lento",  preco:"Barato", nota:5},
+  {sup:"Lento",  preco:"Barato", nota:5},
+];
+const E3_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média = 6,5. MSE ≈ <b>3,58</b> — restam Suporte e Preço.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Suporte", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Rápido"},{key:"g2",label:"Lento"}],
+    calc: <div><p><b>Rápido</b>: média 8,33, MSE≈0,22. <b>Lento</b>: média 4,67, MSE≈0,22.</p><p>Ponderado ≈ <b>0,22</b> (bem pequeno!).</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Preço", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"Caro"},{key:"g2",label:"Barato"}],
+    calc: <div><p><b>Caro</b>: média 6,67, MSE≈3,56. <b>Barato</b>: média 6,33, MSE≈3,56.</p><p>Ponderado ≈ <b>3,56</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Rápido"},{key:"g2",label:"Lento"}],
+    calc: <div><p>Suporte: 0,22 &nbsp;vs.&nbsp; Preço: 3,56</p><p className="font-bold text-green-700">Suporte vence, com folga grande.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Suporte?</div><ul><li><div className="node-box node-pending">Rápido → ?</div></li><li><div className="node-box node-pending">Lento → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Dentro de Rápido, testando Preço", rowColors:["g1","g1","g2","dim","dim","dim"],
+    legend:[{key:"g1",label:"Caro (dentro de Rápido)"},{key:"g2",label:"Barato (dentro de Rápido)"},{key:"dim",label:"Fora de foco — ramo Lento"}],
+    calc: <div><p><b>Caro</b>{"{8,8}"}: média 8, <b>MSE=0 com 2 exemplos idênticos</b> (não é só 1 exemplo!). <b>Barato</b>{"{9}"}: 1 ex., MSE=0.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Suporte?</div><ul><li><div className="node-box node-split">Rápido → Preço?</div><ul><li><div className="node-box node-leaf">Caro<br/>ŷ=8 (2 ex., MSE=0)</div></li><li><div className="node-box node-leaf">Barato<br/>ŷ=9 (1 ex.)</div></li></ul></li><li><div className="node-box node-pending">Lento → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de Lento, testando Preço", rowColors:["dim","dim","dim","g1","g2","g2"],
+    legend:[{key:"g1",label:"Caro (dentro de Lento)"},{key:"g2",label:"Barato (dentro de Lento)"},{key:"dim",label:"Fora de foco — já resolvido"}],
+    calc: <div><p><b>Caro</b>{"{4}"}: 1 ex., MSE=0. <b>Barato</b>{"{5,5}"}: média 5, <b>MSE=0 com 2 exemplos idênticos</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Suporte?</div><ul><li><div className="node-box node-split">Rápido → Preço?</div><ul><li><div className="node-box node-leaf">Caro<br/>ŷ=8 (2 ex., MSE=0)</div></li><li><div className="node-box node-leaf">Barato<br/>ŷ=9 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Lento → Preço?</div><ul><li><div className="node-box node-leaf">Caro<br/>ŷ=4 (1 ex.)</div></li><li><div className="node-box node-leaf">Barato<br/>ŷ=5 (2 ex., MSE=0)</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa — resposta: B) V–F–F–V", rowColors:["leafA","leafA","leafC","leafB","leafD","leafD"],
+    legend:[{key:"leafA",label:"Caro|Rápido → 8 (MSE=0, 2 ex.)"},{key:"leafB",label:"Caro|Lento → 4"},{key:"leafC",label:"Barato|Rápido → 9"},{key:"leafD",label:"Barato|Lento → 5 (MSE=0, 2 ex.)"}],
+    calc: <div><p>II é falsa: duas folhas têm MSE=0 com <b>2</b> exemplos cada, não "exatamente 1" como a afirmação diz. MSE=0 exige valores iguais, não exatamente 1 exemplo.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Suporte?</div><ul><li><div className="node-box node-split">Rápido → Preço?</div><ul><li><div className="node-box node-leaf">Caro<br/>ŷ=8 (2 ex., MSE=0)</div></li><li><div className="node-box node-leaf">Barato<br/>ŷ=9 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Lento → Preço?</div><ul><li><div className="node-box node-leaf">Caro<br/>ŷ=4 (1 ex.)</div></li><li><div className="node-box node-leaf">Barato<br/>ŷ=5 (2 ex., MSE=0)</div></li></ul></li></ul></li></ul> },
+];
+const E3_STATEMENTS = [
+  "A árvore construída possui exatamente 7 nós, sendo 4 folhas.",
+  "Todas as folhas com MSE igual a zero contêm exatamente 1 exemplo.",
+  "Todo exemplo cujo Preço seja \"Barato\" terá previsão igual a 9, independentemente do Suporte.",
+  "Com profundidade limitada a 1, a previsão para \"Rápido\" seria 8,33 e para \"Lento\" seria 4,67.",
+];
+const E3_OPTIONS = [
+  {letter:"A", text:"V – V – F – V"}, {letter:"B", text:"V – F – F – V"}, {letter:"C", text:"F – F – V – F"},
+  {letter:"D", text:"V – F – V – F"}, {letter:"E", text:"F – V – F – V"},
+];
+
+// ============================================================
+// EXERCÍCIO 4 — Região / Frete → Tempo de entrega (dias) — ÁRVORE ASSIMÉTRICA
+// ============================================================
+const E4_COLS = [{key:"reg",label:"Região"},{key:"frete",label:"Frete"},{key:"dias",label:"Dias"}];
+const E4_ROWS = [
+  {reg:"Capital",  frete:"Padrão",   dias:3},
+  {reg:"Capital",  frete:"Expresso", dias:3},
+  {reg:"Capital",  frete:"Padrão",   dias:3},
+  {reg:"Interior", frete:"Padrão",   dias:7},
+  {reg:"Interior", frete:"Expresso", dias:4},
+  {reg:"Interior", frete:"Expresso", dias:9},
+];
+const E4_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média = 4,83. MSE ≈ <b>5,47</b> — restam Região e Frete.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Região", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Capital"},{key:"g2",label:"Interior"}],
+    calc: <div><p><b>Capital</b> {"{3,3,3}"}: <b>MSE=0</b> — já homogêneo! <b>Interior</b>: média 6,67, MSE≈4,22.</p><p>Ponderado ≈ <b>2,11</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Frete", rowColors:["g1","g2","g1","g1","g2","g2"],
+    legend:[{key:"g1",label:"Padrão"},{key:"g2",label:"Expresso"}],
+    calc: <div><p><b>Padrão</b>: média 4,33, MSE≈3,56. <b>Expresso</b>: média 5,33, MSE≈6,89.</p><p>Ponderado ≈ <b>5,22</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Capital"},{key:"g2",label:"Interior"}],
+    calc: <div><p>Região: 2,11 &nbsp;vs.&nbsp; Frete: 5,22</p><p className="font-bold text-green-700">Região vence.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Região?</div><ul><li><div className="node-box node-pending">Capital → ?</div></li><li><div className="node-box node-pending">Interior → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Capital já é folha (MSE já era 0)", rowColors:["leafA","leafA","leafA","dim","dim","dim"],
+    legend:[{key:"leafA",label:"Capital — já homogêneo, vira folha direto"},{key:"dim",label:"Fora de foco — ramo Interior ainda não resolvido"}],
+    calc: <div><p>Capital tinha MSE=0 <b>antes mesmo de testar Frete</b> — não há nada a ganhar dividindo mais. Vira folha com os 3 exemplos juntos, mesmo com o atributo Frete ainda "disponível".</p></div>,
+    tree: <ul><li><div className="node-box node-root">Região?</div><ul><li><div className="node-box node-leaf">Capital<br/>ŷ=3 (3 ex., MSE=0)</div></li><li><div className="node-box node-pending">Interior → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de Interior, testando Frete (única opção restante)", rowColors:["dim","dim","dim","g1","g2","g2"],
+    legend:[{key:"g1",label:"Padrão (dentro de Interior)"},{key:"g2",label:"Expresso (dentro de Interior)"},{key:"dim",label:"Fora de foco — já resolvido"}],
+    calc: <div><p><b>Padrão</b>{"{7}"}: 1 ex., MSE=0 (folha). <b>Expresso</b>{"{4,9}"}: média 6,5, <b>MSE=6,25 — mas é folha mesmo assim</b>, porque não resta mais nenhum atributo pra dividir esse ramo.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Região?</div><ul><li><div className="node-box node-leaf">Capital<br/>ŷ=3 (3 ex., MSE=0)</div></li><li><div className="node-box node-split">Interior → Frete?</div><ul><li><div className="node-box node-leaf">Padrão<br/>ŷ=7 (1 ex.)</div></li><li><div className="node-box node-leaf">Expresso<br/>ŷ=6,5 (2 ex., MSE=6,25)</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa (assimétrica!) — resposta: D) V–V–F–V", rowColors:["leafA","leafA","leafA","leafB","leafC","leafC"],
+    legend:[{key:"leafA",label:"Capital → 3 (homogêneo)"},{key:"leafB",label:"Padrão|Interior → 7"},{key:"leafC",label:"Expresso|Interior → 6,5 (MSE≠0)"}],
+    calc: <div><p>Só <b>5 nós, 3 folhas</b> — bem diferente dos outros exercícios (7/4)! III é falsa: a folha Expresso|Interior tem MSE≠0, mas não é porque dividir mais ajudaria — é porque <b>não resta atributo</b>. Duas causas de parada diferentes, não confundir.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Região?</div><ul><li><div className="node-box node-leaf">Capital<br/>ŷ=3 (3 ex., MSE=0)</div></li><li><div className="node-box node-split">Interior → Frete?</div><ul><li><div className="node-box node-leaf">Padrão<br/>ŷ=7 (1 ex.)</div></li><li><div className="node-box node-leaf">Expresso<br/>ŷ=6,5 (2 ex., MSE=6,25)</div></li></ul></li></ul></li></ul> },
+];
+const E4_STATEMENTS = [
+  "A árvore construída possui exatamente 5 nós, sendo 3 folhas.",
+  "A folha \"Capital\" tem MSE igual a zero porque todos os exemplos daquele ramo compartilham o mesmo valor de Dias.",
+  "A folha correspondente a Interior+Expresso tem MSE igual a zero, pois nenhuma divisão adicional poderia reduzir mais o erro.",
+  "Caso se tentasse dividir ainda mais o ramo \"Capital\" usando o atributo Frete, o MSE desse nó permaneceria igual a zero.",
+];
+const E4_OPTIONS = [
+  {letter:"A", text:"F – V – F – V"}, {letter:"B", text:"V – F – V – V"}, {letter:"C", text:"F – F – V – F"},
+  {letter:"D", text:"V – V – F – V"}, {letter:"E", text:"V – V – V – F"},
+];
+
+// ============================================================
+// EXERCÍCIO 5 — Turno / Dia → Vendas (R$)
+// ============================================================
+const E5_COLS = [{key:"turno",label:"Turno"},{key:"dia",label:"Dia"},{key:"vendas",label:"Vendas (R$)"}];
+const E5_ROWS = [
+  {turno:"Manhã", dia:"Semana",       vendas:100},
+  {turno:"Manhã", dia:"Semana",       vendas:100},
+  {turno:"Manhã", dia:"Fim de Semana", vendas:140},
+  {turno:"Noite", dia:"Semana",       vendas:200},
+  {turno:"Noite", dia:"Fim de Semana", vendas:260},
+  {turno:"Noite", dia:"Fim de Semana", vendas:240},
+];
+const E5_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média = (100+100+140+200+260+240)/6 ≈ <b>173,33</b></p><p>MSE ≈ <b>4.088,89</b> — restam Turno e Dia.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Turno", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Manhã"},{key:"g2",label:"Noite"}],
+    calc: <div><p><b>Manhã</b>: média 113,33, MSE≈355,56. <b>Noite</b>: média 233,33, MSE≈622,22.</p><p>Ponderado ≈ <b>488,89</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Dia", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"Semana"},{key:"g2",label:"Fim de Semana"}],
+    calc: <div><p><b>Semana</b>: média 133,33, MSE≈2.222,22. <b>Fim de Semana</b>: média 213,33, MSE≈2.755,56.</p><p>Ponderado ≈ <b>2.488,89</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Manhã"},{key:"g2",label:"Noite"}],
+    calc: <div><p>Turno: 488,89 &nbsp;vs.&nbsp; Dia: 2.488,89</p><p className="font-bold text-green-700">Turno vence, com folga grande.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Turno?</div><ul><li><div className="node-box node-pending">Manhã → ?</div></li><li><div className="node-box node-pending">Noite → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Dentro de Manhã, testando Dia", rowColors:["g1","g1","g2","dim","dim","dim"],
+    legend:[{key:"g1",label:"Semana (dentro de Manhã)"},{key:"g2",label:"Fim de Semana (dentro de Manhã)"},{key:"dim",label:"Fora de foco — ramo Noite"}],
+    calc: <div><p><b>Semana</b>{"{100,100}"}: média 100, <b>MSE=0 com 2 exemplos idênticos</b>. <b>Fim de Semana</b>{"{140}"}: 1 ex., MSE=0.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Turno?</div><ul><li><div className="node-box node-split">Manhã → Dia?</div><ul><li><div className="node-box node-leaf">Semana<br/>ŷ=100 (2 ex., MSE=0)</div></li><li><div className="node-box node-leaf">Fim de Semana<br/>ŷ=140 (1 ex.)</div></li></ul></li><li><div className="node-box node-pending">Noite → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de Noite, testando Dia", rowColors:["dim","dim","dim","g1","g2","g2"],
+    legend:[{key:"g1",label:"Semana (dentro de Noite)"},{key:"g2",label:"Fim de Semana (dentro de Noite)"},{key:"dim",label:"Fora de foco — já resolvido"}],
+    calc: <div><p><b>Semana</b>{"{200}"}: 1 ex., MSE=0. <b>Fim de Semana</b>{"{260,240}"}: média 250, MSE=100.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Turno?</div><ul><li><div className="node-box node-split">Manhã → Dia?</div><ul><li><div className="node-box node-leaf">Semana<br/>ŷ=100 (2 ex., MSE=0)</div></li><li><div className="node-box node-leaf">Fim de Semana<br/>ŷ=140 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Noite → Dia?</div><ul><li><div className="node-box node-leaf">Semana<br/>ŷ=200 (1 ex.)</div></li><li><div className="node-box node-leaf">Fim de Semana<br/>ŷ=250 (2 ex., MSE=100)</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa — resposta: B) V–F–F–V", rowColors:["leafA","leafA","leafB","leafC","leafD","leafD"],
+    legend:[{key:"leafA",label:"Manhã|Semana → 100 (MSE=0, 2 ex.)"},{key:"leafB",label:"Manhã|Fim de Semana → 140"},{key:"leafC",label:"Noite|Semana → 200"},{key:"leafD",label:"Noite|Fim de Semana → 250"}],
+    calc: <div><p>7 nós (raiz + 2 internos), 4 folhas — a raiz conta como nó. III é falsa: Noite prevê 200 ou 250 dependendo do Dia, nunca 233,33 (essa era só a média pré-divisão do ramo).</p></div>,
+    tree: <ul><li><div className="node-box node-root">Turno?</div><ul><li><div className="node-box node-split">Manhã → Dia?</div><ul><li><div className="node-box node-leaf">Semana<br/>ŷ=100 (2 ex., MSE=0)</div></li><li><div className="node-box node-leaf">Fim de Semana<br/>ŷ=140 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Noite → Dia?</div><ul><li><div className="node-box node-leaf">Semana<br/>ŷ=200 (1 ex.)</div></li><li><div className="node-box node-leaf">Fim de Semana<br/>ŷ=250 (2 ex., MSE=100)</div></li></ul></li></ul></li></ul> },
+];
+const E5_STATEMENTS = [
+  "A árvore construída possui exatamente 7 nós, sendo 4 folhas.",
+  "A folha Turno=Manhã + Dia=Semana tem MSE igual a zero porque contém exatamente 1 exemplo.",
+  "Todo exemplo do turno Noite tem previsão igual a 233,33 reais.",
+  "Com profundidade limitada a 1, a previsão para Manhã seria 113,33 e para Noite seria 233,33.",
+];
+const E5_OPTIONS = [
+  {letter:"A", text:"V – V – F – V"}, {letter:"B", text:"V – F – F – V"}, {letter:"C", text:"F – F – V – F"},
+  {letter:"D", text:"V – F – V – F"}, {letter:"E", text:"F – V – F – V"},
+];
+
+// ============================================================
+// EXERCÍCIO 6 — Combustível / Uso → Consumo (km/l)
+// ============================================================
+const E6_COLS = [{key:"comb",label:"Combustível"},{key:"uso",label:"Uso"},{key:"consumo",label:"Consumo (km/l)"}];
+const E6_ROWS = [
+  {comb:"Gasolina", uso:"Urbano",  consumo:8},
+  {comb:"Gasolina", uso:"Urbano",  consumo:9},
+  {comb:"Gasolina", uso:"Estrada", consumo:13},
+  {comb:"Elétrico", uso:"Urbano",  consumo:18},
+  {comb:"Elétrico", uso:"Estrada", consumo:22},
+  {comb:"Elétrico", uso:"Estrada", consumo:20},
+];
+const E6_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média = 15. MSE ≈ <b>28,67</b> — restam Combustível e Uso.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Combustível", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Gasolina"},{key:"g2",label:"Elétrico"}],
+    calc: <div><p><b>Gasolina</b>: média 10, MSE≈4,67. <b>Elétrico</b>: média 20, MSE≈2,67.</p><p>Ponderado ≈ <b>3,67</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Uso", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"Urbano"},{key:"g2",label:"Estrada"}],
+    calc: <div><p><b>Urbano</b>: média 11,67, MSE≈20,22. <b>Estrada</b>: média 18,33, MSE≈14,89.</p><p>Ponderado ≈ <b>17,56</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Gasolina"},{key:"g2",label:"Elétrico"}],
+    calc: <div><p>Combustível: 3,67 &nbsp;vs.&nbsp; Uso: 17,56</p><p className="font-bold text-green-700">Combustível vence.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Combustível?</div><ul><li><div className="node-box node-pending">Gasolina → ?</div></li><li><div className="node-box node-pending">Elétrico → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Dentro de Gasolina, testando Uso", rowColors:["g1","g1","g2","dim","dim","dim"],
+    legend:[{key:"g1",label:"Urbano (dentro de Gasolina)"},{key:"g2",label:"Estrada (dentro de Gasolina)"},{key:"dim",label:"Fora de foco — ramo Elétrico"}],
+    calc: <div><p><b>Urbano</b>{"{8,9}"}: média 8,5, MSE=0,25. <b>Estrada</b>{"{13}"}: 1 ex., MSE=0.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Combustível?</div><ul><li><div className="node-box node-split">Gasolina → Uso?</div><ul><li><div className="node-box node-leaf">Urbano<br/>ŷ=8,5 (2 ex.)</div></li><li><div className="node-box node-leaf">Estrada<br/>ŷ=13 (1 ex.)</div></li></ul></li><li><div className="node-box node-pending">Elétrico → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de Elétrico, testando Uso", rowColors:["dim","dim","dim","g1","g2","g2"],
+    legend:[{key:"g1",label:"Urbano (dentro de Elétrico)"},{key:"g2",label:"Estrada (dentro de Elétrico)"},{key:"dim",label:"Fora de foco — já resolvido"}],
+    calc: <div><p><b>Urbano</b>{"{18}"}: 1 ex., MSE=0. <b>Estrada</b>{"{22,20}"}: média 21, MSE=1.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Combustível?</div><ul><li><div className="node-box node-split">Gasolina → Uso?</div><ul><li><div className="node-box node-leaf">Urbano<br/>ŷ=8,5 (2 ex.)</div></li><li><div className="node-box node-leaf">Estrada<br/>ŷ=13 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Elétrico → Uso?</div><ul><li><div className="node-box node-leaf">Urbano<br/>ŷ=18 (1 ex.)</div></li><li><div className="node-box node-leaf">Estrada<br/>ŷ=21 (2 ex.)</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa — resposta: A) V–F–V–V", rowColors:["leafA","leafA","leafB","leafC","leafD","leafD"],
+    legend:[{key:"leafA",label:"Gasolina|Urbano → 8,5"},{key:"leafB",label:"Gasolina|Estrada → 13"},{key:"leafC",label:"Elétrico|Urbano → 18"},{key:"leafD",label:"Elétrico|Estrada → 21"}],
+    calc: <div><p>7 nós, 4 folhas. II é falsa: foi Combustível (3,67) que teve MSE ponderado menor, não Uso — é Combustível que vence, a afirmação inverteu a atribuição.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Combustível?</div><ul><li><div className="node-box node-split">Gasolina → Uso?</div><ul><li><div className="node-box node-leaf">Urbano<br/>ŷ=8,5 (2 ex.)</div></li><li><div className="node-box node-leaf">Estrada<br/>ŷ=13 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Elétrico → Uso?</div><ul><li><div className="node-box node-leaf">Urbano<br/>ŷ=18 (1 ex.)</div></li><li><div className="node-box node-leaf">Estrada<br/>ŷ=21 (2 ex.)</div></li></ul></li></ul></li></ul> },
+];
+const E6_STATEMENTS = [
+  "A árvore construída possui exatamente 7 nós, sendo 4 folhas.",
+  "Testar Combustível primeiro resultou em MSE ponderado menor que testar Uso primeiro, por isso Uso venceu.",
+  "A previsão para o par Gasolina+Estrada é 13, baseada em apenas 1 exemplo do conjunto de treino.",
+  "Com profundidade limitada a 1, a previsão para Elétrico seria 20 e para Gasolina seria 10.",
+];
+const E6_OPTIONS = [
+  {letter:"A", text:"V – F – V – V"}, {letter:"B", text:"F – V – F – V"}, {letter:"C", text:"V – V – F – F"},
+  {letter:"D", text:"F – F – V – V"}, {letter:"E", text:"V – F – F – V"},
+];
+
+// ============================================================
+// EXERCÍCIO 7 — Idioma / Formato → Tempo de leitura (min)
+// ============================================================
+const E7_COLS = [{key:"idi",label:"Idioma"},{key:"form",label:"Formato"},{key:"tempo",label:"Tempo (min)"}];
+const E7_ROWS = [
+  {idi:"PT", form:"Vídeo", tempo:12},
+  {idi:"PT", form:"Vídeo", tempo:12},
+  {idi:"PT", form:"Texto", tempo:15},
+  {idi:"EN", form:"Vídeo", tempo:20},
+  {idi:"EN", form:"Texto", tempo:25},
+  {idi:"EN", form:"Texto", tempo:25},
+];
+const E7_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média ≈ 18,17. MSE ≈ <b>30,47</b> — restam Idioma e Formato.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Idioma", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"PT"},{key:"g2",label:"EN"}],
+    calc: <div><p><b>PT</b>: média 13, MSE=2. <b>EN</b>: média 23,33, MSE≈5,56.</p><p>Ponderado ≈ <b>3,78</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Formato", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"Vídeo"},{key:"g2",label:"Texto"}],
+    calc: <div><p><b>Vídeo</b>: média 14,67, MSE≈14,22. <b>Texto</b>: média 21,67, MSE≈22,22.</p><p>Ponderado ≈ <b>18,22</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"PT"},{key:"g2",label:"EN"}],
+    calc: <div><p>Idioma: 3,78 &nbsp;vs.&nbsp; Formato: 18,22</p><p className="font-bold text-green-700">Idioma vence, com folga grande.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Idioma?</div><ul><li><div className="node-box node-pending">PT → ?</div></li><li><div className="node-box node-pending">EN → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Dentro de PT, testando Formato", rowColors:["g1","g1","g2","dim","dim","dim"],
+    legend:[{key:"g1",label:"Vídeo (dentro de PT)"},{key:"g2",label:"Texto (dentro de PT)"},{key:"dim",label:"Fora de foco — ramo EN"}],
+    calc: <div><p><b>Vídeo</b>{"{12,12}"}: média 12, <b>MSE=0 com 2 exemplos idênticos</b>. <b>Texto</b>{"{15}"}: 1 ex., MSE=0.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Idioma?</div><ul><li><div className="node-box node-split">PT → Formato?</div><ul><li><div className="node-box node-leaf">Vídeo<br/>ŷ=12 (2 ex., MSE=0)</div></li><li><div className="node-box node-leaf">Texto<br/>ŷ=15 (1 ex.)</div></li></ul></li><li><div className="node-box node-pending">EN → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de EN, testando Formato", rowColors:["dim","dim","dim","g1","g2","g2"],
+    legend:[{key:"g1",label:"Vídeo (dentro de EN)"},{key:"g2",label:"Texto (dentro de EN)"},{key:"dim",label:"Fora de foco — já resolvido"}],
+    calc: <div><p><b>Vídeo</b>{"{20}"}: 1 ex., MSE=0. <b>Texto</b>{"{25,25}"}: média 25, <b>MSE=0 com 2 exemplos idênticos</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Idioma?</div><ul><li><div className="node-box node-split">PT → Formato?</div><ul><li><div className="node-box node-leaf">Vídeo<br/>ŷ=12 (2 ex., MSE=0)</div></li><li><div className="node-box node-leaf">Texto<br/>ŷ=15 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">EN → Formato?</div><ul><li><div className="node-box node-leaf">Vídeo<br/>ŷ=20 (1 ex.)</div></li><li><div className="node-box node-leaf">Texto<br/>ŷ=25 (2 ex., MSE=0)</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa — resposta: C) V–F–F–V", rowColors:["leafA","leafA","leafB","leafC","leafD","leafD"],
+    legend:[{key:"leafA",label:"PT|Vídeo → 12 (MSE=0, 2 ex.)"},{key:"leafB",label:"PT|Texto → 15"},{key:"leafC",label:"EN|Vídeo → 20"},{key:"leafD",label:"EN|Texto → 25 (MSE=0, 2 ex.)"}],
+    calc: <div><p>7 nós, 4 folhas. II é falsa: duas folhas (PT|Vídeo e EN|Texto) têm MSE=0 com <b>2</b> exemplos idênticos, não exatamente 1.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Idioma?</div><ul><li><div className="node-box node-split">PT → Formato?</div><ul><li><div className="node-box node-leaf">Vídeo<br/>ŷ=12 (2 ex., MSE=0)</div></li><li><div className="node-box node-leaf">Texto<br/>ŷ=15 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">EN → Formato?</div><ul><li><div className="node-box node-leaf">Vídeo<br/>ŷ=20 (1 ex.)</div></li><li><div className="node-box node-leaf">Texto<br/>ŷ=25 (2 ex., MSE=0)</div></li></ul></li></ul></li></ul> },
+];
+const E7_STATEMENTS = [
+  "A árvore construída possui exatamente 7 nós, sendo 4 folhas.",
+  "Todas as folhas com MSE igual a zero contêm exatamente 1 exemplo.",
+  "Todo exemplo em Português (PT) tem previsão de 12 minutos, independentemente do Formato.",
+  "Com profundidade limitada a 1, a previsão para PT seria 13 e para EN seria 23,33.",
+];
+const E7_OPTIONS = [
+  {letter:"A", text:"F – V – F – V"}, {letter:"B", text:"V – V – V – F"}, {letter:"C", text:"V – F – F – V"},
+  {letter:"D", text:"F – F – V – F"}, {letter:"E", text:"V – F – V – F"},
+];
+
+// ============================================================
+// EXERCÍCIO 8 — Cidade / Horário → Tempo de trajeto (min) — ÁRVORE ASSIMÉTRICA
+// ============================================================
+const E8_COLS = [{key:"cid",label:"Cidade"},{key:"hor",label:"Horário"},{key:"tempo",label:"Tempo (min)"}];
+const E8_ROWS = [
+  {cid:"SP", hor:"Pico",     tempo:40},
+  {cid:"SP", hor:"Pico",     tempo:40},
+  {cid:"SP", hor:"Fora Pico", tempo:40},
+  {cid:"RJ", hor:"Pico",     tempo:55},
+  {cid:"RJ", hor:"Fora Pico", tempo:25},
+  {cid:"RJ", hor:"Fora Pico", tempo:65},
+];
+const E8_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média ≈ 44,17. MSE ≈ <b>161,81</b> — restam Cidade e Horário.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Cidade", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"SP"},{key:"g2",label:"RJ"}],
+    calc: <div><p><b>SP</b> {"{40,40,40}"}: <b>MSE=0</b> — já homogêneo! <b>RJ</b>: média 48,33, MSE≈288,89.</p><p>Ponderado ≈ <b>144,44</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Horário", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"Pico"},{key:"g2",label:"Fora Pico"}],
+    calc: <div><p><b>Pico</b>: média 45, MSE=50. <b>Fora Pico</b>: média 43,33, MSE≈271,22.</p><p>Ponderado ≈ <b>160,61</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"SP"},{key:"g2",label:"RJ"}],
+    calc: <div><p>Cidade: 144,44 &nbsp;vs.&nbsp; Horário: 160,61</p><p className="font-bold text-green-700">Cidade vence.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Cidade?</div><ul><li><div className="node-box node-pending">SP → ?</div></li><li><div className="node-box node-pending">RJ → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — SP já é folha (MSE já era 0)", rowColors:["leafA","leafA","leafA","dim","dim","dim"],
+    legend:[{key:"leafA",label:"SP — já homogêneo, vira folha direto"},{key:"dim",label:"Fora de foco — ramo RJ ainda não resolvido"}],
+    calc: <div><p>SP tinha MSE=0 <b>antes mesmo de testar Horário</b> — não há nada a ganhar dividindo mais. Vira folha com os 3 exemplos juntos, mesmo com o atributo Horário ainda "disponível".</p></div>,
+    tree: <ul><li><div className="node-box node-root">Cidade?</div><ul><li><div className="node-box node-leaf">SP<br/>ŷ=40 (3 ex., MSE=0)</div></li><li><div className="node-box node-pending">RJ → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de RJ, testando Horário (única opção restante)", rowColors:["dim","dim","dim","g1","g2","g2"],
+    legend:[{key:"g1",label:"Pico (dentro de RJ)"},{key:"g2",label:"Fora Pico (dentro de RJ)"},{key:"dim",label:"Fora de foco — já resolvido"}],
+    calc: <div><p><b>Pico</b>{"{55}"}: 1 ex., MSE=0 (folha). <b>Fora Pico</b>{"{25,65}"}: média 45, <b>MSE=400 — mas é folha mesmo assim</b>, porque não resta mais nenhum atributo pra dividir esse ramo.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Cidade?</div><ul><li><div className="node-box node-leaf">SP<br/>ŷ=40 (3 ex., MSE=0)</div></li><li><div className="node-box node-split">RJ → Horário?</div><ul><li><div className="node-box node-leaf">Pico<br/>ŷ=55 (1 ex.)</div></li><li><div className="node-box node-leaf">Fora Pico<br/>ŷ=45 (2 ex., MSE=400)</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa (assimétrica!) — resposta: E) V–V–F–V", rowColors:["leafA","leafA","leafA","leafB","leafC","leafC"],
+    legend:[{key:"leafA",label:"SP → 40 (homogêneo)"},{key:"leafB",label:"Pico|RJ → 55"},{key:"leafC",label:"Fora Pico|RJ → 45 (MSE≠0)"}],
+    calc: <div><p>Só <b>5 nós, 3 folhas</b> — diferente dos exercícios simétricos (7/4)! III é falsa: a folha RJ+Fora Pico tem MSE≠0, mas é folha por <b>falta de atributo</b>, não porque já estava homogênea. Duas causas de parada diferentes.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Cidade?</div><ul><li><div className="node-box node-leaf">SP<br/>ŷ=40 (3 ex., MSE=0)</div></li><li><div className="node-box node-split">RJ → Horário?</div><ul><li><div className="node-box node-leaf">Pico<br/>ŷ=55 (1 ex.)</div></li><li><div className="node-box node-leaf">Fora Pico<br/>ŷ=45 (2 ex., MSE=400)</div></li></ul></li></ul></li></ul> },
+];
+const E8_STATEMENTS = [
+  "A árvore construída possui exatamente 5 nós, sendo 3 folhas.",
+  "A folha \"SP\" tem MSE igual a zero porque todos os exemplos daquele ramo compartilham o mesmo valor de Tempo de trajeto.",
+  "A folha correspondente a RJ+Fora Pico tem MSE igual a zero, pois nenhuma divisão adicional poderia reduzir mais o erro.",
+  "Caso se tentasse dividir ainda mais o ramo \"SP\" usando o atributo Horário, o MSE desse nó permaneceria igual a zero.",
+];
+const E8_OPTIONS = [
+  {letter:"A", text:"F – V – F – V"}, {letter:"B", text:"V – F – V – V"}, {letter:"C", text:"F – F – V – F"},
+  {letter:"D", text:"V – V – V – F"}, {letter:"E", text:"V – V – F – V"},
+];
+
+// ============================================================
+// EXERCÍCIO 9 — Plano / Dispositivo → Uso de dados (GB)
+// ============================================================
+const E9_COLS = [{key:"plano",label:"Plano"},{key:"disp",label:"Dispositivo"},{key:"dados",label:"Uso de dados (GB)"}];
+const E9_ROWS = [
+  {plano:"Básico",  disp:"Android", dados:5},
+  {plano:"Premium", disp:"Android", dados:6},
+  {plano:"Básico",  disp:"Android", dados:4},
+  {plano:"Básico",  disp:"iOS",     dados:15},
+  {plano:"Premium", disp:"iOS",     dados:14},
+  {plano:"Premium", disp:"iOS",     dados:16},
+];
+const E9_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média = 10. MSE ≈ <b>25,67</b> — restam Plano e Dispositivo.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Plano", rowColors:["g1","g2","g1","g1","g2","g2"],
+    legend:[{key:"g1",label:"Básico"},{key:"g2",label:"Premium"}],
+    calc: <div><p><b>Básico</b>: média 8, MSE≈24,67. <b>Premium</b>: média 12, MSE≈18,67.</p><p>Ponderado ≈ <b>21,67</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Dispositivo", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Android"},{key:"g2",label:"iOS"}],
+    calc: <div><p><b>Android</b>: média 5, MSE≈0,67. <b>iOS</b>: média 15, MSE≈0,67.</p><p>Ponderado ≈ <b>0,67</b> (bem pequeno!).</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Android"},{key:"g2",label:"iOS"}],
+    calc: <div><p>Dispositivo: 0,67 &nbsp;vs.&nbsp; Plano: 21,67</p><p className="font-bold text-green-700">Dispositivo vence (venceu a 2ª feature da tabela, não a 1ª).</p></div>,
+    tree: <ul><li><div className="node-box node-split">Dispositivo?</div><ul><li><div className="node-box node-pending">Android → ?</div></li><li><div className="node-box node-pending">iOS → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Dentro de Android, testando Plano", rowColors:["g1","g2","g1","dim","dim","dim"],
+    legend:[{key:"g1",label:"Básico (dentro de Android)"},{key:"g2",label:"Premium (dentro de Android)"},{key:"dim",label:"Fora de foco — ramo iOS"}],
+    calc: <div><p><b>Básico</b>{"{5,4}"}: média 4,5, MSE=0,25. <b>Premium</b>{"{6}"}: 1 ex., MSE=0.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Dispositivo?</div><ul><li><div className="node-box node-split">Android → Plano?</div><ul><li><div className="node-box node-leaf">Básico<br/>ŷ=4,5 (2 ex.)</div></li><li><div className="node-box node-leaf">Premium<br/>ŷ=6 (1 ex.)</div></li></ul></li><li><div className="node-box node-pending">iOS → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de iOS, testando Plano", rowColors:["dim","dim","dim","g1","g2","g2"],
+    legend:[{key:"g1",label:"Básico (dentro de iOS)"},{key:"g2",label:"Premium (dentro de iOS)"},{key:"dim",label:"Fora de foco — já resolvido"}],
+    calc: <div><p><b>Básico</b>{"{15}"}: 1 ex., MSE=0. <b>Premium</b>{"{14,16}"}: média 15, MSE=1.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Dispositivo?</div><ul><li><div className="node-box node-split">Android → Plano?</div><ul><li><div className="node-box node-leaf">Básico<br/>ŷ=4,5 (2 ex.)</div></li><li><div className="node-box node-leaf">Premium<br/>ŷ=6 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">iOS → Plano?</div><ul><li><div className="node-box node-leaf">Básico<br/>ŷ=15 (1 ex.)</div></li><li><div className="node-box node-leaf">Premium<br/>ŷ=15 (2 ex., MSE=1)</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa — resposta: A) V–V–F–V", rowColors:["leafA","leafB","leafA","leafC","leafD","leafD"],
+    legend:[{key:"leafA",label:"Android|Básico → 4,5"},{key:"leafB",label:"Android|Premium → 6"},{key:"leafC",label:"iOS|Básico → 15"},{key:"leafD",label:"iOS|Premium → 15"}],
+    calc: <div><p>7 nós, 4 folhas. III é falsa: Android prevê 4,5 ou 6 dependendo do Plano, nunca 5 isolado (5 era só a média pré-divisão do ramo Android).</p></div>,
+    tree: <ul><li><div className="node-box node-root">Dispositivo?</div><ul><li><div className="node-box node-split">Android → Plano?</div><ul><li><div className="node-box node-leaf">Básico<br/>ŷ=4,5 (2 ex.)</div></li><li><div className="node-box node-leaf">Premium<br/>ŷ=6 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">iOS → Plano?</div><ul><li><div className="node-box node-leaf">Básico<br/>ŷ=15 (1 ex.)</div></li><li><div className="node-box node-leaf">Premium<br/>ŷ=15 (2 ex., MSE=1)</div></li></ul></li></ul></li></ul> },
+];
+const E9_STATEMENTS = [
+  "A árvore construída possui exatamente 7 nós, sendo 4 folhas.",
+  "O MSE ponderado ao testar Dispositivo (0,67) é menor que ao testar Plano (21,67), por isso Dispositivo venceu.",
+  "Todo exemplo com Dispositivo Android tem previsão de 5 GB, independentemente do Plano.",
+  "Com profundidade limitada a 1, a previsão para Android seria 5 e para iOS seria 15.",
+];
+const E9_OPTIONS = [
+  {letter:"A", text:"V – V – F – V"}, {letter:"B", text:"F – V – V – F"}, {letter:"C", text:"V – F – F – V"},
+  {letter:"D", text:"F – F – V – V"}, {letter:"E", text:"V – V – V – F"},
+];
+
+// ============================================================
+// EXERCÍCIO 10 — Clima / Rota → Tempo de entrega (min)
+// ============================================================
+const E10_COLS = [{key:"clima",label:"Clima"},{key:"rota",label:"Rota"},{key:"tempo",label:"Tempo (min)"}];
+const E10_ROWS = [
+  {clima:"Chuva", rota:"Curta", tempo:30},
+  {clima:"Chuva", rota:"Curta", tempo:34},
+  {clima:"Chuva", rota:"Longa", tempo:50},
+  {clima:"Sol",   rota:"Curta", tempo:20},
+  {clima:"Sol",   rota:"Longa", tempo:38},
+  {clima:"Sol",   rota:"Longa", tempo:42},
+];
+const E10_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média ≈ 35,67. MSE ≈ <b>88,56</b> — restam Clima e Rota.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Clima", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Chuva"},{key:"g2",label:"Sol"}],
+    calc: <div><p><b>Chuva</b>: média 38, MSE≈74,67. <b>Sol</b>: média 33,33, MSE≈91,56.</p><p>Ponderado ≈ <b>83,11</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Rota", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"Curta"},{key:"g2",label:"Longa"}],
+    calc: <div><p><b>Curta</b>: média 28, MSE≈34,67. <b>Longa</b>: média 43,33, MSE≈24,89.</p><p>Ponderado ≈ <b>29,78</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"Curta"},{key:"g2",label:"Longa"}],
+    calc: <div><p>Rota: 29,78 &nbsp;vs.&nbsp; Clima: 83,11</p><p className="font-bold text-green-700">Rota vence.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Rota?</div><ul><li><div className="node-box node-pending">Curta → ?</div></li><li><div className="node-box node-pending">Longa → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Dentro de Curta, testando Clima", rowColors:["g1","g1","dim","g2","dim","dim"],
+    legend:[{key:"g1",label:"Chuva (dentro de Curta)"},{key:"g2",label:"Sol (dentro de Curta)"},{key:"dim",label:"Fora de foco — ramo Longa"}],
+    calc: <div><p><b>Chuva</b>{"{30,34}"}: média 32, MSE=4. <b>Sol</b>{"{20}"}: 1 ex., MSE=0.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Rota?</div><ul><li><div className="node-box node-split">Curta → Clima?</div><ul><li><div className="node-box node-leaf">Chuva<br/>ŷ=32 (2 ex.)</div></li><li><div className="node-box node-leaf">Sol<br/>ŷ=20 (1 ex.)</div></li></ul></li><li><div className="node-box node-pending">Longa → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de Longa, testando Clima", rowColors:["dim","dim","g1","dim","g2","g2"],
+    legend:[{key:"g1",label:"Chuva (dentro de Longa)"},{key:"g2",label:"Sol (dentro de Longa)"},{key:"dim",label:"Fora de foco — já resolvido"}],
+    calc: <div><p><b>Chuva</b>{"{50}"}: 1 ex., MSE=0. <b>Sol</b>{"{38,42}"}: média 40, MSE=4.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Rota?</div><ul><li><div className="node-box node-split">Curta → Clima?</div><ul><li><div className="node-box node-leaf">Chuva<br/>ŷ=32 (2 ex.)</div></li><li><div className="node-box node-leaf">Sol<br/>ŷ=20 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Longa → Clima?</div><ul><li><div className="node-box node-leaf">Chuva<br/>ŷ=50 (1 ex.)</div></li><li><div className="node-box node-leaf">Sol<br/>ŷ=40 (2 ex.)</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa — resposta: C) V–F–F–V", rowColors:["leafA","leafA","leafC","leafB","leafD","leafD"],
+    legend:[{key:"leafA",label:"Curta|Chuva → 32"},{key:"leafB",label:"Curta|Sol → 20"},{key:"leafC",label:"Longa|Chuva → 50"},{key:"leafD",label:"Longa|Sol → 40"}],
+    calc: <div><p>7 nós, 4 folhas. II é falsa: nenhum nó interno tinha MSE=0 antes de dividir (raiz=88,56; Curta=34,67; Longa=24,89, todos ≠0).</p></div>,
+    tree: <ul><li><div className="node-box node-root">Rota?</div><ul><li><div className="node-box node-split">Curta → Clima?</div><ul><li><div className="node-box node-leaf">Chuva<br/>ŷ=32 (2 ex.)</div></li><li><div className="node-box node-leaf">Sol<br/>ŷ=20 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Longa → Clima?</div><ul><li><div className="node-box node-leaf">Chuva<br/>ŷ=50 (1 ex.)</div></li><li><div className="node-box node-leaf">Sol<br/>ŷ=40 (2 ex.)</div></li></ul></li></ul></li></ul> },
+];
+const E10_STATEMENTS = [
+  "A árvore construída possui exatamente 7 nós, sendo 4 folhas.",
+  "Pelo menos um dos nós internos apresenta MSE igual a zero antes de sua divisão.",
+  "Todo exemplo com Rota Longa tem previsão igual a 43,33 minutos.",
+  "Com profundidade limitada a 1, a previsão para Rota Curta seria 28 e para Rota Longa seria 43,33.",
+];
+const E10_OPTIONS = [
+  {letter:"A", text:"F – V – F – V"}, {letter:"B", text:"V – V – F – F"}, {letter:"C", text:"V – F – F – V"},
+  {letter:"D", text:"F – F – V – V"}, {letter:"E", text:"V – F – V – F"},
+];
+
+// ============================================================
+// EXERCÍCIO 11 — Produto / Devolução → Avaliação (1–5)
+// ============================================================
+const E11_COLS = [{key:"prod",label:"Produto"},{key:"dev",label:"Devolução"},{key:"nota",label:"Avaliação"}];
+const E11_ROWS = [
+  {prod:"Eletrônico", dev:"Não", nota:5},
+  {prod:"Eletrônico", dev:"Não", nota:5},
+  {prod:"Eletrônico", dev:"Sim", nota:2},
+  {prod:"Roupa",      dev:"Não", nota:4},
+  {prod:"Roupa",      dev:"Sim", nota:3},
+  {prod:"Roupa",      dev:"Sim", nota:3},
+];
+const E11_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média ≈ 3,67. MSE ≈ <b>1,22</b> — restam Produto e Devolução.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Produto", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Eletrônico"},{key:"g2",label:"Roupa"}],
+    calc: <div><p><b>Eletrônico</b>: média 4, MSE=2. <b>Roupa</b>: média 3,33, MSE≈0,22.</p><p>Ponderado ≈ <b>1,11</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Devolução", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"Não"},{key:"g2",label:"Sim"}],
+    calc: <div><p><b>Não</b>: média 4,67, MSE≈0,22. <b>Sim</b>: média 2,67, MSE≈0,22.</p><p>Ponderado ≈ <b>0,22</b> (bem pequeno!).</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"Não"},{key:"g2",label:"Sim"}],
+    calc: <div><p>Devolução: 0,22 &nbsp;vs.&nbsp; Produto: 1,11</p><p className="font-bold text-green-700">Devolução vence.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Devolução?</div><ul><li><div className="node-box node-pending">Não → ?</div></li><li><div className="node-box node-pending">Sim → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Dentro de Não, testando Produto", rowColors:["g1","g1","dim","g2","dim","dim"],
+    legend:[{key:"g1",label:"Eletrônico (dentro de Não)"},{key:"g2",label:"Roupa (dentro de Não)"},{key:"dim",label:"Fora de foco — ramo Sim"}],
+    calc: <div><p><b>Eletrônico</b>{"{5,5}"}: média 5, <b>MSE=0 com 2 exemplos idênticos</b>. <b>Roupa</b>{"{4}"}: 1 ex., MSE=0.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Devolução?</div><ul><li><div className="node-box node-split">Não → Produto?</div><ul><li><div className="node-box node-leaf">Eletrônico<br/>ŷ=5 (2 ex., MSE=0)</div></li><li><div className="node-box node-leaf">Roupa<br/>ŷ=4 (1 ex.)</div></li></ul></li><li><div className="node-box node-pending">Sim → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de Sim, testando Produto", rowColors:["dim","dim","g1","dim","g2","g2"],
+    legend:[{key:"g1",label:"Eletrônico (dentro de Sim)"},{key:"g2",label:"Roupa (dentro de Sim)"},{key:"dim",label:"Fora de foco — já resolvido"}],
+    calc: <div><p><b>Eletrônico</b>{"{2}"}: 1 ex., MSE=0. <b>Roupa</b>{"{3,3}"}: média 3, <b>MSE=0 com 2 exemplos idênticos</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Devolução?</div><ul><li><div className="node-box node-split">Não → Produto?</div><ul><li><div className="node-box node-leaf">Eletrônico<br/>ŷ=5 (2 ex., MSE=0)</div></li><li><div className="node-box node-leaf">Roupa<br/>ŷ=4 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Sim → Produto?</div><ul><li><div className="node-box node-leaf">Eletrônico<br/>ŷ=2 (1 ex.)</div></li><li><div className="node-box node-leaf">Roupa<br/>ŷ=3 (2 ex., MSE=0)</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa — resposta: A) V–F–F–V", rowColors:["leafA","leafA","leafC","leafB","leafD","leafD"],
+    legend:[{key:"leafA",label:"Não|Eletrônico → 5 (MSE=0, 2 ex.)"},{key:"leafB",label:"Não|Roupa → 4"},{key:"leafC",label:"Sim|Eletrônico → 2"},{key:"leafD",label:"Sim|Roupa → 3 (MSE=0, 2 ex.)"}],
+    calc: <div><p>7 nós, 4 folhas, todas com MSE=0 nesse caso particular. II é falsa: a folha Não+Eletrônico tem 2 exemplos idênticos, não exatamente 1.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Devolução?</div><ul><li><div className="node-box node-split">Não → Produto?</div><ul><li><div className="node-box node-leaf">Eletrônico<br/>ŷ=5 (2 ex., MSE=0)</div></li><li><div className="node-box node-leaf">Roupa<br/>ŷ=4 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Sim → Produto?</div><ul><li><div className="node-box node-leaf">Eletrônico<br/>ŷ=2 (1 ex.)</div></li><li><div className="node-box node-leaf">Roupa<br/>ŷ=3 (2 ex., MSE=0)</div></li></ul></li></ul></li></ul> },
+];
+const E11_STATEMENTS = [
+  "A árvore construída possui exatamente 7 nós, sendo 4 folhas, e todas as folhas têm MSE igual a zero.",
+  "A folha Devolução=Não + Produto=Eletrônico tem MSE zero porque contém apenas 1 exemplo.",
+  "Todo produto Eletrônico tem avaliação prevista igual a 5, independentemente da Devolução.",
+  "Com profundidade limitada a 1, a previsão para Devolução=Não seria 4,67 e para Devolução=Sim seria 2,67.",
+];
+const E11_OPTIONS = [
+  {letter:"A", text:"V – F – F – V"}, {letter:"B", text:"F – V – F – V"}, {letter:"C", text:"V – V – F – F"},
+  {letter:"D", text:"F – F – V – V"}, {letter:"E", text:"V – F – V – F"},
+];
+
+// ============================================================
+// EXERCÍCIO 12 — Servidor / Carga → Latência (ms) — ÁRVORE ASSIMÉTRICA
+// ============================================================
+const E12_COLS = [{key:"serv",label:"Servidor"},{key:"carga",label:"Carga"},{key:"lat",label:"Latência (ms)"}];
+const E12_ROWS = [
+  {serv:"Local", carga:"Alta",  lat:80},
+  {serv:"Local", carga:"Baixa", lat:40},
+  {serv:"Local", carga:"Alta",  lat:60},
+  {serv:"Cloud", carga:"Alta",  lat:20},
+  {serv:"Cloud", carga:"Baixa", lat:20},
+  {serv:"Cloud", carga:"Baixa", lat:20},
+];
+const E12_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média = 40. MSE ≈ <b>533,33</b> — restam Servidor e Carga.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Servidor", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Local"},{key:"g2",label:"Cloud"}],
+    calc: <div><p><b>Local</b>: média 60, MSE≈266,67. <b>Cloud</b> {"{20,20,20}"}: <b>MSE=0</b> — já homogêneo!</p><p>Ponderado ≈ <b>133,33</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Carga", rowColors:["g1","g2","g1","g1","g2","g2"],
+    legend:[{key:"g1",label:"Alta"},{key:"g2",label:"Baixa"}],
+    calc: <div><p><b>Alta</b>: média 53,33, MSE≈622,22. <b>Baixa</b>: média 26,67, MSE≈88,89.</p><p>Ponderado ≈ <b>355,56</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Local"},{key:"g2",label:"Cloud"}],
+    calc: <div><p>Servidor: 133,33 &nbsp;vs.&nbsp; Carga: 355,56</p><p className="font-bold text-green-700">Servidor vence.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Servidor?</div><ul><li><div className="node-box node-pending">Local → ?</div></li><li><div className="node-box node-pending">Cloud → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Cloud já é folha (MSE já era 0)", rowColors:["dim","dim","dim","leafA","leafA","leafA"],
+    legend:[{key:"leafA",label:"Cloud — já homogêneo, vira folha direto"},{key:"dim",label:"Fora de foco — ramo Local ainda não resolvido"}],
+    calc: <div><p>Cloud tinha MSE=0 <b>antes mesmo de testar Carga</b> — não há nada a ganhar dividindo mais. Vira folha com os 3 exemplos juntos, mesmo com o atributo Carga ainda "disponível".</p></div>,
+    tree: <ul><li><div className="node-box node-root">Servidor?</div><ul><li><div className="node-box node-pending">Local → ?</div></li><li><div className="node-box node-leaf">Cloud<br/>ŷ=20 (3 ex., MSE=0)</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de Local, testando Carga (única opção restante)", rowColors:["g1","g2","g1","dim","dim","dim"],
+    legend:[{key:"g1",label:"Alta (dentro de Local)"},{key:"g2",label:"Baixa (dentro de Local)"},{key:"dim",label:"Fora de foco — já resolvido"}],
+    calc: <div><p><b>Alta</b>{"{80,60}"}: média 70, <b>MSE=100 — mas é folha mesmo assim</b>, porque não resta mais nenhum atributo pra dividir esse ramo. <b>Baixa</b>{"{40}"}: 1 ex., MSE=0.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Servidor?</div><ul><li><div className="node-box node-split">Local → Carga?</div><ul><li><div className="node-box node-leaf">Alta<br/>ŷ=70 (2 ex., MSE=100)</div></li><li><div className="node-box node-leaf">Baixa<br/>ŷ=40 (1 ex.)</div></li></ul></li><li><div className="node-box node-leaf">Cloud<br/>ŷ=20 (3 ex., MSE=0)</div></li></ul></li></ul> },
+  { title: "Árvore completa (assimétrica!) — resposta: D) V–V–F–V", rowColors:["leafB","leafC","leafB","leafA","leafA","leafA"],
+    legend:[{key:"leafA",label:"Cloud → 20 (homogêneo)"},{key:"leafB",label:"Alta|Local → 70 (MSE≠0)"},{key:"leafC",label:"Baixa|Local → 40"}],
+    calc: <div><p>Só <b>5 nós, 3 folhas</b> — diferente dos exercícios simétricos! III é falsa: a folha Local+Alta tem MSE≠0, mas é folha por <b>falta de atributo</b>, não porque já estava homogênea.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Servidor?</div><ul><li><div className="node-box node-split">Local → Carga?</div><ul><li><div className="node-box node-leaf">Alta<br/>ŷ=70 (2 ex., MSE=100)</div></li><li><div className="node-box node-leaf">Baixa<br/>ŷ=40 (1 ex.)</div></li></ul></li><li><div className="node-box node-leaf">Cloud<br/>ŷ=20 (3 ex., MSE=0)</div></li></ul></li></ul> },
+];
+const E12_STATEMENTS = [
+  "A árvore construída possui exatamente 5 nós, sendo 3 folhas.",
+  "A folha \"Cloud\" tem MSE igual a zero porque todos os exemplos daquele ramo compartilham o mesmo valor de Latência.",
+  "A folha correspondente a Local+Alta tem MSE igual a zero, pois nenhuma divisão adicional poderia reduzir mais o erro.",
+  "Caso se tentasse dividir ainda mais o ramo \"Cloud\" usando o atributo Carga, o MSE desse nó permaneceria igual a zero.",
+];
+const E12_OPTIONS = [
+  {letter:"A", text:"F – V – F – V"}, {letter:"B", text:"V – V – V – F"}, {letter:"C", text:"V – F – V – V"},
+  {letter:"D", text:"V – V – F – V"}, {letter:"E", text:"F – F – V – F"},
+];
+
+// ============================================================
+// EXERCÍCIO 13 — Projeto / Experiência → Horas estimadas
+// ============================================================
+const E13_COLS = [{key:"proj",label:"Projeto"},{key:"exp",label:"Experiência"},{key:"horas",label:"Horas estimadas"}];
+const E13_ROWS = [
+  {proj:"Pequeno", exp:"Junior", horas:10},
+  {proj:"Pequeno", exp:"Junior", horas:12},
+  {proj:"Grande",  exp:"Junior", horas:30},
+  {proj:"Pequeno", exp:"Senior", horas:6},
+  {proj:"Grande",  exp:"Senior", horas:16},
+  {proj:"Grande",  exp:"Senior", horas:20},
+];
+const E13_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média ≈ 15,67. MSE ≈ <b>60,56</b> — restam Projeto e Experiência.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Projeto", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"Pequeno"},{key:"g2",label:"Grande"}],
+    calc: <div><p><b>Pequeno</b>: média 9,33, MSE≈6,22. <b>Grande</b>: média 22, MSE≈34,67.</p><p>Ponderado ≈ <b>20,44</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Experiência", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Junior"},{key:"g2",label:"Senior"}],
+    calc: <div><p><b>Junior</b>: média 17,33, MSE≈80,89. <b>Senior</b>: média 14, MSE≈34,67.</p><p>Ponderado ≈ <b>57,78</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"Pequeno"},{key:"g2",label:"Grande"}],
+    calc: <div><p>Projeto: 20,44 &nbsp;vs.&nbsp; Experiência: 57,78</p><p className="font-bold text-green-700">Projeto vence.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Projeto?</div><ul><li><div className="node-box node-pending">Pequeno → ?</div></li><li><div className="node-box node-pending">Grande → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Dentro de Pequeno, testando Experiência", rowColors:["g1","g1","dim","g2","dim","dim"],
+    legend:[{key:"g1",label:"Junior (dentro de Pequeno)"},{key:"g2",label:"Senior (dentro de Pequeno)"},{key:"dim",label:"Fora de foco — ramo Grande"}],
+    calc: <div><p><b>Junior</b>{"{10,12}"}: média 11, MSE=1. <b>Senior</b>{"{6}"}: 1 ex., MSE=0.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Projeto?</div><ul><li><div className="node-box node-split">Pequeno → Experiência?</div><ul><li><div className="node-box node-leaf">Junior<br/>ŷ=11 (2 ex.)</div></li><li><div className="node-box node-leaf">Senior<br/>ŷ=6 (1 ex.)</div></li></ul></li><li><div className="node-box node-pending">Grande → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de Grande, testando Experiência", rowColors:["dim","dim","g1","dim","g2","g2"],
+    legend:[{key:"g1",label:"Junior (dentro de Grande)"},{key:"g2",label:"Senior (dentro de Grande)"},{key:"dim",label:"Fora de foco — já resolvido"}],
+    calc: <div><p><b>Junior</b>{"{30}"}: 1 ex., MSE=0. <b>Senior</b>{"{16,20}"}: média 18, MSE=4.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Projeto?</div><ul><li><div className="node-box node-split">Pequeno → Experiência?</div><ul><li><div className="node-box node-leaf">Junior<br/>ŷ=11 (2 ex.)</div></li><li><div className="node-box node-leaf">Senior<br/>ŷ=6 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Grande → Experiência?</div><ul><li><div className="node-box node-leaf">Junior<br/>ŷ=30 (1 ex.)</div></li><li><div className="node-box node-leaf">Senior<br/>ŷ=18 (2 ex.)</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa — resposta: B) V–V–F–V", rowColors:["leafA","leafA","leafC","leafB","leafD","leafD"],
+    legend:[{key:"leafA",label:"Pequeno|Junior → 11"},{key:"leafB",label:"Pequeno|Senior → 6"},{key:"leafC",label:"Grande|Junior → 30"},{key:"leafD",label:"Grande|Senior → 18"}],
+    calc: <div><p>7 nós, 4 folhas. III é falsa: Pequeno prevê 11 ou 6 dependendo da Experiência, nunca 9,33 isolado (era só a média pré-divisão do ramo).</p></div>,
+    tree: <ul><li><div className="node-box node-root">Projeto?</div><ul><li><div className="node-box node-split">Pequeno → Experiência?</div><ul><li><div className="node-box node-leaf">Junior<br/>ŷ=11 (2 ex.)</div></li><li><div className="node-box node-leaf">Senior<br/>ŷ=6 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Grande → Experiência?</div><ul><li><div className="node-box node-leaf">Junior<br/>ŷ=30 (1 ex.)</div></li><li><div className="node-box node-leaf">Senior<br/>ŷ=18 (2 ex.)</div></li></ul></li></ul></li></ul> },
+];
+const E13_STATEMENTS = [
+  "A árvore construída possui exatamente 7 nós, sendo 4 folhas.",
+  "O MSE ponderado ao testar Projeto (20,44) é menor que ao testar Experiência (57,78), por isso Projeto venceu.",
+  "Todo projeto Pequeno tem previsão de 9,33 horas, independentemente da Experiência.",
+  "Com profundidade limitada a 1, a previsão para Projeto Pequeno seria 9,33 e para Projeto Grande seria 22.",
+];
+const E13_OPTIONS = [
+  {letter:"A", text:"F – F – V – F"}, {letter:"B", text:"V – V – F – V"}, {letter:"C", text:"F – V – V – F"},
+  {letter:"D", text:"V – F – F – V"}, {letter:"E", text:"F – V – F – V"},
+];
+
+// ============================================================
+// EXERCÍCIO 14 — Assinatura / Canal → Pontuação de risco (0–10)
+// ============================================================
+const E14_COLS = [{key:"assin",label:"Assinatura"},{key:"canal",label:"Canal"},{key:"risco",label:"Pontuação de risco"}];
+const E14_ROWS = [
+  {assin:"Mensal", canal:"App",  risco:7},
+  {assin:"Mensal", canal:"App",  risco:8},
+  {assin:"Mensal", canal:"Site", risco:6},
+  {assin:"Anual",  canal:"App",  risco:3},
+  {assin:"Anual",  canal:"Site", risco:2},
+  {assin:"Anual",  canal:"Site", risco:4},
+];
+const E14_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média = 5. MSE ≈ <b>4,67</b> — restam Assinatura e Canal.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Assinatura", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Mensal"},{key:"g2",label:"Anual"}],
+    calc: <div><p><b>Mensal</b>: média 7, MSE≈0,67. <b>Anual</b>: média 3, MSE≈0,67.</p><p>Ponderado ≈ <b>0,67</b> (bem pequeno!).</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Canal", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"App"},{key:"g2",label:"Site"}],
+    calc: <div><p><b>App</b>: média 6, MSE≈4,67. <b>Site</b>: média 4, MSE≈2,67.</p><p>Ponderado ≈ <b>3,67</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Mensal"},{key:"g2",label:"Anual"}],
+    calc: <div><p>Assinatura: 0,67 &nbsp;vs.&nbsp; Canal: 3,67</p><p className="font-bold text-green-700">Assinatura vence, com folga grande.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Assinatura?</div><ul><li><div className="node-box node-pending">Mensal → ?</div></li><li><div className="node-box node-pending">Anual → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Dentro de Mensal, testando Canal", rowColors:["g1","g1","g2","dim","dim","dim"],
+    legend:[{key:"g1",label:"App (dentro de Mensal)"},{key:"g2",label:"Site (dentro de Mensal)"},{key:"dim",label:"Fora de foco — ramo Anual"}],
+    calc: <div><p><b>App</b>{"{7,8}"}: média 7,5, MSE=0,25. <b>Site</b>{"{6}"}: 1 ex., MSE=0.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Assinatura?</div><ul><li><div className="node-box node-split">Mensal → Canal?</div><ul><li><div className="node-box node-leaf">App<br/>ŷ=7,5 (2 ex.)</div></li><li><div className="node-box node-leaf">Site<br/>ŷ=6 (1 ex.)</div></li></ul></li><li><div className="node-box node-pending">Anual → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de Anual, testando Canal", rowColors:["dim","dim","dim","g1","g2","g2"],
+    legend:[{key:"g1",label:"App (dentro de Anual)"},{key:"g2",label:"Site (dentro de Anual)"},{key:"dim",label:"Fora de foco — já resolvido"}],
+    calc: <div><p><b>App</b>{"{3}"}: 1 ex., MSE=0. <b>Site</b>{"{2,4}"}: média 3, MSE=1.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Assinatura?</div><ul><li><div className="node-box node-split">Mensal → Canal?</div><ul><li><div className="node-box node-leaf">App<br/>ŷ=7,5 (2 ex.)</div></li><li><div className="node-box node-leaf">Site<br/>ŷ=6 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Anual → Canal?</div><ul><li><div className="node-box node-leaf">App<br/>ŷ=3 (1 ex.)</div></li><li><div className="node-box node-leaf">Site<br/>ŷ=3 (2 ex., MSE=1)</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa — resposta: A) V–F–F–V", rowColors:["leafA","leafA","leafB","leafC","leafD","leafD"],
+    legend:[{key:"leafA",label:"Mensal|App → 7,5"},{key:"leafB",label:"Mensal|Site → 6"},{key:"leafC",label:"Anual|App → 3"},{key:"leafD",label:"Anual|Site → 3 (MSE≠0)"}],
+    calc: <div><p>7 nós, 4 folhas. II é falsa: as folhas Anual+App e Anual+Site preveem o mesmo valor (3), mas isso <b>não</b> as torna o mesmo nó — são folhas distintas, geradas por caminhos diferentes na árvore, apenas coincidindo no número previsto.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Assinatura?</div><ul><li><div className="node-box node-split">Mensal → Canal?</div><ul><li><div className="node-box node-leaf">App<br/>ŷ=7,5 (2 ex.)</div></li><li><div className="node-box node-leaf">Site<br/>ŷ=6 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Anual → Canal?</div><ul><li><div className="node-box node-leaf">App<br/>ŷ=3 (1 ex.)</div></li><li><div className="node-box node-leaf">Site<br/>ŷ=3 (2 ex., MSE=1)</div></li></ul></li></ul></li></ul> },
+];
+const E14_STATEMENTS = [
+  "A árvore construída possui exatamente 7 nós, sendo 4 folhas.",
+  "Como as folhas Anual+App e Anual+Site preveem o mesmo valor (3), elas podem ser consideradas o mesmo nó.",
+  "Todo assinante Mensal tem pontuação de risco prevista igual a 7, independentemente do Canal.",
+  "Com profundidade limitada a 1, a previsão para Mensal seria 7 e para Anual seria 3.",
+];
+const E14_OPTIONS = [
+  {letter:"A", text:"V – F – F – V"}, {letter:"B", text:"F – V – F – V"}, {letter:"C", text:"V – V – F – F"},
+  {letter:"D", text:"F – F – V – V"}, {letter:"E", text:"V – F – V – F"},
+];
+
+// ============================================================
+// EXERCÍCIO 15 — Preço (numérico) → Demanda — FOGE DO PADRÃO: atributo numérico com limiar
+// ============================================================
+const E15_COLS = [{key:"preco",label:"Preço (R$)"},{key:"demanda",label:"Demanda"}];
+const E15_ROWS = [
+  {preco:20, demanda:90},
+  {preco:30, demanda:85},
+  {preco:40, demanda:80},
+  {preco:60, demanda:40},
+  {preco:70, demanda:35},
+  {preco:80, demanda:30},
+];
+const E15_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média = 60. MSE ≈ <b>641,67</b>.</p><p className="mt-2 text-neutral-600">Preço é um atributo <b>numérico</b> — não dá pra testar "cada valor possível" como num categórico. O algoritmo ordena os valores e testa limiares (pontos de corte) entre valores consecutivos: aqui, candidatos em 25, 35, 50, 65 e 75.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando o limiar Preço ≤ 35 (candidato ruim)", rowColors:["g1","g1","g2","g2","g2","g2"],
+    legend:[{key:"g1",label:"Preço ≤ 35"},{key:"g2",label:"Preço > 35"}],
+    calc: <div><p><b>≤35</b> {"{20,30}"}: média 87,5, MSE=6,25. <b>{">"}35</b> {"{40,60,70,80}"}: média 46,25, MSE≈392,19.</p><p>Ponderado ≈ <b>263,54</b> — ruim, o corte está no lugar errado.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando o limiar Preço ≤ 50 (melhor candidato)", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Preço ≤ 50"},{key:"g2",label:"Preço > 50"}],
+    calc: <div><p><b>≤50</b> {"{20,30,40}"}: média 85, MSE≈16,67. <b>{">"}50</b> {"{60,70,80}"}: média 35, MSE≈16,67.</p><p>Ponderado ≈ <b>16,67</b> — bem melhor! O salto grande na Demanda entre Preço=40 e Preço=60 sinaliza onde cortar.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Preço ≤ 50"},{key:"g2",label:"Preço > 50"}],
+    calc: <div><p>Limiar 50: 16,67 &nbsp;vs.&nbsp; Limiar 35: 263,54</p><p className="font-bold text-green-700">Limiar 50 vence — na prática, testaríamos os 5 candidatos e pegaríamos o menor MSE ponderado entre todos.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Preço ≤ 50?</div><ul><li><div className="node-box node-pending">Sim → ?</div></li><li><div className="node-box node-pending">Não → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Pegadinha: atributo numérico não se \"esgota\"", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Preço ≤ 50"},{key:"g2",label:"Preço > 50"}],
+    calc: <div><div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2"><b>Pegadinha:</b> diferente de um atributo categórico (que "acaba" depois de usado num ramo), um atributo numérico pode ser testado de novo, com um limiar <i>diferente</i>, num nó mais profundo da mesma árvore. Aqui paramos porque é o único atributo deste exercício — mas isso não é uma regra geral.</div></div>,
+    tree: <ul><li><div className="node-box node-split">Preço ≤ 50?</div><ul><li><div className="node-box node-pending">Sim → ?</div></li><li><div className="node-box node-pending">Não → ?</div></li></ul></li></ul> },
+  { title: "Árvore completa — resposta: A) V–F–V–F", rowColors:["leafA","leafA","leafA","leafB","leafB","leafB"],
+    legend:[{key:"leafA",label:"Preço ≤ 50 → 85 (MSE=16,67)"},{key:"leafB",label:"Preço > 50 → 35 (MSE=16,67)"}],
+    calc: <div><p>3 nós (raiz + 2 folhas). Nenhuma folha tem MSE zero — ambas ficam em 16,67, já que cada uma ainda tem alguma variação interna.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Preço ≤ 50?</div><ul><li><div className="node-box node-leaf">Sim<br/>ŷ=85 (3 ex., MSE=16,67)</div></li><li><div className="node-box node-leaf">Não<br/>ŷ=35 (3 ex., MSE=16,67)</div></li></ul></li></ul> },
+];
+const E15_STATEMENTS = [
+  "O limiar testado no passo final (50) fica exatamente no ponto médio entre os valores de Preço 40 e 60.",
+  "Um atributo numérico, uma vez usado num split, não pode mais ser testado em nenhum nó mais profundo da árvore.",
+  "A árvore final possui 3 nós, sendo 2 folhas.",
+  "Ambas as folhas finais têm MSE igual a zero.",
+];
+const E15_OPTIONS = [
+  {letter:"A", text:"V – F – V – F"}, {letter:"B", text:"F – V – F – V"}, {letter:"C", text:"V – V – F – F"},
+  {letter:"D", text:"F – F – V – V"}, {letter:"E", text:"V – F – F – V"},
+];
+
+// ============================================================
+// EXERCÍCIO 16 — Preço (numérico) + Promoção → Vendas — numérico + categórico combinados
+// ============================================================
+const E16_COLS = [{key:"preco",label:"Preço (R$)"},{key:"promo",label:"Promoção"},{key:"vendas",label:"Vendas"}];
+const E16_ROWS = [
+  {preco:40,  promo:"Não", vendas:100},
+  {preco:50,  promo:"Sim", vendas:110},
+  {preco:60,  promo:"Não", vendas:90},
+  {preco:80,  promo:"Sim", vendas:50},
+  {preco:90,  promo:"Não", vendas:30},
+  {preco:100, promo:"Sim", vendas:40},
+];
+const E16_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média = 70. MSE ≈ <b>966,67</b> — restam Preço (numérico, testado por limiar) e Promoção (categórico).</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando o limiar Preço ≤ 70", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Preço ≤ 70"},{key:"g2",label:"Preço > 70"}],
+    calc: <div><p><b>≤70</b> {"{40,50,60}"}: média 100, MSE≈66,67. <b>{">"}70</b> {"{80,90,100}"}: média 40, MSE≈66,67.</p><p>Ponderado ≈ <b>66,67</b> (o melhor limiar, testado entre os candidatos).</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Promoção", rowColors:["g1","g2","g1","g2","g1","g2"],
+    legend:[{key:"g1",label:"Não"},{key:"g2",label:"Sim"}],
+    calc: <div><p><b>Não</b>{"{100,90,30}"}: média 73,33, MSE≈955,56. <b>Sim</b>{"{110,50,40}"}: média 66,67, MSE≈955,56.</p><p>Ponderado ≈ <b>955,56</b> — bem pior.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Preço ≤ 70"},{key:"g2",label:"Preço > 70"}],
+    calc: <div><p>Preço (limiar 70): 66,67 &nbsp;vs.&nbsp; Promoção: 955,56</p><p className="font-bold text-green-700">Preço vence, com folga enorme — exatamente o estilo da lista oficial de exercícios (Preço≤60 na Questão 4).</p></div>,
+    tree: <ul><li><div className="node-box node-split">Preço ≤ 70?</div><ul><li><div className="node-box node-pending">Sim → ?</div></li><li><div className="node-box node-pending">Não → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Dentro de Preço≤70, testando Promoção", rowColors:["g1","g2","g1","dim","dim","dim"],
+    legend:[{key:"g1",label:"Não (dentro de Preço≤70)"},{key:"g2",label:"Sim (dentro de Preço≤70)"},{key:"dim",label:"Fora de foco — ramo Preço>70"}],
+    calc: <div><p><b>Não</b>{"{100,90}"}: média 95, MSE=25. <b>Sim</b>{"{110}"}: 1 ex., MSE=0.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Preço ≤ 70?</div><ul><li><div className="node-box node-split">Sim → Promoção?</div><ul><li><div className="node-box node-leaf">Não<br/>ŷ=95 (2 ex.)</div></li><li><div className="node-box node-leaf">Sim<br/>ŷ=110 (1 ex.)</div></li></ul></li><li><div className="node-box node-pending">Não → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de Preço>70, testando Promoção", rowColors:["dim","dim","dim","g1","g2","g1"],
+    legend:[{key:"g1",label:"Sim (dentro de Preço>70)"},{key:"g2",label:"Não (dentro de Preço>70)"},{key:"dim",label:"Fora de foco — já resolvido"}],
+    calc: <div><p><b>Sim</b>{"{50,40}"}: média 45, MSE=25. <b>Não</b>{"{30}"}: 1 ex., MSE=0.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Preço ≤ 70?</div><ul><li><div className="node-box node-split">Sim → Promoção?</div><ul><li><div className="node-box node-leaf">Não<br/>ŷ=95 (2 ex.)</div></li><li><div className="node-box node-leaf">Sim<br/>ŷ=110 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Não → Promoção?</div><ul><li><div className="node-box node-leaf">Sim<br/>ŷ=45 (2 ex.)</div></li><li><div className="node-box node-leaf">Não<br/>ŷ=30 (1 ex.)</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa — resposta: A) V–V–V–F", rowColors:["leafA","leafB","leafA","leafC","leafD","leafC"],
+    legend:[{key:"leafA",label:"Preço≤70|Não → 95"},{key:"leafB",label:"Preço≤70|Sim → 110"},{key:"leafC",label:"Preço>70|Sim → 45"},{key:"leafD",label:"Preço>70|Não → 30"}],
+    calc: <div><p>7 nós, 4 folhas. IV é falsa: Preço≤70 prevê 95 ou 110 dependendo da Promoção, nunca 100 isolado (100 era só a média pré-divisão do ramo).</p></div>,
+    tree: <ul><li><div className="node-box node-root">Preço ≤ 70?</div><ul><li><div className="node-box node-split">Sim → Promoção?</div><ul><li><div className="node-box node-leaf">Não<br/>ŷ=95 (2 ex.)</div></li><li><div className="node-box node-leaf">Sim<br/>ŷ=110 (1 ex.)</div></li></ul></li><li><div className="node-box node-split">Não → Promoção?</div><ul><li><div className="node-box node-leaf">Sim<br/>ŷ=45 (2 ex.)</div></li><li><div className="node-box node-leaf">Não<br/>ŷ=30 (1 ex.)</div></li></ul></li></ul></li></ul> },
+];
+const E16_STATEMENTS = [
+  "O limiar escolhido para Preço foi 70, o ponto médio entre os valores 60 e 80.",
+  "Promoção teria sido uma escolha pior que Preço para a raiz, pois seu MSE ponderado (955,56) é muito maior que o de Preço (66,67).",
+  "A árvore final possui 7 nós, sendo 4 folhas.",
+  "Todo exemplo com Preço≤70 tem previsão de 100, independentemente da Promoção.",
+];
+const E16_OPTIONS = [
+  {letter:"A", text:"V – V – V – F"}, {letter:"B", text:"F – V – V – V"}, {letter:"C", text:"V – F – V – F"},
+  {letter:"D", text:"F – F – V – V"}, {letter:"E", text:"V – V – F – F"},
+];
+
+// ============================================================
+// EXERCÍCIO 17 — Avaliação (3 valores) → Nota de recomendação — FOGE DO PADRÃO: split multiway
+// ============================================================
+const E17_COLS = [{key:"aval",label:"Avaliação"},{key:"nota",label:"Nota de recomendação"}];
+const E17_ROWS = [
+  {aval:"Ruim",      nota:2},
+  {aval:"Ruim",      nota:3},
+  {aval:"Boa",       nota:6},
+  {aval:"Boa",       nota:7},
+  {aval:"Excelente", nota:9},
+  {aval:"Excelente", nota:10},
+];
+const E17_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média ≈ 6,17. MSE ≈ <b>8,47</b> — só há 1 atributo aqui, mas ele tem <b>3 valores</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Avaliação (split em 3 ramos de uma vez)", rowColors:["g1","g1","g2","g2","g3","g3"],
+    legend:[{key:"g1",label:"Ruim"},{key:"g2",label:"Boa"},{key:"g3",label:"Excelente"}],
+    calc: <div><div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm mb-2"><b>Definição:</b> atributos categóricos com 3+ valores geram um split <b>multiway</b> — todos os ramos aparecem de uma vez, não é uma sequência de comparações binárias.</div><p><b>Ruim</b>{"{2,3}"}: média 2,5, MSE=0,25. <b>Boa</b>{"{6,7}"}: média 6,5, MSE=0,25. <b>Excelente</b>{"{9,10}"}: média 9,5, MSE=0,25.</p><p>Ponderado = <b>0,25</b> — excelente redução frente ao MSE da raiz (8,47).</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Árvore completa — resposta: C) V–V–V–F", rowColors:["leafA","leafA","leafB","leafB","leafC","leafC"],
+    legend:[{key:"leafA",label:"Ruim → 2,5"},{key:"leafB",label:"Boa → 6,5"},{key:"leafC",label:"Excelente → 9,5"}],
+    calc: <div><p>4 nós (raiz + 3 folhas) — a raiz tem 3 ramos, mas continua sendo <b>1 nó</b> só. Não há mais atributos, então as 3 folhas ficam com MSE=0,25 cada (não é zero).</p></div>,
+    tree: <ul><li><div className="node-box node-root">Avaliação?</div><ul><li><div className="node-box node-leaf">Ruim<br/>ŷ=2,5 (2 ex.)</div></li><li><div className="node-box node-leaf">Boa<br/>ŷ=6,5 (2 ex.)</div></li><li><div className="node-box node-leaf">Excelente<br/>ŷ=9,5 (2 ex.)</div></li></ul></li></ul> },
+  { title: "Pegadinha: raiz com 3 ramos ainda é 1 nó", rowColors:["leafA","leafA","leafB","leafB","leafC","leafC"],
+    legend:[{key:"leafA",label:"Ruim → 2,5"},{key:"leafB",label:"Boa → 6,5"},{key:"leafC",label:"Excelente → 9,5"}],
+    calc: <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2"><b>Pegadinha:</b> o número de ramos que saem de um nó NÃO muda quantos nós ele conta como. A raiz aqui tem 3 filhos, mas é só 1 nó — igual uma raiz binária também é só 1 nó, não 2.</div>,
+    tree: <ul><li><div className="node-box node-root">Avaliação?</div><ul><li><div className="node-box node-leaf">Ruim<br/>ŷ=2,5 (2 ex.)</div></li><li><div className="node-box node-leaf">Boa<br/>ŷ=6,5 (2 ex.)</div></li><li><div className="node-box node-leaf">Excelente<br/>ŷ=9,5 (2 ex.)</div></li></ul></li></ul> },
+];
+const E17_STATEMENTS = [
+  "A árvore final possui 4 nós, sendo 3 folhas.",
+  "Atributos categóricos com 3 valores sempre geram exatamente 3 ramos ao serem usados num split, um pra cada valor possível.",
+  "Nenhuma das 3 folhas tem MSE igual a zero.",
+  "Com um atributo de 3 valores, a redução de impureza é sempre calculada comparando apenas 2 grupos por vez, como nos atributos binários.",
+];
+const E17_OPTIONS = [
+  {letter:"A", text:"F – V – V – F"}, {letter:"B", text:"V – F – V – V"}, {letter:"C", text:"V – V – V – F"},
+  {letter:"D", text:"F – F – V – V"}, {letter:"E", text:"V – V – F – F"},
+];
+
+// ============================================================
+// EXERCÍCIO 18 — Plano (3 valores) + Suporte → Satisfação — multiway + binário combinados
+// ============================================================
+const E18_COLS = [{key:"plano",label:"Plano"},{key:"sup",label:"Suporte"},{key:"satis",label:"Satisfação"}];
+const E18_ROWS = [
+  {plano:"Básico",  sup:"Sem", satis:3},
+  {plano:"Básico",  sup:"Com", satis:5},
+  {plano:"Padrão",  sup:"Sem", satis:6},
+  {plano:"Padrão",  sup:"Com", satis:8},
+  {plano:"Premium", sup:"Sem", satis:8},
+  {plano:"Premium", sup:"Com", satis:10},
+];
+const E18_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média ≈ 6,67. MSE ≈ <b>5,22</b> — restam Plano (3 valores) e Suporte (binário).</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Plano (multiway, 3 ramos)", rowColors:["g1","g1","g2","g2","g3","g3"],
+    legend:[{key:"g1",label:"Básico"},{key:"g2",label:"Padrão"},{key:"g3",label:"Premium"}],
+    calc: <div><p><b>Básico</b>{"{3,5}"}: média 4, MSE=1. <b>Padrão</b>{"{6,8}"}: média 7, MSE=1. <b>Premium</b>{"{8,10}"}: média 9, MSE=1.</p><p>Ponderado = <b>1,0</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Suporte (binário)", rowColors:["g1","g2","g1","g2","g1","g2"],
+    legend:[{key:"g1",label:"Sem"},{key:"g2",label:"Com"}],
+    calc: <div><p><b>Sem</b>{"{3,6,8}"}: média 5,67, MSE≈4,22. <b>Com</b>{"{5,8,10}"}: média 7,67, MSE≈4,22.</p><p>Ponderado ≈ <b>4,22</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g2","g2","g3","g3"],
+    legend:[{key:"g1",label:"Básico"},{key:"g2",label:"Padrão"},{key:"g3",label:"Premium"}],
+    calc: <div><p>Plano: 1,0 &nbsp;vs.&nbsp; Suporte: 4,22</p><p className="font-bold text-green-700">Plano vence — mesmo tendo 3 ramos em vez de 2, ele continua sendo avaliado pelo MSE ponderado total, do mesmo jeito.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Plano?</div><ul><li><div className="node-box node-pending">Básico → ?</div></li><li><div className="node-box node-pending">Padrão → ?</div></li><li><div className="node-box node-pending">Premium → ?</div></li></ul></li></ul> },
+  { title: "Árvore completa — resposta: A) V–V–V–F", rowColors:["leafA","leafB","leafC","leafD","leafE","leafF"],
+    legend:[{key:"leafA",label:"Básico|Sem → 3"},{key:"leafB",label:"Básico|Com → 5"},{key:"leafC",label:"Padrão|Sem → 6"},{key:"leafD",label:"Padrão|Com → 8"},{key:"leafE",label:"Premium|Sem → 8"},{key:"leafF",label:"Premium|Com → 10"}],
+    calc: <div><p>Dentro de cada ramo de Plano, só sobra 1 exemplo "Sem" e 1 "Com" — a divisão por Suporte é trivial, cada folha final tem exatamente 1 exemplo (MSE=0). Total: <b>10 nós, 6 folhas</b> (raiz + 3 splits de Suporte + 6 folhas).</p></div>,
+    tree: <ul><li><div className="node-box node-root">Plano?</div><ul><li><div className="node-box node-split">Básico → Suporte?</div><ul><li><div className="node-box node-leaf">Sem<br/>ŷ=3</div></li><li><div className="node-box node-leaf">Com<br/>ŷ=5</div></li></ul></li><li><div className="node-box node-split">Padrão → Suporte?</div><ul><li><div className="node-box node-leaf">Sem<br/>ŷ=6</div></li><li><div className="node-box node-leaf">Com<br/>ŷ=8</div></li></ul></li><li><div className="node-box node-split">Premium → Suporte?</div><ul><li><div className="node-box node-leaf">Sem<br/>ŷ=8</div></li><li><div className="node-box node-leaf">Com<br/>ŷ=10</div></li></ul></li></ul></li></ul> },
+];
+const E18_STATEMENTS = [
+  "A árvore final possui 10 nós, sendo 6 folhas.",
+  "O MSE ponderado de testar Plano (1,0) é menor que o de testar Suporte (4,22), por isso Plano venceu a raiz.",
+  "Cada uma das 6 folhas finais tem MSE igual a zero, pois contém exatamente 1 exemplo.",
+  "Como a raiz tem 3 ramos em vez de 2, ela deve ser contada como 3 nós, não como 1.",
+];
+const E18_OPTIONS = [
+  {letter:"A", text:"V – V – V – F"}, {letter:"B", text:"F – V – V – V"}, {letter:"C", text:"V – F – F – V"},
+  {letter:"D", text:"F – F – V – F"}, {letter:"E", text:"V – V – F – V"},
+];
+
+// ============================================================
+// EXERCÍCIO 19 — Região / Turno / Clima → Produção — FOGE DO PADRÃO: 3 atributos, profundidade 3
+// ============================================================
+const E19_COLS = [{key:"reg",label:"Região"},{key:"turno",label:"Turno"},{key:"clima",label:"Clima"},{key:"prod",label:"Produção"}];
+const E19_ROWS = [
+  {reg:"Norte", turno:"Dia",   clima:"Seco",  prod:50},
+  {reg:"Norte", turno:"Dia",   clima:"Úmido", prod:55},
+  {reg:"Norte", turno:"Noite", clima:"Seco",  prod:40},
+  {reg:"Norte", turno:"Noite", clima:"Úmido", prod:45},
+  {reg:"Sul",   turno:"Dia",   clima:"Seco",  prod:80},
+  {reg:"Sul",   turno:"Dia",   clima:"Úmido", prod:85},
+  {reg:"Sul",   turno:"Noite", clima:"Seco",  prod:70},
+  {reg:"Sul",   turno:"Noite", clima:"Úmido", prod:75},
+];
+const E19_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz (8 exemplos agora, não 6!)", rowColors:["base","base","base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 8 exemplos (raiz)"}],
+    calc: <div><p>Média = 62,5. MSE = <b>256,25</b> — restam 3 atributos: Região, Turno e Clima.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Região", rowColors:["g1","g1","g1","g1","g2","g2","g2","g2"],
+    legend:[{key:"g1",label:"Norte"},{key:"g2",label:"Sul"}],
+    calc: <div><p><b>Norte</b>: média 47,5, MSE=31,25. <b>Sul</b>: média 77,5, MSE=31,25.</p><p>Ponderado = <b>31,25</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Turno", rowColors:["g1","g1","g2","g2","g1","g1","g2","g2"],
+    legend:[{key:"g1",label:"Dia"},{key:"g2",label:"Noite"}],
+    calc: <div><p><b>Dia</b>: média 67,5, MSE=231,25. <b>Noite</b>: média 57,5, MSE=231,25.</p><p>Ponderado = <b>231,25</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Testando Clima", rowColors:["g1","g2","g1","g2","g1","g2","g1","g2"],
+    legend:[{key:"g1",label:"Seco"},{key:"g2",label:"Úmido"}],
+    calc: <div><p><b>Seco</b>: média 60, MSE=250. <b>Úmido</b>: média 65, MSE=250.</p><p>Ponderado = <b>250</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 5 — Comparando os 3 e escolhendo", rowColors:["g1","g1","g1","g1","g2","g2","g2","g2"],
+    legend:[{key:"g1",label:"Norte"},{key:"g2",label:"Sul"}],
+    calc: <div><p>Região: 31,25 &nbsp;vs.&nbsp; Turno: 231,25 &nbsp;vs.&nbsp; Clima: 250</p><p className="font-bold text-green-700">Região vence, com folga grande sobre os outros dois.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Região?</div><ul><li><div className="node-box node-pending">Norte → ?</div></li><li><div className="node-box node-pending">Sul → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de Norte, testando Turno", rowColors:["g1","g1","g2","g2","dim","dim","dim","dim"],
+    legend:[{key:"g1",label:"Dia (dentro de Norte)"},{key:"g2",label:"Noite (dentro de Norte)"},{key:"dim",label:"Fora de foco — ramo Sul, ainda não chegamos nele"}],
+    calc: <div><p>Agora Região já foi usada nesse caminho — só sobram Turno e Clima, e só valem os <b>4 exemplos de Norte</b> (não mais os 8 originais).</p><p><b>Dia</b> {"{50,55}"}: média 52,5, MSE=6,25. <b>Noite</b> {"{40,45}"}: média 42,5, MSE=6,25.</p><div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2"><b>Fórmula:</b> ponderado = (2/4)×6,25 + (2/4)×6,25 = <b>6,25</b> — repare no peso (2/4), não (2/8): o denominador agora é o tamanho do nó atual (4), não mais o dataset original.</div></div>,
+    tree: <ul><li><div className="node-box node-root">Região?</div><ul><li><div className="node-box node-split">Norte → ?</div></li><li><div className="node-box node-pending">Sul → ?</div></li></ul></li></ul> },
+  { title: "Passo 7 — Dentro de Norte, testando Clima", rowColors:["g1","g2","g1","g2","dim","dim","dim","dim"],
+    legend:[{key:"g1",label:"Seco (dentro de Norte)"},{key:"g2",label:"Úmido (dentro de Norte)"},{key:"dim",label:"Fora de foco — ramo Sul"}],
+    calc: <div><p><b>Seco</b> {"{50,40}"}: média 45, MSE=25. <b>Úmido</b> {"{55,45}"}: média 50, MSE=25.</p><p>Ponderado = (2/4)×25 + (2/4)×25 = <b>25</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Região?</div><ul><li><div className="node-box node-split">Norte → ?</div></li><li><div className="node-box node-pending">Sul → ?</div></li></ul></li></ul> },
+  { title: "Passo 8 — Comparando dentro de Norte: Turno vence", rowColors:["g1","g1","g2","g2","dim","dim","dim","dim"],
+    legend:[{key:"g1",label:"Dia (dentro de Norte)"},{key:"g2",label:"Noite (dentro de Norte)"},{key:"dim",label:"Fora de foco — ramo Sul"}],
+    calc: <div><p>Dentro de Norte: Turno (6,25) &nbsp;vs.&nbsp; Clima (25)</p><p className="font-bold text-green-700">Turno vence dentro de Norte — exatamente a mesma lógica da raiz, só que com 4 exemplos em vez de 8 e 2 atributos candidatos em vez de 3.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Região?</div><ul><li><div className="node-box node-split">Norte → Turno?</div><ul><li><div className="node-box node-pending">Dia → ?</div></li><li><div className="node-box node-pending">Noite → ?</div></li></ul></li><li><div className="node-box node-pending">Sul → ?</div></li></ul></li></ul> },
+  { title: "Passo 9 — Dentro de Sul, o mesmo processo (Turno vence de novo)", rowColors:["dim","dim","dim","dim","g1","g1","g2","g2"],
+    legend:[{key:"g1",label:"Dia (dentro de Sul)"},{key:"g2",label:"Noite (dentro de Sul)"},{key:"dim",label:"Já resolvido — ramo Norte"}],
+    calc: <div><p>Repito o processo inteiro em Sul {"{80,85,70,75}"}, só com esses 4 exemplos. <b>Turno</b>: Dia{"{80,85}"} média 82,5 MSE=6,25, Noite{"{70,75}"} média 72,5 MSE=6,25 → ponderado <b>6,25</b>. <b>Clima</b>: Seco{"{80,70}"} média 75 MSE=25, Úmido{"{85,75}"} média 80 MSE=25 → ponderado <b>25</b>.</p><div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2"><b>Conexão:</b> Turno vence em Sul também — mas repare que é uma decisão <b>independente</b>: o ramo Sul não "sabe" que Norte escolheu Turno, só coincide porque o dataset é simétrico. Cada ramo decide sozinho, do zero.</div></div>,
+    tree: <ul><li><div className="node-box node-root">Região?</div><ul><li><div className="node-box node-split">Norte → Turno?</div><ul><li><div className="node-box node-pending">Dia → ?</div></li><li><div className="node-box node-pending">Noite → ?</div></li></ul></li><li><div className="node-box node-split">Sul → Turno?</div><ul><li><div className="node-box node-pending">Dia → ?</div></li><li><div className="node-box node-pending">Noite → ?</div></li></ul></li></ul></li></ul> },
+  { title: "Passo 10 — Terceiro nível: só resta Clima, aplica direto", rowColors:["leafA","leafB","leafA","leafB","leafA","leafB","leafA","leafB"],
+    legend:[{key:"leafA",label:"Clima=Seco (folhas)"},{key:"leafB",label:"Clima=Úmido (folhas)"}],
+    calc: <div><p>Dentro de cada um dos 4 sub-ramos (Norte-Dia, Norte-Noite, Sul-Dia, Sul-Noite) só restam 2 exemplos e <b>1 atributo</b> (Clima). Sem concorrente pra comparar — aplica Clima direto, virando 2 folhas de 1 exemplo cada em cada sub-ramo.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Região?</div><ul><li><div className="node-box node-split">Norte → Turno?</div><ul><li><div className="node-box node-split">Dia → Clima?</div></li><li><div className="node-box node-split">Noite → Clima?</div></li></ul></li><li><div className="node-box node-split">Sul → Turno?</div><ul><li><div className="node-box node-split">Dia → Clima?</div></li><li><div className="node-box node-split">Noite → Clima?</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa (profundidade 3!) — resposta: B) V–V–F–V", rowColors:["leafA","leafB","leafA","leafB","leafA","leafB","leafA","leafB"],
+    legend:[{key:"leafA",label:"Clima=Seco (folhas)"},{key:"leafB",label:"Clima=Úmido (folhas)"}],
+    calc: <div><p>Total: <b>15 nós, 8 folhas</b> — a árvore mais profunda desta série (1 raiz + 2 splits de Turno + 4 splits de Clima + 8 folhas). O padrão se repete em cada nível: pega só os exemplos daquele nó, testa só os atributos ainda não usados nesse caminho, compara o MSE ponderado (com peso local), escolhe o menor.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Região?</div><ul><li><div className="node-box node-split">Norte → Turno?</div><ul><li><div className="node-box node-split">Dia → Clima?</div><ul><li><div className="node-box node-leaf">Seco<br/>ŷ=50</div></li><li><div className="node-box node-leaf">Úmido<br/>ŷ=55</div></li></ul></li><li><div className="node-box node-split">Noite → Clima?</div><ul><li><div className="node-box node-leaf">Seco<br/>ŷ=40</div></li><li><div className="node-box node-leaf">Úmido<br/>ŷ=45</div></li></ul></li></ul></li><li><div className="node-box node-split">Sul → Turno?</div><ul><li><div className="node-box node-split">Dia → Clima?</div><ul><li><div className="node-box node-leaf">Seco<br/>ŷ=80</div></li><li><div className="node-box node-leaf">Úmido<br/>ŷ=85</div></li></ul></li><li><div className="node-box node-split">Noite → Clima?</div><ul><li><div className="node-box node-leaf">Seco<br/>ŷ=70</div></li><li><div className="node-box node-leaf">Úmido<br/>ŷ=75</div></li></ul></li></ul></li></ul></li></ul> },
+];
+const E19_STATEMENTS = [
+  "A árvore final possui 15 nós, sendo 8 folhas.",
+  "Depois que Região foi usada na raiz, ela não pode mais ser testada em nenhum nó mais abaixo, mas Turno e Clima continuam disponíveis em ambos os ramos.",
+  "Dentro do ramo Sul, testar Clima teria sido a melhor escolha, pois reduziria mais o MSE do que testar Turno.",
+  "Cada uma das 8 folhas finais contém exatamente 1 exemplo, então todas têm MSE igual a zero.",
+];
+const E19_OPTIONS = [
+  {letter:"A", text:"F – V – F – V"}, {letter:"B", text:"V – V – F – V"}, {letter:"C", text:"V – F – V – F"},
+  {letter:"D", text:"F – F – V – V"}, {letter:"E", text:"V – V – V – F"},
+];
+
+// ============================================================
+// EXERCÍCIO 20 — Transporte / Distância / Trânsito → Tempo — 3 atributos, profundidade ASSIMÉTRICA
+// ============================================================
+const E20_COLS = [{key:"transp",label:"Transporte"},{key:"dist",label:"Distância"},{key:"transito",label:"Trânsito"},{key:"tempo",label:"Tempo"}];
+const E20_ROWS = [
+  {transp:"Carro",  dist:"Curta", transito:"Leve",   tempo:10},
+  {transp:"Carro",  dist:"Curta", transito:"Pesado", tempo:10},
+  {transp:"Carro",  dist:"Longa", transito:"Leve",   tempo:25},
+  {transp:"Carro",  dist:"Longa", transito:"Pesado", tempo:25},
+  {transp:"Ônibus", dist:"Curta", transito:"Leve",   tempo:20},
+  {transp:"Ônibus", dist:"Curta", transito:"Pesado", tempo:35},
+  {transp:"Ônibus", dist:"Longa", transito:"Leve",   tempo:40},
+  {transp:"Ônibus", dist:"Longa", transito:"Pesado", tempo:70},
+];
+const E20_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 8 exemplos (raiz)"}],
+    calc: <div><p>Média ≈ 29,38. MSE ≈ <b>333,79</b> — restam 3 atributos: Transporte, Distância e Trânsito.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Transporte", rowColors:["g1","g1","g1","g1","g2","g2","g2","g2"],
+    legend:[{key:"g1",label:"Carro"},{key:"g2",label:"Ônibus"}],
+    calc: <div><p><b>Carro</b>: média 17,5, MSE=56,25. <b>Ônibus</b>: média 41,25, MSE≈329,69.</p><p>Ponderado ≈ <b>192,97</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Distância", rowColors:["g1","g1","g2","g2","g1","g1","g2","g2"],
+    legend:[{key:"g1",label:"Curta"},{key:"g2",label:"Longa"}],
+    calc: <div><p><b>Curta</b>: média 18,75, MSE≈104,69. <b>Longa</b>: média 40, MSE=337,5.</p><p>Ponderado ≈ <b>221,09</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Testando Trânsito", rowColors:["g1","g2","g1","g2","g1","g2","g1","g2"],
+    legend:[{key:"g1",label:"Leve"},{key:"g2",label:"Pesado"}],
+    calc: <div><p><b>Leve</b>: média 23,75, MSE≈117,19. <b>Pesado</b>: média 35, MSE=487,5.</p><p>Ponderado ≈ <b>302,34</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 5 — Comparando os 3 e escolhendo", rowColors:["g1","g1","g1","g1","g2","g2","g2","g2"],
+    legend:[{key:"g1",label:"Carro"},{key:"g2",label:"Ônibus"}],
+    calc: <div><p>Transporte: 192,97 &nbsp;vs.&nbsp; Distância: 221,09 &nbsp;vs.&nbsp; Trânsito: 302,34</p><p className="font-bold text-green-700">Transporte vence (o menor dos três, ainda que por margem mais apertada que o Exercício 19).</p></div>,
+    tree: <ul><li><div className="node-box node-split">Transporte?</div><ul><li><div className="node-box node-pending">Carro → ?</div></li><li><div className="node-box node-pending">Ônibus → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de Carro, Distância zera o MSE (Trânsito nunca é usado)", rowColors:["g1","g1","g2","g2","dim","dim","dim","dim"],
+    legend:[{key:"g1",label:"Curta (dentro de Carro)"},{key:"g2",label:"Longa (dentro de Carro)"},{key:"dim",label:"Fora de foco — ramo Ônibus"}],
+    calc: <div><p><b>Curta</b>{"{10,10}"}: MSE=0! <b>Longa</b>{"{25,25}"}: MSE=0! Ponderado = <b>0</b> — perfeito. Testar Trânsito aqui daria ponderado 56,25 (bem pior), então Distância vence e <b>os dois sub-ramos já viram folha</b>. Trânsito nunca chega a ser testado neste lado da árvore.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Transporte?</div><ul><li><div className="node-box node-split">Carro → Distância?</div><ul><li><div className="node-box node-leaf">Curta<br/>ŷ=10 (MSE=0)</div></li><li><div className="node-box node-leaf">Longa<br/>ŷ=25 (MSE=0)</div></li></ul></li><li><div className="node-box node-pending">Ônibus → ?</div></li></ul></li></ul> },
+  { title: "Passo 7 — Dentro de Ônibus, Distância vence de novo (mas aqui precisa de mais um nível)", rowColors:["leafA","leafA","leafB","leafB","g1","g1","g2","g2"],
+    legend:[{key:"leafA",label:"Carro|Curta → 10 (resolvido)"},{key:"leafB",label:"Carro|Longa → 25 (resolvido)"},{key:"g1",label:"Curta (dentro de Ônibus)"},{key:"g2",label:"Longa (dentro de Ônibus)"}],
+    calc: <div><p>Em Ônibus, Distância dá ponderado 140,63 contra 203,13 de Trânsito → Distância vence de novo, mas aqui o MSE de cada sub-ramo <b>não</b> é zero — ainda sobra Trânsito pra testar.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Transporte?</div><ul><li><div className="node-box node-leaf">Carro|Curta<br/>ŷ=10</div></li><li><div className="node-box node-leaf">Carro|Longa<br/>ŷ=25</div></li><li><div className="node-box node-split">Ônibus → Distância?</div><ul><li><div className="node-box node-pending">Curta → ?</div></li><li><div className="node-box node-pending">Longa → ?</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa (assimétrica!) — resposta: B) V–V–F–V", rowColors:["leafA","leafA","leafB","leafB","leafC","leafD","leafE","leafF"],
+    legend:[{key:"leafA",label:"Carro|Curta → 10"},{key:"leafB",label:"Carro|Longa → 25"},{key:"leafC",label:"Ônibus|Curta|Leve → 20"},{key:"leafD",label:"Ônibus|Curta|Pesado → 35"},{key:"leafE",label:"Ônibus|Longa|Leve → 40"},{key:"leafF",label:"Ônibus|Longa|Pesado → 70"}],
+    calc: <div><p>Agora sim testamos Trânsito dentro de cada sub-ramo de Ônibus, resolvendo as últimas 4 folhas. Total: <b>11 nós, 6 folhas</b> — o ramo Carro parou na profundidade 2, o ramo Ônibus foi até profundidade 3. Profundidades diferentes na mesma árvore!</p></div>,
+    tree: <ul><li><div className="node-box node-root">Transporte?</div><ul><li><div className="node-box node-split">Carro → Distância?</div><ul><li><div className="node-box node-leaf">Curta<br/>ŷ=10</div></li><li><div className="node-box node-leaf">Longa<br/>ŷ=25</div></li></ul></li><li><div className="node-box node-split">Ônibus → Distância?</div><ul><li><div className="node-box node-split">Curta → Trânsito?</div><ul><li><div className="node-box node-leaf">Leve<br/>ŷ=20</div></li><li><div className="node-box node-leaf">Pesado<br/>ŷ=35</div></li></ul></li><li><div className="node-box node-split">Longa → Trânsito?</div><ul><li><div className="node-box node-leaf">Leve<br/>ŷ=40</div></li><li><div className="node-box node-leaf">Pesado<br/>ŷ=70</div></li></ul></li></ul></li></ul></li></ul> },
+];
+const E20_STATEMENTS = [
+  "A árvore final possui 11 nós, sendo 6 folhas.",
+  "O atributo Trânsito nunca chegou a ser testado dentro do ramo Carro, porque a divisão por Distância já zerou o MSE dos dois sub-ramos.",
+  "Isso significa que Trânsito é, no geral, um atributo inútil, já que não foi usado no ramo Carro.",
+  "Os dois ramos da árvore (Carro e Ônibus) têm profundidades diferentes: Carro para em profundidade 2, Ônibus vai até profundidade 3.",
+];
+const E20_OPTIONS = [
+  {letter:"A", text:"F – F – V – V"}, {letter:"B", text:"V – V – F – V"}, {letter:"C", text:"F – V – V – F"},
+  {letter:"D", text:"V – F – F – V"}, {letter:"E", text:"V – V – V – F"},
+];
+
+// ============================================================
+// EXERCÍCIO 21 — Atendente / Horário → Satisfação, com max_depth=1 — FOGE DO PADRÃO: parada por hiperparâmetro
+// ============================================================
+const E21_COLS = [{key:"atend",label:"Atendente"},{key:"hor",label:"Horário"},{key:"satis",label:"Satisfação"}];
+const E21_ROWS = [
+  {atend:"Junior", hor:"Manhã", satis:6},
+  {atend:"Junior", hor:"Manhã", satis:7},
+  {atend:"Junior", hor:"Tarde", satis:5},
+  {atend:"Senior", hor:"Manhã", satis:9},
+  {atend:"Senior", hor:"Tarde", satis:7},
+  {atend:"Senior", hor:"Tarde", satis:11},
+];
+const E21_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média = 7,5. MSE ≈ <b>3,92</b>. <b>Desta vez, o treino impõe <code>max_depth=1</code></b> — a árvore só pode ter 1 nível de divisão, nem que ainda valesse a pena dividir mais.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Atendente", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Junior"},{key:"g2",label:"Senior"}],
+    calc: <div><p><b>Junior</b>: média 6, MSE≈0,67. <b>Senior</b>: média 9, MSE≈2,67.</p><p>Ponderado ≈ <b>1,67</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Horário", rowColors:["g1","g1","g2","g1","g2","g2"],
+    legend:[{key:"g1",label:"Manhã"},{key:"g2",label:"Tarde"}],
+    calc: <div><p><b>Manhã</b>: média 7,33, MSE≈1,56. <b>Tarde</b>: média 7,67, MSE≈6,22.</p><p>Ponderado ≈ <b>3,89</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Junior"},{key:"g2",label:"Senior"}],
+    calc: <div><p>Atendente: 1,67 &nbsp;vs.&nbsp; Horário: 3,89</p><p className="font-bold text-green-700">Atendente vence.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Atendente?</div><ul><li><div className="node-box node-pending">Junior → ?</div></li><li><div className="node-box node-pending">Senior → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — max_depth=1: a árvore PARA aqui", rowColors:["leafA","leafA","leafA","leafB","leafB","leafB"],
+    legend:[{key:"leafA",label:"Junior → 6 (MSE=0,67)"},{key:"leafB",label:"Senior → 9 (MSE=2,67)"}],
+    calc: <div><div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2"><b>Pegadinha:</b> Junior e Senior viram folha <b>mesmo com MSE≠0 e Horário ainda disponível</b>. A árvore não parou porque já estava homogênea nem porque faltou atributo — parou porque o hiperparâmetro <code>max_depth=1</code> não deixa ir além de 1 nível. É uma <b>terceira</b> razão de parada, diferente das duas que você já viu.</div></div>,
+    tree: <ul><li><div className="node-box node-root">Atendente?</div><ul><li><div className="node-box node-leaf">Junior<br/>ŷ=6 (3 ex., MSE=0,67)</div></li><li><div className="node-box node-leaf">Senior<br/>ŷ=9 (3 ex., MSE=2,67)</div></li></ul></li></ul> },
+  { title: "Passo 6 — O que aconteceria sem o limite (contraste)", rowColors:["leafA","leafA","leafA","leafB","leafB","leafB"],
+    legend:[{key:"leafA",label:"Junior → 6 (MSE=0,67)"},{key:"leafB",label:"Senior → 9 (MSE=2,67)"}],
+    calc: <div><p>Sem <code>max_depth</code>: dividir Junior por Horário reduziria o MSE de 0,67 pra ≈0,17 (vale a pena!). Mas dividir Senior por Horário daria ponderado ≈2,67 — <b>exatamente igual</b> a não dividir, ou seja, não ajudaria em nada nesse ramo específico. O limite de profundidade corta os dois ramos igualmente, mesmo eles tendo potenciais de melhora bem diferentes.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Atendente?</div><ul><li><div className="node-box node-leaf">Junior<br/>ŷ=6 (3 ex., MSE=0,67)</div></li><li><div className="node-box node-leaf">Senior<br/>ŷ=9 (3 ex., MSE=2,67)</div></li></ul></li></ul> },
+];
+const E21_STATEMENTS = [
+  "Com max_depth=1, a árvore final possui exatamente 3 nós, sendo 2 folhas.",
+  "A folha Junior tem MSE igual a 0,667, mesmo havendo um atributo (Horário) que ainda poderia reduzir esse MSE se a árvore continuasse.",
+  "A árvore parou no ramo Junior porque o MSE já era zero antes da divisão, igual aconteceu no Exercício 8 com o ramo SP.",
+  "Se não houvesse limite de profundidade, dividir o ramo Senior por Horário reduziria seu MSE de 2,667 para um valor menor.",
+];
+const E21_OPTIONS = [
+  {letter:"A", text:"V – V – F – F"}, {letter:"B", text:"F – V – V – F"}, {letter:"C", text:"V – F – F – V"},
+  {letter:"D", text:"F – F – V – V"}, {letter:"E", text:"V – V – V – F"},
+];
+
+// ============================================================
+// EXERCÍCIO 22 — Mesmo dataset do Exercício 19, agora com max_depth=2
+// ============================================================
+const E22_COLS = [{key:"reg",label:"Região"},{key:"turno",label:"Turno"},{key:"clima",label:"Clima"},{key:"prod",label:"Produção"}];
+const E22_ROWS = [
+  {reg:"Norte", turno:"Dia",   clima:"Seco",  prod:50},
+  {reg:"Norte", turno:"Dia",   clima:"Úmido", prod:55},
+  {reg:"Norte", turno:"Noite", clima:"Seco",  prod:40},
+  {reg:"Norte", turno:"Noite", clima:"Úmido", prod:45},
+  {reg:"Sul",   turno:"Dia",   clima:"Seco",  prod:80},
+  {reg:"Sul",   turno:"Dia",   clima:"Úmido", prod:85},
+  {reg:"Sul",   turno:"Noite", clima:"Seco",  prod:70},
+  {reg:"Sul",   turno:"Noite", clima:"Úmido", prod:75},
+];
+const E22_STEPS = [
+  { title: "Passo 1 — Recapitulando: Região vence a raiz (igual ao Exercício 19)", rowColors:["g1","g1","g1","g1","g2","g2","g2","g2"],
+    legend:[{key:"g1",label:"Norte"},{key:"g2",label:"Sul"}],
+    calc: <div><p>Mesmo dataset do Exercício 19: MSE da raiz=256,25, Região vence com ponderado 31,25 (contra 231,25 de Turno e 250 de Clima). <b>Agora o treino impõe <code>max_depth=2</code></b>.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Região?</div><ul><li><div className="node-box node-pending">Norte → ?</div></li><li><div className="node-box node-pending">Sul → ?</div></li></ul></li></ul> },
+  { title: "Passo 2 — Dentro de Norte e Sul, Turno vence (nível 2 — ainda permitido)", rowColors:["g1","g1","g2","g2","g1","g1","g2","g2"],
+    legend:[{key:"g1",label:"Dia (dentro de cada Região)"},{key:"g2",label:"Noite (dentro de cada Região)"}],
+    calc: <div><p>Turno dá ponderado 6,25 em ambos os ramos (contra 25 de Clima) — igual ao passo 6 do Exercício 19. Esse split ainda está dentro do limite (profundidade 2).</p></div>,
+    tree: <ul><li><div className="node-box node-root">Região?</div><ul><li><div className="node-box node-split">Norte → Turno?</div><ul><li><div className="node-box node-pending">Dia → ?</div></li><li><div className="node-box node-pending">Noite → ?</div></li></ul></li><li><div className="node-box node-split">Sul → Turno?</div><ul><li><div className="node-box node-pending">Dia → ?</div></li><li><div className="node-box node-pending">Noite → ?</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa com max_depth=2 — resposta: A) V–V–F–F", rowColors:["leafA","leafA","leafB","leafB","leafC","leafC","leafD","leafD"],
+    legend:[{key:"leafA",label:"Norte|Dia → 52,5 (MSE=6,25)"},{key:"leafB",label:"Norte|Noite → 42,5 (MSE=6,25)"},{key:"leafC",label:"Sul|Dia → 82,5 (MSE=6,25)"},{key:"leafD",label:"Sul|Noite → 72,5 (MSE=6,25)"}],
+    calc: <div><div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2"><b>Pegadinha:</b> o limite de profundidade é atingido aqui — Clima nunca chega a ser testado, mesmo estando disponível. A árvore fica com <b>7 nós, 4 folhas</b>, bem menor que os 15 nós da versão sem limite do Exercício 19.</div></div>,
+    tree: <ul><li><div className="node-box node-root">Região?</div><ul><li><div className="node-box node-split">Norte → Turno?</div><ul><li><div className="node-box node-leaf">Dia<br/>ŷ=52,5 (MSE=6,25)</div></li><li><div className="node-box node-leaf">Noite<br/>ŷ=42,5 (MSE=6,25)</div></li></ul></li><li><div className="node-box node-split">Sul → Turno?</div><ul><li><div className="node-box node-leaf">Dia<br/>ŷ=82,5 (MSE=6,25)</div></li><li><div className="node-box node-leaf">Noite<br/>ŷ=72,5 (MSE=6,25)</div></li></ul></li></ul></li></ul> },
+  { title: "Comparando com o Exercício 19 (sem limite)", rowColors:["leafA","leafA","leafB","leafB","leafC","leafC","leafD","leafD"],
+    legend:[{key:"leafA",label:"Norte|Dia → 52,5"},{key:"leafB",label:"Norte|Noite → 42,5"},{key:"leafC",label:"Sul|Dia → 82,5"},{key:"leafD",label:"Sul|Noite → 72,5"}],
+    calc: <div><p>Exercício 19 (sem limite): 15 nós, 8 folhas, todas com MSE=0. Exercício 22 (max_depth=2): 7 nós, 4 folhas, nenhuma com MSE=0. Mesmo dataset, hiperparâmetro diferente, árvore completamente diferente — isso é exatamente o que controlar <code>max_depth</code> na prática significa.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Região?</div><ul><li><div className="node-box node-split">Norte → Turno?</div><ul><li><div className="node-box node-leaf">Dia<br/>ŷ=52,5</div></li><li><div className="node-box node-leaf">Noite<br/>ŷ=42,5</div></li></ul></li><li><div className="node-box node-split">Sul → Turno?</div><ul><li><div className="node-box node-leaf">Dia<br/>ŷ=82,5</div></li><li><div className="node-box node-leaf">Noite<br/>ŷ=72,5</div></li></ul></li></ul></li></ul> },
+];
+const E22_STATEMENTS = [
+  "Com max_depth=2, a árvore final possui 7 nós, sendo 4 folhas — bem menos que os 15 nós da versão sem limite do Exercício 19.",
+  "O atributo Clima nunca chega a ser testado nessa versão, mesmo estando disponível, porque o limite de profundidade foi atingido antes.",
+  "Cada uma das 4 folhas finais tem MSE igual a zero.",
+  "Isso é a mesma situação do Exercício 12 (Servidor/Cloud), onde um ramo virou folha por já ter MSE=0.",
+];
+const E22_OPTIONS = [
+  {letter:"A", text:"V – V – F – F"}, {letter:"B", text:"F – V – F – V"}, {letter:"C", text:"V – F – V – F"},
+  {letter:"D", text:"F – F – V – V"}, {letter:"E", text:"V – V – V – F"},
+];
+
+// ============================================================
+// EXERCÍCIO 23 — Equipe / Prioridade → Tempo de resolução — FOGE DO PADRÃO: grupos desiguais (5 vs 3)
+// ============================================================
+const E23_COLS = [{key:"equipe",label:"Equipe"},{key:"prio",label:"Prioridade"},{key:"tempo",label:"Tempo de resolução"}];
+const E23_ROWS = [
+  {equipe:"Interna",       prio:"Alta",  tempo:10},
+  {equipe:"Interna",       prio:"Alta",  tempo:12},
+  {equipe:"Interna",       prio:"Baixa", tempo:20},
+  {equipe:"Interna",       prio:"Baixa", tempo:22},
+  {equipe:"Interna",       prio:"Alta",  tempo:11},
+  {equipe:"Terceirizada",  prio:"Alta",  tempo:30},
+  {equipe:"Terceirizada",  prio:"Baixa", tempo:45},
+  {equipe:"Terceirizada",  prio:"Baixa", tempo:50},
+];
+const E23_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz (8 exemplos, grupos desiguais)", rowColors:["base","base","base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 8 exemplos (raiz)"}],
+    calc: <div><p>Média = 25. MSE = <b>209,25</b>. Repare: Interna tem <b>5</b> exemplos, Terceirizada só <b>3</b> — os grupos não são do mesmo tamanho, diferente de todos os exercícios anteriores.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando Equipe (5 vs. 3 exemplos)", rowColors:["g1","g1","g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Interna (5 exemplos)"},{key:"g2",label:"Terceirizada (3 exemplos)"}],
+    calc: <div><p><b>Interna</b> (n=5): média 15, MSE=24,8. <b>Terceirizada</b> (n=3): média 41,67, MSE≈72,22.</p><div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2"><b>Fórmula:</b> ponderado = (5/8)×24,8 + (3/8)×72,22 = 15,5 + 27,08 = <b>42,58</b>. O peso de cada grupo é o seu tamanho relativo, não sempre 0,5/0,5.</div></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando Prioridade", rowColors:["g1","g1","g2","g2","g1","g1","g2","g2"],
+    legend:[{key:"g1",label:"Alta"},{key:"g2",label:"Baixa"}],
+    calc: <div><p><b>Alta</b> (n=4): média 15,75, MSE≈68,19. <b>Baixa</b> (n=4): média 34,25, MSE≈179,19.</p><p>Ponderado = 0,5×68,19 + 0,5×179,19 ≈ <b>123,69</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Interna"},{key:"g2",label:"Terceirizada"}],
+    calc: <div><p>Equipe: 42,58 &nbsp;vs.&nbsp; Prioridade: 123,69</p><p className="font-bold text-green-700">Equipe vence, mesmo com grupos de tamanhos diferentes.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Equipe?</div><ul><li><div className="node-box node-pending">Interna → ?</div></li><li><div className="node-box node-pending">Terceirizada → ?</div></li></ul></li></ul> },
+  { title: "Passo 5 — Dentro de Interna (n=5), testando Prioridade", rowColors:["g1","g1","g2","g2","g1","dim","dim","dim"],
+    legend:[{key:"g1",label:"Alta (dentro de Interna, 3 ex.)"},{key:"g2",label:"Baixa (dentro de Interna, 2 ex.)"},{key:"dim",label:"Fora de foco — ramo Terceirizada"}],
+    calc: <div><p><b>Alta</b> {"{10,12,11}"} (n=3): média 11, MSE≈0,67. <b>Baixa</b> {"{20,22}"} (n=2): média 21, MSE=1. Ponderado = (3/5)×0,67+(2/5)×1=0,8.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Equipe?</div><ul><li><div className="node-box node-split">Interna → Prioridade?</div><ul><li><div className="node-box node-leaf">Alta<br/>ŷ=11 (3 ex.)</div></li><li><div className="node-box node-leaf">Baixa<br/>ŷ=21 (2 ex.)</div></li></ul></li><li><div className="node-box node-pending">Terceirizada → ?</div></li></ul></li></ul> },
+  { title: "Passo 6 — Dentro de Terceirizada (n=3), testando Prioridade", rowColors:["leafA","leafA","leafB","leafB","leafA","g1","g2","g2"],
+    legend:[{key:"g1",label:"Alta (dentro de Terceirizada, 1 ex.)"},{key:"g2",label:"Baixa (dentro de Terceirizada, 2 ex.)"},{key:"leafA",label:"Interna|Alta → 11 (resolvido)"},{key:"leafB",label:"Interna|Baixa → 21 (resolvido)"}],
+    calc: <div><p><b>Alta</b> {"{30}"} (n=1): MSE=0. <b>Baixa</b> {"{45,50}"} (n=2): média 47,5, MSE=6,25.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Equipe?</div><ul><li><div className="node-box node-leaf">Interna|Alta<br/>ŷ=11</div></li><li><div className="node-box node-leaf">Interna|Baixa<br/>ŷ=21</div></li><li><div className="node-box node-split">Terceirizada → Prioridade?</div><ul><li><div className="node-box node-pending">Alta → ?</div></li><li><div className="node-box node-pending">Baixa → ?</div></li></ul></li></ul></li></ul> },
+  { title: "Árvore completa — resposta: B) V–V–F–V", rowColors:["leafA","leafA","leafB","leafB","leafA","leafC","leafD","leafD"],
+    legend:[{key:"leafA",label:"Interna|Alta → 11 (n=3)"},{key:"leafB",label:"Interna|Baixa → 21 (n=2)"},{key:"leafC",label:"Terceirizada|Alta → 30 (n=1)"},{key:"leafD",label:"Terceirizada|Baixa → 47,5 (n=2)"}],
+    calc: <div><p>7 nós, 4 folhas — mesmo formato de árvore de sempre, mas agora com tamanhos de grupo desiguais em todos os níveis (5-3 na raiz, 3-2 e 1-2 nos filhos).</p></div>,
+    tree: <ul><li><div className="node-box node-root">Equipe?</div><ul><li><div className="node-box node-split">Interna → Prioridade?</div><ul><li><div className="node-box node-leaf">Alta<br/>ŷ=11 (3 ex.)</div></li><li><div className="node-box node-leaf">Baixa<br/>ŷ=21 (2 ex.)</div></li></ul></li><li><div className="node-box node-split">Terceirizada → Prioridade?</div><ul><li><div className="node-box node-leaf">Alta<br/>ŷ=30 (1 ex.)</div></li><li><div className="node-box node-leaf">Baixa<br/>ŷ=47,5 (2 ex.)</div></li></ul></li></ul></li></ul> },
+];
+const E23_STATEMENTS = [
+  "A árvore final possui 7 nós, sendo 4 folhas.",
+  "No cálculo do MSE ponderado da raiz, o peso do grupo Interna é 5/8 e o de Terceirizada é 3/8, refletindo o tamanho desigual dos grupos.",
+  "Como os grupos têm tamanhos diferentes, a fórmula do MSE ponderado muda, passando a usar uma média simples em vez de ponderada pelo tamanho.",
+  "A folha Interna+Alta tem MSE igual a 0,667, calculado sobre 3 exemplos, não 2 ou 1.",
+];
+const E23_OPTIONS = [
+  {letter:"A", text:"F – V – F – V"}, {letter:"B", text:"V – V – F – V"}, {letter:"C", text:"V – F – V – F"},
+  {letter:"D", text:"F – F – V – V"}, {letter:"E", text:"V – V – V – F"},
+];
+
+// ============================================================
+// EXERCÍCIO 24 (CAPSTONE) — Fidelidade (numérico) → Desconto — limiar numérico + cálculo de MSE/RMSE da árvore
+// ============================================================
+const E24_COLS = [{key:"fid",label:"Fidelidade (meses)"},{key:"desc",label:"Desconto (%)"}];
+const E24_ROWS = [
+  {fid:3,  desc:5},
+  {fid:6,  desc:5},
+  {fid:9,  desc:8},
+  {fid:15, desc:15},
+  {fid:20, desc:18},
+  {fid:24, desc:20},
+];
+const E24_STEPS = [
+  { title: "Passo 1 — Média e MSE da raiz", rowColors:["base","base","base","base","base","base"],
+    legend:[{key:"base",label:"Todos os 6 exemplos (raiz)"}],
+    calc: <div><p>Média ≈ 11,83. MSE ≈ <b>37,14</b>. Fidelidade é numérica — candidatos a limiar: 4,5 / 7,5 / 12 / 17,5 / 22.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 2 — Testando o limiar Fidelidade ≤ 7,5", rowColors:["g1","g1","g2","g2","g2","g2"],
+    legend:[{key:"g1",label:"Fidelidade ≤ 7,5"},{key:"g2",label:"Fidelidade > 7,5"}],
+    calc: <div><p><b>≤7,5</b> {"{3,6}"}: desconto {"{5,5}"}, média 5, MSE=0. <b>{">"}7,5</b> {"{9,15,20,24}"}: desconto {"{8,15,18,20}"}, média 15,25, MSE≈20,69.</p><p>Ponderado ≈ <b>13,79</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 3 — Testando o limiar Fidelidade ≤ 12 (melhor candidato)", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Fidelidade ≤ 12"},{key:"g2",label:"Fidelidade > 12"}],
+    calc: <div><p><b>≤12</b> {"{3,6,9}"}: desconto {"{5,5,8}"}, média 6, MSE=2. <b>{">"}12</b> {"{15,20,24}"}: desconto {"{15,18,20}"}, média 17,67, MSE≈4,22.</p><p>Ponderado ≈ <b>3,11</b> — bem melhor que o limiar 7,5.</p></div>,
+    tree: <ul><li><div className="node-box node-root">? (raiz)</div></li></ul> },
+  { title: "Passo 4 — Comparando e escolhendo", rowColors:["g1","g1","g1","g2","g2","g2"],
+    legend:[{key:"g1",label:"Fidelidade ≤ 12"},{key:"g2",label:"Fidelidade > 12"}],
+    calc: <div><p>Limiar 12: 3,11 &nbsp;vs.&nbsp; Limiar 7,5: 13,79</p><p className="font-bold text-green-700">Limiar 12 vence, e é o menor MSE ponderado entre todos os 5 candidatos testados.</p></div>,
+    tree: <ul><li><div className="node-box node-split">Fidelidade ≤ 12?</div><ul><li><div className="node-box node-pending">Sim → ?</div></li><li><div className="node-box node-pending">Não → ?</div></li></ul></li></ul> },
+  { title: "Árvore completa", rowColors:["leafA","leafA","leafA","leafB","leafB","leafB"],
+    legend:[{key:"leafA",label:"Fidelidade ≤ 12 → 6 (MSE=2)"},{key:"leafB",label:"Fidelidade > 12 → 17,67 (MSE=4,22)"}],
+    calc: <div><p>3 nós, 2 folhas. O MSE geral da árvore (sobre as 6 previsões) é exatamente o MSE ponderado do split escolhido: <b>≈3,11</b>.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Fidelidade ≤ 12?</div><ul><li><div className="node-box node-leaf">Sim<br/>ŷ=6 (3 ex., MSE=2)</div></li><li><div className="node-box node-leaf">Não<br/>ŷ=17,67 (3 ex., MSE=4,22)</div></li></ul></li></ul> },
+  { title: "Passo 6 — Conectando com Aula 15: calculando o RMSE da árvore", rowColors:["leafA","leafA","leafA","leafB","leafB","leafB"],
+    legend:[{key:"leafA",label:"Fidelidade ≤ 12 → 6"},{key:"leafB",label:"Fidelidade > 12 → 17,67"}],
+    calc: <div><div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2"><b>Fórmula:</b> RMSE = √MSE = √3,11 ≈ <b>1,76</b>.</div><p>Note que aqui RMSE (1,76) é <b>menor</b> que o MSE (3,11) — isso só acontece porque o MSE é maior que 1. A regra "RMSE ≥ MAE" (que você já viu) é outra relação, não "RMSE ≥ MSE" — não confunda as duas.</p></div>,
+    tree: <ul><li><div className="node-box node-root">Fidelidade ≤ 12?</div><ul><li><div className="node-box node-leaf">Sim<br/>ŷ=6 (3 ex.)</div></li><li><div className="node-box node-leaf">Não<br/>ŷ=17,67 (3 ex.)</div></li></ul></li></ul> },
+];
+const E24_STATEMENTS = [
+  "O limiar escolhido (12) fica entre os valores de Fidelidade 9 e 15.",
+  "O MSE geral da árvore, calculado sobre as 6 previsões, é aproximadamente 3,11.",
+  "O RMSE da árvore é maior que o MSE, pois RMSE é sempre ≥ MSE.",
+  "Testar o limiar 7,5 geraria um MSE ponderado pior (maior) que testar o limiar 12.",
+];
+const E24_OPTIONS = [
+  {letter:"A", text:"F – V – F – V"}, {letter:"B", text:"V – F – V – F"}, {letter:"C", text:"V – V – F – V"},
+  {letter:"D", text:"F – F – V – V"}, {letter:"E", text:"V – V – V – F"},
+];
+
+// ============================================================
+// APP
+// ============================================================
+function App() {
+  return (
+    <div className="max-w-5xl mx-auto px-6 py-10">
+      <h1 className="text-xl font-bold mb-2">Treino animado — Árvore de Regressão via MSE</h1>
+      <p className="text-sm mb-4 text-neutral-600">24 exercícios, cada um com passo a passo animado (a tabela fica fixa, o destaque muda de lugar a cada passo). Os exercícios 1–14 seguem o padrão clássico (2 atributos binários); os 15–24 fogem do padrão: atributo numérico com limiar, atributo com 3 valores, 3 atributos/árvore mais profunda, limite de max_depth e grupos desiguais. Tente responder o V/F primeiro, depois clique em "Mostrar passo a passo animado" pra conferir.</p>
+      <div className="text-sm mb-8 bg-amber-50 border border-amber-300 rounded p-3">
+        <p><b>Lembre:</b> a raiz conta como nó. Use o atalho Var = (média dos quadrados) − (quadrado da média) pra calcular MSE sem desvio decimal.</p>
+      </div>
+
+      <Question qid="ex1" title="EXERCÍCIO 1" points="Prioridade/Canal → Tempo de resposta"
+        prompt="Uma empresa de suporte quer prever o tempo de resposta (min), a partir de Prioridade (Alta/Baixa) e Canal (Chat/Email):"
+        columns={E1_COLS} rows={E1_ROWS} statements={E1_STATEMENTS} options={E1_OPTIONS} steps={E1_STEPS} />
+
+      <Question qid="ex2" title="EXERCÍCIO 2" points="Dispositivo/Conexão → Tempo de carregamento"
+        prompt="Prever o tempo de carregamento de uma página (ms), a partir de Dispositivo (Mobile/Desktop) e Conexão (4G/WiFi):"
+        columns={E2_COLS} rows={E2_ROWS} statements={E2_STATEMENTS} options={E2_OPTIONS} steps={E2_STEPS} />
+
+      <Question qid="ex3" title="EXERCÍCIO 3" points="Suporte/Preço → Nota de satisfação"
+        prompt="Prever a nota de satisfação (0–10), a partir de Suporte (Rápido/Lento) e Preço (Caro/Barato):"
+        columns={E3_COLS} rows={E3_ROWS} statements={E3_STATEMENTS} options={E3_OPTIONS} steps={E3_STEPS} />
+
+      <Question qid="ex4" title="EXERCÍCIO 4 (atenção: árvore assimétrica!)" points="Região/Frete → Tempo de entrega"
+        prompt="Prever o tempo de entrega (dias), a partir de Região (Capital/Interior) e Frete (Padrão/Expresso):"
+        columns={E4_COLS} rows={E4_ROWS} statements={E4_STATEMENTS} options={E4_OPTIONS} steps={E4_STEPS} />
+
+      <Question qid="ex5" title="EXERCÍCIO 5" points="Turno/Dia → Vendas"
+        prompt="Uma loja quer prever o valor de vendas (R$), a partir de Turno (Manhã/Noite) e Dia (Semana/Fim de Semana):"
+        columns={E5_COLS} rows={E5_ROWS} statements={E5_STATEMENTS} options={E5_OPTIONS} steps={E5_STEPS} />
+
+      <Question qid="ex6" title="EXERCÍCIO 6" points="Combustível/Uso → Consumo"
+        prompt="Prever o consumo de combustível (km/l), a partir do tipo (Gasolina/Elétrico) e do tipo de uso (Urbano/Estrada):"
+        columns={E6_COLS} rows={E6_ROWS} statements={E6_STATEMENTS} options={E6_OPTIONS} steps={E6_STEPS} />
+
+      <Question qid="ex7" title="EXERCÍCIO 7" points="Idioma/Formato → Tempo de leitura"
+        prompt="Prever o tempo de leitura de um conteúdo (min), a partir do Idioma (PT/EN) e do Formato (Vídeo/Texto):"
+        columns={E7_COLS} rows={E7_ROWS} statements={E7_STATEMENTS} options={E7_OPTIONS} steps={E7_STEPS} />
+
+      <Question qid="ex8" title="EXERCÍCIO 8 (atenção: árvore assimétrica!)" points="Cidade/Horário → Tempo de trajeto"
+        prompt="Prever o tempo de trajeto (min), a partir da Cidade (SP/RJ) e do Horário (Pico/Fora Pico):"
+        columns={E8_COLS} rows={E8_ROWS} statements={E8_STATEMENTS} options={E8_OPTIONS} steps={E8_STEPS} />
+
+      <Question qid="ex9" title="EXERCÍCIO 9" points="Plano/Dispositivo → Uso de dados"
+        prompt="Prever o uso de dados móveis (GB), a partir do Plano (Básico/Premium) e do Dispositivo (Android/iOS):"
+        columns={E9_COLS} rows={E9_ROWS} statements={E9_STATEMENTS} options={E9_OPTIONS} steps={E9_STEPS} />
+
+      <Question qid="ex10" title="EXERCÍCIO 10" points="Clima/Rota → Tempo de entrega"
+        prompt="Prever o tempo de entrega (min), a partir do Clima (Chuva/Sol) e da Rota (Curta/Longa):"
+        columns={E10_COLS} rows={E10_ROWS} statements={E10_STATEMENTS} options={E10_OPTIONS} steps={E10_STEPS} />
+
+      <Question qid="ex11" title="EXERCÍCIO 11" points="Produto/Devolução → Avaliação"
+        prompt="Prever a nota de avaliação (1–5), a partir do tipo de Produto (Eletrônico/Roupa) e se houve Devolução (Sim/Não):"
+        columns={E11_COLS} rows={E11_ROWS} statements={E11_STATEMENTS} options={E11_OPTIONS} steps={E11_STEPS} />
+
+      <Question qid="ex12" title="EXERCÍCIO 12 (atenção: árvore assimétrica!)" points="Servidor/Carga → Latência"
+        prompt="Prever a latência (ms), a partir do tipo de Servidor (Local/Cloud) e da Carga (Alta/Baixa):"
+        columns={E12_COLS} rows={E12_ROWS} statements={E12_STATEMENTS} options={E12_OPTIONS} steps={E12_STEPS} />
+
+      <Question qid="ex13" title="EXERCÍCIO 13" points="Projeto/Experiência → Horas estimadas"
+        prompt="Prever as horas estimadas de um projeto, a partir do Tamanho do projeto (Pequeno/Grande) e da Experiência do time (Junior/Senior):"
+        columns={E13_COLS} rows={E13_ROWS} statements={E13_STATEMENTS} options={E13_OPTIONS} steps={E13_STEPS} />
+
+      <Question qid="ex14" title="EXERCÍCIO 14" points="Assinatura/Canal → Pontuação de risco"
+        prompt="Prever a pontuação de risco de cancelamento (0–10), a partir do tipo de Assinatura (Mensal/Anual) e do Canal de contratação (App/Site):"
+        columns={E14_COLS} rows={E14_ROWS} statements={E14_STATEMENTS} options={E14_OPTIONS} steps={E14_STEPS} />
+
+      <div className="text-sm mb-6 bg-blue-50 border border-blue-300 rounded p-3">
+        <p><b>A partir daqui, os exercícios fogem do padrão dos 14 anteriores</b> — atributo numérico com limiar, atributo com 3 valores, 3 atributos de uma vez, limite de profundidade (max_depth) e grupos de tamanhos desiguais.</p>
+      </div>
+
+      <Question qid="ex15" title="EXERCÍCIO 15 (atributo numérico!)" points="Preço → Demanda"
+        prompt="Prever a demanda de um produto a partir do Preço (R$, atributo numérico contínuo):"
+        columns={E15_COLS} rows={E15_ROWS} statements={E15_STATEMENTS} options={E15_OPTIONS} steps={E15_STEPS} />
+
+      <Question qid="ex16" title="EXERCÍCIO 16 (numérico + categórico)" points="Preço/Promoção → Vendas"
+        prompt="Prever as vendas a partir do Preço (R$, numérico) e se houve Promoção (Sim/Não):"
+        columns={E16_COLS} rows={E16_ROWS} statements={E16_STATEMENTS} options={E16_OPTIONS} steps={E16_STEPS} />
+
+      <Question qid="ex17" title="EXERCÍCIO 17 (atributo com 3 valores!)" points="Avaliação → Nota de recomendação"
+        prompt="Prever a nota de recomendação a partir da Avaliação (Ruim/Boa/Excelente — 3 valores):"
+        columns={E17_COLS} rows={E17_ROWS} statements={E17_STATEMENTS} options={E17_OPTIONS} steps={E17_STEPS} />
+
+      <Question qid="ex18" title="EXERCÍCIO 18 (3 valores + binário)" points="Plano/Suporte → Satisfação"
+        prompt="Prever a satisfação a partir do Plano (Básico/Padrão/Premium — 3 valores) e se há Suporte (Com/Sem):"
+        columns={E18_COLS} rows={E18_ROWS} statements={E18_STATEMENTS} options={E18_OPTIONS} steps={E18_STEPS} />
+
+      <Question qid="ex19" title="EXERCÍCIO 19 (3 atributos, profundidade 3!)" points="Região/Turno/Clima → Produção"
+        prompt="Prever a produção a partir de Região (Norte/Sul), Turno (Dia/Noite) e Clima (Seco/Úmido) — 3 atributos:"
+        columns={E19_COLS} rows={E19_ROWS} statements={E19_STATEMENTS} options={E19_OPTIONS} steps={E19_STEPS} />
+
+      <Question qid="ex20" title="EXERCÍCIO 20 (3 atributos, profundidade assimétrica!)" points="Transporte/Distância/Trânsito → Tempo"
+        prompt="Prever o tempo de viagem a partir de Transporte (Carro/Ônibus), Distância (Curta/Longa) e Trânsito (Leve/Pesado):"
+        columns={E20_COLS} rows={E20_ROWS} statements={E20_STATEMENTS} options={E20_OPTIONS} steps={E20_STEPS} />
+
+      <Question qid="ex21" title="EXERCÍCIO 21 (max_depth=1!)" points="Atendente/Horário → Satisfação"
+        prompt="Prever a satisfação a partir do Atendente (Junior/Senior) e Horário (Manhã/Tarde), com a árvore limitada a max_depth=1:"
+        columns={E21_COLS} rows={E21_ROWS} statements={E21_STATEMENTS} options={E21_OPTIONS} steps={E21_STEPS} />
+
+      <Question qid="ex22" title="EXERCÍCIO 22 (mesmo dataset do Ex.19, agora com max_depth=2!)" points="Região/Turno/Clima → Produção"
+        prompt="Mesmo cenário do Exercício 19 (Região/Turno/Clima → Produção), agora com a árvore limitada a max_depth=2:"
+        columns={E22_COLS} rows={E22_ROWS} statements={E22_STATEMENTS} options={E22_OPTIONS} steps={E22_STEPS} />
+
+      <Question qid="ex23" title="EXERCÍCIO 23 (grupos desiguais!)" points="Equipe/Prioridade → Tempo de resolução"
+        prompt="Prever o tempo de resolução a partir da Equipe (Interna: 5 exemplos / Terceirizada: 3 exemplos) e Prioridade (Alta/Baixa):"
+        columns={E23_COLS} rows={E23_ROWS} statements={E23_STATEMENTS} options={E23_OPTIONS} steps={E23_STEPS} />
+
+      <Question qid="ex24" title="EXERCÍCIO 24 (capstone: limiar numérico + MSE/RMSE)" points="Fidelidade → Desconto"
+        prompt="Prever o desconto (%) a partir da Fidelidade do cliente (meses, atributo numérico) — e calcular o MSE/RMSE da árvore resultante:"
+        columns={E24_COLS} rows={E24_ROWS} statements={E24_STATEMENTS} options={E24_OPTIONS} steps={E24_STEPS} />
+
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

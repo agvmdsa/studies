@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — AdaBoost</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function Pesos({ pesos, destaque }) {
+  return (
+    <div className="flex gap-2 flex-wrap my-3">
+      {pesos.map((p, i) => (
+        <div key={i} className={"flex flex-col items-center justify-center w-14 h-14 rounded-lg border text-xs font-semibold " +
+          (destaque && destaque[i] === "errou" ? "bg-red-100 border-red-400 text-red-800" :
+           destaque && destaque[i] === "acertou" ? "bg-emerald-100 border-emerald-400 text-emerald-800" :
+           "bg-neutral-100 border-neutral-300 text-neutral-700")}>
+          <span>x{i+1}</span>
+          <span>{p}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "Weak learner vs. strong learner",
+      body: (
+        <div>
+          <p className="mb-2">
+            Um <b>weak learner</b> ("aprendiz fraco") é um modelo só um pouco melhor que
+            chute aleatório — não precisa ser bom, só precisa errar um pouco menos da metade das vezes.
+            O exemplo clássico é o <b>stump</b>: uma árvore de decisão com apenas 1 split
+            (uma pergunta só, tipo "idade &gt; 30?").
+          </p>
+          <p className="mb-2">
+            O AdaBoost (Adaptive Boosting) treina vários weak learners <b>em sequência</b>,
+            cada um corrigindo os erros do anterior, e no final combina todos eles num único
+            <b> strong learner</b> ("aprendiz forte") — o ensemble completo, que é muito mais
+            preciso que qualquer um dos weak learners isolados.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> AdaBoost = algoritmo de Boosting que combina muitos weak learners
+            sequenciais, cada um focando nos erros do anterior, em um strong learner final.
+          </div>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> isso é Boosting, não Bagging — os modelos não são treinados em
+            paralelo e de forma independente (como no Random Forest). Eles são treinados
+            um após o outro, e cada novo modelo depende do resultado dos anteriores.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Passo 1 — pesos iniciais iguais",
+      body: (
+        <div>
+          <p className="mb-2">
+            Antes de treinar qualquer coisa, o AdaBoost dá a <b>cada exemplo de treino</b> um
+            peso. No início, todos os exemplos têm exatamente o mesmo peso: se há n exemplos,
+            cada um recebe peso 1÷n.
+          </p>
+          <p className="mb-2">Exemplo com 5 exemplos de treino (n = 5, peso inicial = 1/5 = 0,2 cada):</p>
+          <Pesos pesos={["0,2","0,2","0,2","0,2","0,2"]} />
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> peso do exemplo = o quanto esse exemplo específico "importa"
+            na hora de medir erro e treinar o próximo modelo. No início, nenhum exemplo é
+            mais importante que outro.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Passo 2 — treina o 1º weak learner",
+      body: (
+        <div>
+          <p className="mb-2">
+            Com os pesos atuais dos exemplos (ainda todos iguais nessa primeira rodada),
+            treina-se o primeiro weak learner (ex.: um stump). Ele faz suas previsões e
+            comete alguns erros.
+          </p>
+          <p className="mb-2">
+            Em seguida mede-se o <b>erro ponderado</b> desse modelo: não é só "quantos exemplos
+            ele errou", é "quanto peso total os exemplos errados representam". Exemplos com
+            peso maior contam mais no erro.
+          </p>
+          <Pesos pesos={["0,2","0,2","0,2","0,2","0,2"]} destaque={["acertou","acertou","errou","acertou","acertou"]} />
+          <p className="text-sm text-neutral-600 mb-2">
+            Nesse exemplo, o modelo errou só x3. Erro ponderado = soma dos pesos dos
+            exemplos errados = 0,2 (ou seja, 20%).
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> erro ponderado = Σ (peso do exemplo) para todo exemplo errado pelo modelo.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Passo 3 — calcula o peso de voto α",
+      body: (
+        <div>
+          <p className="mb-2">
+            Cada weak learner treinado ganha um <b>peso de voto</b>, chamado α (alfa), que
+            determina o quanto a opinião dele vai pesar na decisão final do ensemble.
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> α = ½ × ln((1 − erro) ÷ erro)
+          </div>
+          <p className="mb-2">
+            Usando o erro = 0,2 (20%) do passo anterior:
+          </p>
+          <p className="mb-2 font-mono text-sm bg-neutral-100 rounded p-2">
+            α = ½ × ln(0,8 ÷ 0,2) = ½ × ln(4) ≈ ½ × 1,386 ≈ 0,693
+          </p>
+          <p className="mb-2">
+            Quanto <b>menor</b> o erro do modelo, <b>maior</b> o α — um modelo que erra pouco
+            ganha mais voz na votação final. Um modelo com erro = 0,5 (igual a chute
+            aleatório) ganha α = 0: ele não contribui em nada pro voto final.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> α não é o erro, é derivado dele — e a relação é inversa e não
+            linear (por causa do ln). Um modelo levemente melhor que o outro em erro pode
+            ter um α bem mais alto.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Passo 4 — repondera os exemplos",
+      body: (
+        <div>
+          <p className="mb-2">
+            Depois de calcular α, o AdaBoost ajusta os pesos dos exemplos para a próxima
+            rodada: os exemplos que esse weak learner <b>errou</b> ganham peso maior, e os
+            que ele <b>acertou</b> ganham peso menor.
+          </p>
+          <Pesos pesos={["0,14","0,14","0,44","0,14","0,14"]} destaque={["acertou","acertou","errou","acertou","acertou"]} />
+          <p className="text-sm text-neutral-600 mb-2">
+            x3 (que foi errado) teve seu peso aumentado de 0,2 para 0,44 — agora ele "pesa
+            mais" na próxima rodada de treino. Os demais exemplos (acertados) tiveram o
+            peso reduzido, e os pesos continuam somando 1 no total.
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> repesar = forçar o próximo weak learner a prestar mais atenção
+            exatamente nos exemplos que o modelo atual errou — é esse mecanismo que faz o
+            AdaBoost "corrigir" os erros anteriores a cada rodada.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Repete o ciclo",
+      body: (
+        <div>
+          <p className="mb-2">
+            O próximo weak learner é treinado nesses dados <b>recém-repesados</b> — como x3
+            agora tem peso bem maior, esse novo modelo é pressionado a classificar x3
+            corretamente, mesmo que isso signifique errar outros exemplos mais "fáceis".
+          </p>
+          <p className="mb-2">
+            O ciclo completo se repete quantas vezes forem configuradas (ex.: 50, 100 rodadas):
+          </p>
+          <div className="flex flex-wrap gap-2 items-center my-3 text-sm font-semibold">
+            <span className="px-3 py-1.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-300">treinar weak learner</span>
+            <span>→</span>
+            <span className="px-3 py-1.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-300">medir erro ponderado</span>
+            <span>→</span>
+            <span className="px-3 py-1.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-300">calcular α</span>
+            <span>→</span>
+            <span className="px-3 py-1.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-300">repesar exemplos</span>
+            <span>→</span>
+            <span className="px-3 py-1.5 rounded bg-neutral-200 text-neutral-700 border border-neutral-400">repete</span>
+          </div>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> esse é o mecanismo "adaptativo" do nome AdaBoost — cada rodada se
+            adapta aos erros da rodada anterior. É isso que distingue Boosting de Bagging:
+            cada modelo novo depende explicitamente do desempenho dos modelos anteriores.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Previsão final + resumo pra prova",
+      body: (
+        <div>
+          <p className="mb-2">
+            Depois de treinar todos os weak learners, a previsão final do AdaBoost para um
+            novo exemplo não é um voto simples (1 ponto por modelo). É um <b>voto ponderado
+            pelos α</b> de cada weak learner: cada modelo "vota" na sua classe prevista, mas
+            esse voto tem o peso α daquele modelo. A classe com maior soma de α vence.
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> previsão final = classe que maximiza Σ (α do modelo) para todos
+            os modelos que votaram nessa classe.
+          </div>
+          <p className="mb-2 font-semibold">Resumo — os dois tipos de peso do AdaBoost:</p>
+          <ul className="list-disc pl-5 mb-2 text-sm space-y-1">
+            <li><b>Peso dos exemplos</b> (muda a cada rodada): faz os próximos weak learners
+            focarem nos exemplos difíceis que foram errados.</li>
+            <li><b>Peso dos modelos, α</b> (fixo depois de calculado): dá mais voz na
+            votação final aos weak learners que tiveram erro mais baixo.</li>
+          </ul>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> AdaBoost é o exemplo canônico de Boosting — sequencial e
+            corretivo (ao contrário de Bagging/Random Forest, que são paralelos e
+            independentes). Guarde a ideia central: dois níveis de peso, um nos dados, outro
+            nos votos.
+          </div>
+        </div>
+      )
+    },
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">AdaBoost</h1>
+      <p className="text-sm text-neutral-600 mb-6">Boosting adaptativo: pesos nos exemplos e pesos de voto nos modelos</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

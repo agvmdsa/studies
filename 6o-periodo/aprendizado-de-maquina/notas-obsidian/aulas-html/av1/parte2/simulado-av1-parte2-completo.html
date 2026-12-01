@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Simulado completo — AV1 Parte 2 — Aprendizado de Máquina</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  table.data { border-collapse: collapse; }
+  table.data td, table.data th { border: 1px solid #a3a3a3; padding: 4px 10px; }
+  pre.tree { background: #f0f0f0; border: 1px solid #ccc; border-radius: 4px; padding: 8px 12px; font-size: 13px; line-height: 1.5; overflow-x: auto; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div class="max-w-6xl mx-auto px-6 py-10">
+
+  <table class="w-full border border-neutral-400 text-sm mb-6">
+    <tr class="bg-neutral-200">
+      <td class="border border-neutral-400 px-2 py-1 font-bold" colspan="2">AV1 — Parte 2 (SIMULADO)</td>
+      <td class="border border-neutral-400 px-2 py-1 font-bold">PERÍODO: 2026.2</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1" colspan="2"><b>DISCIPLINA:</b> Aprendizado de Máquina</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>NOTA MÁXIMA:</b> 4,0 pontos</td>
+    </tr>
+    <tr>
+      <td class="border border-neutral-400 px-2 py-1" colspan="2"><b>PROFESSOR(A):</b> Diego Bezerra</td>
+      <td class="border border-neutral-400 px-2 py-1"><b>DURAÇÃO:</b> 1h30</td>
+    </tr>
+  </table>
+
+  <div class="text-sm mb-6 space-y-1">
+    <p class="font-bold">Atenção — simulado gerado por analogia estrutural, não é a prova real:</p>
+    <ul class="list-disc pl-6">
+      <li>Estrutura (3 questões, 1,0 + 1,5 + 1,5 pontos, estilo de sub-perguntas) extraída das <b>duas versões reais</b> da AV1 Parte 1 deste professor — ver <code>learning-records/0003-padrao-prova-confirmado-duas-versoes.md</code>.</li>
+      <li>Conteúdo (Ensemble Learning + Regressão/Métricas/Hiperparâmetros) é o escopo <b>confirmado pelo professor</b> para a AV1 Parte 2.</li>
+      <li>Os cenários e números abaixo são <b>fictícios</b>, criados só para praticar o formato — não é vazamento de prova nenhuma.</li>
+      <li><b>Confirmado pelo professor: não cai código.</b> Prova é escrita, papel e caneta, só calculadora — este simulado segue o mesmo espírito (sem precisar digitar código).</li>
+      <li>Questão 2 é de múltipla escolha (A–E). Questões 1 e 3 são dissertativas/numéricas — resolva no papel e clique em "Revelar gabarito" pra conferir.</li>
+      <li>Os gabaritos explicam o <b>raciocínio completo</b> (método geral + de onde vêm os números), não só o resultado da conta — use o botão abaixo pra abrir todos de uma vez.</li>
+    </ul>
+  </div>
+
+  <div class="mb-6 text-center">
+    <button type="button" id="show-all-gab" class="bg-amber-700 text-white px-5 py-2 rounded font-bold hover:bg-amber-800 text-sm">Ver gabarito completo (todas as questões)</button>
+  </div>
+
+  <div id="pre-exam" class="mb-8 text-center">
+    <button id="start-btn" class="bg-red-800 text-white px-6 py-2 rounded font-bold hover:bg-red-900">Começar simulado (1h30)</button>
+  </div>
+
+  <div id="timer-bar" class="hidden sticky top-0 bg-neutral-50 border-b border-neutral-300 py-2 mb-6 flex justify-between items-center z-10">
+    <span class="font-mono text-lg" id="timer">90:00</span>
+    <span class="text-sm text-neutral-500">Resolva no papel; use os botões de gabarito pra se corrigir</span>
+  </div>
+
+  <form id="exam-form" class="hidden space-y-10">
+
+    <!-- Q1 -->
+    <div class="question border border-neutral-300 rounded p-4">
+      <p class="font-bold mb-2">QUESTÃO 1 — (1,0 ponto)</p>
+      <p class="mb-3">Uma equipe está testando um <b>Random Forest Regressor</b> para prever vendas semanais, variando o número de árvores (<code>n_estimators</code>), e também uma <b>árvore de decisão única</b> (sem Bagging), como baseline. Para cada configuração, o MAE foi medido em 5 execuções com seeds diferentes:</p>
+
+      <table class="data text-sm mb-3">
+        <tr class="bg-neutral-200"><th>Configuração</th><th>MAE nas 5 execuções</th></tr>
+        <tr><td>Árvore única (sem Bagging)</td><td>10,5 — 22,0 — 9,0 — 25,3 — 11,8</td></tr>
+        <tr><td>Random Forest, 10 árvores</td><td>12,1 — 18,4 — 9,8 — 20,2 — 14,0</td></tr>
+        <tr><td>Random Forest, 50 árvores</td><td>13,0 — 13,8 — 12,9 — 14,1 — 13,5</td></tr>
+        <tr><td>Random Forest, 200 árvores</td><td>13,2 — 13,3 — 13,1 — 13,4 — 13,2</td></tr>
+      </table>
+
+      <p class="mb-1"><b>a) (0,25)</b> Qual configuração apresenta maior variabilidade entre execuções? Explique por que isso acontece.</p>
+      <p class="mb-1"><b>b) (0,25)</b> A árvore única registrou o menor MAE individual de toda a tabela (9,0, na terceira execução). Como você avalia esse resultado especificamente? Justifique tecnicamente.</p>
+      <p class="mb-3"><b>c) (0,5)</b> Considerando o custo computacional de treinar 10, 50 ou 200 árvores, qual configuração você recomendaria como prática padrão? Discuta os trade-offs.</p>
+
+      <button type="button" class="toggle-gab bg-neutral-800 text-white text-xs px-3 py-1 rounded">Revelar gabarito</button>
+      <div class="gabarito hidden mt-3 text-sm bg-neutral-100 p-3 rounded space-y-2">
+        <p class="italic text-neutral-600">Como os números da tabela foram pensados: os valores foram escolhidos de propósito pra mostrar um padrão — à medida que o número de árvores sobe, a faixa de resultados entre as 5 execuções encolhe, mas com retorno marginal decrescente (a queda de 10→50 árvores é grande; de 50→200 é pequena). É exatamente o que a teoria prevê: Bagging reduz variância, com ganho cada vez menor conforme você adiciona mais árvores.</p>
+        <p><b>Método geral para "qual tem mais variabilidade":</b> comparar a dispersão de cada grupo de resultados. A forma mais rápida de fazer isso sem calculadora científica é o intervalo (máximo menos mínimo) — não é a definição formal de variância, mas é suficiente para responder "qual tem mais" numa prova com tempo curto.</p>
+        <p><b>a)</b> Calculando o intervalo (máximo − mínimo) de cada configuração:</p>
+        <p>$$\text{Árvore única: } 25{,}3-9{,}0=16{,}3 \qquad \text{10 árvores: } 20{,}2-9{,}8=10{,}4$$</p>
+        <p>$$\text{50 árvores: } 14{,}1-12{,}9=1{,}2 \qquad \text{200 árvores: } 13{,}4-13{,}1=0{,}3$$</p>
+        <p>A árvore única tem o maior intervalo (<b>16,3</b>). Isso acontece porque ela não tem nenhum mecanismo de redução de variância — é treinada numa única amostra, sensível a qualquer ruído específico daquele treino. O Random Forest reduz essa variância justamente por agregar várias árvores treinadas em amostras bootstrap diferentes (quanto mais árvores, mais estável a média — lembra da cadeia reposição → peso → diversidade entre árvores → variância do estimador).</p>
+        <p><b>b)</b> Raciocínio geral: toda vez que uma questão citar "o melhor valor individual observado", o certo é checar se ele é representativo do grupo (perto da média e da faixa típica) ou um extremo isolado. Aqui, a média da árvore única é:</p>
+        <p>$$\bar x = \frac{10{,}5+22{,}0+9{,}0+25{,}3+11{,}8}{5}=\frac{78{,}6}{5}=15{,}72$$</p>
+        <p>O valor 9,0 é o próprio <b>mínimo</b> da faixa (bem abaixo da média 15,72) — ou seja, é um extremo da própria distribuição daquele modelo, não o desempenho típico dele. Olhando a tabela inteira, a árvore única tem a <i>maior</i> variabilidade entre as quatro configurações — ela só "ganhou" aquela execução específica por acaso. Avaliar um modelo pelo melhor resultado isolado é um erro clássico: a avaliação correta usa a distribuição completa (média + dispersão), não o melhor caso.</p>
+        <p><b>c)</b> Comparando a melhora a cada passo (queda no intervalo):</p>
+        <p>$$\Delta(10\to50) = 10{,}4-1{,}2=9{,}2 \qquad \Delta(50\to200) = 1{,}2-0{,}3=0{,}9$$</p>
+        <p>De 10 para 50 árvores, o intervalo cai 9,2 pontos; de 50 para 200, cai só 0,9 — pelo preço de treinar 4× mais árvores. É um caso clássico de retorno marginal decrescente — depois de certo ponto, adicionar mais árvores custa computação sem ganho proporcional de estabilidade. <b>Recomendação: 50 árvores</b> é o ponto de equilíbrio — já captura a maior parte do ganho de estabilidade do Bagging, sem o custo adicional de 200 pra uma melhora pequena. 10 árvores ainda deixa variabilidade alta demais (10,4) pra ser prática padrão confiável.</p>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question border border-neutral-300 rounded p-4" data-correct="A">
+      <p class="font-bold mb-2">QUESTÃO 2 — (1,5 ponto)</p>
+      <p class="mb-3">Uma escola quer prever quantas <b>horas de estudo</b> um aluno precisa, a partir de dois atributos: <b>Dificuldade</b> da matéria (Fácil/Difícil) e <b>Experiência</b> prévia do aluno (Novato/Experiente). Conjunto de treinamento:</p>
+
+      <table class="data text-sm mb-3">
+        <tr class="bg-neutral-200"><th>Dificuldade</th><th>Experiência</th><th>Horas de estudo</th></tr>
+        <tr><td>Fácil</td><td>Novato</td><td>3</td></tr>
+        <tr><td>Fácil</td><td>Novato</td><td>4</td></tr>
+        <tr><td>Fácil</td><td>Experiente</td><td>1</td></tr>
+        <tr><td>Difícil</td><td>Novato</td><td>8</td></tr>
+        <tr><td>Difícil</td><td>Experiente</td><td>5</td></tr>
+        <tr><td>Difícil</td><td>Experiente</td><td>6</td></tr>
+      </table>
+
+      <p class="mb-3">Utilizando o <b>erro quadrático médio (MSE)</b> como critério, construa a árvore de regressão completa, realizando todas as divisões necessárias até que não seja possível reduzir mais o MSE. Em seguida, analise as afirmações:</p>
+      <p class="mb-1">I. A árvore construída possui exatamente 7 nós, sendo 4 folhas.</p>
+      <p class="mb-1">II. Pelo menos um dos nós internos da árvore apresenta MSE diferente de zero antes da realização de sua divisão.</p>
+      <p class="mb-1">III. Todo exemplo cuja Experiência seja "Experiente" terá previsão igual a 1 hora de estudo, independentemente da Dificuldade.</p>
+      <p class="mb-3">IV. Caso a profundidade da árvore fosse limitada a 1, a previsão para todos os exemplos "Fácil" seria 2,667 horas, e para "Difícil" seria 6,333 horas.</p>
+
+      <p class="mb-2">Assinale a alternativa correspondente à sequência correta de V/F:</p>
+      <div class="space-y-1 mb-3">
+        <label class="block"><input type="radio" name="q2" value="A"> A) V – V – F – V</label>
+        <label class="block"><input type="radio" name="q2" value="B"> B) F – V – F – V</label>
+        <label class="block"><input type="radio" name="q2" value="C"> C) V – F – F – V</label>
+        <label class="block"><input type="radio" name="q2" value="D"> D) V – V – V – V</label>
+        <label class="block"><input type="radio" name="q2" value="E"> E) F – F – V – F</label>
+      </div>
+
+      <button type="button" class="toggle-gab bg-neutral-800 text-white text-xs px-3 py-1 rounded">Revelar gabarito</button>
+      <div class="gabarito hidden mt-3 text-sm bg-neutral-100 p-3 rounded space-y-2">
+        <p><b>Resposta: A) V – V – F – V.</b></p>
+        <p class="italic text-neutral-600">Como os números foram pensados: os valores de Horas de estudo foram escolhidos pra que Dificuldade separe os dados muito melhor que Experiência (veja os MSEs ponderados abaixo), e pra gerar pelo menos duas folhas com um único exemplo cada — ilustrando de propósito o ponto da nota sobre folha com 1 exemplo = MSE zero = overfitting local.</p>
+        <p><b>Método geral para construir a árvore (repetir em qualquer nó):</b> (1) calcular a média e o MSE de todos os exemplos do nó; (2) para cada feature ainda disponível, simular a divisão que ela geraria, calcular a média e o MSE de cada subgrupo resultante, e combinar num MSE ponderado (pelo tamanho de cada subgrupo); (3) escolher a feature cujo MSE ponderado for o menor (a que mais reduz a impureza) — esse é o próximo split; (4) repetir dentro de cada subgrupo filho, até que o MSE do nó já seja zero ou não exista mais divisão que reduza o MSE.</p>
+        <p><b>Passo 1 (raiz) — cálculo completo, do jeito tradicional (sem atalho):</b></p>
+        <p>Valores do nó raiz (todos os 6 exemplos): $3, 4, 1, 8, 5, 6$.</p>
+        <p><span class="step-label">1ª parte — a média:</span></p>
+        <p>$$\bar y_{\text{raiz}} = \frac{3+4+1+8+5+6}{6} = \frac{27}{6} = 4{,}5$$</p>
+        <p><span class="step-label">2ª parte — o desvio de cada valor até a média (valor − média):</span></p>
+        <p>$$3-4{,}5=-1{,}5 \qquad 4-4{,}5=-0{,}5 \qquad 1-4{,}5=-3{,}5 \qquad 8-4{,}5=3{,}5 \qquad 5-4{,}5=0{,}5 \qquad 6-4{,}5=1{,}5$$</p>
+        <p><span class="step-label">3ª parte — cada desvio elevado ao quadrado:</span></p>
+        <p>$$(-1{,}5)^2=2{,}25 \qquad (-0{,}5)^2=0{,}25 \qquad (-3{,}5)^2=12{,}25 \qquad (3{,}5)^2=12{,}25 \qquad (0{,}5)^2=0{,}25 \qquad (1{,}5)^2=2{,}25$$</p>
+        <p><span class="step-label">4ª parte — soma de todos os quadrados:</span></p>
+        <p>$$2{,}25+0{,}25+12{,}25+12{,}25+0{,}25+2{,}25 = 29{,}5$$</p>
+        <p><span class="step-label">5ª parte — dividir pelo número de exemplos (6) pra chegar na média dos quadrados dos desvios = MSE:</span></p>
+        <p>$$\text{MSE}_{\text{raiz}} = \frac{29{,}5}{6} \approx 4{,}92$$</p>
+        <p>Esse é o valor que vamos usar como referência: qualquer split que a gente testar precisa resultar num MSE ponderado <b>menor</b> que $4{,}92$ pra valer a pena.</p>
+        <p><b>Passo 2 e 3 (testar as duas features candidatas na raiz):</b></p>
+        <p>Por <b>Dificuldade</b>: Fácil$=\{3,4,1\}$ (média $2{,}667$, MSE$\approx1{,}556$); Difícil$=\{8,5,6\}$ (média $6{,}333$, MSE$\approx1{,}556$):</p>
+        <p>$$\text{MSE ponderado (Dificuldade)} = \frac36(1{,}556)+\frac36(1{,}556) = 1{,}556$$</p>
+        <p>Por <b>Experiência</b>: Novato$=\{3,4,8\}$ (média $5$, MSE$\approx4{,}667$); Experiente$=\{1,5,6\}$ (média $4$, MSE$\approx4{,}667$):</p>
+        <p>$$\text{MSE ponderado (Experiência)} = \frac36(4{,}667)+\frac36(4{,}667) = 4{,}667$$</p>
+        <p>Como $1{,}556 &lt; 4{,}667$, <b>Dificuldade vence</b> — é a feature que mais reduz o MSE, por isso é o primeiro split.</p>
+        <p><b>Passo 4 (repetir dentro de cada ramo):</b> dentro de Fácil (MSE$=1{,}556\neq0$, ainda dá pra melhorar), só resta Experiência:</p>
+        <p>$$\text{Novato}\{3,4\}: \text{média}=3{,}5,\ \text{MSE}=\frac{(3-3{,}5)^2+(4-3{,}5)^2}{2}=0{,}25 \qquad \text{Experiente}\{1\}:\ \text{MSE}=0$$</p>
+        <p>Dentro de Difícil (MSE$=1{,}556\neq0$), mesma coisa:</p>
+        <p>$$\text{Novato}\{8\}:\ \text{MSE}=0 \qquad \text{Experiente}\{5,6\}: \text{média}=5{,}5,\ \text{MSE}=\frac{(5-5{,}5)^2+(6-5{,}5)^2}{2}=0{,}25$$</p>
+        <p><b>Árvore final</b> (desenhar assim na prova é válido e facilita contar nós/folhas):</p>
+        <pre class="tree">Dificuldade?                        [nó 1 — raiz, interno]
+├── Fácil
+│   └── Experiência?                [nó 2 — interno]
+│       ├── Novato     → ŷ = 3,5  (2 exemplos)   [nó 3 — folha]
+│       └── Experiente → ŷ = 1    (1 exemplo)    [nó 4 — folha]
+└── Difícil
+    └── Experiência?                [nó 5 — interno]
+        ├── Novato     → ŷ = 8    (1 exemplo)    [nó 6 — folha]
+        └── Experiente → ŷ = 5,5  (2 exemplos)   [nó 7 — folha]</pre>
+        <p>Contando direto do desenho: 3 nós internos (raiz + 2 "Experiência?" — <b>a raiz conta como nó</b>) + 4 folhas = <b>7 nós, 4 folhas</b> → <b>I = V</b>.</p>
+        <p><b>Checando II:</b> basta olhar os MSEs calculados no Passo 1 e no Passo 4 antes de cada divisão: raiz (MSE≈4,92), Fácil (MSE≈1,556) e Difícil (MSE≈1,556) são todos ≠0 antes de dividir — <b>II = V</b>.</p>
+        <p><b>Checando III:</b> basta olhar as duas folhas "Experiente" na árvore final — uma prevê 1 (dentro de Fácil), a outra prevê 5,5 (dentro de Difícil). A afirmação diz "independentemente da Dificuldade", mas o valor muda conforme a Dificuldade — <b>III = F</b>, pegadinha clássica: uma folha específica não generaliza pra toda a árvore, porque a árvore usa as duas features em conjunto, não uma isolada.</p>
+        <p><b>Checando IV:</b> é só repetir o Passo 1 só com o primeiro split (profundidade 1) — Fácil preveria a média do seu grupo inteiro ($2{,}667$, já calculada no Passo 2) e Difícil a média do seu ($6{,}333$, idem) — <b>IV = V</b>.</p>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question border border-neutral-300 rounded p-4">
+      <p class="font-bold mb-2">QUESTÃO 3 — (1,5 ponto)</p>
+      <p class="mb-3">Um modelo prevê o tempo de entrega (em minutos) de 5 pedidos:</p>
+
+      <table class="data text-sm mb-3">
+        <tr class="bg-neutral-200"><th>Pedido</th><th>Real</th><th>Previsto</th></tr>
+        <tr><td>1</td><td>30</td><td>32</td></tr>
+        <tr><td>2</td><td>35</td><td>33</td></tr>
+        <tr><td>3</td><td>28</td><td>30</td></tr>
+        <tr><td>4</td><td>40</td><td>38</td></tr>
+        <tr><td>5</td><td>60</td><td>45</td></tr>
+      </table>
+
+      <p class="mb-1"><b>a) (0,4)</b> Calcule o MAE, o MSE e o RMSE do modelo para esta tabela.</p>
+      <p class="mb-1"><b>b) (0,4)</b> Suponha que a previsão do pedido 5 fosse corrigida de 45 para 55 (ainda abaixo do real, mas mais perto). Recalcule o MAE e o MSE nesse novo cenário. Qual das duas métricas caiu proporcionalmente mais? Justifique.</p>
+      <p class="mb-1"><b>c) (0,4)</b> Em vez de corrigir, suponha que o pedido 5 fosse <b>removido</b> do conjunto de teste (ficando só com os pedidos 1–4). Recalcule o MAE e o RMSE para esses 4 pedidos. Essa remoção afeta MAE e RMSE na mesma proporção?</p>
+      <p class="mb-3"><b>d) (0,3)</b> A relação observada nos itens (b) e (c) — RMSE reagindo proporcionalmente mais que MAE — se manteria para qualquer tabela de erros, ou depende dos valores específicos desta tabela? Justifique.</p>
+
+      <button type="button" class="toggle-gab bg-neutral-800 text-white text-xs px-3 py-1 rounded">Revelar gabarito</button>
+      <div class="gabarito hidden mt-3 text-sm bg-neutral-100 p-3 rounded space-y-2">
+        <p class="italic text-neutral-600">Como os números foram pensados: a tabela tem 4 erros pequenos e idênticos (todos =2) e 1 erro bem maior (=15), de propósito — pra deixar nítido o efeito de amplificação do MSE/RMSE frente a um único valor fora do padrão. É o mesmo tipo de cenário do exemplo do BMW X1 na nota e da Questão 16 da Lista de Exercícios 4 do professor (dois modelos com mesmo MAE, RMSE diferente).</p>
+        <p><b>Método geral para MAE/MSE/RMSE:</b> (1) para cada exemplo, calcular o erro = real − previsto; (2) tirar o valor absoluto de cada erro (pro MAE) e o quadrado de cada erro (pro MSE); (3) MAE = média dos valores absolutos; (4) MSE = média dos quadrados; (5) RMSE = raiz quadrada do MSE (não precisa recalcular do zero, é só aplicar a raiz no resultado do passo 4).</p>
+        <p><b>a)</b> Erros (real − previsto): $-2, 2, -2, 2, 15$. Valores absolutos: $2,2,2,2,15$; quadrados: $4,4,4,4,225$.</p>
+        <p>$$\text{MAE} = \frac{2+2+2+2+15}{5} = \frac{23}{5} = 4{,}6 \qquad \text{MSE} = \frac{4+4+4+4+225}{5} = \frac{241}{5} = 48{,}2$$</p>
+        <p>$$\text{RMSE} = \sqrt{48{,}2} \approx 6{,}94$$</p>
+        <p><b>b)</b> Novo erro do pedido 5: $|60-55|=5$ (era 15, a correção reduziu o erro em 10 unidades).</p>
+        <p>$$\text{MAE}_{\text{novo}} = \frac{2+2+2+2+5}{5}=\frac{13}{5}=2{,}6 \qquad \text{MSE}_{\text{novo}} = \frac{4+4+4+4+25}{5}=\frac{41}{5}=8{,}2$$</p>
+        <p>$$\text{razão MAE} = \frac{4{,}6}{2{,}6}\approx1{,}77\times \qquad \text{razão MSE} = \frac{48{,}2}{8{,}2}\approx5{,}88\times$$</p>
+        <p><b>MSE caiu proporcionalmente muito mais</b> — a mesma redução de 10 unidades no erro bruto teve efeito muito maior no MSE, porque esse erro entra ao quadrado na métrica: reduzir um erro grande "ao quadrado" devolve uma queda desproporcionalmente maior.</p>
+        <p><b>c)</b> Removendo o pedido 5, restam os erros $2,2,2,2$:</p>
+        <p>$$\text{MAE} = \frac{8}{4}=2 \qquad \text{MSE} = \frac{16}{4}=4 \qquad \text{RMSE} = \sqrt4=2$$</p>
+        <p>$$\text{razão MAE} = \frac{4{,}6}{2}\approx2{,}3\times \qquad \text{razão RMSE} = \frac{6{,}94}{2}\approx3{,}47\times$$</p>
+        <p><b>Não</b> afeta nas mesmas proporções — RMSE segue reagindo mais fortemente que o MAE, pela mesma razão de (b): o pedido 5 carregava o único erro grande, e removê-lo elimina uma parcela desproporcionalmente maior do MSE do que do MAE.</p>
+        <p><b>d)</b> A direção do efeito (RMSE reage pelo menos tanto quanto o MAE a uma mudança no maior erro, e tipicamente mais) é uma consequência matemática da penalização quadrática — vale para qualquer tabela de erros, sempre, porque é uma propriedade da fórmula, não um acaso dos números desta tabela. Mas a magnitude exata da razão ($1{,}77\times$ e $5{,}88\times$ em (b), $2{,}3\times$ e $3{,}47\times$ em (c)) depende dos valores específicos desta tabela.</p>
+      </div>
+    </div>
+
+    <div class="text-center pt-4">
+      <button type="button" id="finish-btn" class="bg-green-700 text-white px-6 py-2 rounded font-bold hover:bg-green-800">Finalizar e corrigir Questão 2</button>
+      <p id="result" class="mt-4 font-bold text-lg"></p>
+    </div>
+
+  </form>
+
+</div>
+</div>
+
+<script>
+  const startBtn = document.getElementById('start-btn');
+  const timerBar = document.getElementById('timer-bar');
+  const examForm = document.getElementById('exam-form');
+  const timerEl = document.getElementById('timer');
+  let seconds = 90 * 60;
+  let interval;
+
+  startBtn.addEventListener('click', () => {
+    document.getElementById('pre-exam').classList.add('hidden');
+    timerBar.classList.remove('hidden');
+    examForm.classList.remove('hidden');
+    interval = setInterval(() => {
+      seconds--;
+      const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+      const s = (seconds % 60).toString().padStart(2, '0');
+      timerEl.textContent = `${m}:${s}`;
+      if (seconds <= 0) { clearInterval(interval); timerEl.textContent = '00:00'; }
+    }, 1000);
+  });
+
+  document.querySelectorAll('.toggle-gab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const gab = btn.nextElementSibling;
+      gab.classList.toggle('hidden');
+      btn.textContent = gab.classList.contains('hidden') ? 'Revelar gabarito' : 'Esconder gabarito';
+    });
+  });
+
+  document.getElementById('show-all-gab').addEventListener('click', () => {
+    document.getElementById('pre-exam').classList.add('hidden');
+    examForm.classList.remove('hidden');
+    document.querySelectorAll('.gabarito').forEach(gab => gab.classList.remove('hidden'));
+    document.querySelectorAll('.toggle-gab').forEach(btn => btn.textContent = 'Esconder gabarito');
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          {left: '$$', right: '$$', display: true},
+          {left: '$', right: '$', display: false}
+        ]
+      });
+    }
+    window.scrollTo({ top: document.querySelector('.question').offsetTop - 20, behavior: 'smooth' });
+  });
+
+  document.getElementById('finish-btn').addEventListener('click', () => {
+    clearInterval(interval);
+    const q2 = document.querySelector('.question[data-correct]');
+    const correct = q2.dataset.correct;
+    const picked = q2.querySelector('input[name="q2"]:checked');
+    const resultEl = document.getElementById('result');
+    if (!picked) {
+      resultEl.textContent = 'Você não marcou a Questão 2 — confira o gabarito dela também.';
+    } else if (picked.value === correct) {
+      resultEl.textContent = 'Questão 2: CORRETA (1,5 ponto). Confira os gabaritos de Q1 e Q3 pra se corrigir nelas.';
+      resultEl.className = 'mt-4 font-bold text-lg text-green-700';
+    } else {
+      resultEl.textContent = `Questão 2: incorreta (você marcou ${picked.value}, a correta é ${correct}). Confira o gabarito dela pra entender o erro.`;
+      resultEl.className = 'mt-4 font-bold text-lg text-red-700';
+    }
+  });
+
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ]
+  });
+</script>
+
+</body>
+</html>

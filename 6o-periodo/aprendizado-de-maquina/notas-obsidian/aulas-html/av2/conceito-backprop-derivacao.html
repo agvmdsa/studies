@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Backpropagation — derivadas, o mínimo que você precisa</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV2 · 02/12/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Perceptron</p>
+  <a href="conceito-perceptron-historia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do neurônio ao Perceptron</a>
+  <a href="conceito-perceptron-entradas-pesos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Entradas e pesos</a>
+  <a href="conceito-perceptron-bias.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bias</a>
+  <a href="conceito-perceptron-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Função de ativação</a>
+  <a href="conceito-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Calculando a saída</a>
+  <a href="conceito-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treinamento (regra)</a>
+  <a href="conceito-perceptron-xor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">XOR e separabilidade</a>
+  <a href="conceito-perceptron-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Múltiplas camadas (MLP)</a>
+  <a href="conceito-perceptron-taxa-aprendizagem.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Taxa de aprendizagem</a>
+  <a href="conceito-perceptron-epocas-convergencia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Épocas e convergência</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Treinos</p>
+  <a href="treino-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: calcular a saída</a>
+  <a href="treino-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: treinar à mão</a>
+  <a href="treino-perceptron-xor-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: XOR e 2 camadas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 24 — MLP</p>
+  <a href="conceito-mlp-perceptron-para-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do Perceptron à MLP</a>
+  <a href="conceito-mlp-camadas-parametros.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas e parâmetros</a>
+  <a href="conceito-mlp-profundidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Quantas camadas?</a>
+  <a href="conceito-mlp-forward.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward passo a passo</a>
+  <a href="conceito-mlp-por-que-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que ativação?</a>
+  <a href="conceito-mlp-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Sigmoide</a>
+  <a href="conceito-mlp-tanh.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Tangente hiperbólica</a>
+  <a href="conceito-mlp-relu.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">ReLU e comparação</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 25 — Backpropagation</p>
+  <a href="conceito-backprop-forward-loss.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward e Loss</a>
+  <a href="conceito-backprop-gradiente-descendente.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradiente descendente</a>
+  <a href="conceito-backprop-regra-cadeia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Regra da cadeia</a>
+  <a href="conceito-backprop-camada-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camada de saída (δ)</a>
+  <a href="conceito-backprop-camadas-ocultas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas ocultas</a>
+  <a href="conceito-backprop-ciclo-treino.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Ciclo de treino</a>
+  <a href="conceito-backprop-exemplo-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Exemplo do slide (XOR)</a>
+  <a href="calculo-backprop-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cálculo completo (sem derivada)</a>
+  <a href="conceito-backprop-derivacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Derivadas: o mínimo (Q27, Q39)</a>
+  <a href="conceito-backprop-derivada-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Derivada da sigmoide</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treinos (Aulas 24–25)</p>
+  <a href="treino-mlp-camadas-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: camadas e ativação</a>
+  <a href="treino-backprop-calculo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: backpropagation</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 26 — Agrupamento</p>
+  <a href="conceito-agrup-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é agrupamento</a>
+  <a href="conceito-agrup-distancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância e similaridade</a>
+  <a href="conceito-agrup-hard-fuzzy.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Hard x Fuzzy</a>
+  <a href="conceito-agrup-dimensionalidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Maldição da dimensionalidade</a>
+  <a href="conceito-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: o algoritmo</a>
+  <a href="conceito-kmeans-media-centroide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que a média?</a>
+  <a href="conceito-kmeans-exemplos-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: exemplos do slide</a>
+  <a href="conceito-kmeans-wcss-cotovelo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">WCSS e cotovelo</a>
+  <a href="conceito-agrup-linkage.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância entre clusters</a>
+  <a href="conceito-agrup-silhueta.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Silhueta</a>
+  <a href="treino-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: o algoritmo k-means</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Gabaritos animados (Listas 5 e 6)</p>
+  <a href="gabarito-lista5-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q1–6 (neurônio e treino)</a>
+  <a href="gabarito-lista5-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q7–13 (XOR, η, épocas)</a>
+  <a href="gabarito-lista5-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q14–18 (camadas)</a>
+  <a href="gabarito-lista5-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q19–26 (ativações)</a>
+  <a href="gabarito-lista5-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q27–30 (cadeia, GD)</a>
+  <a href="gabarito-lista5-f.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q31–34 (backprop)</a>
+  <a href="gabarito-lista5-g.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q35–38 (backprop)</a>
+  <a href="gabarito-lista5-h.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q39–45 (teoria)</a>
+  <a href="gabarito-lista6-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q1–4 (conceitos)</a>
+  <a href="gabarito-lista6-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q5–9 (k-means)</a>
+  <a href="gabarito-lista6-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q10–13 (cotovelo, linkage)</a>
+  <a href="gabarito-lista6-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q14–20 (silhueta)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Cheatsheets</p>
+  <a href="cheatsheet-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Perceptron</a>
+  <a href="cheatsheet-mlp-backprop.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: MLP e Backprop</a>
+  <a href="cheatsheet-agrupamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Agrupamento</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados (AV2)</p>
+  <a href="simulado-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Perceptron (estilo prova)</a>
+  <a href="simulado-redes-neurais.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Redes Neurais (estilo prova)</a>
+  <a href="simulado-av2-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado A (Perceptron e MLP)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado B (Backpropagation)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado C (Agrupamento)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado D (misto)</a>
+  <a href="simulado-av2-treino-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado T (treino do Perceptron)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../av1/parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../av1/parte2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 2 · 05/10/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+// ===================== BIBLIOTECA COMPARTILHADA — Aula 22 (Perceptron) =====================
+const { useState } = React;
+
+// ---------- matemática ----------
+const clean = (v) => Math.round(v * 1e9) / 1e9;            // evita ruído de ponto flutuante (0.1 + 0.2 ...)
+const stepFn = (z) => (z >= 0 ? 1 : 0);                      // degrau: 1 se z >= 0, senão 0
+const sigmoidFn = (z) => 1 / (1 + Math.exp(-z));
+const reluFn = (z) => Math.max(0, z);
+const tanhFn = (z) => Math.tanh(z);
+
+// formata número em pt-BR (vírgula decimal, sinal de menos tipográfico)
+const fmt = (v, d = 2) => {
+  if (v === null || v === undefined || !isFinite(v)) return "?";
+  const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  return String(r).replace("-", "−").replace(".", ",");
+};
+
+// conjuntos de dados das portas lógicas: [x1, x2, alvo]
+const AND_DATA = [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 1]];
+const OR_DATA = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 1]];
+const XOR_DATA = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]];
+const toPoints = (data) => data.map(([x1, x2, t]) => ({ x1, x2, t }));
+
+// Treina o Perceptron com atualização a cada padrão (online).
+//   w_i <- w_i + eta * (t - y) * x_i        b <- b + eta * (t - y)
+// Retorna um registro por padrão apresentado ("steps") e um resumo por época ("epochs").
+// Para na primeira época sem nenhum erro (essa época de verificação também é registrada).
+function trainPerceptron(data, w1, w2, b, eta, maxEpochs) {
+  const steps = [];
+  const epochs = [];
+  let converged = false;
+  for (let epoch = 1; epoch <= maxEpochs; epoch++) {
+    let errors = 0;
+    for (let i = 0; i < data.length; i++) {
+      const [x1, x2, t] = data[i];
+      const z = clean(w1 * x1 + w2 * x2 + b);
+      const y = stepFn(z);
+      const e = t - y;
+      const nw1 = clean(w1 + eta * e * x1);
+      const nw2 = clean(w2 + eta * e * x2);
+      const nb = clean(b + eta * e);
+      steps.push({ n: steps.length + 1, epoch, idx: i, x1, x2, t, z, y, e, before: { w1, w2, b }, after: { w1: nw1, w2: nw2, b: nb } });
+      if (e !== 0) errors++;
+      w1 = nw1; w2 = nw2; b = nb;
+    }
+    epochs.push({ epoch, errors, end: { w1, w2, b } });
+    if (errors === 0) { converged = true; break; }
+  }
+  return { steps, epochs, converged, final: { w1, w2, b } };
+}
+
+// ---------- componentes de layout ----------
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep((s) => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5 flex-wrap justify-center max-w-xs">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep((s) => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+// Caixas coloridas: def (verde) | warn (vermelho) | conn (azul) | formula (amarelo)
+const BOX_STYLES = {
+  def: ["border-emerald-500 bg-emerald-50", "Definição"],
+  warn: ["border-red-500 bg-red-50", "Pegadinha"],
+  conn: ["border-blue-500 bg-blue-50", "Conexão"],
+  formula: ["border-amber-500 bg-amber-50", "Fórmula"],
+};
+function Box({ kind, label, children }) {
+  const [cls, defaultLabel] = BOX_STYLES[kind];
+  return (
+    <div className={"border-l-4 p-3 rounded text-sm my-2 " + cls}>
+      <b>{label || defaultLabel}:</b> {children}
+    </div>
+  );
+}
+
+function SimpleTable({ columns, rows, highlightRow = -1 }) {
+  return (
+    <table className="w-full text-sm border-collapse my-2">
+      <thead>
+        <tr className="bg-neutral-800 text-white">
+          {columns.map((c, i) => <th key={i} className="px-2 py-1.5 text-left">{c.label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i} className={"border-b border-neutral-200 " + (i === highlightRow ? "bg-amber-100" : "")}>
+            {columns.map((c, j) => <td key={j} className="px-2 py-1.5">{r[c.key]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+// Estrutura de toda lição: título, subtítulo e lista de passos [{ title, body }]. Setas do teclado navegam.
+function LessonShell({ title, subtitle, steps }) {
+  const [step, setStep] = useState(0);
+  React.useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowRight") setStep((s) => Math.min(steps.length - 1, s + 1));
+      if (e.key === "ArrowLeft") setStep((s) => Math.max(0, s - 1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [steps.length]);
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{subtitle}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+      <p className="text-xs text-neutral-400 mt-3 text-center">Dica: use as setas ← → do teclado para navegar.</p>
+    </div>
+  );
+}
+
+// ---------- diagrama do neurônio (SVG) ----------
+// x=[x1,x2], w=[w1,w2], b (modo bias, ativação z >= 0)  OU  threshold=w0 (modo limiar, ativação u > w0).
+// Sem valores numéricos, mostra só os símbolos.
+function NeuronDiagram({ x = null, w = null, b = null, threshold = null, maxWidth = 560 }) {
+  const modeThreshold = threshold !== null;
+  const numeric = x !== null && w !== null && (modeThreshold || b !== null);
+  let z = null;
+  let y = null;
+  if (numeric) {
+    if (modeThreshold) { z = clean(w[0] * x[0] + w[1] * x[1]); y = z > threshold ? 1 : 0; }
+    else { z = clean(w[0] * x[0] + w[1] * x[1] + b); y = stepFn(z); }
+  }
+  const lab = (sym, val) => (val === null || val === undefined ? sym : sym + " = " + fmt(val));
+  const C = { cx: 270, cy: 140, r: 44 };
+  const nodes = [
+    { sym: "x1", val: x ? x[0] : null, wsym: "w1", wval: w ? w[0] : null, y: 60 },
+    { sym: "x2", val: x ? x[1] : null, wsym: "w2", wval: w ? w[1] : null, y: 140 },
+  ];
+  if (!modeThreshold) nodes.push({ sym: "x0", val: 1, wsym: "b", wval: b, y: 220, bias: true });
+  const edge = (n) => {
+    const x0 = 70, y0 = n.y;
+    const dx = C.cx - x0, dy = C.cy - y0, L = Math.hypot(dx, dy);
+    return { x1: x0 + (dx / L) * 28, y1: y0 + (dy / L) * 28, x2: C.cx - (dx / L) * C.r, y2: C.cy - (dy / L) * C.r, mx: x0 + dx * 0.5, my: y0 + dy * 0.5 };
+  };
+  return (
+    <svg viewBox="0 0 560 280" width="100%" style={{ maxWidth: maxWidth }} className="bg-white border border-neutral-200 rounded my-2">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+        </marker>
+      </defs>
+      {nodes.map((n) => {
+        const e = edge(n);
+        return (
+          <g key={n.sym}>
+            <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+            <text x={e.mx} y={e.my - 7} textAnchor="middle" fontSize="13" fill="#1e3a8a" fontWeight="600">{lab(n.wsym, n.wval)}</text>
+            <circle cx="70" cy={n.y} r="28" fill={n.bias ? "#bbf7d0" : "#dbeafe"} stroke="#334155" strokeWidth="1.5" />
+            <text x="70" y={n.y + 5} textAnchor="middle" fontSize={n.val !== null && !n.bias ? 14 : 15} fill="#0f172a">{n.bias ? "1" : (n.val !== null ? fmt(n.val) : n.sym)}</text>
+            {n.bias && <text x="70" y={n.y + 46} textAnchor="middle" fontSize="11" fill="#475569">x0 = 1 (bias)</text>}
+            {!n.bias && n.val !== null && <text x="70" y={n.y + 46} textAnchor="middle" fontSize="11" fill="#475569">{n.sym}</text>}
+          </g>
+        );
+      })}
+      <circle cx={C.cx} cy={C.cy} r={C.r} fill="#fed7aa" stroke="#334155" strokeWidth="1.5" />
+      <text x={C.cx} y={C.cy + 12} textAnchor="middle" fontSize="38" fill="#7c2d12">Σ</text>
+      <text x={C.cx} y={C.cy + 72} textAnchor="middle" fontSize="13" fill="#0f172a">
+        {z !== null ? (modeThreshold ? "u = " : "z = ") + fmt(z) : (modeThreshold ? "u = Σ wi·xi" : "z = Σ wi·xi + b")}
+      </text>
+      <line x1={C.cx + C.r} y1={C.cy} x2="355" y2={C.cy} stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+      <rect x="355" y="112" width="64" height="56" rx="8" fill="#fef08a" stroke="#334155" strokeWidth="1.5" />
+      <path d="M 363 150 H 387 V 130 H 411" fill="none" stroke="#713f12" strokeWidth="2.5" />
+      <text x="387" y="188" textAnchor="middle" fontSize="12" fill="#475569">degrau</text>
+      {modeThreshold && <text x="387" y="204" textAnchor="middle" fontSize="12" fill="#713f12">{"1 se u > w0 = " + fmt(threshold)}</text>}
+      {!modeThreshold && <text x="387" y="204" textAnchor="middle" fontSize="12" fill="#713f12">1 se z ≥ 0</text>}
+      <line x1="419" y1="140" x2="490" y2="140" stroke="#475569" strokeWidth="1.5" markerEnd="url(#arr)" />
+      <text x="522" y="146" textAnchor="middle" fontSize="18" fontWeight="700" fill="#0f172a">{y !== null ? "y = " + y : "y"}</text>
+    </svg>
+  );
+}
+
+// ---------- gráfico de fronteira de decisão (SVG) ----------
+// points: [{x1, x2, t}]. A reta é w1*x1 + w2*x2 + b = 0; fundo azul = região y=1, vermelho = região y=0.
+function starPath(cx, cy, r) {
+  const pts = [];
+  for (let k = 0; k < 10; k++) {
+    const ang = -Math.PI / 2 + (k * Math.PI) / 5;
+    const rad = k % 2 === 0 ? r : r * 0.45;
+    pts.push((cx + rad * Math.cos(ang)).toFixed(1) + "," + (cy + rad * Math.sin(ang)).toFixed(1));
+  }
+  return pts.join(" ");
+}
+
+function BoundaryPlot({ points, w1, w2, b, highlight = -1, size = 280, markErrors = true, showRegions = true, caption = "" }) {
+  const MIN = -0.5, MAX = 1.5, PAD = 30;
+  const sx = (v) => PAD + ((v - MIN) / (MAX - MIN)) * (size - 2 * PAD);
+  const sy = (v) => size - PAD - ((v - MIN) / (MAX - MIN)) * (size - 2 * PAD);
+  const N = 24;
+  const d = (MAX - MIN) / N;
+  const cells = [];
+  if (showRegions) {
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const c1 = MIN + (i + 0.5) * d;
+        const c2 = MIN + (j + 0.5) * d;
+        const pos = stepFn(clean(w1 * c1 + w2 * c2 + b)) === 1;
+        cells.push(
+          <rect key={i + "-" + j} x={sx(MIN + i * d)} y={sy(MIN + (j + 1) * d)}
+            width={sx(MIN + d) - sx(MIN)} height={sy(MIN) - sy(MIN + d)} fill={pos ? "#dbeafe" : "#fee2e2"} />
+        );
+      }
+    }
+  }
+  const eps = 1e-9;
+  const cands = [];
+  if (Math.abs(w2) > eps) {
+    [MIN, MAX].forEach((v1) => { const v2 = -(w1 * v1 + b) / w2; if (v2 >= MIN - eps && v2 <= MAX + eps) cands.push([v1, v2]); });
+  }
+  if (Math.abs(w1) > eps) {
+    [MIN, MAX].forEach((v2) => { const v1 = -(w2 * v2 + b) / w1; if (v1 >= MIN - eps && v1 <= MAX + eps) cands.push([v1, v2]); });
+  }
+  let seg = null;
+  let best = -1;
+  for (let i = 0; i < cands.length; i++) {
+    for (let j = i + 1; j < cands.length; j++) {
+      const dist = Math.hypot(cands[i][0] - cands[j][0], cands[i][1] - cands[j][1]);
+      if (dist > best) { best = dist; seg = [cands[i], cands[j]]; }
+    }
+  }
+  return (
+    <div className="inline-block">
+      <svg viewBox={"0 0 " + size + " " + size} width={size} height={size} className="bg-white border border-neutral-300 rounded">
+        {cells}
+        <line x1={sx(MIN)} y1={sy(0)} x2={sx(MAX)} y2={sy(0)} stroke="#94a3b8" strokeWidth="1" />
+        <line x1={sx(0)} y1={sy(MIN)} x2={sx(0)} y2={sy(MAX)} stroke="#94a3b8" strokeWidth="1" />
+        <text x={sx(MAX) - 4} y={sy(0) + 14} textAnchor="end" fontSize="12" fill="#334155">x1</text>
+        <text x={sx(0) + 6} y={sy(MAX) + 12} fontSize="12" fill="#334155">x2</text>
+        <text x={sx(1)} y={sy(0) + 14} textAnchor="middle" fontSize="10" fill="#64748b">1</text>
+        <text x={sx(0) - 8} y={sy(1) + 4} textAnchor="end" fontSize="10" fill="#64748b">1</text>
+        {seg && <line x1={sx(seg[0][0])} y1={sy(seg[0][1])} x2={sx(seg[1][0])} y2={sy(seg[1][1])} stroke="#15803d" strokeWidth="3" />}
+        {points.map((p, i) => {
+          const wrong = markErrors && stepFn(clean(w1 * p.x1 + w2 * p.x2 + b)) !== p.t;
+          const cx = sx(p.x1), cy = sy(p.x2);
+          return (
+            <g key={i}>
+              {wrong && <circle cx={cx} cy={cy} r="16" fill="none" stroke="#f59e0b" strokeWidth="3" />}
+              {highlight === i && <circle cx={cx} cy={cy} r="20" fill="none" stroke="#111827" strokeWidth="2" strokeDasharray="4 3" />}
+              {p.t === 1
+                ? <polygon points={starPath(cx, cy, 11)} fill="#2563eb" stroke="#1e3a8a" strokeWidth="1" />
+                : <circle cx={cx} cy={cy} r="9" fill="#dc2626" stroke="#7f1d1d" strokeWidth="1" />}
+              <text x={cx + 14} y={cy - 12} fontSize="10" fill="#334155">{"(" + p.x1 + "," + p.x2 + ")"}</text>
+            </g>
+          );
+        })}
+      </svg>
+      {caption && <p className="text-xs text-neutral-500 mt-1 max-w-xs">{caption}</p>}
+    </div>
+  );
+}
+
+// ---------- gráfico de uma função (curva de ativação) ----------
+function FunctionPlot({ fn, xmin = -4, xmax = 4, ymin = -1.5, ymax = 1.5, color = "#2563eb", width = 250, height = 170, title = "", ticksY = [] }) {
+  const PAD = 24;
+  const sx = (v) => PAD + ((v - xmin) / (xmax - xmin)) * (width - 2 * PAD);
+  const sy = (v) => height - PAD - ((v - ymin) / (ymax - ymin)) * (height - 2 * PAD);
+  const pts = [];
+  const N = 240;
+  for (let i = 0; i <= N; i++) {
+    const v = xmin + (i / N) * (xmax - xmin);
+    const out = Math.max(ymin, Math.min(ymax, fn(v)));
+    pts.push(sx(v).toFixed(1) + "," + sy(out).toFixed(1));
+  }
+  return (
+    <div className="inline-block m-1 align-top">
+      <svg viewBox={"0 0 " + width + " " + height} width={width} height={height} className="bg-white border border-neutral-300 rounded">
+        <line x1={sx(xmin)} y1={sy(0)} x2={sx(xmax)} y2={sy(0)} stroke="#94a3b8" strokeWidth="1" />
+        <line x1={sx(0)} y1={sy(ymin)} x2={sx(0)} y2={sy(ymax)} stroke="#94a3b8" strokeWidth="1" />
+        {ticksY.map((t) => (
+          <g key={t}>
+            <line x1={sx(0) - 3} y1={sy(t)} x2={sx(0) + 3} y2={sy(t)} stroke="#64748b" />
+            <text x={sx(0) - 6} y={sy(t) + 4} textAnchor="end" fontSize="10" fill="#475569">{fmt(t, 0)}</text>
+          </g>
+        ))}
+        <polyline points={pts.join(" ")} fill="none" stroke={color} strokeWidth="2.5" />
+      </svg>
+      {title && <p className="text-xs text-center font-semibold text-neutral-700">{title}</p>}
+    </div>
+  );
+}
+
+
+
+
+// ===================== BACKPROPAGATION: AS DERIVADAS, O MÍNIMO QUE VOCÊ PRECISA (Aula 25; Lista 5, Q20, Q27, Q38, Q39) =====================
+// Todo número vem de código; cada dedução termina com uma conferência numérica por diferenças finitas (sem derivar nada).
+const sg = sigmoidFn;
+const sgd = (z) => sg(z) * (1 - sg(z));
+const nf = (v, d = 4) => fmt(v, d);
+const num = (f, x, h = 1e-6) => (f(x + h) - f(x - h)) / (2 * h);               // inclinação medida empurrando x para os dois lados
+const EqB = ({ children }) => <p className="font-mono text-[13px] bg-white border border-neutral-200 rounded px-2 py-1 my-1 overflow-x-auto">{children}</p>;
+
+// ---- passo 1: inclinação de x² em x = 2 ----
+const BPD_F = (x) => x * x;
+const BPD_HS = [1, 0.5, 0.1, 0.01, 0.001];
+// ---- passo 2: derivada parcial de f(w1, w2) = w1² + 3·w1·w2 + w2 em (1, 2) ----
+const BPD_G = (w1, w2) => w1 * w1 + 3 * w1 * w2 + w2;
+const BPD_P = { w1: 1, w2: 2 };
+const bpdGw1 = 2 * BPD_P.w1 + 3 * BPD_P.w2, bpdGw2 = 3 * BPD_P.w1 + 1;
+// ---- passo 3: regra da cadeia, Q27a: y = u², u = 3x + 1, x = 2 ----
+const BPD_Q27A = { x: 2, u: 7, dydu: 14, dudx: 3, dydx: 42, fd: num((x) => Math.pow(3 * x + 1, 2), 2) };
+// ---- passo 4: σ′ = σ(1 − σ) ----
+const BPD_Z = [0, 0.8, -2, 3];
+// ---- passo 5: neurônio de saída (números da Q27): a = 0,5, w = 1,2, y = 1 ----
+const Q5 = { a: 0.5, w: 1.2, y: 1 };
+Q5.z = Q5.a * Q5.w; Q5.yh = sg(Q5.z);
+Q5.t1 = Q5.yh - Q5.y; Q5.t2 = sgd(Q5.z); Q5.t3 = Q5.a; Q5.grad = Q5.t1 * Q5.t2 * Q5.t3;
+const bpdL5 = (w) => 0.5 * (Q5.y - sg(Q5.a * w)) * (Q5.y - sg(Q5.a * w));
+Q5.fd = (bpdL5(Q5.w + 0.01) - bpdL5(Q5.w - 0.01)) / 0.02;
+if (Math.abs(Q5.grad - Q5.fd) > 1e-4) throw new Error("bpd: Q5 gradiente ≠ diferença finita");
+// ---- passo 6: cadeia x → h1 → ŷ: x = 1, w1 = 0,5, w5 = 0,7, y = 0 ----
+const H6 = { x: 1, w1: 0.5, w5: 0.7, y: 0 };
+H6.z1 = H6.w1 * H6.x; H6.h1 = sg(H6.z1); H6.zo = H6.w5 * H6.h1; H6.yh = sg(H6.zo);
+H6.dLdy = H6.yh - H6.y; H6.dydz = sgd(H6.zo); H6.dyh = H6.dLdy * H6.dydz;           // δŷ
+H6.dzdh = H6.w5; H6.dhdz = sgd(H6.z1); H6.d1 = H6.dyh * H6.w5 * H6.dhdz; H6.grad = H6.d1 * H6.x;
+const bpdL6 = (w1) => { const h = sg(w1 * H6.x); const o = sg(H6.w5 * h); return 0.5 * (H6.y - o) * (H6.y - o); };
+H6.fd = (bpdL6(H6.w1 + 0.0001) - bpdL6(H6.w1 - 0.0001)) / 0.0002;
+if (Math.abs(H6.grad - H6.fd) > 1e-6) throw new Error("bpd: H6 gradiente ≠ diferença finita");
+// ---- passo 6b: um oculto ligado a 3 saídas (números da Q38) ----
+const Q38 = { yh: [0.7, 0.2, 0.4], y: [1, 0, 0], w: [0.8, -0.5, 0.3], zh: 0.5, a: 0.8, wa: 0.625, eta: 1 };
+Q38.dk = Q38.yh.map((v, k) => (v - Q38.y[k]) * v * (1 - v));
+Q38.soma = Q38.dk.reduce((s, d, k) => s + d * Q38.w[k], 0);
+Q38.dh = sgd(Q38.zh) * Q38.soma; Q38.grad = Q38.dh * Q38.a; Q38.nw = Q38.wa - Q38.eta * Q38.grad;
+Q38.L = 0.5 * Q38.yh.reduce((s, v, k) => s + (Q38.y[k] - v) * (Q38.y[k] - v), 0);
+// ---- passo 7: L = (y − ŷ)² contra L = ½(y − ŷ)² ----
+const P7 = { g1: Q5.grad, eta: 0.5 };
+P7.gFull = 2 * P7.g1;                                                       // gradiente de L = (y − ŷ)²
+P7.wFull = Q5.w - P7.eta * P7.gFull;                                         // η = 0,5 com L cheia
+P7.wHalf = Q5.w - 1 * P7.g1;                                                 // η = 1 com L/2 (= 2η com L/2 contra η com L)
+if (Math.abs(P7.wFull - P7.wHalf) > 1e-12) throw new Error("bpd: equivalência ½L");
+
+const LESSON = {
+  title: "Derivadas do backpropagation: o mínimo que você precisa",
+  subtitle: "Aula 25 · Lista 5 (Q20, Q27, Q38, Q39): o que é derivada e derivada parcial, as poucas regras que bastam e as deduções que o professor pede, cada uma conferida com números",
+  steps: [
+    {
+      title: "Primeiro, a verdade: quando precisa derivar",
+      body: (
+        <div>
+          <Box kind="warn" label="Corrigindo uma ideia que passei antes">Para o <b>cálculo numérico</b> do backpropagation (Q29 a Q37 da Lista 5), as fórmulas já vêm prontas e você só multiplica. Mas a Lista 5 <b>também pede deduções</b> com derivada e regra da cadeia, e essas você precisa saber fazer.</Box>
+          <SimpleTable columns={[{ label: "Questão", key: "q" }, { label: "O que pede", key: "p" }, { label: "Nível de derivada", key: "n" }]} rows={[
+            { q: "Q27a", p: "y = u², u = 3x + 1: dy/dx em x = 2 pela regra da cadeia", n: "regra da cadeia + potência" },
+            { q: "Q27c", p: "escrever ∂L/∂w como produto de três termos e calcular", n: "saber os 3 termos (fórmulas do slide)" },
+            { q: "Q20b", p: "mostrar que σ′ = σ(1 − σ) vale no máximo 0,25", n: "álgebra (parábola)" },
+            { q: "Q38e", p: "por que aparece uma soma sobre k (explicar com a regra da cadeia)", n: "explicação em texto" },
+            { q: "Q39a", p: "partindo de σ(z) = 1/(1 + e⁻ᶻ), mostrar que σ′ = σ(1 − σ)", n: "derivar (regra da cadeia + 1/v)" },
+            { q: "Q39b", p: "deduzir os três termos, δ = (ŷ − y)σ′ e ∂L/∂w = δ·a₁", n: "derivar (regra da cadeia)" },
+            { q: "Q39c", p: "deduzir δ₁ = (δŷ·w₅)σ′(z₁) e ∂L/∂w₁ = δ₁·x", n: "regra da cadeia mais longa" },
+            { q: "Q39d", p: "mostrar que L = (y − ŷ)² e L = ½(y − ŷ)² dão a mesma trajetória, com η e 2η", n: "álgebra" },
+          ]} />
+          <p className="text-sm mt-2">Os próximos passos ensinam, do zero, só o que essas questões usam. A solução animada de cada uma está em <a className="text-indigo-700 underline" href="gabarito-lista5-h.html">Gabarito Lista 5 (Q39 e vizinhas)</a>; aqui você aprende a base. O cálculo numérico completo fica em <a className="text-indigo-700 underline" href="calculo-backprop-completo.html">Cálculo completo</a>.</p>
+        </div>
+      ),
+    },
+    {
+      title: "Derivada: a inclinação de uma curva",
+      body: (
+        <div>
+          <p className="mb-2">A <b>derivada</b> de uma função num ponto diz <b>quanto a saída muda por unidade de mudança na entrada</b>, quando a mudança é minúscula. É a inclinação da curva ali. Notação: dy/dx ("derivada de y em relação a x").</p>
+          <p className="mb-2">Teste com f(x) = x² no ponto x = 2: empurre o x por h e veja a razão (f(x + h) − f(x))/h:</p>
+          <SimpleTable columns={[{ label: "h", key: "h" }, { label: "f(2 + h)", key: "a" }, { label: "(f(2 + h) − f(2)) / h", key: "r" }]} rows={BPD_HS.map((h) => ({ h: fmt(h, 3), a: nf(BPD_F(2 + h), 6), r: <b>{nf((BPD_F(2 + h) - BPD_F(2)) / h, 4)}</b> }))} />
+          <p className="mb-2">Quanto menor o h, mais a razão se aproxima de <b>4</b>. Esse 4 é a derivada de x² em x = 2, e coincide com a regra <b>d(x²)/dx = 2x = 2·2</b>.</p>
+          <Box kind="def" label="Para guardar">Derivada = o número para o qual a razão (mudança na saída)/(mudança na entrada) converge quando a mudança fica minúscula. Você pode <b>sempre</b> conferir uma derivada empurrando a entrada um pouquinho (diferença finita): é o que a Q27d e a Q32 da lista fazem.</Box>
+        </div>
+      ),
+    },
+    {
+      title: "Derivada parcial (∂): a mesma coisa com várias variáveis",
+      body: (
+        <div>
+          <p className="mb-2">A loss depende de <b>muitos pesos</b> ao mesmo tempo. A <b>derivada parcial</b> ∂L/∂w₁ é a derivada em relação a w₁ <b>segurando todas as outras variáveis como se fossem números fixos</b>. O símbolo ∂ é só um "d" que avisa: tem outras variáveis congeladas.</p>
+          <p className="mb-2">Exemplo: f(w₁, w₂) = w₁² + 3·w₁·w₂ + w₂ no ponto (w₁, w₂) = (1, 2).</p>
+          <ul className="list-disc pl-6 text-sm space-y-1 mb-2">
+            <li>∂f/∂w₁: trate w₂ como um número. Então 3·w₁·w₂ é "3·w₂ vezes w₁" e a derivada é 3·w₂. Regra: ∂f/∂w₁ = 2·w₁ + 3·w₂ = 2·1 + 3·2 = <b>{bpdGw1}</b>.</li>
+            <li>∂f/∂w₂: trate w₁ como número. Regra: ∂f/∂w₂ = 3·w₁ + 1 = 3·1 + 1 = <b>{bpdGw2}</b>.</li>
+          </ul>
+          <SimpleTable columns={[{ label: "Derivada parcial", key: "a" }, { label: "Pela regra", key: "r" }, { label: "Medida (empurrando só essa variável)", key: "m" }]} rows={[
+            { a: "∂f/∂w₁", r: bpdGw1, m: nf(num((w) => BPD_G(w, BPD_P.w2), BPD_P.w1), 4) },
+            { a: "∂f/∂w₂", r: bpdGw2, m: nf(num((w) => BPD_G(BPD_P.w1, w), BPD_P.w2), 4) },
+          ]} />
+          <Box kind="def" label="Por que isso importa">No backpropagation, ∂L/∂w diz "quanto a loss muda se eu mexer só esse peso um pouquinho". É o que o gradiente descendente usa: w ← w − η·∂L/∂w.</Box>
+        </div>
+      ),
+    },
+    {
+      title: "As regras que bastam (a cola)",
+      body: (
+        <div>
+          <SimpleTable columns={[{ label: "Regra", key: "r" }, { label: "Em palavras", key: "p" }, { label: "Exemplo", key: "e" }]} rows={[
+            { r: "constante", p: "derivada de um número fixo é 0", e: "d(5)/dx = 0" },
+            { r: "múltiplo", p: "uma constante multiplicando sai para fora", e: "d(3x)/dx = 3" },
+            { r: "soma", p: "derive cada parcela", e: "d(x² + 3x)/dx = 2x + 3" },
+            { r: "potência", p: "d(uⁿ)/du = n·uⁿ⁻¹", e: "d(u²)/du = 2u" },
+            { r: "exponencial", p: "d(e^u)/dx = e^u · (du/dx)", e: "d(e^(−z))/dz = −e^(−z)" },
+            { r: "inverso", p: "d(1/v)/dx = −(dv/dx)/v²", e: "d(1/z)/dz = −1/z²" },
+            { r: <b>cadeia</b>, p: <b>dy/dx = (dy/du) · (du/dx)</b>, e: "veja abaixo" },
+          ]} />
+          <p className="my-2"><b>Regra da cadeia</b> (a mais importante): se y depende de u, e u depende de x, a taxa de y em relação a x é o <b>produto</b> das duas taxas. É o slide 7 da Aula 25 ("o peso do início não afeta o erro diretamente: afeta o neurônio seguinte...").</p>
+          <p className="mb-1"><b>Q27a:</b> y = u², u = 3x + 1, em x = 2.</p>
+          <EqB>u = 3·2 + 1 = {BPD_Q27A.u}   ·   dy/du = 2u = 2·{BPD_Q27A.u} = {BPD_Q27A.dydu}   ·   du/dx = {BPD_Q27A.dudx}</EqB>
+          <EqB>dy/dx = (dy/du)·(du/dx) = {BPD_Q27A.dydu}·{BPD_Q27A.dudx} = <b>{BPD_Q27A.dydx}</b>   (conferindo por diferença finita: {nf(BPD_Q27A.fd, 3)})</EqB>
+        </div>
+      ),
+    },
+    {
+      title: "Derivando a sigmoide: σ′ = σ(1 − σ) (Q39a)",
+      body: (
+        <div>
+          <p className="mb-2">Parta de σ(z) = 1/(1 + e⁻ᶻ) = (1 + e⁻ᶻ)⁻¹ e derive em quatro movimentos:</p>
+          <ol className="list-decimal pl-6 text-sm space-y-2 mb-2">
+            <li>Escreva σ = v⁻¹ com v = 1 + e⁻ᶻ. Pela regra do inverso: σ′ = −v′ / v².</li>
+            <li>Derive v: v′ = d(1 + e⁻ᶻ)/dz = 0 + (−e⁻ᶻ) = <b>−e⁻ᶻ</b> (regra da exponencial com u = −z, u′ = −1).</li>
+            <li>Substitua: σ′ = −(−e⁻ᶻ) / (1 + e⁻ᶻ)² = <b>e⁻ᶻ / (1 + e⁻ᶻ)²</b>.</li>
+            <li>Separe em dois fatores: e⁻ᶻ/(1 + e⁻ᶻ)² = [1/(1 + e⁻ᶻ)] · [e⁻ᶻ/(1 + e⁻ᶻ)] = σ · [e⁻ᶻ/(1 + e⁻ᶻ)]. E e⁻ᶻ/(1 + e⁻ᶻ) = (1 + e⁻ᶻ − 1)/(1 + e⁻ᶻ) = 1 − 1/(1 + e⁻ᶻ) = <b>1 − σ</b>. Logo <b>σ′ = σ(1 − σ)</b>.</li>
+          </ol>
+          <p className="mb-1 text-sm">Conferência numérica (fórmula contra inclinação medida):</p>
+          <SimpleTable columns={[{ label: "z", key: "z" }, { label: "σ(z)", key: "s" }, { label: "σ(1 − σ)", key: "f" }, { label: "inclinação medida", key: "m" }]} rows={BPD_Z.map((z) => ({ z: fmt(z, 1), s: nf(sg(z), 4), f: <b>{nf(sgd(z), 4)}</b>, m: nf(num(sg, z), 4) }))} />
+          <p className="text-sm mt-2"><b>Q20b — por que o máximo é 0,25?</b> Com a = σ, σ′ = a(1 − a) = a − a² é uma parábola em a que abre para baixo; seu topo está em a = 1/2 (onde 1 − 2a = 0), e vale (1/2)(1/2) = <b>1/4</b>. Como σ(0) = 1/2, o máximo ocorre em z = 0.</p>
+        </div>
+      ),
+    },
+    {
+      title: "O neurônio de saída: os três termos (Q39b e Q27)",
+      body: (
+        <div>
+          <p className="mb-2">Cadeia: o peso w₂ afeta z₂, que afeta ŷ = σ(z₂), que afeta a loss L = ½(y − ŷ)². Três ligações, três derivadas:</p>
+          <ol className="list-decimal pl-6 text-sm space-y-1.5 mb-2">
+            <li><b>∂L/∂ŷ:</b> L = ½(y − ŷ)². Potência com a cadeia: ½ · 2 · (y − ŷ) · (−1) = <b>−(y − ŷ) = (ŷ − y)</b>. (Slide 8, eq. 1.)</li>
+            <li><b>∂ŷ/∂z₂:</b> ŷ = σ(z₂), logo <b>σ′(z₂)</b>, que é σ(1 − σ) (passo anterior). (Eq. 2.)</li>
+            <li><b>∂z₂/∂w₂:</b> z₂ = w₂·a₁ + (outros termos que não dependem de w₂). Congelando o resto, a derivada é <b>a₁</b>. (Eq. 3.)</li>
+          </ol>
+          <Box kind="formula">∂L/∂w₂ = (ŷ − y) · σ′(z₂) · a₁ = δ · a₁, &nbsp; com &nbsp; δ = (ŷ − y)·σ′(z₂)</Box>
+          <p className="mb-1 text-sm"><b>Números da Q27:</b> a = 0,5, w = 1,2, alvo y = 1.</p>
+          <SimpleTable columns={[{ label: "Termo", key: "t" }, { label: "Conta", key: "c" }, { label: "Valor", key: "v" }]} rows={[
+            { t: "z", c: "w·a = 1,2 · 0,5", v: nf(Q5.z) },
+            { t: "ŷ", c: "σ(z) = σ(" + nf(Q5.z, 2) + ")", v: nf(Q5.yh) },
+            { t: "∂L/∂ŷ", c: "ŷ − y = " + nf(Q5.yh) + " − 1", v: nf(Q5.t1) },
+            { t: "∂ŷ/∂z", c: "ŷ(1 − ŷ) = " + nf(Q5.yh) + " · " + nf(1 - Q5.yh), v: nf(Q5.t2) },
+            { t: "∂z/∂w", c: "a", v: nf(Q5.t3) },
+            { t: <b>∂L/∂w</b>, c: nf(Q5.t1) + " · " + nf(Q5.t2) + " · " + nf(Q5.t3), v: <b>{nf(Q5.grad)}</b> },
+          ]} />
+          <p className="text-sm mt-1"><b>Q27d:</b> pela diferença finita [L(w + 0,01) − L(w − 0,01)]/0,02 = <b>{nf(Q5.fd)}</b>. Bate. <b>Q27e:</b> o gradiente é negativo (aumentar w <i>diminui</i> a loss), então no passo w ← w − η·∂L/∂w o peso <b>aumenta</b>.</p>
+        </div>
+      ),
+    },
+    {
+      title: "A camada oculta: a cadeia mais longa (Q39c e Q38e)",
+      body: (
+        <div>
+          <p className="mb-2">Cadeia x → h₁ → ŷ, com w₁ (x → h₁) e w₅ (h₁ → ŷ). Agora o peso w₁ chega à loss passando por <b>cinco</b> ligações, e a regra da cadeia multiplica as cinco derivadas:</p>
+          <EqB>∂L/∂w₁ = ∂L/∂ŷ · ∂ŷ/∂zŷ · ∂zŷ/∂h₁ · ∂h₁/∂z₁ · ∂z₁/∂w₁</EqB>
+          <ul className="list-disc pl-6 text-sm space-y-1 mb-2">
+            <li>∂L/∂ŷ = (ŷ − y) e ∂ŷ/∂zŷ = σ′(zŷ): os dois primeiros formam <b>δŷ</b> (já calculado na saída; por isso "não recalculamos tudo do zero").</li>
+            <li>∂zŷ/∂h₁ = <b>w₅</b> (zŷ = w₅·h₁ + …, congelando o resto).</li>
+            <li>∂h₁/∂z₁ = <b>σ′(z₁)</b> e ∂z₁/∂w₁ = <b>x</b>.</li>
+          </ul>
+          <Box kind="formula">∂L/∂w₁ = [δŷ · w₅ · σ′(z₁)] · x = δ₁ · x, &nbsp; com &nbsp; δ₁ = (δŷ·w₅)·σ′(z₁)</Box>
+          <p className="mb-1 text-sm"><b>Números:</b> x = 1, w₁ = 0,5, w₅ = 0,7, alvo y = 0.</p>
+          <SimpleTable columns={[{ label: "Termo", key: "t" }, { label: "Conta", key: "c" }, { label: "Valor", key: "v" }]} rows={[
+            { t: "z₁, h₁", c: "w₁·x = 0,5; σ(0,5)", v: nf(H6.z1, 2) + "; " + nf(H6.h1) },
+            { t: "zŷ, ŷ", c: "w₅·h₁ = 0,7 · " + nf(H6.h1) + "; σ(" + nf(H6.zo) + ")", v: nf(H6.zo) + "; " + nf(H6.yh) },
+            { t: "δŷ", c: "(ŷ − y)·ŷ(1 − ŷ) = " + nf(H6.dLdy) + " · " + nf(H6.dydz), v: nf(H6.dyh) },
+            { t: "δ₁", c: "δŷ · w₅ · σ′(z₁) = " + nf(H6.dyh) + " · 0,7 · " + nf(H6.dhdz), v: nf(H6.d1) },
+            { t: <b>∂L/∂w₁</b>, c: "δ₁ · x", v: <b>{nf(H6.grad)}</b> },
+          ]} />
+          <p className="text-sm mt-1 mb-2">Conferência por diferença finita (empurrando w₁ por ±0,0001): <b>{nf(H6.fd)}</b>. Bate.</p>
+          <Box kind="def" label="Q38e: por que existe uma soma Σ sobre k">Se o neurônio oculto alimenta <b>vários</b> neurônios de saída, o efeito dele na loss passa por vários caminhos, e as contribuições <b>se somam</b> (regra da cadeia com vários caminhos): ∂L/∂h = Σₖ δₖ·wₖ. Números da Q38: δₖ = (ŷₖ − yₖ)·ŷₖ(1 − ŷₖ) = {Q38.dk.map((v) => nf(v)).join("; ")}; Σ δₖ·wₖ = {nf(Q38.soma)}; δₕ = σ′(0,5) · {nf(Q38.soma)} = {nf(Q38.dh)}; ∂L/∂wₐ = δₕ · a = {nf(Q38.grad)}; wₐ novo = 0,625 − 1·({nf(Q38.grad)}) = <b>{nf(Q38.nw)}</b> (e L = {nf(Q38.L)}).</Box>
+        </div>
+      ),
+    },
+    {
+      title: "L = (y − ŷ)² ou L = ½(y − ŷ)²? (Q39d)",
+      body: (
+        <div>
+          <p className="mb-2">O diagrama "Backpropagation: em resumo" do slide usa L = (y − ŷ)², para a qual ∂L/∂ŷ = <b>2</b>(ŷ − y). O exemplo numérico do slide 13 usa a versão sem o 2 (ou seja, L = ½(y − ŷ)²). A diferença é só um fator 2 em <b>todos</b> os gradientes: o 2 de ∂L/∂ŷ passa pela cadeia inteira e multiplica tudo.</p>
+          <Box kind="formula">gradiente de L = (y − ŷ)² &nbsp;=&nbsp; 2 × gradiente de L = ½(y − ŷ)²</Box>
+          <p className="mb-2">Logo a atualização w ← w − η·(2g) com a loss cheia é igual a w ← w − (2η)·g com a loss pela metade. Com os números da Q27 (g = {nf(P7.g1)}, w = 1,2):</p>
+          <SimpleTable columns={[{ label: "Versão", key: "v" }, { label: "Gradiente", key: "g" }, { label: "η", key: "e" }, { label: "w novo", key: "w" }]} rows={[
+            { v: "L = (y − ŷ)²", g: nf(P7.gFull), e: "0,5", w: nf(P7.wFull) },
+            { v: "L = ½(y − ŷ)²", g: nf(P7.g1), e: "1 (= 2 × 0,5)", w: nf(P7.wHalf) },
+          ]} />
+          <p className="text-sm mt-2">Mesmo w novo, e portanto a mesma trajetória. <b>Efeito prático:</b> com a loss cheia, o mesmo η dá passos <b>duas vezes maiores</b>; ao comparar contas de fontes diferentes, descubra qual loss foi usada antes de escolher o η.</p>
+        </div>
+      ),
+    },
+    {
+      title: "Como escrever uma dedução na prova",
+      body: (
+        <div className="text-sm">
+          <ol className="list-decimal pl-6 space-y-2 mb-3">
+            <li><b>Desenhe a cadeia</b> do peso até a loss: w → z → a → … → ŷ → L. Cada seta é uma derivada.</li>
+            <li><b>Escreva a regra da cadeia</b> como produto, uma derivada por seta (∂L/∂ŷ · ∂ŷ/∂z · ∂z/∂w).</li>
+            <li><b>Derive cada seta separadamente</b>, com a regra usada ao lado: potência para a loss, "σ′ = σ(1 − σ)" para a ativação, "congele o resto" para z (a derivada é a entrada).</li>
+            <li><b>Multiplique e dê nome ao que se repete:</b> δ = (ŷ − y)·σ′(z). Escreva ∂L/∂w = δ·entrada.</li>
+            <li><b>Para a camada oculta:</b> mostre que δŷ reaparece e que a única parte nova é w₅ · σ′(z₁) (e a soma Σ se houver vários caminhos).</li>
+            <li><b>Se sobrar tempo, confira com um número:</b> empurre o peso ±0,01 e compare. Foi o que a Q27d e a Q32 pediram.</li>
+          </ol>
+          <Box kind="warn" label="Sinais">Com L = ½(y − ŷ)², ∂L/∂ŷ = (ŷ − y). Se você trabalha com δ = (ŷ − y)σ′ (slide 10), a atualização é w − η·δ·entrada. Se usa δ = (y − ŷ)σ′ (slide 13), é w + η·δ·entrada. Não misture as duas.</Box>
+          <p className="mt-2">Para treinar: <a className="text-indigo-700 underline" href="gabarito-lista5-h.html">Gabarito Lista 5 (Q39)</a> · <a className="text-indigo-700 underline" href="calculo-backprop-completo.html">Cálculo completo</a> · <a className="text-indigo-700 underline" href="conceito-backprop-derivada-sigmoide.html">Derivada da sigmoide</a>.</p>
+        </div>
+      ),
+    },
+  ],
+};
+
+function App() {
+  return <LessonShell title={LESSON.title} subtitle={LESSON.subtitle} steps={LESSON.steps} />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+
+</body>
+</html>

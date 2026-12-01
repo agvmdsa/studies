@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Cálculo completo da árvore (Gini e entropia)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3">Aula 14 — Conceitos</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Conceitos</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Perceptron</p>
+  <a href="conceito-perceptron-historia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do neurônio ao Perceptron</a>
+  <a href="conceito-perceptron-entradas-pesos.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Entradas e pesos</a>
+  <a href="conceito-perceptron-bias.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bias</a>
+  <a href="conceito-perceptron-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Função de ativação</a>
+  <a href="conceito-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Calculando a saída</a>
+  <a href="conceito-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treinamento (regra)</a>
+  <a href="conceito-perceptron-xor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">XOR e separabilidade</a>
+  <a href="conceito-perceptron-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Múltiplas camadas (MLP)</a>
+  <a href="conceito-perceptron-taxa-aprendizagem.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Taxa de aprendizagem</a>
+  <a href="conceito-perceptron-epocas-convergencia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Épocas e convergência</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 22 — Treinos</p>
+  <a href="treino-perceptron-calculo-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: calcular a saída</a>
+  <a href="treino-perceptron-treinamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: treinar à mão</a>
+  <a href="treino-perceptron-xor-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: XOR e 2 camadas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 24 — MLP</p>
+  <a href="conceito-mlp-perceptron-para-mlp.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Do Perceptron à MLP</a>
+  <a href="conceito-mlp-camadas-parametros.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas e parâmetros</a>
+  <a href="conceito-mlp-profundidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Quantas camadas?</a>
+  <a href="conceito-mlp-forward.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward passo a passo</a>
+  <a href="conceito-mlp-por-que-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que ativação?</a>
+  <a href="conceito-mlp-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Sigmoide</a>
+  <a href="conceito-mlp-tanh.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Tangente hiperbólica</a>
+  <a href="conceito-mlp-relu.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">ReLU e comparação</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 25 — Backpropagation</p>
+  <a href="conceito-backprop-forward-loss.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Forward e Loss</a>
+  <a href="conceito-backprop-gradiente-descendente.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradiente descendente</a>
+  <a href="conceito-backprop-regra-cadeia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Regra da cadeia</a>
+  <a href="conceito-backprop-camada-saida.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camada de saída (δ)</a>
+  <a href="conceito-backprop-camadas-ocultas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Camadas ocultas</a>
+  <a href="conceito-backprop-ciclo-treino.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Ciclo de treino</a>
+  <a href="conceito-backprop-exemplo-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Exemplo do slide (XOR)</a>
+  <a href="calculo-backprop-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cálculo completo (sem derivada)</a>
+  <a href="conceito-backprop-derivacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Derivadas: o mínimo (Q27, Q39)</a>
+  <a href="conceito-backprop-derivada-sigmoide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Derivada da sigmoide</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Treinos (Aulas 24–25)</p>
+  <a href="treino-mlp-camadas-ativacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: camadas e ativação</a>
+  <a href="treino-backprop-calculo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: backpropagation</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 26 — Agrupamento</p>
+  <a href="conceito-agrup-o-que-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">O que é agrupamento</a>
+  <a href="conceito-agrup-distancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância e similaridade</a>
+  <a href="conceito-agrup-hard-fuzzy.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Hard x Fuzzy</a>
+  <a href="conceito-agrup-dimensionalidade.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Maldição da dimensionalidade</a>
+  <a href="conceito-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: o algoritmo</a>
+  <a href="conceito-kmeans-media-centroide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Por que a média?</a>
+  <a href="conceito-kmeans-exemplos-slide.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">k-means: exemplos do slide</a>
+  <a href="conceito-kmeans-wcss-cotovelo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">WCSS e cotovelo</a>
+  <a href="conceito-agrup-linkage.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Distância entre clusters</a>
+  <a href="conceito-agrup-silhueta.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Silhueta</a>
+  <a href="treino-kmeans-algoritmo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: o algoritmo k-means</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Gabaritos animados (Listas 5 e 6)</p>
+  <a href="gabarito-lista5-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q1–6 (neurônio e treino)</a>
+  <a href="gabarito-lista5-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q7–13 (XOR, η, épocas)</a>
+  <a href="gabarito-lista5-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q14–18 (camadas)</a>
+  <a href="gabarito-lista5-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q19–26 (ativações)</a>
+  <a href="gabarito-lista5-e.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q27–30 (cadeia, GD)</a>
+  <a href="gabarito-lista5-f.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q31–34 (backprop)</a>
+  <a href="gabarito-lista5-g.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q35–38 (backprop)</a>
+  <a href="gabarito-lista5-h.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 5 · Q39–45 (teoria)</a>
+  <a href="gabarito-lista6-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q1–4 (conceitos)</a>
+  <a href="gabarito-lista6-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q5–9 (k-means)</a>
+  <a href="gabarito-lista6-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q10–13 (cotovelo, linkage)</a>
+  <a href="gabarito-lista6-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 6 · Q14–20 (silhueta)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Referência</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="cheatsheet-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Perceptron</a>
+  <a href="cheatsheet-mlp-backprop.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: MLP e Backprop</a>
+  <a href="cheatsheet-agrupamento.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Agrupamento</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="simulado-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Perceptron (estilo prova)</a>
+  <a href="simulado-redes-neurais.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Redes Neurais (estilo prova)</a>
+  <a href="simulado-av2-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado A (Perceptron e MLP)</a>
+  <a href="simulado-av2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado B (Backpropagation)</a>
+  <a href="simulado-av2-c.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado C (Agrupamento)</a>
+  <a href="simulado-av2-d.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado D (misto)</a>
+  <a href="simulado-av2-treino-perceptron.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · Simulado T (treino do Perceptron)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+// ===================== BIBLIOTECA COMPARTILHADA — Aula 07 (Árvores de Decisão) =====================
+const { useState, useEffect, useMemo } = React;
+
+// ---------- formatação (pt-BR) ----------
+const fmt = (v, d = 2) => {
+  if (v === null || v === undefined || !isFinite(v)) return "?";
+  const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  return String(r).replace("-", "−").replace(".", ",");
+};
+const fx = (v, d = 3) => {                                   // casas fixas: 0,320
+  if (v === null || v === undefined || !isFinite(v)) return "?";
+  const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  return r.toFixed(d).replace("-", "−").replace(".", ",");
+};
+
+// ---------- frações exatas (para o Gini sair sem erro de arredondamento) ----------
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; };
+const Fr = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; };
+const frAdd = (a, b) => Fr(a.n * b.d + b.n * a.d, a.d * b.d);
+const frSub = (a, b) => Fr(a.n * b.d - b.n * a.d, a.d * b.d);
+const frMul = (a, b) => Fr(a.n * b.n, a.d * b.d);
+const frNum = (a) => a.n / a.d;
+const frStr = (a) => (a.d === 1 ? String(a.n) : a.n + "/" + a.d);
+const sum = (a) => a.reduce((s, x) => s + x, 0);
+
+// ---------- impureza ----------
+// Gini = 1 − Σ p_i²   (p_i = contagem da classe i dividida pelo total do nó)
+const giniFr = (counts) => { const N = sum(counts); if (N === 0) return Fr(0); return Fr(N * N - sum(counts.map((c) => c * c)), N * N); };
+// Entropia H = −Σ p_i·log2(p_i)   (0·log 0 = 0)
+const entropyOf = (counts) => { const N = sum(counts); let h = 0; counts.forEach((c) => { if (c > 0) { const p = c / N; h -= p * Math.log2(p); } }); return h + 0; };
+const impOf = (counts, crit) => (crit === "gini" ? frNum(giniFr(counts)) : entropyOf(counts));
+
+// texto da substituição numérica, para mostrar a conta inteira
+function giniExpr(counts) {
+  const N = sum(counts); const S = sum(counts.map((c) => c * c));
+  const terms = counts.map((c) => "(" + c + "/" + N + ")²").join(" + ");
+  const red = Fr(N * N - S, N * N); const raw = (N * N - S) + "/" + (N * N);
+  return "1 − [" + terms + "] = 1 − " + S + "/" + (N * N) + " = " + raw + (frStr(red) !== raw ? " = " + frStr(red) : "") + " ≈ " + fx(frNum(red), 3);
+}
+function entropyExpr(counts) {
+  const N = sum(counts); const pos = counts.filter((c) => c > 0);
+  const t1 = pos.map((c) => "(" + c + "/" + N + ")·log₂(" + c + "/" + N + ")").join(" + ");
+  const t2 = pos.map((c) => fx(c / N, 3) + "·(" + fx(Math.log2(c / N), 3) + ")").join(" + ");
+  return "−[" + t1 + "] = −[" + t2 + "] = " + fx(entropyOf(counts), 3);
+}
+const impExpr = (counts, crit) => (crit === "gini" ? giniExpr(counts) : entropyExpr(counts));
+
+// ---------- conjuntos de dados (linha = valores dos atributos, depois a classe) ----------
+const DS = {
+  spam: {
+    name: "E-mail spam (slides 19–40)", target: "Spam", classes: ["Spam", "Não spam"],
+    attrs: [
+      { label: "Palavras-chave", values: ["Contém", "Não contém"] },
+      { label: "Links Externos", values: ["Sim", "Não"] },
+      { label: "Domínio", values: ["Novo", "Antigo"] },
+    ],
+    rows: [
+      ["Contém", "Sim", "Novo", "Spam"], ["Não contém", "Não", "Novo", "Spam"], ["Não contém", "Sim", "Antigo", "Não spam"],
+      ["Contém", "Não", "Novo", "Não spam"], ["Contém", "Sim", "Novo", "Spam"], ["Contém", "Sim", "Antigo", "Spam"],
+      ["Não contém", "Não", "Antigo", "Não spam"], ["Contém", "Sim", "Antigo", "Spam"], ["Não contém", "Sim", "Antigo", "Não spam"],
+      ["Não contém", "Sim", "Antigo", "Não spam"],
+    ],
+  },
+  esporte: {
+    name: "Praticar esporte (slides 11–14)", target: "Praticar esporte", classes: ["Sim", "Não"],
+    attrs: [
+      { label: "Tempo", values: ["Ensolarado", "Nublado", "Chuvoso"] },
+      { label: "Umidade", values: ["Alta", "Baixa"] },
+      { label: "Vento", values: ["Fraco", "Forte"] },
+    ],
+    rows: [
+      ["Ensolarado", "Alta", "Fraco", "Não"], ["Ensolarado", "Alta", "Forte", "Não"], ["Nublado", "Alta", "Fraco", "Sim"],
+      ["Chuvoso", "Baixa", "Fraco", "Sim"], ["Chuvoso", "Alta", "Forte", "Não"],
+    ],
+  },
+  enchente: {
+    name: "Alerta de enchente (prova AV1 Parte 1, Q2)", target: "Emitir Alerta?", classes: ["Sim", "Não"],
+    attrs: [
+      { label: "Nível do Rio", values: ["Alto", "Médio", "Baixo"] },
+      { label: "Chuva Recente", values: ["Forte", "Fraca"] },
+    ],
+    rows: [
+      ["Alto", "Forte", "Não"], ["Alto", "Fraca", "Sim"], ["Médio", "Forte", "Sim"],
+      ["Médio", "Fraca", "Sim"], ["Baixo", "Forte", "Não"], ["Baixo", "Fraca", "Sim"],
+    ],
+  },
+};
+
+const countsOf = (ds, rows) => ds.classes.map((c) => rows.filter((r) => r[ds.attrs.length] === c).length);
+const countsStr = (ds, counts) => "[" + counts.map((c, i) => c + " " + ds.classes[i]).join(", ") + "]";
+const majority = (ds, counts) => { let b = 0; counts.forEach((c, i) => { if (c > counts[b]) b = i; }); return ds.classes[b]; };
+
+// avalia uma divisão por atributo ai (divisão múltipla: um ramo por valor)
+function evalSplit(ds, rows, ai, crit) {
+  const n = rows.length; const parent = countsOf(ds, rows);
+  const groups = ds.attrs[ai].values.map((v) => {
+    const g = rows.filter((r) => r[ai] === v); const counts = countsOf(ds, g);
+    return { value: v, rows: g, n: g.length, counts, impNum: impOf(counts, crit), impFr: crit === "gini" ? giniFr(counts) : null };
+  }).filter((g) => g.n > 0);
+  let weightedNum, gainNum, weightedFr = null, gainFr = null;
+  if (crit === "gini") {
+    weightedFr = groups.reduce((acc, g) => frAdd(acc, frMul(Fr(g.n, n), g.impFr)), Fr(0));
+    gainFr = frSub(giniFr(parent), weightedFr); weightedNum = frNum(weightedFr); gainNum = frNum(gainFr);
+  } else {
+    weightedNum = groups.reduce((acc, g) => acc + (g.n / n) * g.impNum, 0); gainNum = entropyOf(parent) - weightedNum;
+  }
+  return { ai, label: ds.attrs[ai].label, groups, n, weightedNum, weightedFr, gainNum, gainFr };
+}
+
+// constrói a árvore: em cada nó testa os atributos que ainda não foram usados no caminho, escolhe o de maior ganho
+// (= menor impureza ponderada) e para quando o nó é puro, não há atributos, atinge maxDepth ou nenhuma divisão reduz a impureza
+function buildTree(ds, crit, opts) {
+  const maxDepth = opts && opts.maxDepth !== undefined ? opts.maxDepth : Infinity;
+  let counter = 0;
+  function rec(rows, attrIdxs, depth, path) {
+    const counts = countsOf(ds, rows);
+    const node = { id: counter++, depth, path, rows, counts, n: rows.length, impNum: impOf(counts, crit), impFr: crit === "gini" ? giniFr(counts) : null, label: majority(ds, counts) };
+    const pure = counts.filter((c) => c > 0).length <= 1;
+    if (pure || attrIdxs.length === 0 || depth >= maxDepth) {
+      node.leaf = true; node.stop = pure ? "nó puro" : attrIdxs.length === 0 ? "não restam atributos" : "limite de profundidade"; return node;
+    }
+    const cands = attrIdxs.map((ai) => evalSplit(ds, rows, ai, crit));
+    let best = cands[0]; cands.forEach((c) => { if (c.gainNum > best.gainNum + 1e-12) best = c; });
+    node.cands = cands; node.best = best;
+    node.ties = cands.filter((c) => Math.abs(c.gainNum - best.gainNum) < 1e-12 && c !== best).map((c) => c.label);
+    if (best.gainNum <= 1e-12) { node.leaf = true; node.stop = "nenhuma divisão reduz a impureza"; return node; }
+    node.leaf = false; node.attr = best.ai;
+    node.children = best.groups.map((g) => ({ value: g.value, node: rec(g.rows, attrIdxs.filter((x) => x !== best.ai), depth + 1, path.concat([ds.attrs[best.ai].label + " = " + g.value])) }));
+    return node;
+  }
+  return rec(ds.rows, ds.attrs.map((_, i) => i), 0, []);
+}
+function treeStats(node) {
+  if (node.leaf) return { total: 1, leaves: 1, internal: 0, depth: node.depth };
+  const s = node.children.map((c) => treeStats(c.node));
+  return { total: 1 + sum(s.map((x) => x.total)), leaves: sum(s.map((x) => x.leaves)), internal: 1 + sum(s.map((x) => x.internal)), depth: Math.max(...s.map((x) => x.depth)) };
+}
+function predictRow(ds, node, row) {
+  if (node.leaf) return node.label;
+  const c = node.children.find((ch) => ch.value === row[node.attr]);
+  return c ? predictRow(ds, c.node, row) : node.label;
+}
+const trainHits = (ds, tree) => ds.rows.filter((r) => predictRow(ds, tree, r) === r[ds.attrs.length]).length;
+function walk(node, fn) { fn(node); if (!node.leaf) node.children.forEach((c) => walk(c.node, fn)); }
+
+// ---------- componentes de layout ----------
+function Stepper({ step, setStep, total, playing, setPlaying }) {
+  return (
+    <div className="flex items-center justify-between mt-6 gap-2">
+      <button onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300">← Anterior</button>
+      <div className="flex items-center gap-3 flex-wrap justify-center">
+        <div className="flex gap-1.5 flex-wrap justify-center max-w-xs">
+          {Array.from({ length: total }).map((_, i) => (
+            <button key={i} onClick={() => setStep(i)} title={"Passo " + (i + 1)} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300 hover:bg-neutral-400")}></button>
+          ))}
+        </div>
+        {setPlaying && <button onClick={() => setPlaying(!playing)} className="px-3 py-1 rounded bg-neutral-200 text-xs font-semibold hover:bg-neutral-300">{playing ? "❚❚ Pausar" : "▶ Tocar"}</button>}
+      </div>
+      <button onClick={() => setStep((s) => Math.min(total - 1, s + 1))} disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800">Próximo →</button>
+    </div>
+  );
+}
+
+const BOX_STYLES = {
+  def: ["border-emerald-500 bg-emerald-50", "Definição"],
+  warn: ["border-red-500 bg-red-50", "Pegadinha"],
+  conn: ["border-blue-500 bg-blue-50", "Conexão"],
+  formula: ["border-amber-500 bg-amber-50", "Fórmula"],
+  compl: ["border-neutral-400 bg-neutral-100", "(complemento)"],
+};
+function Box({ kind, label, children }) {
+  const [cls, defaultLabel] = BOX_STYLES[kind];
+  return (<div className={"border-l-4 p-3 rounded text-sm my-2 " + cls}><b>{label || defaultLabel}:</b> {children}</div>);
+}
+function Eq({ children }) {
+  return <p className="font-mono text-[13px] bg-white border border-neutral-200 rounded px-2 py-1 my-1 overflow-x-auto">{children}</p>;
+}
+function SimpleTable({ columns, rows, highlightRow = -1 }) {
+  return (
+    <div className="overflow-x-auto"><table className="w-full text-sm border-collapse my-2">
+      <thead><tr className="bg-neutral-800 text-white">{columns.map((c, i) => <th key={i} className="px-2 py-1.5 text-left">{c.label}</th>)}</tr></thead>
+      <tbody>{rows.map((r, i) => (
+        <tr key={i} className={"border-b border-neutral-200 align-top " + (i === highlightRow ? "bg-amber-100" : "")}>
+          {columns.map((c, j) => <td key={j} className="px-2 py-1.5">{r[c.key]}</td>)}
+        </tr>))}</tbody>
+    </table></div>
+  );
+}
+
+// tabela "fórmula → de onde pegar cada termo" com etiqueta de origem
+const FONTE_STYLE = {
+  slide: ["bg-violet-100 text-violet-900", "SLIDE"],
+  tab: ["bg-blue-100 text-blue-900", "TABELA"],
+  ant: ["bg-amber-100 text-amber-900", "JÁ CALCULADO"],
+  agora: ["bg-emerald-100 text-emerald-900", "AGORA"],
+  compl: ["bg-neutral-200 text-neutral-700", "COMPLEMENTO"],
+};
+function FonteTag({ k, children }) {
+  const st = FONTE_STYLE[k];
+  return <span><span className={"inline-block text-[10px] font-bold rounded px-1.5 py-0.5 mr-1 " + st[0]}>{st[1]}</span>{children}</span>;
+}
+function Fonte({ formulas = [], rows }) {
+  return (
+    <div>
+      {formulas.map((f, i) => <Eq key={i}>{f}</Eq>)}
+      <SimpleTable columns={[{ label: "Termo", key: "t" }, { label: "Valor", key: "v" }, { label: "De onde vem", key: "d" }]}
+        rows={rows.map((r) => ({ t: <b>{r[0]}</b>, v: r[1], d: <FonteTag k={r[2]}>{r[3]}</FonteTag> }))} />
+      <p className="text-xs text-neutral-500">Roxo = fórmula dita nos slides · azul = contagem na tabela de dados · âmbar = calculado em passo anterior · verde = sai da conta deste passo · cinza = complemento (não está no slide).</p>
+    </div>
+  );
+}
+
+// estrutura de toda lição/gabarito: título, subtítulo e lista de passos [{ title, body }]; setas do teclado e ▶ Tocar
+function LessonShell({ title, subtitle, steps, intro = null, after = null }) {
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowRight") setStep((s) => Math.min(steps.length - 1, s + 1));
+      if (e.key === "ArrowLeft") setStep((s) => Math.max(0, s - 1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [steps.length]);
+  useEffect(() => {
+    if (!playing) return undefined;
+    const t = setInterval(() => setStep((s) => { if (s >= steps.length - 1) { setPlaying(false); return s; } return s + 1; }), 3500);
+    return () => clearInterval(t);
+  }, [playing, steps.length]);
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+      <p className="text-sm text-neutral-600 mb-4">{subtitle}</p>
+      {intro}
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} playing={playing} setPlaying={setPlaying} />
+      <p className="text-xs text-neutral-400 mt-3 text-center">Dica: use as setas ← → do teclado, clique nas bolinhas ou ▶ Tocar.</p>
+      {after}
+    </div>
+  );
+}
+
+// ---------- tabela de dados ----------
+function DataTable({ ds, mark = null }) {
+  const cols = ds.attrs.map((a, i) => ({ label: a.label, key: "c" + i })).concat([{ label: ds.target, key: "y" }]);
+  const rows = ds.rows.map((r, k) => { const o = { y: <b>{r[ds.attrs.length]}</b> }; ds.attrs.forEach((_, i) => { o["c" + i] = r[i]; }); o.n = k + 1; return o; });
+  return <SimpleTable columns={[{ label: "#", key: "n" }].concat(cols)} rows={rows} highlightRow={mark === null ? -1 : mark} />;
+}
+
+// ---------- desenho da árvore (SVG) ----------
+function TreeSVG({ ds, tree, crit = "gini", showImp = true, nodeMark = null }) {
+  const cw = 168, ch = 118, bw = 148, bh = showImp ? 62 : 50;
+  let leafCount = 0; let maxD = 0;
+  const pos = {};
+  (function lay(n) {
+    maxD = Math.max(maxD, n.depth);
+    if (n.leaf) { pos[n.id] = leafCount++; return; }
+    n.children.forEach((c) => lay(c.node));
+    pos[n.id] = (pos[n.children[0].node.id] + pos[n.children[n.children.length - 1].node.id]) / 2;
+  })(tree);
+  const W = Math.max(leafCount * cw, 220) + 20, H = (maxD + 1) * ch + 30;
+  const X = (n) => 10 + pos[n.id] * cw + cw / 2, Y = (n) => 14 + n.depth * ch;
+  const items = [];
+  walk(tree, (n) => items.push(n));
+  const impTxt = (n) => (crit === "gini" ? "Gini = " : "H = ") + fx(n.impNum, 3);
+  return (
+    <div className="overflow-x-auto"><svg viewBox={"0 0 " + W + " " + H} width={W} style={{ maxWidth: "100%" }} className="bg-white border border-neutral-200 rounded my-2">
+      {items.filter((n) => !n.leaf).map((n) => n.children.map((c, k) => {
+        const x1 = X(n), y1 = Y(n) + bh, x2 = X(c.node), y2 = Y(c.node);
+        return (<g key={n.id + "-" + k}>
+          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#475569" strokeWidth="1.5" />
+          <text x={(x1 + x2) / 2 + (x2 >= x1 ? 4 : -4)} y={(y1 + y2) / 2 + 3} textAnchor={x2 >= x1 ? "start" : "end"} fontSize="11" fill="#1e3a8a" fontWeight="600">{c.value}</text>
+        </g>);
+      }))}
+      {items.map((n) => (
+        <g key={n.id}>
+          <rect x={X(n) - bw / 2} y={Y(n)} width={bw} height={bh} rx="6" fill={n.leaf ? "#d1fae5" : "#e0e7ff"} stroke={nodeMark === n.id ? "#b91c1c" : "#334155"} strokeWidth={nodeMark === n.id ? 3 : 1.3} />
+          <text x={X(n)} y={Y(n) + 16} textAnchor="middle" fontSize="12" fontWeight="700" fill="#0f172a">{n.leaf ? "Folha: " + n.label : ds.attrs[n.attr].label + "?"}</text>
+          <text x={X(n)} y={Y(n) + 31} textAnchor="middle" fontSize="10.5" fill="#334155">{countsStr(ds, n.counts)}</text>
+          {showImp && <text x={X(n)} y={Y(n) + 46} textAnchor="middle" fontSize="10.5" fill="#7c2d12">{impTxt(n)}</text>}
+        </g>
+      ))}
+    </svg></div>
+  );
+}
+
+// ---------- calculadora interativa de impureza ----------
+function ImpurityCalc({ mode = "gini", labels = ["Classe A", "Classe B", "Classe C"] }) {
+  const [c, setC] = useState([5, 5, 0]);
+  const set = (i, v) => { const n = Math.max(0, Math.min(999, parseInt(v, 10) || 0)); setC((old) => old.map((x, k) => (k === i ? n : x))); };
+  const eff = c[2] > 0 ? c : c.slice(0, 2);          // a 3ª classe só entra na conta se tiver exemplos
+  const N = sum(eff);
+  const expr = N === 0 ? "Digite contagens maiores que zero." : impExpr(eff, mode);
+  const max = mode === "gini" ? 1 - 1 / eff.length : Math.log2(eff.length);
+  return (
+    <div className="border border-indigo-200 bg-indigo-50 rounded-lg p-3 my-3">
+      <p className="text-sm font-semibold mb-2">Calculadora: digite quantos exemplos de cada classe há no nó</p>
+      <div className="flex gap-3 flex-wrap items-center text-sm">
+        {labels.map((l, i) => (
+          <label key={i} className="flex items-center gap-1">{l}:
+            <input type="number" min="0" max="999" value={c[i]} onChange={(e) => set(i, e.target.value)} className="w-16 border border-neutral-300 rounded px-1 py-0.5" />
+          </label>))}
+      </div>
+      <Eq>{"N = " + N}</Eq>
+      <Eq>{expr}</Eq>
+      {N > 0 && <p className="text-xs text-neutral-600">Máximo possível com {eff.length} classes: {fx(max, 3)}. {impOf(eff, mode) < 1e-12 ? "Nó PURO (impureza zero)." : ""}</p>}
+    </div>
+  );
+}
+
+// ===================== PÁGINA: calculo-arvore-gini-completo =====================
+const pathTxt = (n) => (n.path.length ? n.path.join(" e ") : "raiz (todos os exemplos)");
+const decN = (v) => fx(v, 3);
+
+// bloco de um atributo candidato: ramos, impureza de cada um, soma ponderada e ganho
+function CandBlock({ ds, node, cand, crit, best }) {
+  const gini = crit === "gini";
+  const parentTxt = gini ? frStr(node.impFr) + " ≈ " + decN(node.impNum) : decN(node.impNum);
+  const terms = cand.groups.map((g) => "(" + g.n + "/" + cand.n + ")·" + (gini ? "(" + frStr(g.impFr) + ")" : decN(g.impNum))).join(" + ");
+  return (
+    <div className={"border rounded-lg p-3 my-2 " + (best ? "border-emerald-500 bg-emerald-50" : "border-neutral-300 bg-white")}>
+      <p className="font-bold text-sm mb-1">Atributo: {cand.label}{best ? "  ← melhor" : ""}</p>
+      <SimpleTable columns={[{ label: "Ramo", key: "v" }, { label: "n", key: "n" }, { label: "Contagem", key: "c" }, { label: gini ? "Gini do ramo (1 − Σ p²)" : "Entropia do ramo", key: "i" }]}
+        rows={cand.groups.map((g) => ({ v: <b>{g.value}</b>, n: g.n, c: countsStr(ds, g.counts), i: <span className="font-mono text-xs">{impExpr(g.counts, crit)}</span> }))} />
+      <Eq>{(gini ? "Gini_divisão" : "Σ (|Sv|/|S|)·H(Sv)") + " = " + terms + " = " + (gini ? frStr(cand.weightedFr) + " ≈ " : "") + decN(cand.weightedNum)}</Eq>
+      <Eq>{gini ? "ΔGini = Gini(pai) − Gini_divisão = " + parentTxt + " − " + frStr(cand.weightedFr) + " = " + frStr(cand.gainFr) + " ≈ " + decN(cand.gainNum)
+                : "Ganho = H(S) − Σ = " + decN(node.impNum) + " − " + decN(cand.weightedNum) + " = " + decN(cand.gainNum)}</Eq>
+    </div>
+  );
+}
+
+function nodeRowsTable(ds, node) {
+  const cols = ds.attrs.map((a, i) => ({ label: a.label, key: "c" + i })).concat([{ label: ds.target, key: "y" }]);
+  return <SimpleTable columns={cols} rows={node.rows.map((r) => { const o = { y: <b>{r[ds.attrs.length]}</b> }; ds.attrs.forEach((_, i) => { o["c" + i] = r[i]; }); return o; })} />;
+}
+
+function buildSteps(dsKey, crit) {
+  const ds = DS[dsKey]; const gini = crit === "gini"; const tree = buildTree(ds, crit); const st = treeStats(tree);
+  const steps = [];
+  steps.push({ title: "O que a conta pede", body: (<div>
+    <p className="mb-2">Construir a árvore de <b>{ds.name}</b> usando <b>{gini ? "o coeficiente de Gini" : "entropia e ganho de informação"}</b>, dividindo até não ser possível reduzir a impureza. Depois responder sobre nós, folhas e previsões.</p>
+    <DataTable ds={ds} />
+    <p className="text-sm">Classes ({ds.target}): {ds.classes.join(" e ")}. Contagem na base inteira: <b>{countsStr(ds, tree.counts)}</b>, {ds.rows.length} exemplos.</p>
+    <Box kind="def" label="Roteiro (serve para qualquer questão)">1) calcule a impureza do nó atual; 2) para cada atributo ainda não usado, divida e calcule a impureza ponderada dos ramos; 3) escolha o atributo que mais reduz a impureza; 4) cada ramo puro vira folha, os demais repetem 1–3; 5) conte nós e folhas e responda.</Box>
+  </div>) });
+  steps.push({ title: "Fórmula → de onde pegar cada termo", body: gini ? (<Fonte formulas={["Gini(nó) = 1 − Σ pᵢ²", "Gini_divisão = Σ (n_ramo / n)·Gini_ramo        (slide: n_esq/n·Gini_esq + n_dir/n·Gini_dir)", "ΔGini = Gini(pai) − Gini_divisão        →  escolha o atributo com MENOR Gini_divisão (= maior ΔGini)"]} rows={[
+    ["pᵢ", "contagem da classe i no nó ÷ n do nó", "tab", "filtre a tabela pelo caminho até o nó e conte cada classe"],
+    ["n", "exemplos do nó que está sendo dividido", "tab", "linhas que sobraram depois dos filtros do caminho"],
+    ["n_ramo", "exemplos de cada valor do atributo", "tab", "contagem da subtabela de cada ramo"],
+    ["Gini_ramo", "Gini calculado só com as contagens do ramo", "agora", "mesma fórmula, nova subtabela"],
+    ["Σ de vários ramos", "soma de um termo por ramo", "compl", "o slide mostra 2 ramos; com 3 valores soma-se 3 termos"],
+    ["parada", "nó puro, sem atributos ou ΔGini ≤ 0", "compl", "enunciado da Q2: 'até que não seja possível reduzir a impureza'"],
+  ]} />) : (<Fonte formulas={["H(S) = − Σ pᵢ·log₂(pᵢ)", "Ganho(S, A) = H(S) − Σ (|Sv| / |S|)·H(Sv)        →  escolha o atributo com MAIOR ganho"]} rows={[
+    ["pᵢ", "contagem da classe i no nó ÷ |S|", "tab", "filtre a tabela pelo caminho até o nó"],
+    ["|S|, |Sv|", "exemplos do nó, exemplos de cada ramo", "tab", "contagens de linhas"],
+    ["H(S)", "entropia antes da divisão", "agora", "calculada no 1º passo de cada nó"],
+    ["H(Sv)", "entropia de cada ramo", "agora", "mesma fórmula com as contagens do ramo"],
+    ["parada", "nó puro, sem atributos ou ganho ≤ 0", "compl", "um nó puro tem H = 0"],
+  ]} />) });
+  const internals = []; walk(tree, (n) => { if (!n.leaf) internals.push(n); });
+  internals.forEach((node, k) => {
+    const label = "Nó " + (k + 1) + " — " + (node.path.length ? node.path.join(" e ") : "raiz");
+    steps.push({ title: label + ": contagem e impureza", body: (<div>
+      <p className="text-sm mb-1">Exemplos que chegam aqui ({pathTxt(node)}): <b>{node.n}</b>.</p>
+      {node.depth > 0 && nodeRowsTable(ds, node)}
+      <Fonte formulas={[gini ? "Gini(nó) = 1 − Σ pᵢ²" : "H(nó) = − Σ pᵢ·log₂(pᵢ)"]} rows={[
+        ["n", String(node.n), "tab", node.depth === 0 ? "todas as linhas da tabela" : "linhas filtradas pelo caminho acima"],
+        ["contagem por classe", countsStr(ds, node.counts), "tab", "conte cada classe nessas linhas"],
+        ["pᵢ", node.counts.map((c, i) => c + "/" + node.n).join(" ; "), "agora", "contagem ÷ n"],
+        [gini ? "Gini(nó)" : "H(nó)", gini ? frStr(node.impFr) + " ≈ " + decN(node.impNum) : decN(node.impNum), "agora", "esta é a impureza ANTES de dividir"],
+      ]} />
+      <Eq>{impExpr(node.counts, crit)}</Eq>
+    </div>) });
+    steps.push({ title: label + ": testar os atributos e escolher", body: (<div>
+      <p className="text-sm mb-1">Atributos ainda disponíveis aqui: {node.cands.map((c) => c.label).join(", ")}. (Os já usados no caminho não são testados de novo: complemento.)</p>
+      {node.cands.map((c) => <CandBlock key={c.ai} ds={ds} node={node} cand={c} crit={crit} best={c === node.best} />)}
+      <Box kind="conn" label="Escolha">{gini ? "Menor Gini ponderado (= maior ΔGini)" : "Maior ganho de informação"}: <b>{node.best.label}</b> ({gini ? "Gini_divisão = " + frStr(node.best.weightedFr) : "ganho = " + decN(node.best.gainNum)}).
+        {node.ties.length ? " Empate com " + node.ties.join(", ") + ": qualquer um serve; usei o primeiro da lista (complemento)." : ""}</Box>
+      <SimpleTable columns={[{ label: "Ramo", key: "v" }, { label: "Contagem", key: "c" }, { label: "Destino", key: "d" }]} rows={node.children.map((c) => ({
+        v: <b>{ds.attrs[node.attr].label} = {c.value}</b>, c: countsStr(ds, c.node.counts),
+        d: c.node.leaf ? <span>folha <b>{c.node.label}</b> ({c.node.stop})</span> : "ainda impuro: será dividido (próximo nó)",
+      }))} />
+    </div>) });
+  });
+  steps.push({ title: "Árvore final e contagens", body: (<div>
+    <TreeSVG ds={ds} tree={tree} crit={crit} />
+    <SimpleTable columns={[{ label: "Medida", key: "m" }, { label: "Valor", key: "v" }]} rows={[
+      { m: "Nós internos (de decisão, com a raiz)", v: st.internal }, { m: "Folhas", v: st.leaves }, { m: "Total de nós", v: <b>{st.total}</b> }, { m: "Profundidade", v: st.depth },
+      { m: "Acerto no treino", v: trainHits(ds, tree) + "/" + ds.rows.length },
+    ]} />
+    {dsKey === "spam" && (<Box kind="conn" label="Conferência com o slide 19 e 33–40">Raiz Palavras-chave; Contém → Links Externos; Não contém → Domínio; 4 folhas puras. Gini: Gini(S) = 0,5, Gini_novo = 0,32 e ΔGini = 0,18 (slides 37–38). Entropia: ganhos 0,28 (Palavras-chave), 0,12 (Domínio) e 0,03 (Links Externos) (slide 33).</Box>)}
+    {dsKey === "enchente" && (<Box kind="conn" label="Q2 da prova">Esta é a árvore da Q2: 6 nós e 4 folhas. O gabarito com as afirmativas I–IV e a alternativa E está em <a className="text-indigo-700 underline" href="gabarito-av1-q2.html">gabarito-av1-q2.html</a>.</Box>)}
+    {dsKey === "esporte" && (<Box kind="compl" label="(complemento) Empate no ramo Chuvoso">Umidade e Vento separam Chuvoso perfeitamente (Sim/Não). Escolher um ou outro é correto; só avise na resposta que houve empate.</Box>)}
+    <Box kind="def" label="Como escrever isso na prova">Para cada nó: contagens, substituição na fórmula e resultado; depois a comparação dos atributos e a justificativa da escolha; por fim o desenho da árvore. O professor escreveu "Não demonstrado como chegou a esta resposta!" quando só havia o resultado.</Box>
+  </div>) });
+  return steps;
+}
+
+function App() {
+  const [dsKey, setDsKey] = useState("spam");
+  const [crit, setCrit] = useState("gini");
+  const steps = useMemo(() => buildSteps(dsKey, crit), [dsKey, crit]);
+  const intro = (
+    <div className="border border-indigo-200 bg-indigo-50 rounded-lg p-3 mb-4 flex gap-6 flex-wrap items-center text-sm">
+      <label>Conjunto: <select value={dsKey} onChange={(e) => setDsKey(e.target.value)} className="border border-neutral-300 rounded px-1 py-0.5">
+        <option value="spam">{DS.spam.name}</option><option value="esporte">{DS.esporte.name}</option><option value="enchente">{DS.enchente.name}</option>
+      </select></label>
+      <label>Critério: <select value={crit} onChange={(e) => setCrit(e.target.value)} className="border border-neutral-300 rounded px-1 py-0.5">
+        <option value="gini">Gini (menor impureza ponderada)</option><option value="entropy">Entropia (maior ganho)</option>
+      </select></label>
+      <span className="text-xs text-neutral-600">Trocar qualquer opção refaz todos os passos.</span>
+    </div>
+  );
+  return <LessonShell key={dsKey + crit} title="Cálculo completo da árvore de decisão" subtitle="Aula 07. Cada número sai de uma contagem da tabela; todas as contas são refeitas pelo código para o conjunto e o critério escolhidos." steps={steps} intro={intro} />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+
+</body>
+</html>

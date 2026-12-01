@@ -1,0 +1,401 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+%  GEOMETRIA, FONTES E IDIOMA
+% ============================================================
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{csquotes}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% ============================================================
+%  CORES
+% ============================================================
+\usepackage{xcolor}
+\definecolor{inkblue}{HTML}{1B2A4A}
+\definecolor{accentgreen}{HTML}{2E7D32}
+\definecolor{accentred}{HTML}{C62828}
+\definecolor{accentgold}{HTML}{B8860B}
+\definecolor{softgray}{HTML}{F5F5F5}
+
+% ============================================================
+%  CAIXAS DE DESTAQUE
+% ============================================================
+\usepackage[most]{tcolorbox}
+
+\newtcolorbox{socratica}{%
+  colback=inkblue!5, colframe=inkblue, arc=2pt, boxrule=0.6pt,
+  title={\faQuestionCircle\ Pare e pense antes de continuar},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=inkblue,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{dica}{%
+  colback=accentgreen!5, colframe=accentgreen, arc=2pt, boxrule=0.6pt,
+  title={\faLightbulb\ Conecta com o que você já sabe},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgreen,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{pegadinha}{%
+  colback=accentred!5, colframe=accentred, arc=2pt, boxrule=0.6pt,
+  title={\faBug\ Pegadinha de prova},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentred,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{moral}{%
+  colback=accentgold!8, colframe=accentgold, arc=2pt, boxrule=0.6pt,
+  title={\faFlagCheckered\ Moral da história},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{citacao}{%
+  colback=softgray, colframe=inkblue!40, arc=2pt, boxrule=0.4pt,
+  fontupper=\itshape, left=8pt, right=8pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{metodologia}{%
+  colback=accentgold!6, colframe=accentgold!70!black, arc=2pt, boxrule=0.5pt,
+  title={\faInfoCircle\ Nota de metodologia},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold!70!black,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{provareal}{%
+  colback=inkblue!4, colframe=accentgold!85!black, arc=2pt, boxrule=0.7pt,
+  title={\faGraduationCap\ Isso já caiu numa prova real (AV1 Parte 1)},
+  fonttitle=\bfseries, coltitle=white, colbacktitle=accentgold!85!black,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+\newcommand{\legenda}[1]{\begin{center}\footnotesize\itshape\color{gray!60!black} #1\end{center}}
+
+% ============================================================
+%  DIAGRAMAS
+% ============================================================
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit, backgrounds}
+
+% ============================================================
+%  TABELAS E LISTAS
+% ============================================================
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{multicol}
+
+% ============================================================
+%  TÍTULOS, CABEÇALHO/RODAPÉ
+% ============================================================
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+\titleformat{\section}{\Large\bfseries\color{inkblue}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries\color{inkblue!80!black}}{\thesubsection.}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Aprendizado de Máquina --- Aula 14}
+\fancyhead[R]{\small\itshape Ensemble Learning}
+\fancyfoot[C]{\small \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ============================================================
+%  ÍCONES
+% ============================================================
+\usepackage{fontawesome5}
+
+% ============================================================
+%  LINKS
+% ============================================================
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=inkblue, urlcolor=accentgold!70!black, citecolor=accentgreen}
+\usepackage{bookmark}
+
+\begin{document}
+
+% ============================================================
+%  CAPA
+% ============================================================
+\begin{titlepage}
+\centering
+\vspace*{2.5cm}
+{\Huge\bfseries\color{inkblue} Ensemble Learning}\\[0.6em]
+{\Large\color{gray!40!black} Bagging, Random Forest e Boosting}\\[2.5cm]
+{\large Aprendizado de Máquina --- Aula 14}\\[0.3em]
+{\large Notas de estudo baseadas no slide oficial do prof. Diego Bezerra}\\[0.3em]
+{\large CESAR School --- Bacharelado em Ciência da Computação --- 2026.2}
+\vfill
+{\small Compilado em \today}
+\end{titlepage}
+
+\begin{metodologia}
+Esta nota parte do slide oficial \texttt{[CESAR School] - AM - Aula 14 - Ensemble Learning.pptx.pdf}, complementado com conhecimento consolidado da área (bootstrap, árvores de decisão e ensembles são conteúdo estável e amplamente documentado) e com a bibliografia oficial citada pelo próprio slide -- Géron, \emph{Hands-On Machine Learning}, 2ª ed., capítulo 7. Não foi possível consultar a documentação oficial do scikit-learn em tempo real nesta sessão (falha de acesso à internet no ambiente); qualquer detalhe de parâmetro exato (ex.: valor \emph{default} de \texttt{max\_features}) deve ser conferido pelo leitor diretamente na documentação antes de uma prova.
+\end{metodologia}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Vox populi, vox Dei: por que combinar modelos funciona}
+% ============================================================
+
+O slide desta aula abre com uma frase em latim, sem nenhuma explicação ao redor: \emph{``Vox populi, vox Dei''} -- ``a voz do povo é a voz de Deus''. Vale parar nela antes de qualquer definição formal, porque é literalmente a tese da aula inteira resumida em quatro palavras.
+
+\begin{socratica}
+Se você pedisse a 1000 pessoas, cada uma com pouquíssimo conhecimento de geografia, para chutar a população de um país, e depois tirasse a \textbf{média} dos 1000 chutes -- você esperaria que essa média fosse melhor ou pior do que o chute de um único ``especialista''? E se, em vez de 1000 pessoas aleatórias, fossem 1000 classificadores de machine learning, cada um só um pouco melhor que aleatório?
+\end{socratica}
+
+A resposta, tanto para as pessoas quanto para os classificadores, é: a combinação tende a ser \textbf{melhor} do que qualquer membro individual -- desde que os erros de cada um sejam, em boa medida, independentes entre si. Esse é o núcleo teórico que sustenta todo o resto da aula: um \textbf{ensemble} (ou \textbf{comitê}) é uma coleção de preditores que, combinados, produzem uma predição melhor do que qualquer um deles produziria isoladamente.
+
+\subsection{Um exemplo que você pode conferir na mão}
+
+A justificativa formal vem da teoria da probabilidade -- é a mesma lógica do Teorema do Júri de Condorcet (1785), aplicada a classificadores em vez de jurados. Em vez de aceitar isso de cara, vale fazer a conta com um exemplo pequeno o suficiente para verificar cada passo.
+
+Suponha 5 classificadores \textbf{independentes} (erram em exemplos diferentes, sem padrão em comum), cada um com 60\% de acurácia. Combinando por \textbf{votação majoritária} (a classe que recebe 3 ou mais dos 5 votos vence), a votação acerta se 3, 4 ou 5 dos 5 classificadores acertarem -- uma distribuição binomial com $n=5$ e $p=0{,}6$:
+
+\[
+P(\text{maioria acerta}) = \binom{5}{3}(0{,}6)^3(0{,}4)^2 + \binom{5}{4}(0{,}6)^4(0{,}4)^1 + \binom{5}{5}(0{,}6)^5
+\]
+
+\begin{align*}
+\binom{5}{3}(0{,}6)^3(0{,}4)^2 &= 10 \times 0{,}216 \times 0{,}16 = 0{,}3456\\
+\binom{5}{4}(0{,}6)^4(0{,}4)^1 &= 5 \times 0{,}1296 \times 0{,}4 = 0{,}2592\\
+\binom{5}{5}(0{,}6)^5 &= 1 \times 0{,}07776 = 0{,}07776
+\end{align*}
+
+Somando: $0{,}3456 + 0{,}2592 + 0{,}07776 = 0{,}68256$, ou \textbf{≈ 68,3\%}.
+
+Cinco classificadores de 60\% de acurácia cada, combinados por voto majoritário, chegam a 68,3\% -- um ganho real, sem que nenhum classificador individual tenha melhorado nem um pouco. Repetindo a conta com 1000 classificadores (mantendo os 60\% e a independência), o resultado converge para perto de 100\%: é a Lei dos Grandes Números em ação.
+
+\begin{pegadinha}
+Essa matemática depende inteiramente da palavra \textbf{independentes}. Se os classificadores erram sistematicamente nos \emph{mesmos} exemplos (porque foram treinados com o mesmo algoritmo, nos mesmos dados, do mesmo jeito), a conta acima não vale. Essa é exatamente a razão de existir Bagging e Random Forest: engenharia para \emph{forçar} independência entre os modelos de um comitê que, de outra forma, seriam quase idênticos.
+\end{pegadinha}
+
+% ============================================================
+\section{Viés e variância: o vocabulário que explica tudo nesta aula}
+% ============================================================
+
+Antes de Bagging e Boosting, vale fixar dois termos que vão aparecer o resto da aula -- e que não são conceitos inventados pelo Machine Learning: são \textbf{viés e variância de um estimador}, direto da teoria estatística clássica. Treinar um modelo numa amostra é, estatisticamente falando, calcular um estimador de uma função verdadeira desconhecida -- a mesma lógica de usar a média de uma amostra para estimar a média de uma população.
+
+\textbf{O cenário:} existe uma relação verdadeira entre entrada e saída que você nunca vê diretamente -- só vê amostras dela, com ruído. Treinando o mesmo tipo de modelo repetidas vezes, cada vez numa amostra diferente (ex.: amostras bootstrap diferentes), obtém-se uma família de versões treinadas, cada uma ligeiramente diferente.
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Viés} é o quanto, em média entre todas essas versões treinadas, a previsão fica longe do valor verdadeiro -- um erro sistemático: o modelo erra sempre pelo mesmo motivo, não importa qual amostra específica ele viu.
+  \item \textbf{Variância} é o quanto a previsão muda de uma versão treinada para outra, só por terem visto amostras de treino diferentes -- instabilidade, não necessariamente errado na média, mas imprevisível de um treino para o outro.
+\end{itemize}
+
+\begin{pegadinha}
+Variância \textbf{não} é ``distância de um resultado pro outro'' (não existe um único par de referência). É a distância de \textbf{cada} resultado até a \textbf{média de todos eles}, elevada ao quadrado, e depois a média dessas distâncias quadradas. Viés e variância usam a mesma ``média do grupo'' como ponto de partida, só que comparando com coisas diferentes: viés compara essa média com o valor \textbf{verdadeiro} (externo ao grupo); variância compara cada resultado individual com a própria \textbf{média do grupo} (interno, não precisa saber a resposta certa).
+\end{pegadinha}
+
+\textbf{Exemplo numérico:} 5 versões treinadas prevendo o mesmo caso: 10,5 -- 22,0 -- 9,0 -- 25,3 -- 11,8. Média = 15,72. Variância = média dos quadrados dos desvios até essa média $\approx \frac{(10{,}5-15{,}72)^2+(22{,}0-15{,}72)^2+(9{,}0-15{,}72)^2+(25{,}3-15{,}72)^2+(11{,}8-15{,}72)^2}{5}\approx 43{,}8$. Essa conta nunca usa o valor verdadeiro -- mede-se variância só olhando como os resultados variam entre si. Viés precisaria saber o valor verdadeiro para comparar com 15,72; por isso medir instabilidade (variância) é fácil, mas medir viés de verdade exige saber a resposta certa, normalmente só possível em cenários controlados/sintéticos.
+
+\textbf{A analogia do alvo de dardos:} centro = valor verdadeiro, cada dardo = previsão de uma versão treinada. Viés baixo + variância baixa = dardos no centro (ideal). Viés alto + variância baixa = dardos agrupados, mas longe do centro, sempre do mesmo lado. Viés baixo + variância alta = dardos espalhados ao redor do centro (a média fica perto dele, mas cada dardo individual varia). Viés alto + variância alta = espalhados e fora do centro.
+
+\begin{dica}
+Em árvores de decisão: uma árvore profunda tende a viés baixo (flexível o bastante para capturar o padrão verdadeiro) mas variância alta (amostras diferentes produzem árvores bem diferentes -- o próprio overfitting). Uma árvore rasa tende ao oposto: viés alto (simples demais, erra sempre do mesmo jeito) mas variância baixa (pouca liberdade, amostras diferentes ainda produzem quase a mesma árvore). É essa dupla de propriedades que explica por que Bagging (parte de árvores de viés já baixo, tira a média para cancelar a variância) e Boosting (parte de \emph{weak learners} de viés alto de propósito, corrigido pela sequência) atacam exatamente o erro que cada técnica consegue atacar.
+\end{dica}
+
+% ============================================================
+\section{Bagging: diversidade via amostragem}
+% ============================================================
+
+\textbf{Bagging} (\emph{Bootstrap aggregating}) é um comitê que treina os modelos em subconjuntos aleatórios do conjunto de dados original e agrega as previsões individuais -- por votação (classificação) ou por média (regressão) -- para formar a previsão final.
+
+O mecanismo por trás de ``subconjuntos aleatórios'' é a \textbf{amostragem bootstrap}: se o dataset original tem $n$ exemplos, cada modelo do comitê é treinado numa amostra também de tamanho $n$, sorteada \textbf{com reposição} a partir do original -- o mesmo exemplo pode aparecer duas, três, ou nenhuma vez.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small}]
+\node[draw, rounded corners, fill=inkblue!6, draw=inkblue, minimum width=6.5cm, minimum height=0.9cm] (orig) {Original: $\{A, B, C, D, E\}$};
+\node[draw, rounded corners, fill=accentgreen!10, draw=accentgreen, minimum width=6.5cm, minimum height=0.9cm, below=0.6cm of orig] (b1) {Bootstrap 1: $\{B, B, D, A, D\}$ --- $C,E$ ficam fora (OOB)};
+\node[draw, rounded corners, fill=accentgold!12, draw=accentgold, minimum width=6.5cm, minimum height=0.9cm, below=0.6cm of b1] (b2) {Bootstrap 2: $\{C, E, E, A, B\}$ --- $D$ fica fora (OOB)};
+\draw[-{Latex}, thick] (orig) -- (b1);
+\draw[-{Latex}, thick] (orig) -- (b2);
+\end{tikzpicture}
+\end{center}
+\legenda{Duas amostras bootstrap do mesmo dataset de 5 exemplos: cada uma sorteia 5 vezes, com reposição, e por isso repete alguns exemplos e deixa outros de fora (out-of-bag).}
+
+\textbf{Quantos exemplos originais ficam de fora, em média?} A probabilidade de um exemplo específico não ser sorteado em nenhuma das $n$ sorteadas (com reposição, de um universo de $n$) é $\left(1-\frac1n\right)^n$, que converge para $e^{-1}\approx 0{,}368$ quando $n\to\infty$: \textbf{≈36,8\%} dos exemplos originais tendem a ficar fora de uma amostra bootstrap, os outros \textbf{≈63,2\%} entram (alguns repetidos). Esse número é a base matemática exata da seção de Out-of-Bag mais adiante.
+
+O efeito prático do Bagging é reduzir a \textbf{variância} de um estimador de alta variância (o exemplo canônico é a árvore de decisão), introduzindo aleatoriedade na construção dos datasets -- um efeito de suavização, em que erros extremos de modelos individuais tendem a ser compensados pelos acertos dos outros.
+
+\begin{dica}
+Na Aula sobre validação cruzada, ``variância'' descrevia o quão instável é a \emph{estimativa do erro de generalização} entre diferentes divisões treino/teste. Aqui, ``variância'' é outra coisa: o quão instáveis são as \emph{próprias previsões do modelo} quando treinado em conjuntos de dados levemente diferentes. Bagging ataca essa segunda variância -- a do modelo -- não a primeira. São parentes conceituais, mas vivem em etapas diferentes do pipeline: uma mede a confiabilidade da avaliação, a outra mede a estabilidade do modelo treinado.
+\end{dica}
+
+% ============================================================
+\section{Random Forest: Bagging de árvores, com uma segunda aleatoriedade}
+% ============================================================
+
+O slide insiste, com a palavra ``Importante'' em destaque duas vezes: \textbf{Random Forest é um caso particular de Bagging}, não um algoritmo concorrente. A diferença é que gera seus subconjuntos a partir de \textbf{duas} fontes de aleatoriedade:
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Bootstrap do conjunto de treinamento} (com reposição) -- o mecanismo do Bagging.
+  \item \textbf{Subconjuntos aleatórios de atributos (features)} -- a cada split de cada árvore, só um subconjunto aleatório das features é considerado como candidato.
+\end{enumerate}
+
+\begin{pegadinha}
+``A seleção aleatória de features aparece no Random Forest, não no Bagging'' -- citação quase literal do slide, repetida duas vezes por ele. Um comitê de árvores que faz bootstrap dos dados \textbf{e também} sorteia um subconjunto de features a cada split já é Random Forest, não Bagging genérico.
+\end{pegadinha}
+
+\textbf{Exemplo:} num dataset com 9 features, um valor típico de features candidatas por split numa árvore de Random Forest é $\sqrt{9}=3$ -- cada split escolhe a melhor divisão entre apenas 3 features sorteadas naquele momento, não as 9. Um split diferente, mais adiante na mesma árvore, sorteia outras 3. \textbf{O critério de escolha do split continua sendo a impureza de Gini}, exatamente como em qualquer árvore de decisão -- o que muda é só quais features a árvore pode considerar em cada decisão.
+
+Por que isso ajuda? Se uma feature for muito forte, praticamente toda árvore de um Bagging comum a escolheria sempre no topo, e as árvores ficariam parecidas (correlacionadas) mesmo com amostras bootstrap diferentes. Esconder aleatoriamente parte das features em cada split impede isso, aumentando a diversidade do comitê -- aproximando-o da condição idealizada de erros independentes da Seção 1.
+
+\begin{pegadinha}
+\textbf{As duas aleatoriedades acontecem em frequências diferentes.} É fácil imaginar que bootstrap dos exemplos e seleção de features acontecem juntas, uma vez por árvore. \textbf{Não é isso}: a amostra bootstrap é sorteada \textbf{uma vez por árvore}; o subconjunto de features é sorteado \textbf{de novo em cada split}, inclusive dentro da mesma árvore -- o split da raiz sorteia um trio de features, um split mais abaixo (mesma árvore) sorteia outro trio independente. Se a seleção de features fosse feita só uma vez por árvore, ela ficaria restrita a essas poucas features do início ao fim -- bem mais pobre. Sortear a cada split mantém acesso a \textbf{todas} as features ao longo da árvore inteira (só não todas de uma vez, em cada decisão isolada).
+\end{pegadinha}
+
+\begin{dica}
+\textbf{Existe um ``≈36,8\% para features'', igual ao OOB dos exemplos? Não.} O bootstrap dos exemplos é um sorteio único (com reposição, $n$ de $n$) por árvore -- daí o número fixo. A seleção de features é sem reposição ($m$ de $p$) repetida a cada split -- a chance de uma feature específica \emph{não} entrar num split específico é $1-\frac{m}{p}$ (a chance de entrar é $m/p$, por simetria). Com $p=9$, $m=3$: $1-\frac39=\frac23\approx66{,}7\%$ -- bem mais alto que 36,8\%. Mas, repetido a cada split de forma independente, a chance de uma feature ficar de fora de \textbf{todos} os $k$ splits de uma árvore é $\left(\frac23\right)^k$, que encolhe rápido: $\approx13{,}2\%$ com 5 splits, $\approx1{,}7\%$ com 10, $\approx0{,}03\%$ com 20. A exclusão de uma feature é só local e temporária, não fixa e duradoura como a de um exemplo no bootstrap.
+\end{dica}
+
+\subsection{Overfitting e underfitting}
+
+Uma árvore isolada e profunda tende a overfitar. Três mecanismos, já descritos acima, reduzem esse risco no Random Forest:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item Cada árvore vê apenas uma amostra bootstrap (≈63,2\% dos exemplos, com repetições).
+  \item Cada split usa apenas um subconjunto de features.
+  \item A previsão final é uma \textbf{agregação} de várias árvores.
+\end{itemize}
+
+Nenhum mecanismo isolado elimina o overfitting de uma árvore individual -- cada árvore pode continuar overfitada nos seus próprios dados. O que reduz o overfitting é o efeito agregado: cada árvore overfita de um jeito ligeiramente diferente, e a votação/média final cancela esses overfits distintos entre si.
+
+\begin{provareal}
+Bloco da AV1 Parte 1 (questão sobre árvore de decisão via Gini), diretamente relevante porque cada árvore de uma Random Forest usa o mesmo critério:
+
+\begin{citacao}
+``Utilizando o coeficiente de Gini, construa a árvore de decisão completa, realizando todas as divisões necessárias até que não seja possível reduzir a impureza dos nós. Em seguida, analise as afirmações: I. A árvore construída possui exatamente cinco nós, sendo três folhas. II. Pelo menos um dos nós internos da árvore apresenta impureza diferente de zero antes da realização de sua divisão. III. Todo exemplo cujo Engajamento seja Alto será classificado como `Sim', independentemente da Faixa Etária.''
+\end{citacao}
+
+Isso confirma: Gini (aulas 1--13) é pré-requisito direto para Ensemble Learning, não um assunto encerrado e separado -- cada árvore de uma floresta ainda decide seus splits exatamente assim.
+\end{provareal}
+
+% ============================================================
+\section{Out-of-Bag (OOB): validação ``de graça''}
+% ============================================================
+
+Os ≈36,8\% de exemplos que ficam fora da amostra bootstrap de uma árvore são os \textbf{out-of-bag (OOB)}: nunca vistos por aquela árvore durante o treino, podem servir para testá-la, como um conjunto de validação separado -- sem reservar dados extras antes do treino.
+
+\begin{dica}
+OOB não substitui k-fold ou holdout como técnica geral de avaliação -- é uma vantagem \emph{específica} de ensembles baseados em bootstrap. A ideia de ``testar em dados que o modelo não viu'' é a mesma de qualquer holdout, mas aqui sai de graça, como subproduto da amostragem bootstrap, sem o custo de re-treinar $k$ vezes como no k-fold.
+\end{dica}
+
+O conjunto out-of-bag é \textbf{diferente para cada árvore} -- não existem ``os mesmos 33\% que ficam sempre de fora''; cada árvore tem sua própria amostra bootstrap, e portanto seu próprio conjunto OOB. O erro OOB do Random Forest inteiro agrega, para cada exemplo original, as previsões só das árvores para as quais aquele exemplo era OOB.
+
+% ============================================================
+\section{Feature importance: o que a floresta ``aprendeu'' ser importante}
+% ============================================================
+
+A importância de uma feature é calculada com base na redução de impureza gerada pelas divisões nas árvores da floresta: toda vez que uma feature é escolhida para um split, esse split reduz a impureza de Gini daquele nó em uma certa quantidade; somando (e normalizando) essa redução ao longo de todas as árvores e splits, chega-se a um ranking de importância.
+
+\textbf{Dois usos práticos, com um exemplo cada:}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Identificar variáveis influentes} -- num modelo de churn de clientes (mesmo domínio do exercício de cross-validation da AV1 Parte 1), a importância pode revelar que ``tempo desde a última compra'' domina as decisões, muito mais que ``faixa etária''.
+  \item \textbf{Apoiar seleção de features} -- se 40 de 50 features têm importância próxima de zero, um próximo experimento pode remover essas 40 e treinar um modelo mais simples e rápido.
+\end{itemize}
+
+\begin{pegadinha}
+O próprio slide alerta: \textbf{``alta importância não significa causalidade, apenas que a variável foi útil para melhorar as divisões das árvores.''} Uma feature pode ter alta importância só por estar correlacionada com a verdadeira causa, ou por ser redundante com outra feature forte.
+\end{pegadinha}
+
+% ============================================================
+\section{Boosting: aprender sequencialmente com os próprios erros}
+% ============================================================
+
+Se Bagging treina modelos em paralelo, de forma independente, \textbf{Boosting} é sequencial: cada classificador base aprende com os erros dos classificadores anteriores. A geração de um novo modelo depende explicitamente do resultado do modelo anterior.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small, align=center}]
+\node[draw, rounded corners, fill=accentgreen!10, draw=accentgreen, minimum width=3.4cm, minimum height=1.6cm] (bag) at (0,0) {\textbf{Bagging}\\treino em paralelo\\reduz \emph{variância}};
+\node[draw, rounded corners, fill=accentred!10, draw=accentred, minimum width=3.4cm, minimum height=1.6cm] (boo) at (4.4,0) {\textbf{Boosting}\\treino sequencial\\reduz \emph{viés}};
+\end{tikzpicture}
+\end{center}
+\legenda{O contraste mais testável da aula: paralelo+variância (Bagging/Random Forest) vs. sequencial+viés (Boosting).}
+
+\begin{pegadinha}
+\textbf{Bagging treina em paralelo e reduz principalmente variância; Boosting treina sequencialmente e reduz principalmente viés}, forçando cada novo modelo a focar nos exemplos que os anteriores erraram. ``Um modelo fraco adicionado sequencialmente para corrigir os erros dos anteriores'' é sempre assinatura de Boosting, nunca de Bagging/Random Forest.
+\end{pegadinha}
+
+\subsubsection{Por que ``paralelo vs. sequencial'' não é só detalhe de implementação}
+
+No Bagging, cada árvore treina sem saber nada sobre as outras -- só funciona (Seção 1) se os erros forem independentes. Consequência: se \textbf{todas} as árvores compartilharem o mesmo tipo de limitação, a média de 500 árvores não resolve isso -- a média só cancela a parte do erro que varia aleatoriamente entre árvores; a parte igual em todas (viés compartilhado) sobrevive à média.
+
+No Boosting, cada modelo novo enxerga explicitamente onde o comitê atual está errando, e é treinado para corrigir isso -- um mecanismo de correção direcionada só possível porque existe uma ordem entre os modelos. É isso que permite ao Boosting reduzir viés, algo que o Bagging, paralelo e às cegas, não consegue tocar.
+
+\begin{dica}
+\textbf{Três consequências práticas desta diferença:} (1) \emph{Custo computacional} -- árvores do Bagging treinam em paralelo; modelos do Boosting formam uma fila (modelo 5 espera o 4). (2) \emph{Overfitting ao crescer o comitê} -- mais árvores no Bagging quase nunca piora; mais rodadas no Boosting pode ajustar ruído nos resíduos. (3) \emph{Modelo base} -- Boosting usa \emph{weak learners} de propósito (só um empurrão corretivo); Bagging funciona melhor com modelos já fortes e de alta variância (árvores profundas).
+\end{dica}
+
+\subsection{Weak learner e strong learner}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Weak learner}: classificador ligeiramente correlacionado com a classificação verdadeira -- especificamente, acurácia \textbf{ligeiramente maior que 50\% em classificação binária}.
+  \item \textbf{Strong learner}: classificador com precisão significativamente maior -- o resultado que o comitê, como um todo, deve alcançar.
+\end{itemize}
+
+\begin{pegadinha}
+A definição de weak learner é amarrada a \textbf{classificação binária} (``50\%''). Num problema com 5 classes balanceadas, o acaso já acerta 20\%, não 50\% -- se a questão trocar o número de classes, ``50\%'' não se aplica sem adaptação.
+\end{pegadinha}
+
+\subsection{AdaBoost: reponderando exemplos e votos}
+
+AdaBoost expõe explicitamente duas reponderações:
+
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{Reponderação dos exemplos}: exemplos errados por um weak learner ganham peso maior para o próximo; exemplos já acertados têm peso relativamente reduzido.
+  \item \textbf{Reponderação dos votos}: na combinação final, um weak learner com erro menor recebe peso $\alpha$ maior.
+\end{enumerate}
+
+Uma fórmula padrão: $\alpha = \frac{1}{2}\ln\!\left(\frac{1-\varepsilon}{\varepsilon}\right)$. Para $\varepsilon=0{,}2$: $\alpha=\frac12\ln(4)\approx 0{,}693$. Para $\varepsilon=0{,}4$: $\alpha=\frac12\ln(1{,}5)\approx 0{,}203$. O primeiro weak learner acaba com peso de voto mais de 3 vezes maior que o segundo.
+
+\subsection{Gradient Boosting: ajustando ao erro residual}
+
+Cada novo modelo é treinado para prever diretamente o \textbf{erro residual} (diferença entre a previsão atual do comitê e o valor real) do modelo acumulado até aquele ponto. O comitê final soma as previsões de todos os modelos sequenciais. \textbf{XGBoost} é uma implementação otimizada e muito usada na prática desse mesmo princípio, com otimizações de performance e regularização adicional -- não uma família conceitualmente nova.
+
+\subsection{Limitações}
+
+Custo computacional alto (especialmente com muitos hiperparâmetros, já que o treino sequencial não paraleliza como o Bagging), e risco de testar combinações irrelevantes de hiperparâmetros (ex.: \texttt{max\_depth=10} com \texttt{n\_estimators=10} pode ser subótimo).
+
+% ============================================================
+\section{Voting Classifier: combinando modelos de tipos diferentes}
+% ============================================================
+
+Um \textbf{Voting Classifier} pode combinar modelos de tipos completamente diferentes (SVM, regressão logística, árvore), todos treinados no dataset completo, combinados só na predição:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Hard voting}: cada modelo vota na classe prevista; vence a mais votada.
+  \item \textbf{Soft voting}: cada modelo contribui com sua probabilidade estimada por classe; as probabilidades são médias antes de escolher a classe.
+\end{itemize}
+
+\textbf{Exemplo (hard vs. soft divergindo):} três classificadores estimam $P(A)$: 0,49 / 0,49 / 0,95. Hard voting: 2 votos B contra 1 A $\to$ decide \textbf{B}. Soft voting: média $\approx \frac{0{,}49+0{,}49+0{,}95}{3}\approx 0{,}64 > 0{,}5 \to$ decide \textbf{A}. Os dois métodos podem literalmente divergir para o mesmo exemplo e os mesmos três modelos.
+
+% ============================================================
+\section{A prática indicada pelo professor}
+% ============================================================
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Dígitos manuscritos} -- 70k imagens (60k/10k), tons de cinza, 28×28px (MNIST).
+  \item \textbf{Peças de roupa} -- mesmo formato (Fashion-MNIST).
+  \item \textbf{Iris} -- treino/teste estratificado; avaliar variações de \texttt{VotingClassifier} (hard/soft) e de \texttt{RandomForestClassifier} (\texttt{n\_estimators}, \texttt{max\_features}).
+\end{itemize}
+
+\begin{moral}
+O exercício do Iris é o mais direto para fixar esta aula: treinar classificadores individuais, combiná-los num Voting Classifier e comparar contra um Random Forest -- vendo, com números reais, o mesmo tipo de ganho de acurácia calculado à mão na Seção 1.
+\end{moral}
+
+% ============================================================
+\section{Referências}
+% ============================================================
+
+\begin{itemize}[leftmargin=1.4em]
+  \item GÉRON, Aurélien. \emph{Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow}, 2ª ed., O'Reilly, 2019 -- Capítulo 7 (fonte primária citada pelo slide; sem cópia local ainda, ver \texttt{RESOURCES.md}).
+  \item Slide oficial: \texttt{Slides 2026.2/[CESAR School] - AM - Aula 14 - Ensemble Learning.pptx.pdf}.
+  \item \href{https://scikit-learn.org/stable/modules/ensemble.html}{scikit-learn User Guide --- Ensemble methods} -- conferir parâmetros exatos manualmente; não pôde ser consultado nesta sessão.
+\end{itemize}
+
+\end{document}

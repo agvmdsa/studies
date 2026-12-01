@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Mean Absolute Error (MAE)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function TabelaExemplo() {
+  const linhas = [
+    { id: 1, real: 300, prev: 280, erro: 20 },
+    { id: 2, real: 450, prev: 470, erro: 20 },
+    { id: 3, real: 200, prev: 150, erro: 50 },
+  ];
+  const soma = linhas.reduce((acc, l) => acc + l.erro, 0);
+  const mae = soma / linhas.length;
+  return (
+    <div className="my-3 overflow-x-auto">
+      <table className="w-full text-sm border border-neutral-300 rounded">
+        <thead className="bg-neutral-100">
+          <tr>
+            <th className="p-2 text-left border-b border-neutral-300">Exemplo</th>
+            <th className="p-2 text-left border-b border-neutral-300">Real</th>
+            <th className="p-2 text-left border-b border-neutral-300">Previsto</th>
+            <th className="p-2 text-left border-b border-neutral-300">|Real − Previsto|</th>
+          </tr>
+        </thead>
+        <tbody>
+          {linhas.map(l => (
+            <tr key={l.id} className="border-b border-neutral-200">
+              <td className="p-2">{l.id}</td>
+              <td className="p-2">{l.real}</td>
+              <td className="p-2">{l.prev}</td>
+              <td className="p-2 font-mono">{l.erro}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-sm mt-2 font-mono">
+        MAE = ({linhas.map(l => l.erro).join(" + ")}) ÷ {linhas.length} = {soma} ÷ {linhas.length} = {mae.toFixed(2)}
+      </p>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "A fórmula: erro absoluto médio",
+      body: (
+        <div>
+          <p className="mb-2">
+            MAE é a métrica de avaliação de regressão mais simples de interpretar: pra cada exemplo do conjunto de teste,
+            calcula-se o valor absoluto da diferença entre o valor real e o valor previsto pelo modelo. Depois, tira-se a
+            média aritmética de todos esses valores absolutos.
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> MAE = (1/n) × Σ |valor real − valor previsto|, somando sobre todos os n exemplos.
+          </div>
+          <p className="mb-2">
+            O valor absoluto (as barras | |) é o detalhe crucial: ele descarta o sinal da diferença. Não importa se o
+            modelo chutou pra cima ou pra baixo — só importa a distância entre previsto e real.
+          </p>
+          <TabelaExemplo />
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> MAE mede a distância média entre previsão e realidade. Quanto maior o MAE, maior o erro
+            típico do modelo — é uma relação direta: MAE = 0 significa acerto perfeito em todos os exemplos.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Pegadinha deste professor: MAE também é sensível a outliers",
+      body: (
+        <div>
+          <p className="mb-2">
+            Muito material genérico de ML repete a frase "MAE é robusto a outliers, MSE não é" — como se fossem
+            categorias opostas: um métrica imune a valores extremos, a outra vulnerável. <b>Esta não é a caracterização
+            usada nesta aula.</b>
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> o MAE também é sensível a outliers. Ele busca minimizar o erro de todos os pontos
+            igualmente, e um outlier com erro grande continua pesando na média — proporcionalmente ao seu valor
+            absoluto. A diferença entre MAE e MSE não é "robusto vs. sensível": é "sensível e linear" (MAE) vs.
+            "sensível e amplificado" (MSE, que eleva o erro ao quadrado). É uma diferença de <b>grau</b>, não de
+            categoria.
+          </div>
+          <p className="mb-2">
+            Pensa assim: um outlier com erro de 100 contribui com 100 pra soma do MAE. No MSE, esse mesmo outlier
+            contribuiria com 100² = 10.000 — uma amplificação muito maior. Mas em nenhum dos dois casos o outlier é
+            ignorado ou neutralizado; ele sempre afeta o resultado final, só que em intensidades diferentes.
+          </p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> isso faz par direto com a métrica MSE/RMSE — se você já viu aquele conceito, lembre que lá o
+            erro é elevado ao quadrado antes de somar, o que amplifica desproporcionalmente erros grandes. Aqui no MAE
+            não há esse quadrado, então o impacto do outlier cresce de forma linear, não quadrática.
+          </div>
+          <p className="text-sm text-neutral-700">
+            Pra prova deste professor: se a pergunta for "o MAE é robusto a outliers?", a resposta esperada é não — ele
+            é sensível, só que de forma linear, não amplificada como o MSE.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "O sinal do erro não importa pro MAE — mas importa pro negócio",
+      body: (
+        <div>
+          <p className="mb-2">
+            Como o MAE usa valor absoluto, ele trata "previu 20 a mais" e "previu 20 a menos" exatamente da mesma
+            forma: ambos contribuem com 20 pra soma. Só que, no mundo real, esses dois erros raramente são
+            equivalentes em consequência. Essa diferença é uma decisão de domínio — não uma propriedade da métrica.
+          </p>
+          <div className="my-3 space-y-2">
+            <div className="border border-neutral-300 rounded p-3 bg-white">
+              <p className="font-semibold text-sm">1. Avaliação de preço de imóvel</p>
+              <p className="text-sm text-neutral-700">
+                Depende de quem pergunta: corretor e comprador têm interesses opostos (um quer vender caro, o outro
+                comprar barato). É "mão dupla" — não existe resposta universal sobre superestimar ou subestimar ser
+                melhor aqui.
+              </p>
+            </div>
+            <div className="border border-neutral-300 rounded p-3 bg-white">
+              <p className="font-semibold text-sm">2. Dimensionamento de infraestrutura para um evento</p>
+              <p className="text-sm text-neutral-700">
+                Estimar quantas pessoas vão aparecer. Aqui <b>superestimar é preferível</b>: capacidade ociosa
+                sobrando é um custo pequeno; subestimar deixa gente sem atendimento, o que é bem mais grave.
+              </p>
+            </div>
+            <div className="border border-neutral-300 rounded p-3 bg-white">
+              <p className="font-semibold text-sm">3. Tempo até falha de uma instância redundante</p>
+              <p className="text-sm text-neutral-700">
+                Estimar quando trocar um componente antes que ele falhe. <b>Subestimar</b> leva a trocar mais cedo que
+                o necessário (gasto desnecessário, mas serviço sempre disponível). <b>Superestimar</b> ajuda a manter o
+                serviço disponível dentro do SLA sem interrupção prematura — mas se exagerar, arrisca falha antes da
+                troca. Aqui a preferência se inverte em relação ao exemplo do evento.
+              </p>
+            </div>
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Moral da história: não existe regra universal",
+      body: (
+        <div>
+          <p className="mb-2">
+            Os três exemplos do passo anterior mostram que a assimetria entre superestimar e subestimar muda de
+            domínio pra domínio — e às vezes se inverte completamente (evento prefere superestimar; troca de
+            componente, dependendo do ângulo, prefere subestimar pra garantir disponibilidade).
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> não existe regra geral de "sempre é melhor superestimar" ou "sempre é melhor
+            subestimar". Cada domínio de negócio tem sua própria assimetria de custo entre os dois tipos de erro.
+          </div>
+          <p className="mb-2">
+            E o MAE, por construção, <b>não captura essa assimetria</b>: ele usa valor absoluto exatamente para tratar
+            os dois sentidos do erro de forma igual. Isso é uma limitação consciente da métrica, não um defeito — ela
+            foi desenhada pra medir "o quão longe", não "pra qual lado é pior".
+          </p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> se o seu problema de negócio tem essa assimetria (como os exemplos de evento ou
+            componente), a resposta não está em troca de métrica dentro do MAE — é preciso uma análise de negócio
+            separada, por fora da métrica agregada, pra decidir qual tipo de erro penalizar mais.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Vantagem prática: o MAE está na escala original dos dados",
+      body: (
+        <div>
+          <p className="mb-2">
+            Diferente de métricas que elevam o erro ao quadrado, o MAE mantém a <b>mesma unidade</b> da variável que
+            está sendo prevista. Isso o torna diretamente interpretável, sem precisar de nenhuma tradução pra quem não
+            é técnico.
+          </p>
+          <div className="border border-neutral-300 rounded p-4 bg-white my-3">
+            <p className="text-sm text-neutral-700 mb-1">Exemplo: avaliação de um Fiat Strada 99 diesel bem conservado</p>
+            <p className="text-sm">Valor previsto pelo modelo: <b>R$ 50.000</b></p>
+            <p className="text-sm">Valor real de venda: <b>R$ 53.000</b></p>
+            <p className="text-sm mt-2 font-mono">Erro = |53.000 − 50.000| = R$ 3.000</p>
+          </div>
+          <p className="mb-2">
+            Esse erro de R$ 3.000 — e o MAE agregado calculado sobre vários carros — é comunicável direto em reais pra
+            qualquer pessoa, incluindo quem não entende nada de ML: "em média, o modelo erra o preço do carro por
+            R$ X". Compare com uma métrica que trabalhasse em "reais ao quadrado" — não existe intuição direta pra
+            isso.
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> MAE mantém a unidade de y (reais, metros, segundos...). Essa é a razão prática mais forte
+            pra reportar MAE em contextos de negócio, mesmo sabendo das limitações dos passos anteriores.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Resumo: o que levar pra prova",
+      body: (
+        <div>
+          <p className="mb-2">O MAE em três frases:</p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> MAE = média do valor absoluto do erro de cada exemplo. É a métrica mais diretamente
+            interpretável, porque fica na mesma escala/unidade da variável-alvo.
+          </div>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> segundo este professor, o MAE É sensível a outliers — só que de forma linear, não
+            amplificada como o MSE. Não é "robusto vs. sensível", é "sensível e linear" vs. "sensível e amplificado".
+          </div>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> o MAE trata superestimar e subestimar como equivalentes (valor absoluto), mas cada domínio
+            de negócio tem sua própria assimetria de custo entre os dois — isso exige análise separada, por fora da
+            métrica.
+          </div>
+          <p className="text-sm text-neutral-700 mt-3">
+            Se a prova perguntar "por que usar MAE em vez de MSE/RMSE", a resposta forte é: interpretabilidade na
+            escala original dos dados. Se perguntar "o MAE resolve o problema de custo assimétrico de erro", a
+            resposta é não — isso é decisão de negócio, não da métrica.
+          </p>
+        </div>
+      )
+    },
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">Mean Absolute Error (MAE)</h1>
+      <p className="text-sm text-neutral-600 mb-6">Aula 15 — Regressão, Avaliação de Regressores e Otimização de Hiperparâmetros</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

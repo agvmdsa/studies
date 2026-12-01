@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — Boosting: Paralelo vs. Sequencial</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function Linha({ cor, label }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className={"w-3 h-3 rounded-full shrink-0 " + cor}></span>
+      <span className="text-sm">{label}</span>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "Duas formas de combinar modelos: paralela e sequencial",
+      body: (
+        <div className="space-y-3">
+          <p>Até agora você viu o Bagging (ex: Random Forest): várias árvores treinadas em paralelo, cada uma olhando um bootstrap diferente dos dados, sem nenhuma olhar pro resultado da outra.</p>
+          <p>Boosting é a outra família de ensemble. A diferença central está em COMO os modelos são treinados:</p>
+          <div className="grid grid-cols-2 gap-3 my-3">
+            <div className="border border-neutral-300 rounded p-3 bg-neutral-50">
+              <p className="font-semibold text-sm mb-2">Bagging</p>
+              <div className="space-y-1">
+                <Linha cor="bg-sky-500" label="Árvore 1 — treina" />
+                <Linha cor="bg-sky-500" label="Árvore 2 — treina" />
+                <Linha cor="bg-sky-500" label="Árvore 3 — treina" />
+              </div>
+              <p className="text-xs text-neutral-500 mt-2">Tudo ao mesmo tempo, independentes.</p>
+            </div>
+            <div className="border border-neutral-300 rounded p-3 bg-neutral-50">
+              <p className="font-semibold text-sm mb-2">Boosting</p>
+              <div className="space-y-1">
+                <Linha cor="bg-amber-500" label="Modelo 1 → treina e erra" />
+                <Linha cor="bg-amber-500" label="Modelo 2 → corrige o erro de 1" />
+                <Linha cor="bg-amber-500" label="Modelo 3 → corrige o erro de 2" />
+              </div>
+              <p className="text-xs text-neutral-500 mt-2">Um depois do outro, cada um depende do anterior.</p>
+            </div>
+          </div>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> Bagging treina modelos em PARALELO, de forma independente. Boosting treina modelos em SEQUÊNCIA, onde cada modelo novo é treinado especificamente para corrigir o erro que o modelo anterior deixou passar.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Como o Boosting corrige o erro do modelo anterior",
+      body: (
+        <div className="space-y-3">
+          <p>O mecanismo geral, passo a passo:</p>
+          <ol className="list-decimal list-inside space-y-2 text-sm">
+            <li><b>Modelo 1</b> é treinado no conjunto de dados inteiro. Ele acerta a maioria, mas erra alguns exemplos — digamos, os mais difíceis ou atípicos.</li>
+            <li>Esses exemplos que o Modelo 1 errou recebem <b>mais peso/atenção</b>. Em classificação, isso costuma ser literal: reponderar os exemplos mal classificados para que pesem mais na função de custo do próximo modelo. Em regressão, o próximo modelo é treinado para prever o <b>resíduo</b> — a diferença entre o valor real e o que já foi previsto até agora.</li>
+            <li><b>Modelo 2</b> é treinado já "sabendo" (via esse reponderamento ou resíduo) onde o Modelo 1 falhou, e foca em acertar justamente esses casos.</li>
+            <li>Repete-se o processo por várias rodadas: cada novo modelo mira no que ainda está errado depois da soma dos modelos anteriores.</li>
+          </ol>
+          <p>A previsão final é uma combinação (geralmente soma ponderada) de todos os modelos da sequência — não só o último.</p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula (ideia, não a fórmula exata de um algoritmo específico):</b> previsão final ≈ modelo 1 + modelo 2 (corrigindo resíduo de 1) + modelo 3 (corrigindo resíduo de 1+2) + ...
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Consequência 1: Boosting não paraleliza no treino",
+      body: (
+        <div className="space-y-3">
+          <p>Pense no mecanismo do passo anterior: o Modelo 2 só pode ser treinado DEPOIS de saber o erro do Modelo 1. O Modelo 3 só pode ser treinado depois de saber o erro combinado de 1 e 2. Existe uma dependência direta entre as etapas.</p>
+          <p>Isso é diferente do Bagging, onde a Árvore 2 não precisa de nada da Árvore 1 — todas podem, em teoria, treinar ao mesmo tempo em processadores/máquinas diferentes.</p>
+          <div className="grid grid-cols-2 gap-3 my-2 text-sm">
+            <div className="border border-sky-300 bg-sky-50 rounded p-3">
+              <p className="font-semibold mb-1">Bagging</p>
+              <p>Treino paralelizável. Árvore 1, 2, 3... todas simultâneas.</p>
+            </div>
+            <div className="border border-amber-300 bg-amber-50 rounded p-3">
+              <p className="font-semibold mb-1">Boosting</p>
+              <p>Treino sequencial, um modelo por vez, em ordem.</p>
+            </div>
+          </div>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> isso tem custo prático real — treinar um Random Forest com 500 árvores pode ser rápido em uma máquina com vários núcleos (paralelo). Treinar um modelo de Boosting com 500 rodadas é inerentemente sequencial, mesmo com hardware potente.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Consequência 2: Boosting ataca o viés, não só a variância",
+      body: (
+        <div className="space-y-3">
+          <p>Lembre do conceito de viés vs. variância: viés é erro sistemático (o modelo erra sempre na mesma direção, por ser simples demais ou mal ajustado); variância é a sensibilidade do modelo a flutuações aleatórias dos dados de treino.</p>
+          <p>No Bagging, cada árvore é treinada de forma independente num bootstrap diferente. A média/voto entre elas cancela ruído aleatório — reduz variância — mas nenhuma árvore está ativamente tentando corrigir o erro sistemático das outras.</p>
+          <p>No Boosting, cada modelo novo é treinado com o objetivo explícito de corrigir o que sobrou de errado (o resíduo, ou os exemplos mal classificados). Isso é uma correção <b>dirigida</b> ao erro sistemático que os modelos anteriores deixaram — não uma simples média que cancela ruído.</p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> Bagging reduz principalmente VARIÂNCIA (cancela ruído entre modelos independentes). Boosting reduz principalmente VIÉS (corrige ativamente o erro sistemático que ficou, de forma direcionada).
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Consequência 3 (pegadinha): mais sensível a overfitting e a outliers",
+      body: (
+        <div className="space-y-3">
+          <p>O mesmo mecanismo que torna o Boosting poderoso também é sua fraqueza:</p>
+          <ul className="list-disc list-inside space-y-2 text-sm">
+            <li><b>Overfitting:</b> cada rodada tenta acertar o que ainda está errado. Se você rodar rodadas demais, o modelo acaba "decorando" ruído específico do conjunto de treino — detalhes que não generalizam, só porque ainda sobrava algum erro residual pra corrigir.</li>
+            <li><b>Outliers:</b> o Boosting dá peso cada vez maior aos exemplos "difíceis" de acertar. Mas um exemplo difícil pode ser difícil porque é um outlier (erro de medição, ruído) e não porque representa um padrão real. O algoritmo não distingue isso — ele só vê "ainda erro muito aqui" e aumenta o peso, achando que vale a pena insistir.</li>
+          </ul>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> "Boosting sempre melhora com mais rodadas" é falso. Depois de certo ponto, mais rodadas = mais overfitting. Por isso o número de rodadas (estimadores) é um hiperparâmetro crítico que precisa ser controlado (ex: validação cruzada, early stopping) — diferente do Bagging, onde adicionar mais árvores raramente piora a generalização.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Resumo: dois ensembles, dois problemas diferentes",
+      body: (
+        <div className="space-y-3">
+          <table className="w-full text-sm border border-neutral-300 rounded overflow-hidden">
+            <thead className="bg-neutral-100">
+              <tr>
+                <th className="p-2 text-left border-b border-neutral-300"></th>
+                <th className="p-2 text-left border-b border-neutral-300">Bagging</th>
+                <th className="p-2 text-left border-b border-neutral-300">Boosting</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="p-2 border-b border-neutral-200 font-semibold">Treino</td>
+                <td className="p-2 border-b border-neutral-200">Paralelo, independente</td>
+                <td className="p-2 border-b border-neutral-200">Sequencial, corretivo</td>
+              </tr>
+              <tr>
+                <td className="p-2 border-b border-neutral-200 font-semibold">Ataca</td>
+                <td className="p-2 border-b border-neutral-200">Variância</td>
+                <td className="p-2 border-b border-neutral-200">Viés</td>
+              </tr>
+              <tr>
+                <td className="p-2 font-semibold">Risco</td>
+                <td className="p-2">Pouco sensível a overfitting/outliers</td>
+                <td className="p-2">Sensível a overfitting e outliers</td>
+              </tr>
+            </tbody>
+          </table>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição (o ponto mais importante pra prova):</b> Bagging é paralelo/independente e reduz variância; Boosting é sequencial/corretivo e reduz viés. Não são a mesma ferramenta pra o mesmo problema — você escolhe um ou outro dependendo se o seu modelo base sofre mais de viés alto (use Boosting) ou de variância alta (use Bagging).
+          </div>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> é exatamente por essa diferença de mecanismo que as consequências práticas (paralelização, overfitting, sensibilidade a outliers) saem diferentes nos dois — não são regras soltas pra memorizar, são decorrência direta de "paralelo e independente" vs. "sequencial e corretivo".
+          </div>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">Boosting: treino sequencial e corretivo</h1>
+      <p className="text-sm text-neutral-600 mb-6">Por que Boosting não paraleliza, ataca o viés, e é mais sensível a overfitting e outliers do que Bagging.</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

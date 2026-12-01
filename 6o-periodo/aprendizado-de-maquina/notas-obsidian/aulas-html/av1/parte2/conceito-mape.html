@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Animação — MAPE (Mean Absolute Percentage Error)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 2 · 05/10/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 14 — Ensemble Learning</p>
+  <a href="conceito-vox-populi-condorcet.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vox populi / Condorcet</a>
+  <a href="conceito-vies-variancia.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Viés e Variância</a>
+  <a href="conceito-overfitting-underfitting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Overfitting / Underfitting</a>
+  <a href="conceito-bagging-bootstrap.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Bagging / Bootstrap</a>
+  <a href="conceito-random-forest.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest</a>
+  <a href="conceito-oob.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Out-of-Bag (OOB)</a>
+  <a href="conceito-feature-importance.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Feature Importance</a>
+  <a href="conceito-boosting-sequencial.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Boosting: paralelo x sequencial</a>
+  <a href="conceito-adaboost.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AdaBoost</a>
+  <a href="conceito-gradient-boosting.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gradient Boosting</a>
+  <a href="conceito-voting-classifier.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Voting Classifier</a>
+  <a href="conceito-escolha-estrategia-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Qual estratégia usar?</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 15 — Regressão e métricas</p>
+  <a href="conceito-classificacao-para-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Classificação → Regressão</a>
+  <a href="conceito-knn-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN Regressor</a>
+  <a href="conceito-random-forest-regressor.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Forest Regressor</a>
+  <a href="conceito-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MAE</a>
+  <a href="conceito-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">MSE</a>
+  <a href="conceito-rmse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">RMSE</a>
+  <a href="conceito-mape.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">MAPE</a>
+  <a href="conceito-grid-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Grid Search</a>
+  <a href="conceito-random-search.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Random Search</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Material de apoio</p>
+  <a href="cheatsheet-ensemble-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet: Ensemble/Regressão</a>
+  <a href="arvore-regressao-mse.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Como construir árvore (MSE)</a>
+  <a href="animacao-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: árvore de regressão</a>
+  <a href="animacao-rmse-mae.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Animação: RMSE ≥ MAE</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Simulados e lista</p>
+  <a href="simulado-av1-parte2-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Completo (estilo prova)</a>
+  <a href="simulado-conceitual-ensemble.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Conceitual (Ensemble)</a>
+  <a href="treino-arvore-regressao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore de Regressão</a>
+  <a href="gabarito-lista-exercicios-4.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito: Lista Ex. 4</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 2 — Gabaritos da prova</p>
+  <a href="gabarito-av1p2-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (MAE, RMSE, MAPE)</a>
+  <a href="gabarito-av1p2-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (Bike Sharing)</a>
+  <a href="gabarito-av1p2-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (Bagging, RF, Boosting)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte1/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 1 · 02/09/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button
+        onClick={() => setStep(s => Math.max(0, s - 1))}
+        disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300"
+      >← Anterior</button>
+      <div className="flex gap-1.5">
+        {Array.from({length: total}).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button
+        onClick={() => setStep(s => Math.min(total - 1, s + 1))}
+        disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800"
+      >Próximo →</button>
+    </div>
+  );
+}
+
+function App() {
+  const [step, setStep] = useState(0);
+
+  const steps = [
+    {
+      title: "A fórmula: erro percentual médio",
+      body: (
+        <div>
+          <p className="mb-2">
+            MAPE (Mean Absolute Percentage Error) mede o erro de um modelo de regressão não em unidades
+            absolutas da variável-alvo, mas em <b>percentual relativo ao valor real</b> de cada exemplo.
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> MAPE = média de │(valor real − valor previsto) ÷ valor real│ × 100%, calculada
+            sobre todos os exemplos do conjunto.
+          </div>
+          <p className="mb-2">
+            Repare na diferença estrutural em relação a MAE: em vez de olhar só a diferença absoluta
+            (valor real − previsto), o MAPE <b>divide essa diferença pelo próprio valor real</b> antes de
+            tirar o valor absoluto e multiplicar por 100. É essa divisão que transforma um erro em "reais"
+            ou "unidades" num erro em "percentual".
+          </p>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> MAPE responde à pergunta "em média, de quantos por cento eu erro, relativo ao
+            valor verdadeiro?" — não "de quantas unidades eu erro?".
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Por que isso existe: comparar escalas diferentes",
+      body: (
+        <div>
+          <p className="mb-2">
+            MAE, MSE e RMSE expressam o erro na escala original da variável-alvo (ou no quadrado dela, no
+            caso do MSE). Isso é útil, mas tem um problema: esses números ficam <b>presos à escala</b> dos
+            dados.
+          </p>
+          <p className="mb-2">
+            Um RMSE de "10" é enorme se a variável-alvo varia entre 0 e 20, mas é insignificante se ela
+            varia entre 0 e 1 milhão. Comparar o RMSE de dois modelos treinados em datasets com escalas
+            diferentes — ou até o mesmo modelo em dois datasets diferentes — não é direto, porque o número
+            não diz nada sobre a escala de referência.
+          </p>
+          <div className="border-l-4 border-blue-500 bg-blue-50 p-3 rounded text-sm my-2">
+            <b>Conexão:</b> o MAPE resolve exatamente esse problema. Como ele divide o erro pelo valor real
+            antes de agregar, o resultado é <b>adimensional</b> (um percentual) — dá pra comparar o
+            desempenho relativo de modelos em datasets com escalas completamente diferentes, algo que
+            MAE/MSE/RMSE não conseguem fazer bem.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Exemplo: volume de negociação na bolsa",
+      body: (
+        <div>
+          <p className="mb-2">
+            Imagine um modelo que prevê o volume diário de negociação de uma ação de alto volume. Ações
+            assim costumam ter um volume de referência de centenas de milhões de reais por dia — digamos,
+            ~R$ 100 milhões.
+          </p>
+          <p className="mb-2">
+            Suponha que o modelo erre a previsão por <b>R$ 4 milhões</b> num dia. Olhado isoladamente, "4
+            milhões de reais de erro" parece um erro gigantesco — é o tipo de número que, reportado sozinho
+            como MAE, assusta.
+          </p>
+          <div className="border-l-4 border-amber-500 bg-amber-50 p-3 rounded text-sm my-2">
+            <b>Fórmula:</b> mas em termos relativos, 4 milhões ÷ 100 milhões × 100% ≈ 4%. Ou seja, o erro
+            representa só uma fração pequena — poucos pontos percentuais — do volume de referência.
+          </div>
+          <p>
+            MAE/MSE/RMSE reportariam apenas "4 milhões" de erro, sem contexto de gravidade. O MAPE captura
+            exatamente essa relatividade: ele diz que o erro é "~4% fora do alvo", o que é uma informação
+            muito mais fácil de interpretar sobre o quão grave o erro realmente é.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "A conclusão do professor: use as 4 métricas juntas",
+      body: (
+        <div>
+          <p className="mb-2">
+            O ponto central da aula não é "MAPE é melhor que MAE/MSE/RMSE" — é que <b>nenhuma métrica
+            isolada conta a história completa</b> sobre o erro de um regressor.
+          </p>
+          <ul className="list-disc pl-5 mb-2 space-y-1">
+            <li>MAE/MSE/RMSE alertam sobre a <b>magnitude do erro na escala original</b> da variável-alvo
+              (em reais, metros, graus etc.) — e MSE/RMSE, por elevarem ao quadrado, também sinalizam se
+              existem erros muito piores que a média (outliers de erro).</li>
+            <li>MAPE contextualiza a <b>gravidade relativa</b> desse erro, comparando-o ao valor real de
+              referência — útil justamente para julgar se "4 milhões de erro" é muito ou pouco.</li>
+          </ul>
+          <div className="border-l-4 border-emerald-500 bg-emerald-50 p-3 rounded text-sm my-2">
+            <b>Definição:</b> recomendação prática do professor — reporte MAE, MSE, RMSE e MAPE
+            <b> juntas</b>, sempre. Não escolha uma métrica isolada como "a métrica final" do modelo: cada
+            uma ilumina um aspecto diferente do erro.
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Pegadinha: MAPE quebra perto de zero",
+      body: (
+        <div>
+          <p className="mb-2">
+            Isso não aparece no slide original, mas é um cuidado essencial na prática: o MAPE divide o erro
+            de cada exemplo pelo <b>valor real daquele exemplo</b>.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> se algum exemplo tiver valor real igual a zero, a divisão é literalmente por
+            zero — indefinida. Se o valor real for apenas muito próximo de zero, a divisão não quebra
+            matematicamente, mas explode numericamente, gerando percentuais de erro artificialmente
+            enormes (ex.: milhares de %) que distorcem a média de todo o conjunto.
+          </div>
+
+          <p className="mb-2 font-semibold">Exemplo 1 — valor real exatamente zero:</p>
+          <p className="mb-3 font-mono text-sm bg-neutral-100 rounded p-2">
+            real = 0, previsto = 2 → |0 − 2| ÷ 0 → divisão por zero, indefinido.
+          </p>
+
+          <p className="mb-2 font-semibold">Exemplo 2 — valores próximos de zero, sem quebrar, mas distorcendo tudo:</p>
+          <p className="mb-2">
+            Vendas diárias de um produto raro (5 dias), real vs. previsto:
+          </p>
+          <table className="w-full text-xs border-collapse mb-2">
+            <thead>
+              <tr className="bg-neutral-800 text-white">
+                <th className="px-2 py-1.5 text-left">Dia</th>
+                <th className="px-2 py-1.5 text-left">Real</th>
+                <th className="px-2 py-1.5 text-left">Previsto</th>
+                <th className="px-2 py-1.5 text-left">Erro % (APE)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b border-neutral-200 bg-red-50"><td className="px-2 py-1.5">1</td><td className="px-2 py-1.5">1</td><td className="px-2 py-1.5">4</td><td className="px-2 py-1.5 font-bold text-red-700">|1−4|÷1 = 300%</td></tr>
+              <tr className="border-b border-neutral-200"><td className="px-2 py-1.5">2</td><td className="px-2 py-1.5">20</td><td className="px-2 py-1.5">22</td><td className="px-2 py-1.5">|20−22|÷20 = 10%</td></tr>
+              <tr className="border-b border-neutral-200"><td className="px-2 py-1.5">3</td><td className="px-2 py-1.5">18</td><td className="px-2 py-1.5">19</td><td className="px-2 py-1.5">|18−19|÷18 ≈ 5,6%</td></tr>
+              <tr className="border-b border-neutral-200"><td className="px-2 py-1.5">4</td><td className="px-2 py-1.5">1</td><td className="px-2 py-1.5">1</td><td className="px-2 py-1.5">|1−1|÷1 = 0%</td></tr>
+              <tr><td className="px-2 py-1.5">5</td><td className="px-2 py-1.5">22</td><td className="px-2 py-1.5">24</td><td className="px-2 py-1.5">|22−24|÷22 ≈ 9,1%</td></tr>
+            </tbody>
+          </table>
+          <p className="mb-2">
+            MAPE = média dos 5 percentuais = (300 + 10 + 5,6 + 0 + 9,1) ÷ 5 ≈ <b>64,9%</b>.
+          </p>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> um único dia com valor real pequeno (dia 1: real=1, previsto=4 — um erro de só 3
+            unidades) gerou 300% de erro percentual, e isso sozinho jogou o MAPE do conjunto inteiro pra
+            quase 65%, mesmo com 4 dos 5 dias tendo previsões excelentes (erro de 0% a 10%). Compare com o
+            MAE dos mesmos dados: erros absolutos de [3, 2, 1, 0, 2] → MAE = 8÷5 = <b>1,6</b> — um número
+            pequeno e razoável, na escala original. MAE e MAPE contam histórias completamente diferentes
+            aqui, e a culpa é inteiramente do valor real pequeno do dia 1.
+          </div>
+
+          <p>
+            Isso é especialmente comum em séries com muitos zeros ou valores pequenos — por exemplo,
+            contagens esparsas (vendas diárias de um produto raro, ocorrências de um evento pouco
+            frequente). Nesses casos, MAPE pode ser uma métrica inadequada ou precisa ser usada com
+            variantes que tratam o caso de valor real zero (como SMAPE ou WMAPE).
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Pegadinha: erro de digitação no material oficial",
+      body: (
+        <div>
+          <p className="mb-2">
+            Outro cuidado, este sobre o próprio material da aula: o código mostrado no slide oficial importa
+            a função assim:
+          </p>
+          <div className="bg-neutral-900 text-neutral-100 rounded p-3 text-sm font-mono mb-2">
+            from sklearn.metrics import mean_absolute_percentual_error
+          </div>
+          <div className="border-l-4 border-red-500 bg-red-50 p-3 rounded text-sm my-2">
+            <b>Pegadinha:</b> esse nome não existe no scikit-learn. "percentual" é a palavra em português —
+            parece um erro de digitação do próprio material do professor, misturando português com inglês.
+            O nome real da função, em inglês, é <code>mean_absolute_percentage_error</code>.
+          </div>
+          <p>
+            Se você copiar o código do slide direto, vai receber um <code>ImportError</code>. Ajuste o nome
+            da função para <code>mean_absolute_percentage_error</code> antes de rodar.
+          </p>
+        </div>
+      )
+    },
+    {
+      title: "Resumo",
+      body: (
+        <div>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>MAPE = média de │(real − previsto) ÷ real│ × 100% — erro expresso como percentual relativo
+              ao valor real.</li>
+            <li>Vantagem: permite comparar erros entre datasets ou modelos de escalas diferentes, algo que
+              MAE/MSE/RMSE não fazem bem por ficarem presos à escala original.</li>
+            <li>Exemplo do mercado de ações: 4 milhões de erro parece grave isolado, mas sobre ~100 milhões
+              de referência é só ~4% — o MAPE dá esse contexto de gravidade relativa.</li>
+            <li>Recomendação do professor: nenhuma métrica isolada conta a história completa — reporte
+              sempre MAE, MSE, RMSE e MAPE juntas.</li>
+            <li>Cuidado 1: MAPE quebra (ou explode) quando o valor real é zero ou próximo de zero —
+              problemático em séries esparsas.</li>
+            <li>Cuidado 2: o material oficial tem um erro de digitação — o nome correto da função no
+              scikit-learn é <code>mean_absolute_percentage_error</code>, não
+              <code>mean_absolute_percentual_error</code>.</li>
+          </ul>
+        </div>
+      )
+    }
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">MAPE — Mean Absolute Percentage Error</h1>
+      <p className="text-sm text-neutral-600 mb-6">
+        Aula 15 — Regressão, Avaliação de Regressores e Otimização de Hiperparâmetros
+      </p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step+1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

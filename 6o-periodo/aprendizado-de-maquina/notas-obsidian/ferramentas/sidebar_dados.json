@@ -1,0 +1,606 @@
+{
+ "exams": [
+  {
+   "id": "av1p1",
+   "dir": "av1/parte1",
+   "nome": "AV1 · Parte 1",
+   "curto": "AV1 P1",
+   "data": "02/09/2026",
+   "sections": [
+    {
+     "titulo": "Aula 03 — KNN",
+     "links": [
+      [
+       "conceito-knn-distancia-normalizacao",
+       "KNN: distância e normalização"
+      ],
+      [
+       "calculo-knn-completo",
+       "KNN: cálculo completo"
+      ]
+     ]
+    },
+    {
+     "titulo": "Aula 04 — Validação",
+     "links": [
+      [
+       "conceito-validacao-holdout",
+       "Hold-out"
+      ],
+      [
+       "conceito-validacao-kfold-loo",
+       "K-Fold e Leave-one-out"
+      ],
+      [
+       "conceito-validacao-vazamento-temporal",
+       "Vazamento, regressão, séries"
+      ],
+      [
+       "calculo-validacao-completo",
+       "Validação: cálculo completo"
+      ]
+     ]
+    },
+    {
+     "titulo": "Aula 05 — Métricas",
+     "links": [
+      [
+       "conceito-metricas-matriz-confusao",
+       "Matriz de confusão"
+      ],
+      [
+       "conceito-metricas-acuracia-precisao-recall-f1",
+       "Acurácia, precisão, recall, F1"
+      ],
+      [
+       "conceito-metricas-multiclasse-averaging",
+       "Multiclasse: macro/micro/ponderada"
+      ],
+      [
+       "calculo-metricas-completo",
+       "Métricas: cálculo completo"
+      ]
+     ]
+    },
+    {
+     "titulo": "Aula 07 — Árvore de Decisão",
+     "links": [
+      [
+       "conceito-arvore-estrutura",
+       "Estrutura, nós e folhas"
+      ],
+      [
+       "conceito-arvore-impureza-gini",
+       "Impureza e Gini"
+      ],
+      [
+       "conceito-arvore-entropia-ganho",
+       "Entropia e ganho"
+      ],
+      [
+       "calculo-arvore-gini-completo",
+       "Árvore: cálculo completo"
+      ]
+     ]
+    },
+    {
+     "titulo": "AV1 Parte 1 — Treino e prova",
+     "links": [
+      [
+       "gabarito-av1-q1",
+       "Gabarito Q1 (validação)"
+      ],
+      [
+       "gabarito-av1-q2",
+       "Gabarito Q2 (árvore Gini)"
+      ],
+      [
+       "gabarito-av1-q3",
+       "Gabarito Q3 (métricas)"
+      ],
+      [
+       "treino-av1p1-validacao",
+       "Treino: Validação"
+      ],
+      [
+       "treino-av1p1-arvore-gini",
+       "Treino: Árvore e Gini"
+      ],
+      [
+       "treino-av1p1-metricas",
+       "Treino: Métricas"
+      ],
+      [
+       "simulado-av1p1",
+       "Simulado AV1 Parte 1"
+      ],
+      [
+       "cheatsheet-av1p1",
+       "Cheatsheet AV1 Parte 1"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "av1p2",
+   "dir": "av1/parte2",
+   "nome": "AV1 · Parte 2",
+   "curto": "AV1 P2",
+   "data": "05/10/2026",
+   "sections": [
+    {
+     "titulo": "Aula 14 — Ensemble Learning",
+     "links": [
+      [
+       "conceito-vox-populi-condorcet",
+       "Vox populi / Condorcet"
+      ],
+      [
+       "conceito-vies-variancia",
+       "Viés e Variância"
+      ],
+      [
+       "conceito-overfitting-underfitting",
+       "Overfitting / Underfitting"
+      ],
+      [
+       "conceito-bagging-bootstrap",
+       "Bagging / Bootstrap"
+      ],
+      [
+       "conceito-random-forest",
+       "Random Forest"
+      ],
+      [
+       "conceito-oob",
+       "Out-of-Bag (OOB)"
+      ],
+      [
+       "conceito-feature-importance",
+       "Feature Importance"
+      ],
+      [
+       "conceito-boosting-sequencial",
+       "Boosting: paralelo x sequencial"
+      ],
+      [
+       "conceito-adaboost",
+       "AdaBoost"
+      ],
+      [
+       "conceito-gradient-boosting",
+       "Gradient Boosting"
+      ],
+      [
+       "conceito-voting-classifier",
+       "Voting Classifier"
+      ],
+      [
+       "conceito-escolha-estrategia-ensemble",
+       "Qual estratégia usar?"
+      ]
+     ]
+    },
+    {
+     "titulo": "Aula 15 — Regressão e métricas",
+     "links": [
+      [
+       "conceito-classificacao-para-regressao",
+       "Classificação → Regressão"
+      ],
+      [
+       "conceito-knn-regressor",
+       "KNN Regressor"
+      ],
+      [
+       "conceito-random-forest-regressor",
+       "Random Forest Regressor"
+      ],
+      [
+       "conceito-mae",
+       "MAE"
+      ],
+      [
+       "conceito-mse",
+       "MSE"
+      ],
+      [
+       "conceito-rmse",
+       "RMSE"
+      ],
+      [
+       "conceito-mape",
+       "MAPE"
+      ],
+      [
+       "conceito-grid-search",
+       "Grid Search"
+      ],
+      [
+       "conceito-random-search",
+       "Random Search"
+      ]
+     ]
+    },
+    {
+     "titulo": "Material de apoio",
+     "links": [
+      [
+       "cheatsheet-ensemble-regressao",
+       "Cheatsheet: Ensemble/Regressão"
+      ],
+      [
+       "arvore-regressao-mse",
+       "Como construir árvore (MSE)"
+      ],
+      [
+       "animacao-arvore-regressao",
+       "Animação: árvore de regressão"
+      ],
+      [
+       "animacao-rmse-mae",
+       "Animação: RMSE ≥ MAE"
+      ]
+     ]
+    },
+    {
+     "titulo": "Simulados e lista",
+     "links": [
+      [
+       "simulado-av1-parte2-completo",
+       "Completo (estilo prova)"
+      ],
+      [
+       "simulado-conceitual-ensemble",
+       "Conceitual (Ensemble)"
+      ],
+      [
+       "treino-arvore-regressao",
+       "Treino: Árvore de Regressão"
+      ],
+      [
+       "gabarito-lista-exercicios-4",
+       "Gabarito: Lista Ex. 4"
+      ]
+     ]
+    },
+    {
+     "titulo": "AV1 Parte 2 — Gabaritos da prova",
+     "links": [
+      [
+       "gabarito-av1p2-q1",
+       "Gabarito Q1 (MAE, RMSE, MAPE)"
+      ],
+      [
+       "gabarito-av1p2-q2",
+       "Gabarito Q2 (Bike Sharing)"
+      ],
+      [
+       "gabarito-av1p2-q3",
+       "Gabarito Q3 (Bagging, RF, Boosting)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "av2",
+   "dir": "av2",
+   "nome": "AV2",
+   "curto": "AV2",
+   "data": "02/12/2026",
+   "sections": [
+    {
+     "titulo": "Aula 22 — Perceptron",
+     "links": [
+      [
+       "conceito-perceptron-historia",
+       "Do neurônio ao Perceptron"
+      ],
+      [
+       "conceito-perceptron-entradas-pesos",
+       "Entradas e pesos"
+      ],
+      [
+       "conceito-perceptron-bias",
+       "Bias"
+      ],
+      [
+       "conceito-perceptron-ativacao",
+       "Função de ativação"
+      ],
+      [
+       "conceito-perceptron-calculo-saida",
+       "Calculando a saída"
+      ],
+      [
+       "conceito-perceptron-treinamento",
+       "Treinamento (regra)"
+      ],
+      [
+       "conceito-perceptron-xor",
+       "XOR e separabilidade"
+      ],
+      [
+       "conceito-perceptron-mlp",
+       "Múltiplas camadas (MLP)"
+      ],
+      [
+       "conceito-perceptron-taxa-aprendizagem",
+       "Taxa de aprendizagem"
+      ],
+      [
+       "conceito-perceptron-epocas-convergencia",
+       "Épocas e convergência"
+      ]
+     ]
+    },
+    {
+     "titulo": "Aula 22 — Treinos",
+     "links": [
+      [
+       "treino-perceptron-calculo-saida",
+       "Treino: calcular a saída"
+      ],
+      [
+       "treino-perceptron-treinamento",
+       "Treino: treinar à mão"
+      ],
+      [
+       "treino-perceptron-xor-mlp",
+       "Treino: XOR e 2 camadas"
+      ]
+     ]
+    },
+    {
+     "titulo": "Aula 24 — MLP",
+     "links": [
+      [
+       "conceito-mlp-perceptron-para-mlp",
+       "Do Perceptron à MLP"
+      ],
+      [
+       "conceito-mlp-camadas-parametros",
+       "Camadas e parâmetros"
+      ],
+      [
+       "conceito-mlp-profundidade",
+       "Quantas camadas?"
+      ],
+      [
+       "conceito-mlp-forward",
+       "Forward passo a passo"
+      ],
+      [
+       "conceito-mlp-por-que-ativacao",
+       "Por que ativação?"
+      ],
+      [
+       "conceito-mlp-sigmoide",
+       "Sigmoide"
+      ],
+      [
+       "conceito-mlp-tanh",
+       "Tangente hiperbólica"
+      ],
+      [
+       "conceito-mlp-relu",
+       "ReLU e comparação"
+      ]
+     ]
+    },
+    {
+     "titulo": "Aula 25 — Backpropagation",
+     "links": [
+      [
+       "conceito-backprop-forward-loss",
+       "Forward e Loss"
+      ],
+      [
+       "conceito-backprop-gradiente-descendente",
+       "Gradiente descendente"
+      ],
+      [
+       "conceito-backprop-regra-cadeia",
+       "Regra da cadeia"
+      ],
+      [
+       "conceito-backprop-camada-saida",
+       "Camada de saída (δ)"
+      ],
+      [
+       "conceito-backprop-camadas-ocultas",
+       "Camadas ocultas"
+      ],
+      [
+       "conceito-backprop-ciclo-treino",
+       "Ciclo de treino"
+      ],
+      [
+       "conceito-backprop-exemplo-slide",
+       "Exemplo do slide (XOR)"
+      ],
+      [
+       "calculo-backprop-completo",
+       "Cálculo completo (sem derivada)"
+      ],
+      [
+       "conceito-backprop-derivacao",
+       "Derivadas: o mínimo (Q27, Q39)"
+      ],
+      [
+       "conceito-backprop-derivada-sigmoide",
+       "Derivada da sigmoide"
+      ]
+     ]
+    },
+    {
+     "titulo": "Treinos (Aulas 24–25)",
+     "links": [
+      [
+       "treino-mlp-camadas-ativacao",
+       "Treino: camadas e ativação"
+      ],
+      [
+       "treino-backprop-calculo",
+       "Treino: backpropagation"
+      ]
+     ]
+    },
+    {
+     "titulo": "Aula 26 — Agrupamento",
+     "links": [
+      [
+       "conceito-agrup-o-que-e",
+       "O que é agrupamento"
+      ],
+      [
+       "conceito-agrup-distancia",
+       "Distância e similaridade"
+      ],
+      [
+       "conceito-agrup-hard-fuzzy",
+       "Hard x Fuzzy"
+      ],
+      [
+       "conceito-agrup-dimensionalidade",
+       "Maldição da dimensionalidade"
+      ],
+      [
+       "conceito-kmeans-algoritmo",
+       "k-means: o algoritmo"
+      ],
+      [
+       "conceito-kmeans-media-centroide",
+       "Por que a média?"
+      ],
+      [
+       "conceito-kmeans-exemplos-slide",
+       "k-means: exemplos do slide"
+      ],
+      [
+       "conceito-kmeans-wcss-cotovelo",
+       "WCSS e cotovelo"
+      ],
+      [
+       "conceito-agrup-linkage",
+       "Distância entre clusters"
+      ],
+      [
+       "conceito-agrup-silhueta",
+       "Silhueta"
+      ],
+      [
+       "treino-kmeans-algoritmo",
+       "Treino: o algoritmo k-means"
+      ]
+     ]
+    },
+    {
+     "titulo": "Gabaritos animados (Listas 5 e 6)",
+     "links": [
+      [
+       "gabarito-lista5-a",
+       "Lista 5 · Q1–6 (neurônio e treino)"
+      ],
+      [
+       "gabarito-lista5-b",
+       "Lista 5 · Q7–13 (XOR, η, épocas)"
+      ],
+      [
+       "gabarito-lista5-c",
+       "Lista 5 · Q14–18 (camadas)"
+      ],
+      [
+       "gabarito-lista5-d",
+       "Lista 5 · Q19–26 (ativações)"
+      ],
+      [
+       "gabarito-lista5-e",
+       "Lista 5 · Q27–30 (cadeia, GD)"
+      ],
+      [
+       "gabarito-lista5-f",
+       "Lista 5 · Q31–34 (backprop)"
+      ],
+      [
+       "gabarito-lista5-g",
+       "Lista 5 · Q35–38 (backprop)"
+      ],
+      [
+       "gabarito-lista5-h",
+       "Lista 5 · Q39–45 (teoria)"
+      ],
+      [
+       "gabarito-lista6-a",
+       "Lista 6 · Q1–4 (conceitos)"
+      ],
+      [
+       "gabarito-lista6-b",
+       "Lista 6 · Q5–9 (k-means)"
+      ],
+      [
+       "gabarito-lista6-c",
+       "Lista 6 · Q10–13 (cotovelo, linkage)"
+      ],
+      [
+       "gabarito-lista6-d",
+       "Lista 6 · Q14–20 (silhueta)"
+      ]
+     ]
+    },
+    {
+     "titulo": "Cheatsheets",
+     "links": [
+      [
+       "cheatsheet-perceptron",
+       "Cheatsheet: Perceptron"
+      ],
+      [
+       "cheatsheet-mlp-backprop",
+       "Cheatsheet: MLP e Backprop"
+      ],
+      [
+       "cheatsheet-agrupamento",
+       "Cheatsheet: Agrupamento"
+      ]
+     ]
+    },
+    {
+     "titulo": "Simulados (AV2)",
+     "links": [
+      [
+       "simulado-perceptron",
+       "Perceptron (estilo prova)"
+      ],
+      [
+       "simulado-redes-neurais",
+       "Redes Neurais (estilo prova)"
+      ],
+      [
+       "simulado-av2-a",
+       "AV2 · Simulado A (Perceptron e MLP)"
+      ],
+      [
+       "simulado-av2-b",
+       "AV2 · Simulado B (Backpropagation)"
+      ],
+      [
+       "simulado-av2-c",
+       "AV2 · Simulado C (Agrupamento)"
+      ],
+      [
+       "simulado-av2-d",
+       "AV2 · Simulado D (misto)"
+      ],
+      [
+       "simulado-av2-treino-perceptron",
+       "AV2 · Simulado T (treino do Perceptron)"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

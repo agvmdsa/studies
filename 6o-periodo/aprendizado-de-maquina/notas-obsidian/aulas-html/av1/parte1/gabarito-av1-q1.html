@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Gabarito animado — AV1 Parte 1 · Q1</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 1 · 02/09/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 03 — KNN</p>
+  <a href="conceito-knn-distancia-normalizacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN: distância e normalização</a>
+  <a href="calculo-knn-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 04 — Validação</p>
+  <a href="conceito-validacao-holdout.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Hold-out</a>
+  <a href="conceito-validacao-kfold-loo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">K-Fold e Leave-one-out</a>
+  <a href="conceito-validacao-vazamento-temporal.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vazamento, regressão, séries</a>
+  <a href="calculo-validacao-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Validação: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 05 — Métricas</p>
+  <a href="conceito-metricas-matriz-confusao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Matriz de confusão</a>
+  <a href="conceito-metricas-acuracia-precisao-recall-f1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Acurácia, precisão, recall, F1</a>
+  <a href="conceito-metricas-multiclasse-averaging.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Multiclasse: macro/micro/ponderada</a>
+  <a href="calculo-metricas-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Métricas: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 07 — Árvore de Decisão</p>
+  <a href="conceito-arvore-estrutura.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Estrutura, nós e folhas</a>
+  <a href="conceito-arvore-impureza-gini.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Impureza e Gini</a>
+  <a href="conceito-arvore-entropia-ganho.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Entropia e ganho</a>
+  <a href="calculo-arvore-gini-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Árvore: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 1 — Treino e prova</p>
+  <a href="gabarito-av1-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Gabarito Q1 (validação)</a>
+  <a href="gabarito-av1-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (árvore Gini)</a>
+  <a href="gabarito-av1-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (métricas)</a>
+  <a href="treino-av1p1-validacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Validação</a>
+  <a href="treino-av1p1-arvore-gini.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore e Gini</a>
+  <a href="treino-av1p1-metricas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Métricas</a>
+  <a href="simulado-av1p1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado AV1 Parte 1</a>
+  <a href="cheatsheet-av1p1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet AV1 Parte 1</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 2 · 05/10/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+// ===================== BIBLIOTECA COMPARTILHADA — Aula 04 (validação) =====================
+// ===MATH-START===
+const clean = (v) => Math.round(v * 1e9) / 1e9;
+const fmt = (v, d = 2) => {
+  if (v === null || v === undefined || !isFinite(v)) return "?";
+  const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  return String(r).replace("-", "−").replace(".", ",");
+};
+const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+const ssq = (a) => { const m = mean(a); return a.reduce((s, x) => s + (x - m) * (x - m), 0); };
+const varS = (a) => ssq(a) / (a.length - 1);
+const varP = (a) => ssq(a) / a.length;
+const stdS = (a) => Math.sqrt(varS(a));
+const stdP = (a) => Math.sqrt(varP(a));
+const amp = (a) => Math.max(...a) - Math.min(...a);
+// hold-out: o teste é arredondado para CIMA (regra do train_test_split)
+const holdoutSizes = (N, testFrac) => { const t = Math.ceil(clean(N * testFrac)); return { train: N - t, test: t }; };
+// K-Fold sem embaralhar tamanhos: os primeiros N mod k folds ficam com 1 elemento a mais
+const kfoldTests = (N, k) => Array.from({ length: k }, (_, i) => Math.floor(N / k) + (i < N % k ? 1 : 0));
+// TimeSeriesSplit: test_size = N // (n_splits + 1); o primeiro treino é o que sobra
+const tssSizes = (N, s) => { const t = Math.floor(N / (s + 1)); const first = N - s * t; return Array.from({ length: s }, (_, i) => ({ train: first + i * t, test: t })); };
+// ===MATH-END===
+
+const { useState } = React;
+
+function Stepper({ step, setStep, total }) {
+  return (
+    <div className="flex items-center justify-between mt-6">
+      <button onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300">← Anterior</button>
+      <div className="flex gap-1.5 flex-wrap justify-center max-w-xs">
+        {Array.from({ length: total }).map((_, i) => (
+          <span key={i} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300")}></span>
+        ))}
+      </div>
+      <button onClick={() => setStep((s) => Math.min(total - 1, s + 1))} disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800">Próximo →</button>
+    </div>
+  );
+}
+
+// Caixas: def (verde) | warn (vermelho) | conn (azul) | formula (amarelo) | extra (cinza: complemento)
+const BOX_STYLES = {
+  def: ["border-emerald-500 bg-emerald-50", "Definição"],
+  warn: ["border-red-500 bg-red-50", "Pegadinha"],
+  conn: ["border-blue-500 bg-blue-50", "Conexão"],
+  formula: ["border-amber-500 bg-amber-50", "Fórmula"],
+  extra: ["border-neutral-400 bg-neutral-100", "(complemento)"],
+};
+function Box({ kind, label, children }) {
+  const [cls, defaultLabel] = BOX_STYLES[kind];
+  return (<div className={"border-l-4 p-3 rounded text-sm my-2 " + cls}><b>{label || defaultLabel}:</b> {children}</div>);
+}
+
+function SimpleTable({ columns, rows, highlightRow = -1, small = false }) {
+  return (
+    <table className={"w-full border-collapse my-2 " + (small ? "text-xs" : "text-sm")}>
+      <thead><tr className="bg-neutral-800 text-white">
+        {columns.map((c, i) => <th key={i} className="px-2 py-1.5 text-left">{c.label}</th>)}
+      </tr></thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i} className={"border-b border-neutral-200 align-top " + (i === highlightRow ? "bg-amber-100" : "")}>
+            {columns.map((c, j) => <td key={j} className="px-2 py-1.5">{r[c.key]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Code({ children }) {
+  return <pre className="bg-neutral-900 text-neutral-100 text-xs rounded p-3 my-2 overflow-x-auto">{children}</pre>;
+}
+function Origin({ children }) {
+  return <span className="inline-block text-[11px] bg-indigo-100 text-indigo-800 rounded px-1.5 py-0.5 ml-1 align-middle">{children}</span>;
+}
+function NumInput({ label, value, onChange, min = 1, max = 1000, step = 1 }) {
+  return (
+    <label className="text-sm inline-flex items-center gap-2 mr-4 my-1">
+      <span className="text-neutral-700">{label}</span>
+      <input type="number" value={value} min={min} max={max} step={step}
+        onChange={(e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) onChange(v); }}
+        className="w-24 border border-neutral-300 rounded px-2 py-1 bg-white" />
+    </label>
+  );
+}
+// barra proporcional treino / validação / teste
+function SplitBar({ parts }) {
+  const total = parts.reduce((s, p) => s + p.n, 0) || 1;
+  return (
+    <div className="flex w-full h-8 rounded overflow-hidden border border-neutral-300 my-2 text-xs text-white">
+      {parts.map((p, i) => (
+        <div key={i} style={{ width: (100 * p.n / total) + "%", background: p.color }} className="flex items-center justify-center overflow-hidden whitespace-nowrap">
+          {p.n > 0 ? p.label + " " + p.n : ""}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function LessonShell({ title, subtitle, steps }) {
+  const [step, setStep] = useState(0);
+  React.useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowRight") setStep((s) => Math.min(steps.length - 1, s + 1));
+      if (e.key === "ArrowLeft") setStep((s) => Math.max(0, s - 1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [steps.length]);
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+      <p className="text-sm text-neutral-600 mb-6">{subtitle}</p>
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} />
+      <p className="text-xs text-neutral-400 mt-3 text-center">Dica: use as setas ← → do teclado para navegar. Origem dos dados: slides da Aula 04; o que não está no slide vem marcado como (complemento).</p>
+    </div>
+  );
+}
+
+// ===================== PÁGINA =====================
+// Três versões da prova (PDF, A, B). Todos os números abaixo são calculados a partir destes dados.
+const VERS = {
+  pdf: {
+    id: "pdf", tab: "Prova do PDF (alagamento)", n: 30, single: 96,
+    HR: [96, 79, 86, 71, 92], KF: [85, 87, 83, 86, 84], loo: 85,
+    sub: "Validação com 30 registros e eventos raros (alagamento)",
+    intro: <span>Previsão de <b>eventos raros de alagamento</b>, dataset com <b>30 registros</b>. Resultados de acurácia:</span>,
+    holdRepRows: "96, 79, 86, 71, 92 %", kfoldRows: "85, 87, 83, 86, 84 %", looRows: "Leave-One-Out (30 execuções)", looTxt: "média 85 %, mas exigiu treinar 30 modelos",
+    cEnun: "Com 30 registros e custo computacional, qual estratégia como prática padrão? Discuta trade-offs.",
+    raroEvid: "acurácia pode ficar alta mesmo errando a classe rara (Aula 05, slide 15: 97 % errando toda a classe B). Precisão e recall dariam um retrato mais honesto.",
+    raroCurto: "o evento é raro", raroFold: "os eventos raros", raroModelo: "Em evento raro, a acurácia também pode enganar.",
+  },
+  A: {
+    id: "A", tab: "Versão A (churn, 50 clientes)", n: 50, single: 94,
+    HR: [94, 76, 83, 68, 89], KF: [82, 84, 80, 83, 81], loo: 82,
+    sub: "Versão A da prova: previsão de churn com 50 clientes",
+    intro: <span>Previsão de <b>churn de clientes</b> (cancelamento), dataset com apenas <b>50 clientes</b>. Resultados de acurácia:</span>,
+    holdRepRows: "94, 76, 83, 68, 89 %", kfoldRows: "82, 84, 80, 83, 81 %", looRows: "Leave-One-Out (50 execuções, um por cliente)", looTxt: "média 82 %, mas exigiu treinar 50 modelos",
+    cEnun: "Com 50 clientes e custo computacional, qual estratégia como prática padrão? Discuta trade-offs.",
+    raroEvid: "acurácia pode ficar alta mesmo errando a classe de interesse se ela for minoritária (Aula 05, slide 15: 97 % errando toda a classe B). O enunciado não diz a proporção de churn; que ela seja minoritária é uma suposição usual (complemento). Precisão e recall dariam um retrato mais honesto.",
+    raroCurto: "o churn costuma ser a classe minoritária (complemento)", raroFold: "a classe minoritária (churn)", raroModelo: "Se o churn for minoritário (complemento), a acurácia também pode enganar.",
+    possivelExtra: true,
+    aviso: "enunciado transcrito da foto da versão A (imagem inclinada e de baixa resolução). Confira os dados: as médias dos três métodos dão 82 %, 82 % e 82 %, o que indica que a leitura está coerente.",
+  },
+  B: {
+    id: "B", tab: "Versão B (fraude, 45 pedidos)", n: 45, single: 95,
+    HR: [95, 77, 84, 69, 90], KF: [84, 86, 82, 85, 83], loo: 84,
+    sub: "Versão B da prova: detecção de pedidos fraudulentos com 45 pedidos",
+    intro: <span>Detecção de <b>pedidos fraudulentos</b>, dataset com apenas <b>45 pedidos</b>. Resultados de acurácia:</span>,
+    holdRepRows: "95, 77, 84, 69, 90 %", kfoldRows: "84, 86, 82, 85, 83 %", looRows: "Leave-One-Out (45 execuções, um por pedido)", looTxt: "média 84 %, mas exigiu treinar 45 modelos",
+    cEnun: "Com 45 pedidos e custo computacional, qual estratégia como prática padrão? Discuta trade-offs.",
+    raroEvid: "fraude costuma ser rara (complemento: o enunciado só diz 'detectar pedidos fraudulentos'), e nesse caso a acurácia pode ficar alta mesmo errando a classe fraude (Aula 05, slide 15: 97 % errando toda a classe B). Precisão e recall dariam um retrato mais honesto.",
+    raroCurto: "a fraude costuma ser rara (complemento)", raroFold: "os pedidos fraudulentos (raros)", raroModelo: "Como a fraude costuma ser rara (complemento), a acurácia também pode enganar.",
+    possivelExtra: true,
+    mediasNota: " Aqui as médias dos dois métodos diferem em 1 ponto (83 % contra 84 %), pouco perto do desvio do hold-out repetido.",
+    arredonda: " (30 % de 45 = 13,5; o train_test_split arredonda o teste para cima, então são 14)",
+    aviso: "enunciado transcrito da foto da versão B (legível). As médias dos métodos dão 83 %, 84 % e 84 %.",
+  },
+};
+
+const gcd = (a, b) => (b === 0 ? Math.abs(a) : gcd(b, a % b));
+// fração exata de dados inteiros: média, soma dos quadrados (SQ) e variância amostral
+function exactStats(d) {
+  const k = d.length, S = d.reduce((s, x) => s + x, 0), Q = d.reduce((s, x) => s + x * x, 0);
+  const num = k * Q - S * S; // SQ = num / k
+  const fr = (a, b) => { const g = gcd(a, b); a /= g; b /= g; return b === 1 ? String(a) : a + "/" + b; };
+  return { mean: fr(S, k), sq: fr(num, k), s2: fr(num, k * (k - 1)) };
+}
+
+function Reveal({ label = "Mostrar o resultado", children }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="my-2">
+      {!open ? (
+        <button onClick={() => setOpen(true)} className="px-3 py-1.5 rounded bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600">{label}</button>
+      ) : (
+        <div className="fadein border border-amber-400 bg-amber-50 rounded p-3 text-sm">{children}</div>
+      )}
+    </div>
+  );
+}
+
+function CalcTable({ data }) {
+  const m = mean(data);
+  return (
+    <SimpleTable small columns={[{ key: "i", label: "execução" }, { key: "x", label: "acurácia xi (%)" }, { key: "d", label: "xi − " + fmt(m, 1) }, { key: "q", label: "(xi − " + fmt(m, 1) + ")²" }]}
+      rows={data.map((x, i) => ({ i: i + 1, x: x, d: fmt(x - m, 1), q: fmt((x - m) * (x - m), 2) })).concat([{ i: "Σ", x: data.reduce((s, x) => s + x, 0), d: fmt(data.reduce((s, x) => s + (x - m), 0), 1), q: fmt(ssq(data), 2) }])} />
+  );
+}
+
+function Gabarito({ V }) {
+  const { n, single, HR, KF, loo } = V;
+  const sum = (a) => a.reduce((s, x) => s + x, 0);
+  const t = holdoutSizes(n, 0.3).test;            // casos de teste do hold-out 70/30
+  const tr = n - t;
+  const kTest = n / 5, kTrain = n - kTest;         // K-Fold com k = 5
+  const k10 = n % 10 === 0 ? String(n / 10) : Math.floor(n / 10) + "–" + Math.ceil(n / 10);
+  const ref = Math.round(mean([mean(HR), mean(KF), loo])); // "média das demais" (≈)
+  const zH = (single - mean(HR)) / stdS(HR);
+  const zK = (single - mean(KF)) / stdS(KF);
+  const eH = exactStats(HR), eK = exactStats(KF);
+  const mx = Math.max(...HR), mn = Math.min(...HR);
+  const steps = [
+    {
+      title: "Enunciado e dados da Q1 (1,0 ponto)",
+      body: (
+        <div>
+          <p className="text-sm mb-2">{V.intro}</p>
+          <SimpleTable columns={[{ key: "m", label: "Estratégia" }, { key: "r", label: "Resultado" }]} rows={[
+            { m: "Hold-out único (70/30)", r: single + " %" },
+            { m: "Hold-out repetido (5 execuções, sementes diferentes)", r: V.holdRepRows },
+            { m: "K-Fold CV (k = 5)", r: V.kfoldRows },
+            { m: V.looRows, r: V.looTxt },
+          ]} />
+          <ul className="text-sm list-disc ml-5 space-y-1 mt-2">
+            <li><b>(a) 0,25</b> Qual método tem maior variabilidade? Explique o porquê e demonstre cálculos.</li>
+            <li><b>(b) 0,25</b> O hold-out único deu {single} %, bem acima da média das demais. Avalie tecnicamente.</li>
+            <li><b>(c) 0,5</b> {V.cEnun}</li>
+          </ul>
+          <Box kind="warn">o professor escreveu "Não demonstrado como chegou a esta resposta!" em outra questão da mesma prova. Aqui o item (a) pede cálculos explicitamente: mostre cada um.</Box>
+          {V.aviso ? <Box kind="extra">{V.aviso}</Box> : null}
+        </div>
+      ),
+    },
+    {
+      title: "(a) O que o item pede e de onde vem cada valor",
+      body: (
+        <div>
+          <p className="text-sm mb-2">"Variabilidade" = o quanto o resultado muda de uma execução para outra. Só dá para medir quando há <b>várias execuções</b>.</p>
+          <SimpleTable small columns={[{ key: "m", label: "Método" }, { key: "p", label: "Dá para medir variabilidade?" }]} rows={[
+            { m: "Hold-out único", p: "Não: um único valor (" + single + " %)" },
+            { m: "Hold-out repetido", p: <span>Sim: 5 valores<Origin>enunciado</Origin></span> },
+            { m: "K-Fold", p: <span>Sim: 5 valores, um por fold<Origin>enunciado</Origin></span> },
+            { m: "LOO", p: "Só foi dada a média (" + loo + " %); sem os " + n + " valores não há desvio" },
+          ]} />
+          <p className="text-sm mt-2">Então comparamos <b>hold-out repetido contra K-Fold</b> com média, amplitude e desvio padrão.</p>
+          <Box kind="formula">média = Σ xi ÷ n; desvio amostral s = √( Σ (xi − média)² ÷ (n − 1) ); amplitude = maior − menor. Origem: xi = os 5 valores do enunciado, n = 5.</Box>
+        </div>
+      ),
+    },
+    {
+      title: "(a) Hold-out repetido: passo a passo",
+      body: (
+        <div>
+          <ol className="text-sm list-decimal ml-5 space-y-1 mb-2">
+            <li>Soma = {HR.join(" + ")} = <b>{sum(HR)}</b>; média = {sum(HR)} ÷ 5 = <b>{fmt(mean(HR), 1)}</b> %</li>
+            <li>Desvios e quadrados na tabela abaixo (a soma dos desvios dá 0: boa conferência)</li>
+          </ol>
+          <CalcTable data={HR} />
+          <Reveal label="Calcular variância, desvio e amplitude">
+            <p>Variância amostral = {fmt(ssq(HR), 2)} ÷ (5 − 1) = <b>{fmt(varS(HR), 2)}</b></p>
+            <p>Desvio padrão amostral = √{fmt(varS(HR), 2)} = <b>{fmt(stdS(HR), 2)}</b> pontos</p>
+            <p>Amplitude = {mx} − {mn} = <b>{amp(HR)}</b> pontos</p>
+            <p className="text-neutral-600 mt-1">Se usar n em vez de n − 1: desvio populacional = {fmt(stdP(HR), 2)}. Diga qual usou.</p>
+          </Reveal>
+        </div>
+      ),
+    },
+    {
+      title: "(a) K-Fold (k = 5): passo a passo",
+      body: (
+        <div>
+          <ol className="text-sm list-decimal ml-5 space-y-1 mb-2">
+            <li>Soma = {KF.join(" + ")} = <b>{sum(KF)}</b>; média = {sum(KF)} ÷ 5 = <b>{fmt(mean(KF), 1)}</b> %</li>
+          </ol>
+          <CalcTable data={KF} />
+          <Reveal label="Calcular variância, desvio e amplitude">
+            <p>Variância amostral = {fmt(ssq(KF), 2)} ÷ 4 = <b>{fmt(varS(KF), 2)}</b></p>
+            <p>Desvio padrão amostral = √{fmt(varS(KF), 2)} = <b>{fmt(stdS(KF), 2)}</b> pontos</p>
+            <p>Amplitude = {Math.max(...KF)} − {Math.min(...KF)} = <b>{amp(KF)}</b> pontos</p>
+            <p className="text-neutral-600 mt-1">Populacional: {fmt(stdP(KF), 2)}.</p>
+          </Reveal>
+        </div>
+      ),
+    },
+    {
+      title: "(a) Resposta: qual varia mais e por quê",
+      body: (
+        <div>
+          <SimpleTable columns={[{ key: "m", label: "Método" }, { key: "me", label: "Média" }, { key: "a", label: "Amplitude" }, { key: "s", label: "Desvio amostral" }]} rows={[
+            { m: "Hold-out repetido", me: fmt(mean(HR), 1) + " %", a: amp(HR), s: fmt(stdS(HR), 2) },
+            { m: "K-Fold (k = 5)", me: fmt(mean(KF), 1) + " %", a: amp(KF), s: fmt(stdS(KF), 2) },
+          ]} />
+          <p className="text-sm my-2"><b>Maior variabilidade: o hold-out repetido</b>. O desvio é {fmt(stdS(HR) / stdS(KF), 1)} vezes maior ({fmt(stdS(HR), 2)} contra {fmt(stdS(KF), 2)}) e a amplitude também ({amp(HR)} contra {amp(KF)}). As médias são praticamente iguais (≈ {ref} %), então a diferença está só na estabilidade.{V.mediasNota || ""}</p>
+          <p className="text-sm font-semibold mb-1">Por que acontece:</p>
+          <ul className="text-sm list-disc ml-5 space-y-1">
+            <li>Cada execução usa uma <b>divisão aleatória diferente</b>, e o desempenho depende de como os dados foram separados (slides 7 e 9).</li>
+            <li>Com {n} registros e 30 % de teste, são <b>{t} exemplos</b> no teste{V.arredonda || ""}: um exemplo a mais ou a menos muda a acurácia em 100 ÷ {t} ≈ {fmt(100 / t, 1)} pontos. Com evento raro, o teste pode vir com poucos ou nenhum caso positivo.</li>
+            <li>No K-Fold <b>todo registro é testado exatamente uma vez</b>, e cada fold usa 80 % dos dados no treino; o resultado é menos afetado por uma divisão sortuda.</li>
+          </ul>
+          <Box kind="conn">pela tabela do slide 18, hold-out tem variância <b>alta</b>; K-Fold, <b>média</b>. Os cálculos confirmam a teoria.</Box>
+        </div>
+      ),
+    },
+    {
+      title: "(b) Os " + single + " % do hold-out único são confiáveis?",
+      body: (
+        <div>
+          <p className="text-sm mb-2">Não. Evidências, uma a uma:</p>
+          <ol className="list-decimal ml-5 text-sm space-y-2">
+            <li><b>Distância das outras estimativas.</b> A média das demais é ≈ {ref} % (hold-out repetido {fmt(mean(HR), 1)}, K-Fold {fmt(mean(KF), 1)}, LOO {loo}). O hold-out único está <b>{fmt(single - ref, 0)} pontos acima</b>.</li>
+            <li><b>É o valor mais alto que o próprio hold-out já deu.</b> No hold-out repetido o máximo também é {mx} % e o mínimo {mn} %: o {single} % é a ponta otimista da faixa (z = ({single} − {fmt(mean(HR), 1)}) ÷ {fmt(stdS(HR), 2)} = <b>{fmt(zH, 2)}</b> desvios acima da média do hold-out e <b>{fmt(zK, 1)}</b> desvios do K-Fold).</li>
+            <li><b>Uma divisão só.</b> Sem repetição não há como saber se foi mérito do modelo ou sorte do sorteio (slide 3: "uma única divisão pode ser enganosa").</li>
+            <li><b>Teste pequeno:</b> ≈ {t} registros; cada um vale ≈ {fmt(100 / t, 1)} pontos.</li>
+            <li><b>Evento raro:</b> {V.raroEvid}</li>
+          </ol>
+          <Box kind="extra">o item 5 vem da Aula 05; o 4 usa N = {n} e 30 % de teste, o que o enunciado fixa como "70/30". Os valores do enunciado são ilustrativos: com {t} de teste, {single} % não é uma acurácia exata possível{V.possivelExtra ? " (" + (t - 1) + "/" + t + " = " + fmt(100 * (t - 1) / t, 1) + " % e " + t + "/" + t + " = 100 %)" : ""}, o que reforça que os números servem para argumentar.</Box>
+          <Box kind="def">conclusão: <b>estimativa otimista e instável</b>; não deve ser reportada como desempenho esperado.</Box>
+        </div>
+      ),
+    },
+    {
+      title: "(c) Qual estratégia como prática padrão e os trade-offs",
+      body: (
+        <div>
+          <SimpleTable small columns={[{ key: "m", label: "Estratégia (N = " + n + ")" }, { key: "t", label: "Treino / teste" }, { key: "mo", label: "Modelos" }, { key: "vc", label: "Viés · Variância · Custo (slide 18)" }, { key: "a", label: "Avaliação" }]} rows={[
+            { m: "Hold-out único", t: tr + " / " + t, mo: 1, vc: "médio · alto · baixo", a: "Barato, mas instável: descartar como padrão." },
+            { m: "Hold-out repetido", t: tr + " / " + t + " (cada vez)", mo: 5, vc: "≈ hold-out (complemento: não está no slide 18)", a: "A média ajuda, mas o desvio continua alto (" + fmt(stdS(HR), 2) + ")." },
+            { m: "K-Fold (k = 5)", t: kTrain + " / " + kTest, mo: 5, vc: "baixo · médio · médio", a: "Melhor equilíbrio." },
+            { m: "LOO", t: (n - 1) + " / 1", mo: n, vc: "baixo · alto · alto", a: "Mesma média (" + loo + "), " + (n / 5) + "× mais modelos; variância alta." },
+          ]} highlightRow={2} />
+          <p className="text-sm mb-2"><b>Recomendação: K-Fold estratificado com k = 5.</b></p>
+          <ul className="text-sm list-disc ml-5 space-y-1">
+            <li><b>Estratificado</b> porque {V.raroCurto}: cada fold mantém a proporção da classe (slide 28: classificação desbalanceada → K-Fold estratificado).</li>
+            <li><b>k = 5</b> está na faixa usual (5 ou 10, slide 14). Cada fold valida {kTest} registros e treina com {kTrain}.</li>
+            <li>Mesma média que o LOO ({loo} %) com <b>5 modelos em vez de {n}</b>, e desvio baixo ({fmt(stdS(KF), 2)}).</li>
+            <li><b>LOO:</b> tem viés baixo e é indicado para datasets muito pequenos (slide 17), então é aceitável aqui; só que custa {n} treinos e tem variância alta, sem ganho mostrado nos dados.</li>
+            <li><b>k maior (10):</b> mais custo, e com evento raro cada fold de {k10} registros pode ficar sem nenhum positivo (complemento).</li>
+          </ul>
+          <Box kind="warn">custo e confiabilidade andam em direções opostas; a resposta precisa dizer o que se ganha e o que se paga em cada opção.</Box>
+        </div>
+      ),
+    },
+    {
+      title: "Modelo de resposta para copiar o formato na prova",
+      body: (
+        <div className="text-sm space-y-2">
+          <p><b>(a)</b> Hold-out repetido: média = {sum(HR)} ÷ 5 = {fmt(mean(HR), 1)}; desvios {HR.map((x) => fmt(x - mean(HR), 1)).join("; ")}; SQ = {fmt(ssq(HR), 1)}; s² = {fmt(ssq(HR), 1)} ÷ 4 = {fmt(varS(HR), 1)}; s ≈ {fmt(stdS(HR), 2)}; amplitude {amp(HR)}. K-Fold: média {fmt(mean(KF), 1)}; desvios {KF.map((x) => fmt(x - mean(KF), 1)).join("; ")}; SQ = {fmt(ssq(KF), 1)}; s² = {fmt(varS(KF), 1)}; s ≈ {fmt(stdS(KF), 2)}; amplitude {amp(KF)}. O hold-out repetido varia ≈ {fmt(stdS(HR) / stdS(KF), 1)}× mais porque cada execução usa uma divisão aleatória diferente com teste de {t} registros.</p>
+          <p><b>(b)</b> Os {single} % vêm de uma única divisão com ≈ {t} registros de teste; estão {fmt(single - ref, 0)} pontos acima da média das demais estratégias (≈ {ref} %) e coincidem com o máximo do hold-out repetido. {V.raroModelo} Estimativa otimista, não confiável.</p>
+          <p><b>(c)</b> K-Fold estratificado, k = 5: viés baixo, variância e custo médios; 5 modelos (contra {n} do LOO) com a mesma média ({loo} %) e desvio baixo. O estratificado preserva {V.raroFold} em cada fold. LOO e k maiores custam mais sem ganho demonstrado; hold-out único é barato mas instável.</p>
+          <Box kind="extra">o texto acima usa o desvio amostral (n − 1). Os valores conferem com o script de verificação (frações exatas): média {eH.mean}, SQ {eH.sq}, s² {eH.s2}.</Box>
+        </div>
+      ),
+    },
+  ];
+  return <LessonShell title="Gabarito animado — AV1 Parte 1 · Questão 1" subtitle={V.sub} steps={steps} />;
+}
+
+function App() {
+  const [v, setV] = useState("pdf");
+  return (
+    <div>
+      <div className="max-w-4xl mx-auto px-6 pt-8">
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-2">Versão da prova (os dados mudam, o método é o mesmo)</p>
+        <div className="flex flex-wrap gap-2">
+          {Object.values(VERS).map((x) => (
+            <button key={x.id} onClick={() => setV(x.id)} className={"px-3 py-1 rounded text-sm font-semibold " + (v === x.id ? "bg-indigo-700 text-white" : "bg-neutral-200 hover:bg-neutral-300")}>{x.tab}</button>
+          ))}
+        </div>
+      </div>
+      <Gabarito key={v} V={VERS[v]} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

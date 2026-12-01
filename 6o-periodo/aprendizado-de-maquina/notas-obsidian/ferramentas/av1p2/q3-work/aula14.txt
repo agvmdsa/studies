@@ -1,0 +1,167 @@
+
+=== slide1.xml ===
+Aprendizado de Maquina
+Ensemble Learning
+2026 | Outubro
+
+=== slide2.xml ===
+Vox populi, vox Dei
+‹#›
+
+=== slide3.xml ===
+Ensembles ou comitês
+Durante o treinamento de um comitê, o objetivo é construir uma coleção de preditores que, juntos, produzem uma predição melhor do que cada um separadamente
+A fronteira de decisão correspondente a um modelo de comitê pode ser aproximada por meio de uma combinação apropriada dos diferentes preditores (classificadores ou regressores)
+‹#›
+
+=== slide4.xml ===
+Ensemble: Superfície de decisão
+‹#›
+
+=== slide5.xml ===
+Ensemble: Funcionamento
+Modelos diferentes são treinados em conjuntos de dados variados
+As previsões dos modelos são combinadas (por votação, média, entre outros) para obter uma resposta final
+A combinação ajuda a mitigar fraquezas de cada modelo isolado, criando uma solução mais confiável
+Destacam-se dois tipos clássicos de comitês: Bagging e Boosting
+‹#›
+
+=== slide6.xml ===
+Bagging
+Bagging: é um comitê que treina (fit) os modelos em subconjuntos aleatórios do conjunto de dados original e, em seguida, agrega suas previsões individuais por votação ou por média para formar uma previsão final
+‹#›
+
+=== slide7.xml ===
+Bagging
+O Bagging pode normalmente ser usado como uma forma de reduzir a variância de um estimador (por exemplo, uma árvore de decisão), introduzindo aleatoriedade por meio do procedimento na construção dos datasets
+Cria um efeito de suavização nas previsões, onde erros extremos de modelos individuais são compensados pelos acertos de outros
+Para a classificação, aplica-se uma votação entre as predições dos modelos individuais. Para regressão, usa-se a média
+‹#›
+
+=== slide8.xml ===
+Bagging
+‹#›
+
+=== slide9.xml ===
+Bagging
+Random Forest é um classificador que é um um caso particular de bagging. Os subconjunto de dados são gerados a partir de:
+bootstrap do conjunto de treinamento (com reposição) e
+subconjuntos aleatórios de atributos (features)
+Devido à seleção aleatória de atributos, as árvores são mais independentes (i.e., diferentes) umas das outras quando comparado ao bagging
+Importante: A seleção aleatória de features aparece no Random Forest, não no bagging
+‹#›
+
+=== slide10.xml ===
+Já sabemos que…
+Bagging: comitê que treina os modelos em subconjuntos aleatórios do conjunto de dados original e, em seguida, agrega suas previsões individuais por votação ou por média
+‹#›
+
+=== slide11.xml ===
+Random Forest
+Random Forest é um caso particular de bagging. Os subconjunto de dados são gerados a partir de:
+bootstrap do conjunto de treinamento (com reposição) e
+subconjuntos aleatórios de atributos (features)
+Devido à seleção aleatória de atributos, as árvores são mais independentes umas das outras quando comparado ao bagging
+Importante: A seleção aleatória de features aparece no Random Forest!
+‹#›
+
+=== slide12.xml ===
+Overfitting e underfitting
+Em uma Decision Tree, árvores profundas podem levar ao overfitting
+No Random Forest, esse risco é reduzido, porque:
+cada árvore vê apenas uma amostra bootstrap dos dados
+cada divisão usa apenas um subconjunto de features
+a previsão final é uma agregação de várias árvores
+Random Forest é menos sensível a overfitting
+‹#›
+
+=== slide13.xml ===
+Out-of-bag
+Os out-of-bag (OOB) são os exemplos que não foram selecionados no bootstrap para treinar um determinado modelo
+Funcionam como conjunto de validação do modelo
+Cada árvore é treinada com apenas ~67% dos dados, os ~33% restantes funcionam como um conjunto de teste para aquela árvore
+‹#›
+
+=== slide14.xml ===
+Feature importance
+Possível estimar quais variáveis mais contribuíram para as decisões do modelo
+O algoritmo calcula a importância de cada feature com base na redução de impureza gerada pelas divisões nas árvores da floresta
+Identificar quais variáveis mais influenciam as previsões
+Ajudar na interpretação do modelo
+Apoiar seleção ou redução de features
+Mas… alta importância não significa causalidade, apenas que a variável foi útil para melhorar as divisões das árvores.
+‹#›
+
+=== slide15.xml ===
+Feature importance
+‹#›
+
+=== slide16.xml ===
+Boosting = aprender com os erros anteriores.
+‹#›
+
+=== slide17.xml ===
+Boosting
+‹#›
+
+=== slide18.xml ===
+Boosting transforma vários modelos fracos em um modelo forte.
+‹#›
+
+=== slide19.xml ===
+Boosting
+Técnica de comitê em que um classificador base aprende com os erros anteriores dos classificadores bases
+Um strong learner é melhor em regiões (do espaço de atributos) nas quais os modelos anteriormente adicionados ao comitê erraram (weak learner).
+A geração de um novo modelo base depende do resultado do anterior (sequencial)
+Existem vários exemplos de Boosting
+AdaBoost, XGBoost, Gradient Boosting
+‹#›
+
+=== slide20.xml ===
+Weak e strong learner
+Um aprendiz fraco (weak learner) é definido como um classificador que é ligeiramente correlacionado com a classificação verdadeira
+Acurácia ligeiramente maior que 50% em problemas de classificação binária
+Um aprendiz forte (strong learner) é um classificador que possui uma precisão significativamente maior
+‹#›
+
+=== slide21.xml ===
+Boosting
+‹#›
+
+=== slide22.xml ===
+Limitações
+Custo computacional alto, especialmente com muitos hiperparâmetros ou valores
+Pode testar combinações irrelevantes, que não fazem sentido (ex: max_depth=10 com n_estimators=10 pode ser subótimo)
+‹#›
+
+=== slide23.xml ===
+Prática
+Classificação de dígitos manuscritos
+70k imagens (60k treino/10k teste) de dígitos manuscritos (0-9) em tons de cinza
+São normalizados e centralizados
+Medindo pixels 28x28
+‹#›
+
+=== slide24.xml ===
+Prática
+Classificação de peças de roupas
+70k imagens (60k treino/10k teste) de peças de roupas em tons de cinza
+São normalizados e centralizados
+Medindo pixels 28x28
+‹#›
+
+=== slide25.xml ===
+Prática
+Leia o conjunto de dados Iris
+Defina os conjuntos de treino e teste de forma estratificada
+Avalie variações de ensembles (voting)
+Avalie variações para o Random Forest
+‹#›
+
+=== slide26.xml ===
+Referências
+GÉRON, AURÉLIEN. Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow: Concepts, Tools, and Techniques to Build Intelligent Systems. 2a Edição: O'Reilly Media, 2019.
+Capítulo 7
+‹#›
+
+=== slide27.xml ===

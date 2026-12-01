@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Gabarito animado — AV1 Parte 1 · Questão 2 (árvore com Gini)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fadein { animation: fadein .35s ease-out; }
+</style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 1 · 02/09/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 03 — KNN</p>
+  <a href="conceito-knn-distancia-normalizacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN: distância e normalização</a>
+  <a href="calculo-knn-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 04 — Validação</p>
+  <a href="conceito-validacao-holdout.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Hold-out</a>
+  <a href="conceito-validacao-kfold-loo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">K-Fold e Leave-one-out</a>
+  <a href="conceito-validacao-vazamento-temporal.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vazamento, regressão, séries</a>
+  <a href="calculo-validacao-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Validação: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 05 — Métricas</p>
+  <a href="conceito-metricas-matriz-confusao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Matriz de confusão</a>
+  <a href="conceito-metricas-acuracia-precisao-recall-f1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Acurácia, precisão, recall, F1</a>
+  <a href="conceito-metricas-multiclasse-averaging.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Multiclasse: macro/micro/ponderada</a>
+  <a href="calculo-metricas-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Métricas: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 07 — Árvore de Decisão</p>
+  <a href="conceito-arvore-estrutura.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Estrutura, nós e folhas</a>
+  <a href="conceito-arvore-impureza-gini.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Impureza e Gini</a>
+  <a href="conceito-arvore-entropia-ganho.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Entropia e ganho</a>
+  <a href="calculo-arvore-gini-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Árvore: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 1 — Treino e prova</p>
+  <a href="gabarito-av1-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (validação)</a>
+  <a href="gabarito-av1-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Gabarito Q2 (árvore Gini)</a>
+  <a href="gabarito-av1-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (métricas)</a>
+  <a href="treino-av1p1-validacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Validação</a>
+  <a href="treino-av1p1-arvore-gini.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore e Gini</a>
+  <a href="treino-av1p1-metricas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Métricas</a>
+  <a href="simulado-av1p1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado AV1 Parte 1</a>
+  <a href="cheatsheet-av1p1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet AV1 Parte 1</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 2 · 05/10/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+
+<div class="ml-52">
+<div id="root"></div>
+</div>
+
+<script type="text/babel">
+// ===================== BIBLIOTECA COMPARTILHADA — Aula 07 (Árvores de Decisão) =====================
+const { useState, useEffect, useMemo } = React;
+
+// ---------- formatação (pt-BR) ----------
+const fmt = (v, d = 2) => {
+  if (v === null || v === undefined || !isFinite(v)) return "?";
+  const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  return String(r).replace("-", "−").replace(".", ",");
+};
+const fx = (v, d = 3) => {                                   // casas fixas: 0,320
+  if (v === null || v === undefined || !isFinite(v)) return "?";
+  const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+  return r.toFixed(d).replace("-", "−").replace(".", ",");
+};
+
+// ---------- frações exatas (para o Gini sair sem erro de arredondamento) ----------
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; };
+const Fr = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; };
+const frAdd = (a, b) => Fr(a.n * b.d + b.n * a.d, a.d * b.d);
+const frSub = (a, b) => Fr(a.n * b.d - b.n * a.d, a.d * b.d);
+const frMul = (a, b) => Fr(a.n * b.n, a.d * b.d);
+const frNum = (a) => a.n / a.d;
+const frStr = (a) => (a.d === 1 ? String(a.n) : a.n + "/" + a.d);
+const sum = (a) => a.reduce((s, x) => s + x, 0);
+
+// ---------- impureza ----------
+// Gini = 1 − Σ p_i²   (p_i = contagem da classe i dividida pelo total do nó)
+const giniFr = (counts) => { const N = sum(counts); if (N === 0) return Fr(0); return Fr(N * N - sum(counts.map((c) => c * c)), N * N); };
+// Entropia H = −Σ p_i·log2(p_i)   (0·log 0 = 0)
+const entropyOf = (counts) => { const N = sum(counts); let h = 0; counts.forEach((c) => { if (c > 0) { const p = c / N; h -= p * Math.log2(p); } }); return h + 0; };
+const impOf = (counts, crit) => (crit === "gini" ? frNum(giniFr(counts)) : entropyOf(counts));
+
+// texto da substituição numérica, para mostrar a conta inteira
+function giniExpr(counts) {
+  const N = sum(counts); const S = sum(counts.map((c) => c * c));
+  const terms = counts.map((c) => "(" + c + "/" + N + ")²").join(" + ");
+  const red = Fr(N * N - S, N * N); const raw = (N * N - S) + "/" + (N * N);
+  return "1 − [" + terms + "] = 1 − " + S + "/" + (N * N) + " = " + raw + (frStr(red) !== raw ? " = " + frStr(red) : "") + " ≈ " + fx(frNum(red), 3);
+}
+function entropyExpr(counts) {
+  const N = sum(counts); const pos = counts.filter((c) => c > 0);
+  const t1 = pos.map((c) => "(" + c + "/" + N + ")·log₂(" + c + "/" + N + ")").join(" + ");
+  const t2 = pos.map((c) => fx(c / N, 3) + "·(" + fx(Math.log2(c / N), 3) + ")").join(" + ");
+  return "−[" + t1 + "] = −[" + t2 + "] = " + fx(entropyOf(counts), 3);
+}
+const impExpr = (counts, crit) => (crit === "gini" ? giniExpr(counts) : entropyExpr(counts));
+
+// ---------- conjuntos de dados (linha = valores dos atributos, depois a classe) ----------
+const DS = {
+  spam: {
+    name: "E-mail spam (slides 19–40)", target: "Spam", classes: ["Spam", "Não spam"],
+    attrs: [
+      { label: "Palavras-chave", values: ["Contém", "Não contém"] },
+      { label: "Links Externos", values: ["Sim", "Não"] },
+      { label: "Domínio", values: ["Novo", "Antigo"] },
+    ],
+    rows: [
+      ["Contém", "Sim", "Novo", "Spam"], ["Não contém", "Não", "Novo", "Spam"], ["Não contém", "Sim", "Antigo", "Não spam"],
+      ["Contém", "Não", "Novo", "Não spam"], ["Contém", "Sim", "Novo", "Spam"], ["Contém", "Sim", "Antigo", "Spam"],
+      ["Não contém", "Não", "Antigo", "Não spam"], ["Contém", "Sim", "Antigo", "Spam"], ["Não contém", "Sim", "Antigo", "Não spam"],
+      ["Não contém", "Sim", "Antigo", "Não spam"],
+    ],
+  },
+  esporte: {
+    name: "Praticar esporte (slides 11–14)", target: "Praticar esporte", classes: ["Sim", "Não"],
+    attrs: [
+      { label: "Tempo", values: ["Ensolarado", "Nublado", "Chuvoso"] },
+      { label: "Umidade", values: ["Alta", "Baixa"] },
+      { label: "Vento", values: ["Fraco", "Forte"] },
+    ],
+    rows: [
+      ["Ensolarado", "Alta", "Fraco", "Não"], ["Ensolarado", "Alta", "Forte", "Não"], ["Nublado", "Alta", "Fraco", "Sim"],
+      ["Chuvoso", "Baixa", "Fraco", "Sim"], ["Chuvoso", "Alta", "Forte", "Não"],
+    ],
+  },
+  enchente: {
+    name: "Alerta de enchente (prova AV1 Parte 1, Q2)", target: "Emitir Alerta?", classes: ["Sim", "Não"],
+    attrs: [
+      { label: "Nível do Rio", values: ["Alto", "Médio", "Baixo"] },
+      { label: "Chuva Recente", values: ["Forte", "Fraca"] },
+    ],
+    rows: [
+      ["Alto", "Forte", "Não"], ["Alto", "Fraca", "Sim"], ["Médio", "Forte", "Sim"],
+      ["Médio", "Fraca", "Sim"], ["Baixo", "Forte", "Não"], ["Baixo", "Fraca", "Sim"],
+    ],
+  },
+  ofertaA: {
+    name: "Oferta promocional (prova AV1 Parte 1, versão A, Q2)", target: "Enviar Oferta?", classes: ["Sim", "Não"],
+    attrs: [
+      { label: "Faixa Etária", values: ["Jovem", "Adulto", "Idoso"] },
+      { label: "Engajamento", values: ["Alto", "Baixo"] },
+    ],
+    rows: [
+      ["Jovem", "Alto", "Sim"], ["Jovem", "Baixo", "Sim"], ["Adulto", "Alto", "Não"],
+      ["Adulto", "Baixo", "Sim"], ["Idoso", "Alto", "Não"], ["Idoso", "Baixo", "Sim"],
+    ],
+  },
+  pedidoB: {
+    name: "Pedido prioritário (prova AV1 Parte 1, versão B, Q2)", target: "Prioritária?", classes: ["Sim", "Não"],
+    attrs: [
+      { label: "Localização", values: ["Próxima", "Média", "Distante"] },
+      { label: "Valor", values: ["Alto", "Baixo"] },
+    ],
+    rows: [
+      ["Próxima", "Alto", "Sim"], ["Próxima", "Baixo", "Sim"], ["Média", "Alto", "Sim"],
+      ["Média", "Baixo", "Não"], ["Distante", "Alto", "Sim"], ["Distante", "Baixo", "Não"],
+    ],
+  },
+};
+
+const countsOf = (ds, rows) => ds.classes.map((c) => rows.filter((r) => r[ds.attrs.length] === c).length);
+const countsStr = (ds, counts) => "[" + counts.map((c, i) => c + " " + ds.classes[i]).join(", ") + "]";
+const majority = (ds, counts) => { let b = 0; counts.forEach((c, i) => { if (c > counts[b]) b = i; }); return ds.classes[b]; };
+
+// avalia uma divisão por atributo ai (divisão múltipla: um ramo por valor)
+function evalSplit(ds, rows, ai, crit) {
+  const n = rows.length; const parent = countsOf(ds, rows);
+  const groups = ds.attrs[ai].values.map((v) => {
+    const g = rows.filter((r) => r[ai] === v); const counts = countsOf(ds, g);
+    return { value: v, rows: g, n: g.length, counts, impNum: impOf(counts, crit), impFr: crit === "gini" ? giniFr(counts) : null };
+  }).filter((g) => g.n > 0);
+  let weightedNum, gainNum, weightedFr = null, gainFr = null;
+  if (crit === "gini") {
+    weightedFr = groups.reduce((acc, g) => frAdd(acc, frMul(Fr(g.n, n), g.impFr)), Fr(0));
+    gainFr = frSub(giniFr(parent), weightedFr); weightedNum = frNum(weightedFr); gainNum = frNum(gainFr);
+  } else {
+    weightedNum = groups.reduce((acc, g) => acc + (g.n / n) * g.impNum, 0); gainNum = entropyOf(parent) - weightedNum;
+  }
+  return { ai, label: ds.attrs[ai].label, groups, n, weightedNum, weightedFr, gainNum, gainFr };
+}
+
+// constrói a árvore: em cada nó testa os atributos que ainda não foram usados no caminho, escolhe o de maior ganho
+// (= menor impureza ponderada) e para quando o nó é puro, não há atributos, atinge maxDepth ou nenhuma divisão reduz a impureza
+function buildTree(ds, crit, opts) {
+  const maxDepth = opts && opts.maxDepth !== undefined ? opts.maxDepth : Infinity;
+  let counter = 0;
+  function rec(rows, attrIdxs, depth, path) {
+    const counts = countsOf(ds, rows);
+    const node = { id: counter++, depth, path, rows, counts, n: rows.length, impNum: impOf(counts, crit), impFr: crit === "gini" ? giniFr(counts) : null, label: majority(ds, counts) };
+    const pure = counts.filter((c) => c > 0).length <= 1;
+    if (pure || attrIdxs.length === 0 || depth >= maxDepth) {
+      node.leaf = true; node.stop = pure ? "nó puro" : attrIdxs.length === 0 ? "não restam atributos" : "limite de profundidade"; return node;
+    }
+    const cands = attrIdxs.map((ai) => evalSplit(ds, rows, ai, crit));
+    let best = cands[0]; cands.forEach((c) => { if (c.gainNum > best.gainNum + 1e-12) best = c; });
+    node.cands = cands; node.best = best;
+    node.ties = cands.filter((c) => Math.abs(c.gainNum - best.gainNum) < 1e-12 && c !== best).map((c) => c.label);
+    if (best.gainNum <= 1e-12) { node.leaf = true; node.stop = "nenhuma divisão reduz a impureza"; return node; }
+    node.leaf = false; node.attr = best.ai;
+    node.children = best.groups.map((g) => ({ value: g.value, node: rec(g.rows, attrIdxs.filter((x) => x !== best.ai), depth + 1, path.concat([ds.attrs[best.ai].label + " = " + g.value])) }));
+    return node;
+  }
+  return rec(ds.rows, ds.attrs.map((_, i) => i), 0, []);
+}
+function treeStats(node) {
+  if (node.leaf) return { total: 1, leaves: 1, internal: 0, depth: node.depth };
+  const s = node.children.map((c) => treeStats(c.node));
+  return { total: 1 + sum(s.map((x) => x.total)), leaves: sum(s.map((x) => x.leaves)), internal: 1 + sum(s.map((x) => x.internal)), depth: Math.max(...s.map((x) => x.depth)) };
+}
+function predictRow(ds, node, row) {
+  if (node.leaf) return node.label;
+  const c = node.children.find((ch) => ch.value === row[node.attr]);
+  return c ? predictRow(ds, c.node, row) : node.label;
+}
+const trainHits = (ds, tree) => ds.rows.filter((r) => predictRow(ds, tree, r) === r[ds.attrs.length]).length;
+function walk(node, fn) { fn(node); if (!node.leaf) node.children.forEach((c) => walk(c.node, fn)); }
+
+// ---------- componentes de layout ----------
+function Stepper({ step, setStep, total, playing, setPlaying }) {
+  return (
+    <div className="flex items-center justify-between mt-6 gap-2">
+      <button onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}
+        className="px-4 py-2 rounded bg-neutral-200 text-neutral-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-300">← Anterior</button>
+      <div className="flex items-center gap-3 flex-wrap justify-center">
+        <div className="flex gap-1.5 flex-wrap justify-center max-w-xs">
+          {Array.from({ length: total }).map((_, i) => (
+            <button key={i} onClick={() => setStep(i)} title={"Passo " + (i + 1)} className={"w-2.5 h-2.5 rounded-full " + (i === step ? "bg-indigo-700" : "bg-neutral-300 hover:bg-neutral-400")}></button>
+          ))}
+        </div>
+        {setPlaying && <button onClick={() => setPlaying(!playing)} className="px-3 py-1 rounded bg-neutral-200 text-xs font-semibold hover:bg-neutral-300">{playing ? "❚❚ Pausar" : "▶ Tocar"}</button>}
+      </div>
+      <button onClick={() => setStep((s) => Math.min(total - 1, s + 1))} disabled={step === total - 1}
+        className="px-4 py-2 rounded bg-indigo-700 text-white font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-800">Próximo →</button>
+    </div>
+  );
+}
+
+const BOX_STYLES = {
+  def: ["border-emerald-500 bg-emerald-50", "Definição"],
+  warn: ["border-red-500 bg-red-50", "Pegadinha"],
+  conn: ["border-blue-500 bg-blue-50", "Conexão"],
+  formula: ["border-amber-500 bg-amber-50", "Fórmula"],
+  compl: ["border-neutral-400 bg-neutral-100", "(complemento)"],
+};
+function Box({ kind, label, children }) {
+  const [cls, defaultLabel] = BOX_STYLES[kind];
+  return (<div className={"border-l-4 p-3 rounded text-sm my-2 " + cls}><b>{label || defaultLabel}:</b> {children}</div>);
+}
+function Eq({ children }) {
+  return <p className="font-mono text-[13px] bg-white border border-neutral-200 rounded px-2 py-1 my-1 overflow-x-auto">{children}</p>;
+}
+function SimpleTable({ columns, rows, highlightRow = -1 }) {
+  return (
+    <div className="overflow-x-auto"><table className="w-full text-sm border-collapse my-2">
+      <thead><tr className="bg-neutral-800 text-white">{columns.map((c, i) => <th key={i} className="px-2 py-1.5 text-left">{c.label}</th>)}</tr></thead>
+      <tbody>{rows.map((r, i) => (
+        <tr key={i} className={"border-b border-neutral-200 align-top " + (i === highlightRow ? "bg-amber-100" : "")}>
+          {columns.map((c, j) => <td key={j} className="px-2 py-1.5">{r[c.key]}</td>)}
+        </tr>))}</tbody>
+    </table></div>
+  );
+}
+
+// tabela "fórmula → de onde pegar cada termo" com etiqueta de origem
+const FONTE_STYLE = {
+  slide: ["bg-violet-100 text-violet-900", "SLIDE"],
+  tab: ["bg-blue-100 text-blue-900", "TABELA"],
+  ant: ["bg-amber-100 text-amber-900", "JÁ CALCULADO"],
+  agora: ["bg-emerald-100 text-emerald-900", "AGORA"],
+  compl: ["bg-neutral-200 text-neutral-700", "COMPLEMENTO"],
+};
+function FonteTag({ k, children }) {
+  const st = FONTE_STYLE[k];
+  return <span><span className={"inline-block text-[10px] font-bold rounded px-1.5 py-0.5 mr-1 " + st[0]}>{st[1]}</span>{children}</span>;
+}
+function Fonte({ formulas = [], rows }) {
+  return (
+    <div>
+      {formulas.map((f, i) => <Eq key={i}>{f}</Eq>)}
+      <SimpleTable columns={[{ label: "Termo", key: "t" }, { label: "Valor", key: "v" }, { label: "De onde vem", key: "d" }]}
+        rows={rows.map((r) => ({ t: <b>{r[0]}</b>, v: r[1], d: <FonteTag k={r[2]}>{r[3]}</FonteTag> }))} />
+      <p className="text-xs text-neutral-500">Roxo = fórmula dita nos slides · azul = contagem na tabela de dados · âmbar = calculado em passo anterior · verde = sai da conta deste passo · cinza = complemento (não está no slide).</p>
+    </div>
+  );
+}
+
+// estrutura de toda lição/gabarito: título, subtítulo e lista de passos [{ title, body }]; setas do teclado e ▶ Tocar
+function LessonShell({ title, subtitle, steps, intro = null, after = null }) {
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const onKey = (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowRight") setStep((s) => Math.min(steps.length - 1, s + 1));
+      if (e.key === "ArrowLeft") setStep((s) => Math.max(0, s - 1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [steps.length]);
+  useEffect(() => {
+    if (!playing) return undefined;
+    const t = setInterval(() => setStep((s) => { if (s >= steps.length - 1) { setPlaying(false); return s; } return s + 1; }), 3500);
+    return () => clearInterval(t);
+  }, [playing, steps.length]);
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-10">
+      <h1 className="text-2xl font-bold text-indigo-950 mb-1">{title}</h1>
+      <p className="text-sm text-neutral-600 mb-4">{subtitle}</p>
+      {intro}
+      <div className="border border-neutral-300 rounded-xl p-6 bg-white fadein" key={step}>
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-1">Passo {step + 1} de {steps.length}</p>
+        <h2 className="text-lg font-bold mb-3">{steps[step].title}</h2>
+        {steps[step].body}
+      </div>
+      <Stepper step={step} setStep={setStep} total={steps.length} playing={playing} setPlaying={setPlaying} />
+      <p className="text-xs text-neutral-400 mt-3 text-center">Dica: use as setas ← → do teclado, clique nas bolinhas ou ▶ Tocar.</p>
+      {after}
+    </div>
+  );
+}
+
+// ---------- tabela de dados ----------
+function DataTable({ ds, mark = null }) {
+  const cols = ds.attrs.map((a, i) => ({ label: a.label, key: "c" + i })).concat([{ label: ds.target, key: "y" }]);
+  const rows = ds.rows.map((r, k) => { const o = { y: <b>{r[ds.attrs.length]}</b> }; ds.attrs.forEach((_, i) => { o["c" + i] = r[i]; }); o.n = k + 1; return o; });
+  return <SimpleTable columns={[{ label: "#", key: "n" }].concat(cols)} rows={rows} highlightRow={mark === null ? -1 : mark} />;
+}
+
+// ---------- desenho da árvore (SVG) ----------
+function TreeSVG({ ds, tree, crit = "gini", showImp = true, nodeMark = null }) {
+  const cw = 168, ch = 118, bw = 148, bh = showImp ? 62 : 50;
+  let leafCount = 0; let maxD = 0;
+  const pos = {};
+  (function lay(n) {
+    maxD = Math.max(maxD, n.depth);
+    if (n.leaf) { pos[n.id] = leafCount++; return; }
+    n.children.forEach((c) => lay(c.node));
+    pos[n.id] = (pos[n.children[0].node.id] + pos[n.children[n.children.length - 1].node.id]) / 2;
+  })(tree);
+  const W = Math.max(leafCount * cw, 220) + 20, H = (maxD + 1) * ch + 30;
+  const X = (n) => 10 + pos[n.id] * cw + cw / 2, Y = (n) => 14 + n.depth * ch;
+  const items = [];
+  walk(tree, (n) => items.push(n));
+  const impTxt = (n) => (crit === "gini" ? "Gini = " : "H = ") + fx(n.impNum, 3);
+  return (
+    <div className="overflow-x-auto"><svg viewBox={"0 0 " + W + " " + H} width={W} style={{ maxWidth: "100%" }} className="bg-white border border-neutral-200 rounded my-2">
+      {items.filter((n) => !n.leaf).map((n) => n.children.map((c, k) => {
+        const x1 = X(n), y1 = Y(n) + bh, x2 = X(c.node), y2 = Y(c.node);
+        return (<g key={n.id + "-" + k}>
+          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#475569" strokeWidth="1.5" />
+          <text x={(x1 + x2) / 2 + (x2 >= x1 ? 4 : -4)} y={(y1 + y2) / 2 + 3} textAnchor={x2 >= x1 ? "start" : "end"} fontSize="11" fill="#1e3a8a" fontWeight="600">{c.value}</text>
+        </g>);
+      }))}
+      {items.map((n) => (
+        <g key={n.id}>
+          <rect x={X(n) - bw / 2} y={Y(n)} width={bw} height={bh} rx="6" fill={n.leaf ? "#d1fae5" : "#e0e7ff"} stroke={nodeMark === n.id ? "#b91c1c" : "#334155"} strokeWidth={nodeMark === n.id ? 3 : 1.3} />
+          <text x={X(n)} y={Y(n) + 16} textAnchor="middle" fontSize="12" fontWeight="700" fill="#0f172a">{n.leaf ? "Folha: " + n.label : ds.attrs[n.attr].label + "?"}</text>
+          <text x={X(n)} y={Y(n) + 31} textAnchor="middle" fontSize="10.5" fill="#334155">{countsStr(ds, n.counts)}</text>
+          {showImp && <text x={X(n)} y={Y(n) + 46} textAnchor="middle" fontSize="10.5" fill="#7c2d12">{impTxt(n)}</text>}
+        </g>
+      ))}
+    </svg></div>
+  );
+}
+
+// ---------- calculadora interativa de impureza ----------
+function ImpurityCalc({ mode = "gini", labels = ["Classe A", "Classe B", "Classe C"] }) {
+  const [c, setC] = useState([5, 5, 0]);
+  const set = (i, v) => { const n = Math.max(0, Math.min(999, parseInt(v, 10) || 0)); setC((old) => old.map((x, k) => (k === i ? n : x))); };
+  const eff = c[2] > 0 ? c : c.slice(0, 2);          // a 3ª classe só entra na conta se tiver exemplos
+  const N = sum(eff);
+  const expr = N === 0 ? "Digite contagens maiores que zero." : impExpr(eff, mode);
+  const max = mode === "gini" ? 1 - 1 / eff.length : Math.log2(eff.length);
+  return (
+    <div className="border border-indigo-200 bg-indigo-50 rounded-lg p-3 my-3">
+      <p className="text-sm font-semibold mb-2">Calculadora: digite quantos exemplos de cada classe há no nó</p>
+      <div className="flex gap-3 flex-wrap items-center text-sm">
+        {labels.map((l, i) => (
+          <label key={i} className="flex items-center gap-1">{l}:
+            <input type="number" min="0" max="999" value={c[i]} onChange={(e) => set(i, e.target.value)} className="w-16 border border-neutral-300 rounded px-1 py-0.5" />
+          </label>))}
+      </div>
+      <Eq>{"N = " + N}</Eq>
+      <Eq>{expr}</Eq>
+      {N > 0 && <p className="text-xs text-neutral-600">Máximo possível com {eff.length} classes: {fx(max, 3)}. {impOf(eff, mode) < 1e-12 ? "Nó PURO (impureza zero)." : ""}</p>}
+    </div>
+  );
+}
+
+// ===================== PÁGINA: gabarito-av1-q2 (3 versões: PDF, A e B) =====================
+const vf = (b) => (b ? "V" : "F");
+const FR = (s) => (s === "0" ? "0" : "(" + s + ")");                       // fração entre parênteses; zero sem
+const termsOf = (groups, N) => groups.map((g) => "(" + g.n + "/" + N + ")·" + FR(frStr(g.impFr))).join(" + ");
+const termsM = (groups, N) => groups.map((g) => "(" + g.n + "/" + N + ")(" + frStr(g.impFr) + ")").join(" + ");
+const listE = (a) => (a.length <= 1 ? a.join("") : a.slice(0, -1).join(", ") + " e " + a[a.length - 1]);
+const OPT_LETTERS = ["A", "B", "C", "D", "E"];
+
+// Configuração de cada versão da prova. attrs[0] = atributo de 3 valores; attrs[1] = atributo binário.
+const VERS = {
+  pdf: {
+    id: "pdf", tab: "Prova do PDF (enchente)", ds: "enchente",
+    n: { a3full: "Nível do Rio", a3short: "Nível", b2full: "Chuva Recente", b2short: "Chuva" }, fem: true, de: "do", o: "o",
+    stepTitle: "Enunciado (transcrito das fotos da prova)",
+    subtitle: "Árvore de decisão com Gini, contagem de nós e folhas e quatro afirmativas V/F. Enunciado transcrito das fotos da prova; todos os números e os V/F são calculados pelo código.",
+    lead: "Alerta de enchente.",
+    stm: ["A árvore construída possui exatamente cinco nós, sendo três folhas.", "Pelo menos um dos nós internos apresenta impureza diferente de zero antes da realização de sua divisão.", "Todo exemplo cuja Chuva Recente seja Fraca será classificado como \"Sim\", independentemente do Nível do Rio.", "Caso a profundidade fosse limitada a 1, a classificação de todos os exemplos do conjunto permaneceria inalterada."],
+    alts: "A) F-F-V-F  B) V-F-V-F  C) F-V-V-V  D) V-V-F-V  E) F-V-V-F.",
+    opts: { A: "FFVF", B: "VFVF", C: "FVVV", D: "VVFV", E: "FVVF" }, iiiVal: "Fraca",
+  },
+  A: {
+    id: "A", tab: "Versão A (oferta promocional)", ds: "ofertaA",
+    n: { a3full: "Faixa Etária", a3short: "Faixa Etária", b2full: "Engajamento", b2short: "Engajamento" }, fem: false, de: "da", o: "a",
+    stepTitle: "Enunciado (versão A, lido da foto da prova)",
+    subtitle: "Versão A da prova: mesmo tipo de questão, outro conjunto de dados (oferta promocional). Enunciado lido das fotos (a foto da página 1 está borrada; a alternativa C aparece marcada à caneta, e o cálculo confirma C); todos os números e os V/F são calculados pelo código.",
+    lead: "Considere o conjunto de dados abaixo, que registra se uma oferta promocional deve ser enviada, com base na faixa etária do cliente e no seu nível de engajamento.",
+    stm: ["A árvore construída possui exatamente cinco nós, sendo três folhas.", "Pelo menos um dos nós internos da árvore apresenta impureza diferente de zero antes da realização de sua divisão.", "Todo exemplo cujo Engajamento seja Alto será classificado como \"Sim\", independentemente da Faixa Etária.", "Caso a profundidade fosse limitada a 1, a classificação de todos os exemplos do conjunto permaneceria inalterada."],
+    alts: "A) F-F-V-F  B) V-F-V-F  C) F-V-F-F  D) F-V-V-F  E) V-V-F-V.",
+    opts: { A: "FFVF", B: "VFVF", C: "FVFF", D: "FVVF", E: "VVFV" }, iiiVal: "Alto",
+  },
+  B: {
+    id: "B", tab: "Versão B (pedido prioritário)", ds: "pedidoB",
+    n: { a3full: "Localização", a3short: "Localização", b2full: "Valor", b2short: "Valor" }, fem: false, de: "da", o: "a",
+    stepTitle: "Enunciado (versão B, lido da foto da prova)",
+    subtitle: "Versão B da prova: mesmo tipo de questão, outro conjunto de dados (pedido de entrega prioritária). Enunciado lido das fotos; todos os números e os V/F são calculados pelo código.",
+    lead: "Considere o conjunto de dados abaixo, que registra se um pedido deve receber entrega prioritária, com base na localização de destino e no valor do pedido.",
+    stm: ["A árvore construída possui exatamente cinco nós, sendo três folhas.", "Pelo menos um dos nós internos da árvore apresenta impureza diferente de zero antes da realização de sua divisão.", "Todo exemplo cujo Valor do Pedido seja Alto será classificado como \"Sim\", independentemente da Localização.", "Caso a profundidade da árvore fosse limitada a 1, a classificação de todos os exemplos do conjunto permaneceria inalterada."],
+    alts: "A) F-V-V-F  B) F-F-V-F  C) V-F-V-F  D) F-V-V-V  E) V-V-F-V.",
+    opts: { A: "FVVF", B: "FFVF", C: "VFVF", D: "FVVV", E: "VVFV" }, iiiVal: "Alto",
+  },
+};
+
+function makeSteps(cfg) {
+  const Q = DS[cfg.ds];
+  const { a3full: N3, a3short: N3s, b2full: N2, b2short: N2s } = cfg.n;
+  const pur = cfg.fem ? "pura" : "puro", mis = cfg.fem ? "misturada" : "misturado";
+  const TREE = buildTree(Q, "gini");
+  const ST = treeStats(TREE);
+  const T1 = buildTree(Q, "gini", { maxDepth: 1 });
+  if (TREE.attr !== 1) throw new Error("a raiz deveria dividir pelo atributo binário");
+  const C3 = TREE.cands[0], C2 = TREE.cands[1];
+  const IMPC = TREE.children.find((c) => !c.node.leaf), PUREC = TREE.children.find((c) => c.node.leaf);
+  const IMP = IMPC.node, PURE = PUREC.node, iv = IMPC.value, pv = PUREC.value;
+  const OPTS = cfg.opts;
+  const optOf = (seq) => Object.keys(OPTS).filter((k) => OPTS[k] === seq)[0] || null;
+
+  // ---- valor de verdade de cada afirmativa, calculado a partir da árvore (nada digitado à mão) ----
+  const internals = []; walk(TREE, (n) => { if (!n.leaf) internals.push(n); });
+  const AFI = ST.total === 5 && ST.leaves === 3;                                   // I
+  const AFII = internals.some((n) => n.impNum > 1e-12);                            // II
+  const iiiRows = Q.rows.filter((r) => r[1] === cfg.iiiVal);
+  const iiiNode = TREE.children.find((c) => c.value === cfg.iiiVal).node;
+  const AFIII = iiiRows.every((r) => predictRow(Q, TREE, r) === "Sim");            // III
+  const AFIV = Q.rows.every((r) => predictRow(Q, T1, r) === predictRow(Q, TREE, r)); // IV
+  const SEQ = vf(AFI) + vf(AFII) + vf(AFIII) + vf(AFIV);
+  const LETRA = optOf(SEQ);
+
+  // ---- leitura binária (complemento): divide o nó impuro em 2 ramos, testando as 3 partições possíveis ----
+  const vals = Q.attrs[0].values;
+  const BIN = vals.map((v) => {
+    const a = IMP.rows.filter((r) => r[0] === v), b = IMP.rows.filter((r) => r[0] !== v);
+    const ca = countsOf(Q, a), cb = countsOf(Q, b);
+    const w = frAdd(frMul(Fr(a.length, IMP.n), giniFr(ca)), frMul(Fr(b.length, IMP.n), giniFr(cb)));
+    return { v, ca, cb, na: a.length, nb: b.length, w, pure: frNum(w) === 0 };
+  });
+  const BEST_BIN = BIN.filter((x) => x.pure)[0];
+  const BIN_TOTAL = 1 + 1 + 1 + 2, BIN_LEAVES = 1 + 2;                            // raiz + folha pura + nó impuro + 2 filhos ; folhas = pura + 2
+  const SEQ_BIN = vf(BIN_TOTAL === 5 && BIN_LEAVES === 3) + vf(AFII) + vf(AFIII) + vf(AFIV);
+
+  const sg = (c) => frStr(c.weightedFr) + " ≈ " + fx(c.weightedNum, 3);
+  const T1imp = T1.children.find((c) => c.value === iv).node, T1pure = T1.children.find((c) => c.value === pv).node;
+  const mi = IMP.counts.indexOf(Math.max(...IMP.counts)), mj = 1 - mi;
+  const DIFF = Q.rows.filter((r) => predictRow(Q, TREE, r) !== predictRow(Q, T1, r));
+  const d0 = DIFF[0];
+  const wrongIII = iiiRows.filter((r) => predictRow(Q, TREE, r) !== "Sim");
+
+  const steps = [
+    { title: cfg.stepTitle, body: (<div>
+      <p className="text-sm mb-2"><b>Q2 (1,5 pt).</b> {cfg.lead} Utilizando o coeficiente de Gini, construa a árvore de decisão completa, realizando todas as divisões necessárias até que não seja possível reduzir a impureza dos nós. Em seguida, analise as afirmações:</p>
+      <DataTable ds={Q} />
+      <ul className="text-sm space-y-1 my-2">
+        <li><b>I.</b> {cfg.stm[0]}</li>
+        <li><b>II.</b> {cfg.stm[1]}</li>
+        <li><b>III.</b> {cfg.stm[2]}</li>
+        <li><b>IV.</b> {cfg.stm[3]}</li>
+      </ul>
+      <p className="text-sm">Assinale a sequência correta (V/F) e <b>justifique, de forma objetiva e com os respectivos cálculos, cada afirmação</b>. Alternativas: {cfg.alts}</p>
+    </div>) },
+    { title: "O que a questão pede (em português simples)", body: (<div>
+      <p className="mb-2">Duas tarefas em ordem: <b>(1)</b> montar a árvore inteira com Gini, mostrando as contas; <b>(2)</b> usar a árvore pronta para decidir se cada afirmativa é V ou F, com uma justificativa numérica para cada uma.</p>
+      <Box kind="warn" label="Onde se perde nota">O professor anotou "Não demonstrado como chegou a esta resposta!". Escolher só a letra, mesmo certa, não vale: mostre Gini de cada nó, a comparação dos atributos e, para cada afirmativa, o número que a decide (nº de nós e folhas, Gini do nó, previsão do exemplo).</Box>
+      <p className="text-sm">Roteiro: Gini da raiz → testar {N3} e {N2} → escolher → repetir no ramo impuro → desenhar → contar → julgar I a IV → montar a sequência.</p>
+    </div>) },
+    { title: "De onde vem cada valor", body: (<Fonte formulas={["Gini(nó) = 1 − Σ pᵢ²", "Gini_divisão = Σ (n_ramo / n)·Gini_ramo        ΔGini = Gini(pai) − Gini_divisão"]} rows={[
+      ["Classes", "Sim, Não", "tab", "coluna '" + Q.target + "' da tabela do enunciado"],
+      ["n da raiz", "6", "tab", "6 linhas da tabela"],
+      ["Contagem na raiz", countsStr(Q, TREE.counts), "tab", "4 linhas Sim e 2 linhas Não"],
+      ["pᵢ de um ramo", "contagem da classe no ramo ÷ n do ramo", "tab", "filtre a tabela pelo valor do atributo (ex.: " + N2s + " = " + iv + ") e conte"],
+      ["n_ramo / n", "peso de cada ramo", "tab", "nº de linhas do ramo ÷ nº de linhas do nó pai"],
+      ["Σ com 3 ramos", "um termo por valor de " + N3s, "compl", "o slide escreve só esq/dir; generalizamos a soma"],
+    ]} />) },
+    { title: "Gini da raiz", body: (<div>
+      <p className="mb-2">Na raiz entram as 6 linhas: {countsStr(Q, TREE.counts)}.</p>
+      <Eq>{giniExpr(TREE.counts)}</Eq>
+      <p className="text-sm">A raiz é <b>impura</b> (Gini ≠ 0), então precisa ser dividida. Este número, 4/9, é o "Gini do pai" que usaremos nos ganhos.</p>
+    </div>) },
+    { title: "Teste 1: dividir por " + N3, body: (<div>
+      <SimpleTable columns={[{ label: N3, key: "v" }, { label: "n", key: "n" }, { label: "Contagem", key: "c" }, { label: "Gini do ramo", key: "g" }]} rows={C3.groups.map((g) => ({ v: <b>{g.value}</b>, n: g.n, c: countsStr(Q, g.counts), g: <span className="font-mono text-xs">{giniExpr(g.counts)}</span> }))} />
+      <Eq>{"Gini_divisão = " + termsOf(C3.groups, 6) + " = " + sg(C3)}</Eq>
+      <p className="text-sm">{C3.groups.filter((g) => g.impNum > 1e-12).map((g) => g.value).join(" e ")} ficam misturados ({C3.groups.filter((g) => g.impNum > 1e-12)[0].counts[0]} Sim e {C3.groups.filter((g) => g.impNum > 1e-12)[0].counts[1]} Não); só {C3.groups.filter((g) => g.impNum <= 1e-12)[0].value} fica puro.</p>
+    </div>) },
+    { title: "Teste 2: dividir por " + N2, body: (<div>
+      <SimpleTable columns={[{ label: N2, key: "v" }, { label: "n", key: "n" }, { label: "Contagem", key: "c" }, { label: "Gini do ramo", key: "g" }]} rows={C2.groups.map((g) => ({ v: <b>{g.value}</b>, n: g.n, c: countsStr(Q, g.counts), g: <span className="font-mono text-xs">{giniExpr(g.counts)}</span> }))} />
+      <Eq>{"Gini_divisão = " + termsOf(C2.groups, 6) + " = " + sg(C2)}</Eq>
+      <p className="text-sm">{pv} fica <b>{pur}</b> ({PURE.counts[0]} Sim). {iv} continua {mis}: {IMP.counts[0]} Sim e {IMP.counts[1]} Não.</p>
+    </div>) },
+    { title: "Escolha da raiz", body: (<div>
+      <SimpleTable columns={[{ label: "Atributo", key: "a" }, { label: "Gini_divisão", key: "w" }, { label: "ΔGini = 4/9 − Gini_divisão", key: "d" }]} rows={[
+        { a: N3, w: sg(C3), d: frStr(C3.gainFr) + " ≈ " + fx(C3.gainNum, 3) },
+        { a: <b>{N2}</b>, w: <b>{sg(C2)}</b>, d: <b>{frStr(C2.gainFr) + " ≈ " + fx(C2.gainNum, 3)}</b> },
+      ]} highlightRow={1} />
+      <Box kind="conn" label="Decisão">Menor impureza ponderada: {frStr(C2.weightedFr)} &lt; {frStr(C3.weightedFr)}. A raiz é <b>{N2}</b>. O ramo <b>{pv}</b> é puro ({countsStr(Q, PURE.counts)}) e vira folha "{PURE.label}". O ramo <b>{iv}</b> ({countsStr(Q, IMP.counts)}, Gini {frStr(IMP.impFr)}) é impuro e continua.</Box>
+    </div>) },
+    { title: "O nó " + N2s + " = " + iv + ": dividir de novo", body: (<div>
+      <p className="text-sm mb-1">Chegam {IMP.n} exemplos: {IMP.rows.map((r) => r[0] + "/" + r[2]).join(", ")}. Só sobrou o atributo {N3} ({N2s} já foi usado).</p>
+      <SimpleTable columns={[{ label: N3, key: "v" }, { label: "n", key: "n" }, { label: "Contagem", key: "c" }, { label: "Gini", key: "g" }]} rows={IMP.best.groups.map((g) => ({ v: <b>{g.value}</b>, n: g.n, c: countsStr(Q, g.counts), g: frStr(g.impFr) }))} />
+      <Eq>{"Gini_divisão = " + termsOf(IMP.best.groups, IMP.n) + " = " + frStr(IMP.best.weightedFr)}</Eq>
+      <Eq>{"ΔGini = " + frStr(IMP.impFr) + " − " + frStr(IMP.best.weightedFr) + " = " + frStr(IMP.best.gainFr) + " ≈ " + fx(IMP.best.gainNum, 3) + "  (toda a impureza some)"}</Eq>
+      <p className="text-sm">Três ramos, todos puros: {IMP.children.map((c) => c.value + " → " + c.node.label).join(", ")}. Não há mais o que dividir.</p>
+    </div>) },
+    { title: "A árvore final e a contagem", body: (<div>
+      <TreeSVG ds={Q} tree={TREE} crit="gini" />
+      <SimpleTable columns={[{ label: "Medida", key: "m" }, { label: "Valor", key: "v" }, { label: "Como contar", key: "c" }]} rows={[
+        { m: "Nós internos", v: ST.internal, c: "a raiz (" + N2 + ") e o nó " + N2s + " = " + iv + " (" + N3 + ")" },
+        { m: "Folhas", v: ST.leaves, c: [PUREC].concat(IMP.children).map((c) => c.value + "→" + c.node.label).join("; ") },
+        { m: "Total de nós", v: <b>{ST.total}</b>, c: ST.internal + " + " + ST.leaves },
+        { m: "Profundidade", v: ST.depth, c: "caminho mais longo: " + N2s + ", depois " + N3s },
+      ]} />
+    </div>) },
+    { title: "Afirmativa I: exatamente cinco nós, sendo três folhas", body: (<div>
+      <Box kind="conn" label={"Resultado: " + vf(AFI)}>A árvore tem <b>{ST.total} nós</b> ({ST.internal} internos + {ST.leaves} folhas), não cinco. Também são <b>{ST.leaves} folhas</b>, não três. Portanto a afirmativa I é <b>{AFI ? "verdadeira" : "falsa"}</b>.</Box>
+      <Eq>{"nós = " + ST.internal + " internos + " + ST.leaves + " folhas = " + ST.total + "  ≠ 5"}</Eq>
+      <p className="text-sm">Cinco nós e três folhas só ocorre se {N2s} = {iv} se dividisse em <b>dois</b> ramos (passo "E se a divisão for binária?").</p>
+    </div>) },
+    { title: "Afirmativa II: algum nó interno é impuro antes de dividir", body: (<div>
+      <Box kind="conn" label={"Resultado: " + vf(AFII)}>Nós internos e suas impurezas antes da divisão:</Box>
+      <SimpleTable columns={[{ label: "Nó interno", key: "n" }, { label: "Contagem", key: "c" }, { label: "Gini antes de dividir", key: "g" }]} rows={internals.map((n) => ({ n: n.path.length ? n.path.join(" e ") : "raiz", c: countsStr(Q, n.counts), g: frStr(n.impFr) + " ≈ " + fx(n.impNum, 3) }))} />
+      <p className="text-sm">Os dois têm Gini 4/9 ≠ 0, então a afirmativa II é <b>verdadeira</b>. Observação: todo nó interno é impuro por construção, porque um nó puro vira folha e não se divide.</p>
+    </div>) },
+    { title: "Afirmativa III: " + N2s + " " + cfg.iiiVal + " → sempre Sim", body: (<div>
+      <Box kind="conn" label={"Resultado: " + vf(AFIII)}>O ramo {N2s} = {cfg.iiiVal} tem {countsStr(Q, iiiNode.counts)}: Gini = {frStr(iiiNode.impFr)} ({iiiNode.leaf ? "puro" : "impuro"}), e {iiiNode.leaf ? "é folha \"" + iiiNode.label + "\"" : "se divide por " + N3}. Conferindo cada exemplo desse ramo:</Box>
+      <SimpleTable columns={[{ label: N3, key: "n" }, { label: N2s, key: "c" }, { label: "Real", key: "r" }, { label: "Previsto pela árvore", key: "p" }]} rows={iiiRows.map((r) => ({ n: r[0], c: r[1], r: r[2], p: <b>{predictRow(Q, TREE, r)}</b> }))} />
+      {AFIII
+        ? <p className="text-sm">Os três ({listE(iiiRows.map((r) => r[0]))}) são previstos "Sim", <b>independentemente {cfg.de} {N3}</b>. A afirmativa III é <b>verdadeira</b>.</p>
+        : <p className="text-sm">{listE(wrongIII.map((r) => r[0]))} {wrongIII.length > 1 ? "são previstos" : "é previsto"} "{predictRow(Q, TREE, wrongIII[0])}" mesmo com {N2s} = {cfg.iiiVal}: neste ramo {cfg.o} {N3} <b>importa</b>. A afirmativa III é <b>falsa</b>.</p>}
+    </div>) },
+    { title: "Afirmativa IV: profundidade limitada a 1 não muda nada?", body: (<div>
+      <Box kind="conn" label={"Resultado: " + vf(AFIV)}>Com profundidade máxima 1 a árvore é só a raiz {N2} e dois filhos que viram folhas pela <b>classe majoritária</b>: {pv} → {T1pure.label} ({countsStr(Q, PURE.counts)}); {iv} → <b>{T1imp.label}</b> ({countsStr(Q, IMP.counts)}: {IMP.counts[mi]} {Q.classes[mi]} contra {IMP.counts[mj]} {Q.classes[mj]}).</Box>
+      <SimpleTable columns={[{ label: N3s, key: "n" }, { label: N2s, key: "c" }, { label: "Real", key: "r" }, { label: "Árvore completa", key: "p" }, { label: "Profundidade 1", key: "q" }, { label: "Mudou?", key: "m" }]} rows={Q.rows.map((r) => {
+        const a = predictRow(Q, TREE, r), b = predictRow(Q, T1, r);
+        return { n: r[0], c: r[1], r: r[2], p: a, q: b, m: a === b ? "não" : <b className="text-red-700">SIM</b> };
+      })} />
+      <TreeSVG ds={Q} tree={T1} crit="gini" />
+      <p className="text-sm">O exemplo <b>{d0[0]} / {d0[1]}</b> (real {d0[2]}) passa de "{predictRow(Q, TREE, d0)}" para "{predictRow(Q, T1, d0)}": a classificação mudou. A afirmativa IV é <b>falsa</b>. Acerto no treino: {trainHits(Q, TREE)}/6 com a árvore completa e {trainHits(Q, T1)}/6 com profundidade 1.</p>
+    </div>) },
+    { title: "A sequência e a alternativa", body: (<div>
+      <Eq>{"I = " + vf(AFI) + "   II = " + vf(AFII) + "   III = " + vf(AFIII) + "   IV = " + vf(AFIV) + "   →   " + SEQ.split("").join("-")}</Eq>
+      <SimpleTable columns={[{ label: "Alternativa", key: "a" }, { label: "Sequência", key: "s" }, { label: "Confere?", key: "c" }]} rows={Object.keys(OPTS).map((k) => ({
+        a: <b>{k}</b>, s: OPTS[k].split("").join("-"), c: OPTS[k] === SEQ ? <b className="text-emerald-700">SIM, alternativa {k}</b> : "não: " + OPTS[k].split("").map((x, i) => (x !== SEQ[i] ? ["I", "II", "III", "IV"][i] + " diverge" : null)).filter(Boolean).join(", "),
+      }))} highlightRow={LETRA ? Object.keys(OPTS).indexOf(LETRA) : -1} />
+      <Box kind="def" label="Resposta">Alternativa <b>{LETRA}</b> ({SEQ.split("").join("-")}).</Box>
+    </div>) },
+    { title: "E se a divisão for binária? (complemento)", body: (<div>
+      <p className="text-sm mb-2">O enunciado não diz se cada nó se divide em um ramo por valor ou em dois ramos. Veja o que muda no nó {N2s} = {iv} se a árvore só pudesse separar em 2 grupos (o formato esq/dir da fórmula do slide):</p>
+      <SimpleTable columns={[{ label: "Partição de " + N3, key: "p" }, { label: "Contagens", key: "c" }, { label: "Gini_divisão", key: "w" }]} rows={BIN.map((x) => ({
+        p: "{" + x.v + "} contra {" + vals.filter((v) => v !== x.v).join(", ") + "}", c: countsStr(Q, x.ca) + " e " + countsStr(Q, x.cb), w: frStr(x.w) + " ≈ " + fx(frNum(x.w), 3) + (x.pure ? "  ← puro" : ""),
+      }))} highlightRow={BIN.indexOf(BEST_BIN)} />
+      <p className="text-sm my-2">A melhor partição é <b>{"{" + BEST_BIN.v + "} contra o resto"}</b>: os dois filhos ficam puros. A árvore teria <b>{BIN_TOTAL} nós e {BIN_LEAVES} folhas</b>, e a afirmativa I viraria <b>verdadeira</b>. A sequência seria <b>{SEQ_BIN.split("").join("-")}</b>.</p>
+      <Box kind={optOf(SEQ_BIN) ? "conn" : "warn"} label="Por que a leitura é divisão múltipla">{optOf(SEQ_BIN) ? "Essa sequência está nas alternativas." : "A sequência " + SEQ_BIN.split("").join("-") + " NÃO existe entre as alternativas A–E. Só a leitura com um ramo por valor (6 nós, 4 folhas) produz uma sequência oferecida (" + SEQ.split("").join("-") + " = " + LETRA + ")."} Portanto a leitura coerente com as alternativas é a de divisão múltipla (inferência: o enunciado não afirma isso). Mesmo assim, escreva na resposta "usei um ramo por valor do atributo" para não deixar a leitura implícita.</Box>
+    </div>) },
+    { title: "Modelo de resposta para escrever na prova", body: (<div className="text-sm space-y-1">
+      <p><b>1. Raiz.</b> Contagem [4 Sim, 2 Não]; Gini = 1 − (4/6)² − (2/6)² = 4/9.</p>
+      <p><b>2. Candidatos.</b> {N3s}: {termsM(C3.groups, 6)} = {frStr(C3.weightedFr)}. {N2s}: {termsM(C2.groups, 6)} = {frStr(C2.weightedFr)}. Menor Gini ponderado: {N2}. {pv} = puro → folha {PURE.label}.</p>
+      <p><b>3. {N2s} = {iv}.</b> {countsStr(Q, IMP.counts)}, Gini = 4/9 ≠ 0. Dividir por {N3s}: três folhas puras ({IMP.children.map((c) => c.value + "→" + c.node.label).join(", ")}), Gini ponderado 0. Usei um ramo por valor.</p>
+      <p><b>4. Contagem.</b> {ST.internal} nós internos + {ST.leaves} folhas = {ST.total} nós.</p>
+      <p><b>5. I:</b> {vf(AFI)} (são {ST.total} nós e {ST.leaves} folhas). <b>II:</b> {vf(AFII)} (raiz e {N2s} = {iv} têm Gini 4/9). <b>III:</b> {vf(AFIII)} ({AFIII ? cfg.iiiVal + " é nó puro, " + iiiNode.counts[0] + " Sim" : N2s + " = " + cfg.iiiVal + " tem " + countsStr(Q, iiiNode.counts) + "; " + listE(wrongIII.map((r) => r[0])) + " " + (wrongIII.length > 1 ? "são previstos" : "é previsto") + " \"" + predictRow(Q, TREE, wrongIII[0]) + "\""}). <b>IV:</b> {vf(AFIV)} (com profundidade 1, {iv} vira "{T1imp.label}" e {d0.join("/")} é classificado errado).</p>
+      <p><b>6. Resposta:</b> {SEQ.split("").join("-")}, alternativa <b>{LETRA}</b>.</p>
+    </div>) },
+  ];
+  return { steps, sum: { cfg, root: N2, pure: pv, impure: iv, ST, SEQ, SEQ_BIN, LETRA, AFI, AFII, AFIII, AFIV, iiiPure: iiiNode.leaf } };
+}
+
+const BUILT = {};
+Object.keys(VERS).forEach((k) => { BUILT[k] = makeSteps(VERS[k]); });
+
+// ---- lição geral: comparação entre as três versões (calculada, não digitada) ----
+function Comparativo({ cur }) {
+  const ks = Object.keys(VERS);
+  return (
+    <div className="mt-8 border border-indigo-200 bg-indigo-50 rounded-xl p-5">
+      <h3 className="text-base font-bold text-indigo-950 mb-2">Lição geral: as três versões têm a mesma estrutura</h3>
+      <p className="text-sm mb-3">Em todas: 6 linhas (4 Sim e 2 Não, Gini da raiz 4/9); um atributo de 3 valores e um binário; o binário vence na raiz (2/9 contra 1/3); um dos ramos fica puro e o outro (Gini 4/9) é dividido pelo atributo de 3 valores em três folhas puras: <b>6 nós e 4 folhas</b>. A leitura binária daria 5 nós e 3 folhas, mas a sequência resultante não existe entre as alternativas em nenhuma das três versões. O que muda de uma versão para outra são os nomes e <b>quais afirmativas viram V ou F</b>.</p>
+      <SimpleTable columns={[{ label: "Versão", key: "v" }, { label: "Raiz", key: "r" }, { label: "Ramo puro", key: "p" }, { label: "Ramo impuro", key: "i" }, { label: "I", key: "a" }, { label: "II", key: "b" }, { label: "III (cita o ramo…)", key: "c" }, { label: "IV", key: "d" }, { label: "Resposta", key: "s" }, { label: "Binária daria", key: "bn" }]} rows={ks.map((k) => {
+        const s = BUILT[k].sum;
+        return { v: k === cur ? <b>{VERS[k].tab}</b> : VERS[k].tab, r: s.root, p: s.pure, i: s.impure, a: vf(s.AFI), b: vf(s.AFII), c: vf(s.AFIII) + " (" + (s.iiiPure ? "puro" : "impuro") + ")", d: vf(s.AFIV), s: s.SEQ.split("").join("-") + " = " + s.LETRA, bn: s.SEQ_BIN.split("").join("-") };
+      })} />
+      <ul className="text-sm list-disc pl-5 mt-3 space-y-1">
+        <li><b>I</b> é sempre F (6 nós e 4 folhas, nunca 5 e 3) e <b>II</b> é sempre V (a raiz e o nó dividido são impuros por construção).</li>
+        <li><b>IV</b> é sempre F: com profundidade 1 o ramo impuro vira folha pela maioria (2 contra 1) e o exemplo minoritário passa a ser classificado errado.</li>
+        <li><b>III</b> é a que o professor mexe: se a afirmativa cita o <b>ramo puro</b> ("sempre Sim"), é V; se cita o <b>ramo impuro</b>, é F, porque o atributo de 3 valores ainda decide dentro dele. Antes de julgar, descubra qual ramo é o puro.</li>
+      </ul>
+    </div>
+  );
+}
+
+function App() {
+  const [vid, setVid] = useState("pdf");
+  const cfg = VERS[vid];
+  return (
+    <div>
+      <div className="max-w-4xl mx-auto px-6 pt-8">
+        <p className="text-xs uppercase tracking-wide text-neutral-500 mb-2">Versão da prova</p>
+        <div className="flex flex-wrap gap-2">
+          {Object.keys(VERS).map((k) => (
+            <button key={k} onClick={() => setVid(k)} className={"px-3 py-1 rounded text-sm font-semibold " + (vid === k ? "bg-indigo-700 text-white" : "bg-neutral-200 hover:bg-neutral-300")}>{VERS[k].tab}</button>
+          ))}
+        </div>
+      </div>
+      <LessonShell key={vid} title="Gabarito animado — AV1 Parte 1 · Questão 2" subtitle={cfg.subtitle} steps={BUILT[vid].steps}
+        intro={<Box kind="def" label="Como usar">Tente no papel primeiro; depois avance com <b>Próximo</b> (ou ▶ Tocar). A resposta é construída passo a passo, igual ao que se espera na folha de prova.</Box>}
+        after={<Comparativo cur={vid} />} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+
+</body>
+</html>

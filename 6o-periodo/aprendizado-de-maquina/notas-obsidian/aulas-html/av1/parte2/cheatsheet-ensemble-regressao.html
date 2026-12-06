@@ -19,18 +19,18 @@
   body {
     font-family: "Helvetica Neue", Arial, sans-serif;
     color: #111;
-    font-size: 11.5px;
+    font-size: 0.7188rem;
     line-height: 1.35;
     margin: 0;
     padding: 18px 22px;
   }
   h1 {
-    font-size: 17px;
+    font-size: 1.0625rem;
     color: var(--ink);
     margin: 0 0 2px 0;
   }
   .subtitle {
-    font-size: 11px;
+    font-size: 0.6875rem;
     color: var(--gray);
     margin: 0 0 14px 0;
   }
@@ -48,14 +48,14 @@
     page-break-inside: avoid;
   }
   section.block > h3 {
-    font-size: 12px;
+    font-size: 0.75rem;
     color: var(--ink);
     margin: 0 0 4px 0;
     border-bottom: 1px solid var(--rule);
     padding-bottom: 2px;
   }
   .aula-title {
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 700;
     color: var(--ink);
     margin: 2px 0 8px 0;
@@ -75,26 +75,26 @@
     display: block;
   }
   .num { font-weight: 700; }
-  .small { font-size: 10px; color: var(--gray); }
-  table.mini { width: 100%; border-collapse: collapse; margin: 3px 0; font-size: 10.5px; }
+  .small { font-size: 0.625rem; color: var(--gray); }
+  table.mini { width: 100%; border-collapse: collapse; margin: 3px 0; font-size: 0.6562rem; }
   table.mini td, table.mini th { border: 1px solid var(--rule); padding: 2px 5px; text-align: left; }
   footer {
     margin-top: 10px;
-    font-size: 9.5px;
+    font-size: 0.5938rem;
     color: var(--gray);
     border-top: 1px solid var(--rule);
     padding-top: 4px;
   }
   @media print {
-    body { padding: 0; font-size: 10.5px; margin-left: 0 !important; }
+    body { padding: 0; font-size: 0.6562rem; margin-left: 0 !important; }
     a { color: inherit; text-decoration: none; }
     .sidebar-nav { display: none !important; }
   }
   @page { margin: 10mm; size: A4; }
 
   body { margin-left: 212px; }
-  .sidebar-nav { position: fixed; top: 0; left: 0; height: 100vh; width: 200px; background: #171717; color: #d4d4d4; padding: 16px; overflow-y: auto; z-index: 20; font-size: 11px; box-sizing: border-box; }
-  .sidebar-nav p.cat { font-size: 10px; text-transform: uppercase; letter-spacing: .03em; color: #888; margin: 14px 0 6px 0; }
+  .sidebar-nav { position: fixed; top: 0; left: 0; height: 100vh; width: 200px; background: #171717; color: #d4d4d4; padding: 16px; overflow-y: auto; z-index: 20; font-size: 0.6875rem; box-sizing: border-box; }
+  .sidebar-nav p.cat { font-size: 0.625rem; text-transform: uppercase; letter-spacing: .03em; color: #888; margin: 14px 0 6px 0; }
   .sidebar-nav p.cat:first-child { margin-top: 0; }
   .sidebar-nav a { display: block; padding: 5px 7px; border-radius: 5px; margin-bottom: 2px; color: #d4d4d4; text-decoration: none; }
   .sidebar-nav a:hover { background: #333; }
@@ -107,7 +107,7 @@
     padding-top: 10px;
   }
   .calc-section > h2 {
-    font-size: 16px;
+    font-size: 1rem;
     color: var(--ink);
     margin: 0 0 10px 0;
   }
@@ -116,13 +116,13 @@
     border-radius: 5px;
     padding: 10px 14px;
     margin-bottom: 14px;
-    font-size: 12.5px;
+    font-size: 0.7812rem;
     line-height: 1.55;
     break-inside: avoid;
     page-break-inside: avoid;
   }
   .calc-block > h3 {
-    font-size: 13.5px;
+    font-size: 0.8438rem;
     color: var(--ink);
     margin: 0 0 6px 0;
   }
@@ -131,7 +131,7 @@
     color: var(--ink);
   }
   .calc-block p { margin: 6px 0; }
-  .calc-block table.mini { font-size: 11.5px; margin: 6px 0; }
+  .calc-block table.mini { font-size: 0.7188rem; margin: 6px 0; }
   .calc-block .result {
     background: #f0f4ff;
     border-left: 3px solid #1565c0;
@@ -140,13 +140,20 @@
     margin: 4px 0;
   }
 </style>
+<!-- ml-fonte:inicio -->
+<style id="ml-fonte">html{font-size:var(--ml-fs,118.75%)}@media print{html{font-size:100%!important}.ml-fonte-ctl{display:none!important}}.ml-fonte-ctl{display:flex;gap:4px;margin:0 0 14px}.ml-fonte-ctl button{flex:1;border:1px solid #525252;border-radius:6px;background:#262626;color:#e5e5e5;font-size:13px;line-height:1.2;padding:4px 0;cursor:pointer}.ml-fonte-ctl button:hover{background:#404040}</style>
+<script>(function(){var k="ml-fonte",d=118.75;function g(){try{return parseFloat(localStorage.getItem(k))||d}catch(e){return d}}function a(x){document.documentElement.style.setProperty("--ml-fs",x+"%")}a(g());window.mlFonte=function(n){var c=n===0?d:Math.min(175,Math.max(87.5,g()+n*12.5));try{localStorage.setItem(k,c)}catch(e){}a(c)}})();</script>
+<!-- ml-fonte:fim -->
 </head>
 <body>
 
 <nav class="sidebar-nav">
+  <div class="ml-fonte-ctl" title="Tamanho da letra (fica salvo neste navegador)"><button type="button" onclick="mlFonte(-1)">A−</button><button type="button" onclick="mlFonte(0)">A</button><button type="button" onclick="mlFonte(1)">A+</button></div>
   <a href="../../index.html">← Todas as provas</a>
   <p class="cat">AV1 · Parte 2 · 05/10/2026</p>
   <a href="index.html">Visão geral e ordem de estudo</a>
+  <p class="cat">Comece aqui: como ler as tabelas da prova</p>
+  <a href="ler-tabela-real-previsto.html">Ler as tabelas real × previsto (Q1, Q2)</a>
   <p class="cat">Aula 14 — Ensemble Learning</p>
   <a href="conceito-vox-populi-condorcet.html">Vox populi / Condorcet</a>
   <a href="conceito-vies-variancia.html">Viés e Variância</a>

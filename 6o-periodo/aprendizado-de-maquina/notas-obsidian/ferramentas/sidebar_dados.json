@@ -8,6 +8,23 @@
    "data": "02/09/2026",
    "sections": [
     {
+     "titulo": "Comece aqui: como ler as tabelas da prova",
+     "links": [
+      [
+       "ler-tabela-validacao",
+       "Ler a tabela da validação (Q1)"
+      ],
+      [
+       "ler-tabela-arvore",
+       "Ler a tabela da árvore (Q2)"
+      ],
+      [
+       "ler-tabela-matriz-confusao",
+       "Ler a matriz de confusão (Q3)"
+      ]
+     ]
+    },
+    {
      "titulo": "Aula 03 — KNN",
      "links": [
       [
@@ -115,8 +132,41 @@
        "Simulado AV1 Parte 1"
       ],
       [
+       "simulado-matriz-confusao",
+       "Simulado: só matriz de confusão"
+      ],
+      [
+       "simulado-matriz-estilo-prova",
+       "Simulado estilo prova: matriz 3×3"
+      ],
+      [
        "cheatsheet-av1p1",
        "Cheatsheet AV1 Parte 1"
+      ]
+     ]
+    },
+    {
+     "titulo": "Listas do professor — gabaritos",
+     "links": [
+      [
+       "gabarito-lista1",
+       "Lista 1 · KNN"
+      ],
+      [
+       "gabarito-lista2-a",
+       "Lista 2 · Q1–5 (validação)"
+      ],
+      [
+       "gabarito-lista2-b",
+       "Lista 2 · Q6–15 (métricas)"
+      ],
+      [
+       "gabarito-lista3-a",
+       "Lista 3 · Q1–15 (árvores)"
+      ],
+      [
+       "gabarito-lista3-b",
+       "Lista 3 · Q16–24 (validação de árvores)"
       ]
      ]
     }
@@ -129,6 +179,15 @@
    "curto": "AV1 P2",
    "data": "05/10/2026",
    "sections": [
+    {
+     "titulo": "Comece aqui: como ler as tabelas da prova",
+     "links": [
+      [
+       "ler-tabela-real-previsto",
+       "Ler as tabelas real × previsto (Q1, Q2)"
+      ]
+     ]
+    },
     {
      "titulo": "Aula 14 — Ensemble Learning",
      "links": [

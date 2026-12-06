@@ -1,0 +1,338 @@
+paginas: 16
+=== pagina 1 ===
+Lista de Exercícios 3 - Aprendizado de Máquina
+2026.2
+Questão 1 - Um sistema de filtragem de e-mail deseja classificar mensagens como Spam (1) ou
+Não Spam (0) com base em três atributos:
+●
+●
+●
+Palavra-chave (Contém / Não contém)
+Links externos (Sim / Não)
+Domínio (Novo / Antigo)
+Considere o seguinte conjunto de treinamento:
+Palavra-chave Links externos Domínio Spam
+Contém Sim Novo 1
+Não contém Não Novo 1
+Não contém Sim Antigo 0
+Contém Não Novo 0
+Contém Sim Novo 1
+Contém Sim Antigo 1
+Não contém Não Novo 0
+Não contém Não Antigo 0
+a) Calcule a entropia e o gini do conjunto total.
+b) Calcule a entropia e o gini após dividir pelo atributo Palavra-chave.
+c) Calcule o ganho de informação e a redução de impureza dessa divisão.
+d) Esse atributo seria uma boa escolha para o nó raiz? Justifique.
+e) Explique por que o algoritmo de árvores de decisão aplica esse processo recursivamente.
+=== pagina 2 ===
+Questão 2 — Considere um nó de decisão contendo 10 exemplos:
+Classe Quantidade
+A 7
+B 3
+Calcule
+a) A entropia do nó.
+b) O coeficiente de Gini.
+c) Agora considere um nó perfeitamente balanceado:
+Classe Quantidade
+A 5
+B 5
+Calcule novamente:
+●
+●
+Entropia
+Gini
+d) Compare os resultados e explique qual situação representa maior impureza.
+e) Explique por que o coeficiente de Gini é computacionalmente mais eficiente que a entropia.
+=== pagina 3 ===
+Questão 3 - Considere a seguinte árvore de decisão treinada para prever aprovação de
+crédito:
+Renda > 5000?
+├── Sim → Aprovar
+└── Não
+└── Histórico de crédito bom?
+├── Sim → Aprovar
+└── Não → Negar
+Classifique os seguintes clientes
+Cliente Renda Histórico
+A 6000 Ruim
+B 4000 Bom
+C 2000 Ruim
+D 8000 Bom
+Perguntas
+a) Qual atributo tem maior influência no modelo?
+b) Explique por que atributos próximos da raiz da árvore tendem a ser mais importantes.
+c) Cite duas vantagens das árvores de decisão em comparação com modelos como redes
+neurais.
+=== pagina 4 ===
+Questão 4 - Um cientista de dados treinou três árvores de decisão para um problema de
+classificação.
+Modelo max_depth Acurácia Treino Acurácia Teste
+A 2 72% 70%
+B 5 91% 84%
+C 15 100% 68%
+Perguntas
+a) Qual modelo apresenta overfitting?
+b) Explique por que árvores profundas são mais propensas a overfitting.
+c) Cite três técnicas para reduzir overfitting em árvores.
+d) Explique o papel dos hiperparâmetros:
+●
+●
+min_samples_split
+min_samples_leaf
+=== pagina 5 ===
+Questão 5 - Um modelo de árvore de regressão deseja prever salário (mil reais) com base nos
+anos de experiência.
+Conjunto de dados:
+Experiência Salário
+1 30
+2 35
+3 40
+6 70
+7 75
+8 80
+O algoritmo considera dividir os dados em:
+Experiência ≤ 3
+Experiência > 3
+Calcule
+a) A média do salário em cada grupo.
+b) O erro quadrático total após a divisão.
+c) Explique por que árvores de regressão utilizam erro quadrático médio como critério de
+divisão.
+d) O que acontece se a árvore continuar crescendo até que cada folha tenha apenas um
+exemplo?
+=== pagina 6 ===
+Questão 6 — Responda e justifique:
+a) Árvores de decisão precisam que os atributos sejam normalizados ou padronizados?
+b) Árvores de decisão conseguem lidar naturalmente com dados não lineares?
+c) Uma árvore muito profunda tende a ter alta variância ou alto viés?
+d) Explique por que métodos baseados em Random Forest costumam ter melhor desempenho
+que uma única árvore.
+Questão 7 — Suponha que uma árvore de decisão seja treinada sem restrições em um
+conjunto de treinamento com 1 milhão de exemplos.
+a) Qual é a profundidade aproximada máxima que essa árvore poderia atingir?
+b) Explique por que isso acontece.
+c) Discuta por que isso representa um risco de overfitting extremo.
+Questão 8 — Um modelo de árvore de decisão foi treinado e apresentou:
+●
+●
+Acurácia de treino: 100%
+Acurácia de teste: 60%
+a) O que provavelmente ocorreu durante o treinamento?
+b) Cite duas possíveis causas para esse comportamento.
+c) Proponha duas modificações no modelo para melhorar a generalização.
+=== pagina 7 ===
+Questão 9 — Uma árvore de decisão foi treinada para classificar pontos no plano bidimensional
+utilizando dois atributos:
+●
+●
+x1 (idade)
+x2 (renda)
+A árvore gerada foi:
+x1 ≤ 30 ?
+├── Sim
+│ └── x2 ≤ 2000 ?
+│ ├── Sim → Classe A
+│ └── Não → Classe B
+└── Não
+└── x2 ≤ 5000 ?
+├── Sim → Classe B
+└── Não → Classe C
+Considere os seguintes pontos:
+Ponto x1 x2
+P1 25 1500
+P2 28 4000
+P3 35 3000
+P4 40 7000
+=== pagina 8 ===
+a) Classifique cada ponto utilizando a árvore.
+b) Descreva quais regiões do plano (x1,x2) correspondem a cada classe.
+c) Explique por que árvores de decisão produzem fronteiras de decisão retangulares (ou
+hiper-retangulares).
+d) Discuta uma limitação desse tipo de fronteira ao modelar relações complexas entre
+variáveis.
+e) Cite um modelo que pode superar essa limitação.
+Questão 10 — Um conjunto de dados é usado para prever se uma pessoa vai ao parque
+(Sim/Não).
+Atributos:
+●
+●
+●
+Clima (Ensolarado, Nublado, Chuvoso)
+Temperatura (Alta, Média, Baixa)
+Vento (Fraco, Forte)
+Conjunto de treinamento:
+Clima Temperatura Vento Vai ao parque
+Ensolarado Alta Fraco Não
+Ensolarado Alta Forte Não
+Nublado Alta Fraco Sim
+=== pagina 9 ===
+Chuvoso Média Fraco Sim
+Chuvoso Baixa Fraco Sim
+Chuvoso Baixa Forte Não
+Nublado Baixa Forte Sim
+Ensolarado Média Fraco Não
+Ensolarado Baixa Fraco Sim
+Chuvoso Média Forte Não
+a) Calcule o gini e a entropia do conjunto total.
+b) Considere dividir pelo atributo Clima. Calcule a entropia de cada subconjunto.
+c) Calcule a redução de impureza e o ganho de informação dessa divisão.
+d) Explique se Clima seria uma boa escolha para o nó raiz.
+e) Suponha que o nó Clima = Ensolarado ainda não esteja puro. Qual atributo deveria ser testado
+em seguida? Justifique.
+=== pagina 10 ===
+Questão 11 - Fechando o exemplo "Praticar Esporte" dado em aula
+Na aula, chegamos a esta tabela e paramos nos Passos 1 a 3 (qual atributo separa melhor, qual
+grupo já ficou puro). Agora vamos terminar a construção da árvore.
+Tempo Umidade Vento Praticar Esporte
+Ensolarado Alta Fraco Não
+Ensolarado Alta Forte Não
+Nublado Alta Fraco Sim
+Chuvoso Baixa Fraco Sim
+Chuvoso Alta Forte Não
+a) Calcule o Gini do conjunto total.
+b) Calcule o Gini resultante de dividir pelo atributo Tempo, pelo atributo Umidade e pelo atributo
+Vento, separadamente.
+c) Com base no item (b), qual atributo deve ser escolhido para o nó raiz? Esse resultado bate
+com o que a árvore do slide 14 mostrou ("Vento" no topo)? Comente.
+d) Continue a construção da árvore até que todas as folhas fiquem puras, aplicando o processo
+recursivamente.
+e) Classifique um novo dia: Tempo = Nublado, Umidade = Baixa, Vento = Forte. A pessoa deve
+praticar esporte?
+Questão 12 - Tempo é o atributo mais importante?
+a) Responda essa pergunta usando como base a questão anterior (posição na árvore, número de
+vezes que aparece, pureza gerada).
+b) Um atributo pode nunca aparecer perto da raiz e ainda assim ser considerado relevante?
+=== pagina 11 ===
+Justifique com um exemplo.
+c) Dado um dataset com apenas 5 exemplos (como o da Questão 11), a importância de atributo
+calculada é confiável? O que aconteceria se tivéssemos 5.000 exemplos em vez de 5?
+Questão 13 — Profundidade e a fronteira de decisão
+Relembrando o exemplo do Iris: com profundidade 2, a árvore erra alguns exemplos de
+versicolor/virginica; com profundidade 5, o treino fica perfeito.
+Nó Gini Amostras Classe majoritária
+Raiz (petal length ≤ 2.45) 0.667 150 setosa
+Folha esquerda 0.0 50 setosa
+Nó direito (petal width ≤ 1.75) 0.5 100 versicolor
+Folha esquerda (profund. 2) 0.168 54 versicolor
+Folha direita (profund. 2) 0.043 46 virginica
+a) Calcule o Gini médio ponderado da árvore de profundidade 2 (as duas folhas finais + a folha
+pura de setosa) e compare com o Gini do nó raiz.
+b) Por que a árvore de profundidade 5 chega a 100% de acerto no treino, mas isso não é
+necessariamente bom?
+c) Relacione esse exemplo com viés (bias) e variância: qual árvore tem mais viés e qual tem
+mais variância?
+d) Se você tivesse que escolher entre max_depth = 2 e max_depth = 5 sem ver o conjunto de
+teste, qual escolheria e por quê?
+=== pagina 12 ===
+Questão 14 - Como a impureza de Gini varia (slide 24)
+Quanto mais puro (homogêneo) for um nó, menor será o seu Gini. Vamos observar esse
+comportamento variando a proporção de classes de um nó com duas classes.
+p(classe 1) p(classe 0) Gini
+0.1 0.9
+0.3 0.7
+0.5 0.5
+0.7 0.3
+0.9 0.1
+a) Complete a tabela calculando Gini = 1 − Σp_i² para cada linha.
+b) Em qual valor de p o Gini atinge seu máximo? Esse valor faz sentido do ponto de vista de
+"impureza" (nó mais misturado possível)?
+c) O que acontece com o Gini quando p se aproxima de 0 ou de 1? Relacione com a ideia de nó
+"puro"
+.
+d) Um nó com Gini = 0.32 (como no exemplo do slide 26) é mais puro ou menos puro do que um
+nó com Gini = 0.5? Justifique.
+=== pagina 13 ===
+Questão 15 — Fronteiras de decisão com dois atributos contínuos
+Um modelo foi treinado para separar dois tipos de clientes usando Idade (x1) e Renda em mil
+reais (x2). A árvore resultante foi:
+x1 ≤ 40 ?
+├── Sim → x2 ≤ 3 ?
+│ ├── Sim → Classe A
+│ └── Não → Classe B
+└── Não → Classe C
+a) Desenhe (em um plano x1 × x2) as três regiões retangulares criadas por essa árvore, indicando
+os limites de cada uma.
+b) Um cliente com x1 = 50 e x2 = 2 seria classificado como quê? E um cliente com x1 = 30 e x2 =
+10?
+c) Existe alguma reta diagonal (por exemplo, x2 = 0.1·x1) que separaria melhor as classes do que
+os retângulos gerados pela árvore? Se sim, isso é um problema para árvores de decisão? Por
+quê (slides 31 e a limitação discutida em Questão 9-d da lista original)?
+d) Que modelo(s) conseguem representar fronteiras diagonais ou curvas de forma mais natural
+que uma árvore de decisão isolada?
+Questão 16 — Você treina uma Árvore de Decisão sem limite de profundidade
+(max_depth=None) no dataset de spam da Questão 1 e obtém 100% de acurácia no teste
+usando um único hold-out (80/20).
+a) Isso significa que o modelo generaliza bem? Relacione com a frase do slide 2:
+"erro de treino
+≠ erro real"
+.
+b) Se você repetisse esse hold-out com 10 sementes aleatórias diferentes, o que provavelmente
+aconteceria com a acurácia? Por quê uma árvore sem restrição de profundidade é
+especialmente sensível a isso (dica: pense em viés x variância)?
+=== pagina 14 ===
+c) Qual método visto na aula resolve justamente esse problema de "alta variabilidade nos
+resultados"?
+Questão 17 — Você tem um dataset de 1.000 clientes para prever "vai cancelar assinatura"
+(Sim/Não), sendo apenas 5% "Sim" (classe rara).
+a) Por que um hold-out comum (train_test_split sem stratify) é arriscado nesse caso,
+especialmente para treinar uma árvore de decisão pequena (max_depth=3)?
+b) Mesmo estratificado, uma única divisão ainda é suficiente para confiar no desempenho da
+árvore? Justifique.
+Questão 18 - Você quer validar uma DecisionTreeClassifier(max_depth=4) usando
+K-Fold.
+a) Explique, em suas palavras, o que acontece em cada uma das k iterações (qual parte dos
+dados é treino e qual é validação).
+b) k pequeno gera mais viés e k grande gera mais custo. Escolhendo k=5 para um dataset de
+200 exemplos, quantos exemplos aproximadamente vão para validação em cada fold?
+Questão 19 — Lembrando a Questão 4 (modelos A, B e C com max_depth = 2, 5 e 15), agora você
+vai escolher a profundidade usando K-Fold em vez de um único hold-out.
+a) Por que usar K-Fold para comparar os três valores de max_depth é mais confiável do que
+usar um único hold-out, como fizemos antes?
+b) Suponha que a acurácia média (desvio padrão) de cada modelo no K-Fold (k=5) tenha sido: A =
+70% (±1%), B = 84% (±3%), C = 68% (±9%). Qual modelo você escolheria e por quê? (Use a
+pergunta do slide 33:
+"é melhor um modelo com 90%±10% ou 85%±2%?" como referência.)
+c) O desvio padrão alto do modelo C confirma o comportamento de overfitting discutido na lista
+anterior? Explique a relação.
+Questão 20 — Retome o dataset de 8 exemplos de Spam (Questão 1).
+=== pagina 15 ===
+a) Esse dataset é um bom candidato para Leave-One-Out? Justifique.
+b) Quantas iterações de treino a Árvore de Decisão precisaria rodar nesse caso? Em cada
+iteração, quantos exemplos são usados para treino e quantos para teste?
+c) Cite uma desvantagem de usar LOO se esse dataset tivesse 100.000 exemplos em vez de 8.
+Questão 21 — Tabela de comparação: viés, variância e custo (slide 20)
+Método Viés Variância Custo
+Hold-out Médio Alto Baixo
+K-Fold Baixo Médio Médio
+LOO Baixo Alto Alto
+a) Uma árvore de decisão bem profunda (max_depth alto) já tem naturalmente alta variância
+(Questão 13). Se você validar esse modelo com Hold-out, o que acontece com a variância total
+da sua estimativa de desempenho? E se validar com K-Fold?
+b) Por que o LOO tem alta variância mesmo tendo baixo viés? (Dica: pense em quão parecidos
+são os conjuntos de treino entre as iterações.)
+c) Para uma árvore rasa (max_depth=2, alto viés), qual dessas três estratégias de validação
+você recomendaria e por quê?
+Questão 22 — Retome o dataset de salário x experiência da Questão 5 e responda.
+a) Por que stratify=y não funcionaria diretamente para validar essa árvore de regressão?
+b) Se os valores de salário fossem muito assimétricos (poucos salários muito altos), como você
+adaptaria a estratificação?
+c) Qual métrica de avaliação você usaria no lugar de acurácia para essa árvore de regressão?
+=== pagina 16 ===
+Questão 23 — Uma empresa quer usar uma árvore de decisão para prever se vai chover amanhã
+(Sim/Não), com dados diários dos últimos 3 anos.
+a) Por que embaralhar os dados antes de um K-Fold tradicional seria um erro grave nesse
+cenário? Qual o nome desse problema?
+b) Explique a diferença entre Hold-out temporal e TimeSeriesSplit para validar essa árvore.
+c) No TimeSeriesSplit, o conjunto de treino cresce a cada fold. Isso muda o comportamento da
+árvore treinada de um fold para o outro (ex.: profundidade necessária, overfitting)? Comente.
+Questão 24 — Para cada cenário abaixo, indique qual estratégia de validação (dentre Hold-out,
+Hold-out estratificado, K-Fold, LOO, Hold-out temporal/TimeSeriesSplit) você usaria para
+validar uma Árvore de Decisão, e justifique em uma frase:
+a) Classificar e-mails como spam/não-spam, com apenas 8 exemplos rotulados manualmente
+(como o dataset da Questão 1).
+b) Prever aprovação de crédito (Questão 3 da lista anterior), com 50.000 clientes e apenas 2%
+de inadimplentes.
+c) Prever se uma pessoa vai ao parque (Questão 10), com 10.000 exemplos coletados dia após
+dia ao longo de um ano.
+d) Prever a classe de uma flor no dataset Iris, com 150 exemplos balanceados entre as 3 classes.

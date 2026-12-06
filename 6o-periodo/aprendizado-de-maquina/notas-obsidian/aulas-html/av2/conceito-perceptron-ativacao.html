@@ -12,10 +12,15 @@
   @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   .fadein { animation: fadein .35s ease-out; }
 </style>
+<!-- ml-fonte:inicio -->
+<style id="ml-fonte">html{font-size:var(--ml-fs,118.75%)}@media print{html{font-size:100%!important}.ml-fonte-ctl{display:none!important}}.ml-fonte-ctl{display:flex;gap:4px;margin:0 0 14px}.ml-fonte-ctl button{flex:1;border:1px solid #525252;border-radius:6px;background:#262626;color:#e5e5e5;font-size:13px;line-height:1.2;padding:4px 0;cursor:pointer}.ml-fonte-ctl button:hover{background:#404040}</style>
+<script>(function(){var k="ml-fonte",d=118.75;function g(){try{return parseFloat(localStorage.getItem(k))||d}catch(e){return d}}function a(x){document.documentElement.style.setProperty("--ml-fs",x+"%")}a(g());window.mlFonte=function(n){var c=n===0?d:Math.min(175,Math.max(87.5,g()+n*12.5));try{localStorage.setItem(k,c)}catch(e){}a(c)}})();</script>
+<!-- ml-fonte:fim -->
 </head>
 <body class="bg-neutral-50 text-neutral-900">
 
 <nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <div class="ml-fonte-ctl" title="Tamanho da letra (fica salvo neste navegador)"><button type="button" onclick="mlFonte(-1)">A−</button><button type="button" onclick="mlFonte(0)">A</button><button type="button" onclick="mlFonte(1)">A+</button></div>
   <a href="../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV2 · 02/12/2026</p>
   <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
@@ -505,7 +510,7 @@ function PerceptronTrainer({ data, w1 = 1, w2 = 1, b = -1, etas = [1, 0.5, 0.1],
               ))}
             </tbody>
           </table>
-          <p className="text-[11px] text-neutral-500 mt-1">Pesos nas três últimas colunas = valores DEPOIS da atualização daquela linha. Linhas vermelhas = houve erro e os pesos mudaram.</p>
+          <p className="text-[0.6875rem] text-neutral-500 mt-1">Pesos nas três últimas colunas = valores DEPOIS da atualização daquela linha. Linhas vermelhas = houve erro e os pesos mudaram.</p>
         </div>
       )}
     </div>
@@ -520,7 +525,7 @@ const camadaA = (x) => 2 * x - 2;                   // 1ª camada (linear) do ex
 const camadaB = (h) => 3 * h - 1;                   // 2ª camada (linear) do exemplo do passo 8
 
 function TagComplemento() {
-  return <span className="ml-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-900 text-[11px] font-semibold">complemento</span>;
+  return <span className="ml-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-900 text-[0.6875rem] font-semibold">complemento</span>;
 }
 
 // ---------- sigmoide com β ajustável ----------
@@ -569,7 +574,7 @@ function SigmoidExplorer() {
         ]}
         rows={rows}
       />
-      <p className="text-[11px] text-neutral-500">Arredondado em 3 casas. “≈ 0” e “≈ 1” significam “tão perto que o arredondamento esconde”: a sigmoide nunca é exatamente 0 nem 1.</p>
+      <p className="text-[0.6875rem] text-neutral-500">Arredondado em 3 casas. “≈ 0” e “≈ 1” significam “tão perto que o arredondamento esconde”: a sigmoide nunca é exatamente 0 nem 1.</p>
     </div>
   );
 }
@@ -605,7 +610,7 @@ function ActivationCalculator() {
         ]}
         rows={rows}
       />
-      <p className="text-[11px] text-neutral-500">Valores arredondados em 3 casas (o cálculo é feito em JavaScript com as fórmulas das telas anteriores).</p>
+      <p className="text-[0.6875rem] text-neutral-500">Valores arredondados em 3 casas (o cálculo é feito em JavaScript com as fórmulas das telas anteriores).</p>
     </div>
   );
 }

@@ -1,0 +1,13 @@
+const React = require('/Users/agvms/Developer/never-paying-excalidraw-again/node_modules/react');
+const { renderToStaticMarkup } = require('/Users/agvms/Developer/never-paying-excalidraw-again/node_modules/react-dom/server');
+globalThis.React = React; globalThis.__REVEAL_ALL__ = true;
+let out = null;
+globalThis.document = { getElementById: () => ({}) };
+globalThis.ReactDOM = { createRoot: () => ({ render: (el) => { out = renderToStaticMarkup(el); } }) };
+require('./from_html.js');
+require('fs').writeFileSync('ssr.html', out);
+const txt = out.replace(/<[^>]+>/g, ' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#x27;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g, ' ');
+require('fs').writeFileSync('ssr.txt', txt);
+const bad = ['NaN', 'undefined', '[object', 'Infinity', '�'].filter(t => txt.includes(t) || out.includes(t));
+const n = (out.match(/Passo \d+ —/g) || []).length;
+console.log('bytes', out.length, '| passos renderizados', n, '| respostas', (out.match(/Resposta-modelo/g)||[]).length, '| problemas', bad);

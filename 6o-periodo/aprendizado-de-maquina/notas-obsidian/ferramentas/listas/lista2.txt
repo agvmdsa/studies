@@ -1,0 +1,162 @@
+paginas: 7
+=== pagina 1 ===
+Lista de Exercícios 2 - Machine Learning
+2026.2
+Questão 1: Um modelo foi avaliado com hold-out e obteve 95% de acurácia. Ao aplicar
+K-Foldk=10), o resultado foi 86% ± 4%.
+a) Explique por que o resultado do hold-out pode estar superestimado.
+b) O desvio padrão do K-Fold indica o quê sobre o modelo?
+c) Você confiaria nesse modelo para produção? Justifique
+Questão 2. Um iniciante em machine learning decide usar:
+●
+50% treino
+●
+50% teste
+e afirma:
+“Minha avaliação é mais confiável.
+”
+a) O que ele está ignorando sobre aprendizado do modelo?
+b) Em que cenário essa decisão pode ser desastrosa?
+c) Qual seria um compromisso mais adequado?
+Questão 3. Um modelo foi avaliado com:
+●
+●
+Repeated hold-out (10 execuções): média = 88%
+K-Fold: média = 86%
+O aluno afirma:
+“Repeated hold-out é melhor porque deu maior acurácia.
+”
+a) Identifique o erro conceitual
+b) Qual método tende a usar melhor os dados?
+c) Quando repeated hold-out pode ser preferível?
+=== pagina 2 ===
+Questão 4. Você aplica Leave-One-Out em um dataset pequeno e obtém 90% de acurácia,
+mas percebe alta instabilidade.
+a) Por que esse método pode ter alta variância?
+b) Por que ele pode parecer “otimista demais”?
+c) Em que cenário ele ainda faz sentido?
+Questão 5. Um pipeline:
+1.
+2.
+Normaliza os dados
+Faz K-Fold
+Resultado: desempenho altíssimo.
+a) Onde está o erro?
+b) Por que isso infla o resultado?
+c) Como corrigir corretamente?
+Questão 6.
+Predito
+P N
+Real P 50 0
+N 50 0
+a) Sem calcular tudo, descreva precisão e recall qualitativamente
+b) O modelo parece bom olhando só recall?
+c) O que ele está fazendo na prática?
+=== pagina 3 ===
+Questão 7.
+Predito
+P N
+P 5 45
+Real
+N 0 950
+a) Por que a acurácia engana nesse caso?
+b) Qual métrica expõe o problema imediatamente?
+c) Que mudança simples poderia melhorar o modelo?
+Questão 8.
+Predito
+P N
+P 20 80
+Real
+N 10 90
+=== pagina 4 ===
+a) O modelo é mais sensível ou mais específico?
+b) Ele erra mais por omissão ou por excesso?
+c) Em qual aplicação isso seria crítico?
+Questão 9. Dois modelos:
+Modelo A
+Predito
+P N
+P 90 10
+Real
+N 80 20
+Modelo B
+Predito
+P N
+P 60 40
+Real
+N 10 90
+=== pagina 5 ===
+a) Qual tem maior recall?
+b) Qual tem maior precisão?
+c) Escolha para:
+●
+●
+câncer
+spam
+Questão 10. Um modelo tem:
+●
+●
+Recall alto
+Precisão baixa
+a) Descreva como a matriz de confusão deve ser
+b) O que isso diz sobre o threshold?
+c) Como melhorar a precisão?
+Questão 11.
+Predito
+A B C
+A 50 0 0
+Real
+B 20 5 5
+C 20 5 5
+a) Qual classe está dominando o modelo?
+b) Qual classe está sendo negligenciada?
+c) A acurácia seria confiável aqui?
+=== pagina 6 ===
+Questão 12. Dada a matriz de confusão:
+Predito
+A B C
+A 45 5 0
+Real
+B 30 10 10
+C 25 5 20
+a) Sem calcular tudo detalhadamente, identifique:
+●
+●
+Qual classe tem maior recall
+Qual classe tem pior desempenho
+b) O modelo está enviesado para alguma classe? Qual evidência na matriz mostra isso?
+c) Se você reportar apenas acurácia, qual risco você corre?
+Questão 13. Um modelo tem:
+●
+●
+●
+Recall classe A: 0.95
+Recall classe B: 0.40
+Recall classe C: 0.35
+a) O recall macro será alto ou baixo?
+b) O recall micro pode esconder problemas? Por quê?
+c) Qual usar em dataset desbalanceado?
+=== pagina 7 ===
+Questão 14. Um modelo multiclasse apresenta:
+●
+●
+●
+Classe A: Recall = 0,95 (muito frequente no dataset)
+Classe B: Recall = 0,50
+Classe C: Recall = 0,40 (classes raras)
+a) O recall micro será mais próximo de qual valor? Explique sem calcular exatamente
+b) O recall macro será alto ou baixo? Justifique
+c) Você está construindo um sistema médico onde as classes B e C representam doenças raras.
+Qual métrica você usaria para avaliar o modelo? Por quê?
+Questão 15. Você tem:
+●
+●
+●
+●
+Acurácia alta
+Dataset desbalanceado
+Recall baixo para classe positiva
+Avaliação feita com hold-out
+a) Liste três problemas graves nesse cenário
+b) Como você corrigiria a avaliação?
+c) Esse modelo deveria ir para produção?

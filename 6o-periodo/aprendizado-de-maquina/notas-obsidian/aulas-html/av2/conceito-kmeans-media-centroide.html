@@ -12,10 +12,15 @@
   @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   .fadein { animation: fadein .35s ease-out; }
 </style>
+<!-- ml-fonte:inicio -->
+<style id="ml-fonte">html{font-size:var(--ml-fs,118.75%)}@media print{html{font-size:100%!important}.ml-fonte-ctl{display:none!important}}.ml-fonte-ctl{display:flex;gap:4px;margin:0 0 14px}.ml-fonte-ctl button{flex:1;border:1px solid #525252;border-radius:6px;background:#262626;color:#e5e5e5;font-size:13px;line-height:1.2;padding:4px 0;cursor:pointer}.ml-fonte-ctl button:hover{background:#404040}</style>
+<script>(function(){var k="ml-fonte",d=118.75;function g(){try{return parseFloat(localStorage.getItem(k))||d}catch(e){return d}}function a(x){document.documentElement.style.setProperty("--ml-fs",x+"%")}a(g());window.mlFonte=function(n){var c=n===0?d:Math.min(175,Math.max(87.5,g()+n*12.5));try{localStorage.setItem(k,c)}catch(e){}a(c)}})();</script>
+<!-- ml-fonte:fim -->
 </head>
 <body class="bg-neutral-50 text-neutral-900">
 
 <nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <div class="ml-fonte-ctl" title="Tamanho da letra (fica salvo neste navegador)"><button type="button" onclick="mlFonte(-1)">A−</button><button type="button" onclick="mlFonte(0)">A</button><button type="button" onclick="mlFonte(1)">A+</button></div>
   <a href="../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV2 · 02/12/2026</p>
   <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
@@ -568,7 +573,7 @@ function ExercisePage({ title, subtitle, conventions, exercises }) {
 
 // ---------- blocos de gabarito ----------
 function Eq({ children }) {
-  return <p className="font-mono text-[13px] bg-white border border-neutral-200 rounded px-2 py-1 overflow-x-auto">{children}</p>;
+  return <p className="font-mono text-[0.8125rem] bg-white border border-neutral-200 rounded px-2 py-1 overflow-x-auto">{children}</p>;
 }
 
 // tabela da saída de um neurônio para uma lista de padrões. rule: "bias" (z >= 0) ou "limiar" (u > w0)
@@ -646,7 +651,7 @@ function TraceStepper({ data, w1, w2, b, eta, maxEpochs = 12, limit = null, plot
       </div>
       <div className="flex gap-4 flex-wrap items-start">
         <div className="flex-1 min-w-[300px]">
-          <div className="bg-neutral-50 border border-neutral-200 rounded p-2 text-[13px] leading-relaxed space-y-0.5 min-h-[7rem]">
+          <div className="bg-neutral-50 border border-neutral-200 rounded p-2 text-[0.8125rem] leading-relaxed space-y-0.5 min-h-[7rem]">
             {k === 0
               ? <p>Estado inicial: w₁ = {fmt(w1, 3)}, w₂ = {fmt(w2, 3)}, b = {fmt(b, 3)}, η = {fmt(eta, 4)}. Clique em <b>Próximo</b> (ou ▶) para apresentar o primeiro padrão.</p>
               : explainStep(steps[k - 1], eta).map((l, i) => <div key={i}>{l}</div>)}
@@ -927,7 +932,7 @@ function ScatterPlot({ pts, cents = [], links = [], xlim = [0, 10], ylim = [0, 1
           </g>
         ))}
       </svg>
-      {caption && <p className="text-[11px] text-neutral-500 text-center">{caption}</p>}
+      {caption && <p className="text-[0.6875rem] text-neutral-500 text-center">{caption}</p>}
     </div>
   );
 }

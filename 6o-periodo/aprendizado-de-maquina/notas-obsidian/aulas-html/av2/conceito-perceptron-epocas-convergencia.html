@@ -12,10 +12,15 @@
   @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   .fadein { animation: fadein .35s ease-out; }
 </style>
+<!-- ml-fonte:inicio -->
+<style id="ml-fonte">html{font-size:var(--ml-fs,118.75%)}@media print{html{font-size:100%!important}.ml-fonte-ctl{display:none!important}}.ml-fonte-ctl{display:flex;gap:4px;margin:0 0 14px}.ml-fonte-ctl button{flex:1;border:1px solid #525252;border-radius:6px;background:#262626;color:#e5e5e5;font-size:13px;line-height:1.2;padding:4px 0;cursor:pointer}.ml-fonte-ctl button:hover{background:#404040}</style>
+<script>(function(){var k="ml-fonte",d=118.75;function g(){try{return parseFloat(localStorage.getItem(k))||d}catch(e){return d}}function a(x){document.documentElement.style.setProperty("--ml-fs",x+"%")}a(g());window.mlFonte=function(n){var c=n===0?d:Math.min(175,Math.max(87.5,g()+n*12.5));try{localStorage.setItem(k,c)}catch(e){}a(c)}})();</script>
+<!-- ml-fonte:fim -->
 </head>
 <body class="bg-neutral-50 text-neutral-900">
 
 <nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <div class="ml-fonte-ctl" title="Tamanho da letra (fica salvo neste navegador)"><button type="button" onclick="mlFonte(-1)">A−</button><button type="button" onclick="mlFonte(0)">A</button><button type="button" onclick="mlFonte(1)">A+</button></div>
   <a href="../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV2 · 02/12/2026</p>
   <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
@@ -505,7 +510,7 @@ function PerceptronTrainer({ data, w1 = 1, w2 = 1, b = -1, etas = [1, 0.5, 0.1],
               ))}
             </tbody>
           </table>
-          <p className="text-[11px] text-neutral-500 mt-1">Pesos nas três últimas colunas = valores DEPOIS da atualização daquela linha. Linhas vermelhas = houve erro e os pesos mudaram.</p>
+          <p className="text-[0.6875rem] text-neutral-500 mt-1">Pesos nas três últimas colunas = valores DEPOIS da atualização daquela linha. Linhas vermelhas = houve erro e os pesos mudaram.</p>
         </div>
       )}
     </div>
@@ -531,7 +536,7 @@ function EpochGrid({ highlightLast = false, detail = true }) {
               <th className="px-3 py-1.5 text-left">Época</th>
               {AND_DATA.map((d, i) => (
                 <th key={i} className="px-3 py-1.5 text-center">
-                  {i + 1}º padrão<br /><span className="text-[11px] font-normal">({d[0]}, {d[1]}) · t = {d[2]}</span>
+                  {i + 1}º padrão<br /><span className="text-[0.6875rem] font-normal">({d[0]}, {d[1]}) · t = {d[2]}</span>
                 </th>
               ))}
               <th className="px-3 py-1.5 text-center">Erros na época</th>
@@ -553,7 +558,7 @@ function EpochGrid({ highlightLast = false, detail = true }) {
                           (x.e === 0 ? "bg-emerald-50 text-emerald-700 border-emerald-300" : "bg-red-100 text-red-700 border-red-300") +
                           (sel === x.n - 1 ? " ring-2 ring-indigo-600" : "")}
                       >
-                        <span className="text-[10px] font-normal text-neutral-500 mr-1">#{x.n}</span>{x.e === 0 ? "✓" : "✗"}
+                        <span className="text-[0.625rem] font-normal text-neutral-500 mr-1">#{x.n}</span>{x.e === 0 ? "✓" : "✗"}
                       </button>
                     </td>
                   ))}
@@ -605,7 +610,7 @@ function ErrorBars({ counts, total }) {
       </div>
       <div className="flex gap-2 px-2">
         {counts.map((c, i) => (
-          <div key={i} className="flex-1 text-center text-[11px] text-neutral-600">{i + 1}</div>
+          <div key={i} className="flex-1 text-center text-[0.6875rem] text-neutral-600">{i + 1}</div>
         ))}
       </div>
       <p className="text-xs text-neutral-500 text-center mt-1">Época (eixo horizontal) · altura da barra = quantos padrões tiveram erro naquela época (máximo {total}).</p>
@@ -686,8 +691,8 @@ function ValidationScheme() {
           const test = ep % 10 === 0;
           return (
             <div key={ep} className="flex flex-col items-center w-8">
-              <div className={"w-8 h-7 rounded flex items-center justify-center text-[11px] " + (test ? "bg-amber-300 text-amber-950 font-bold border border-amber-600" : "bg-indigo-100 text-indigo-900")}>{ep}</div>
-              <span className="text-[10px] leading-tight text-amber-800 h-4">{test ? "testa" : ""}</span>
+              <div className={"w-8 h-7 rounded flex items-center justify-center text-[0.6875rem] " + (test ? "bg-amber-300 text-amber-950 font-bold border border-amber-600" : "bg-indigo-100 text-indigo-900")}>{ep}</div>
+              <span className="text-[0.625rem] leading-tight text-amber-800 h-4">{test ? "testa" : ""}</span>
             </div>
           );
         })}

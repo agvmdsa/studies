@@ -7,18 +7,18 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
 body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
-table.data{border-collapse:collapse;margin:6px 0;font-size:14px}
+table.data{border-collapse:collapse;margin:6px 0;font-size:0.875rem}
 table.data th,table.data td{border:1px solid #a3a3a3;padding:4px 10px;text-align:left}
 table.data th{background:#e5e5e5}
 table.data tr.hl td{background:#fef3c7}
 .mono{font-family:ui-monospace,Menlo,monospace}
-pre.tree{background:#f0f0f0;border:1px solid #ccc;border-radius:4px;padding:8px 12px;font-size:13px;line-height:1.5;overflow-x:auto}
+pre.tree{background:#f0f0f0;border:1px solid #ccc;border-radius:4px;padding:8px 12px;font-size:0.8125rem;line-height:1.5;overflow-x:auto}
 .ex{border:1px solid #d4d4d4;border-radius:8px;background:#fff;padding:18px 20px;margin:22px 0}
-.ex h2{font-size:20px;font-weight:700;margin-bottom:6px}
+.ex h2{font-size:1.25rem;font-weight:700;margin-bottom:6px}
 .item{margin:14px 0;padding-top:10px;border-top:1px dashed #d4d4d4}
 .prompt{margin-bottom:8px;line-height:1.55}
 .pts{color:#92400e;font-weight:600}
-.btn{border:1px solid #a3a3a3;background:#f5f5f5;border-radius:6px;padding:4px 12px;font-size:13px;cursor:pointer}
+.btn{border:1px solid #a3a3a3;background:#f5f5f5;border-radius:6px;padding:4px 12px;font-size:0.8125rem;cursor:pointer}
 .btn:hover{background:#e5e5e5}.btn:disabled{opacity:.4;cursor:not-allowed}
 .btn-dark{background:#262626;color:#fff;border-color:#262626}.btn-dark:hover{background:#404040}
 .btn-blue{background:#4338ca;color:#fff;border-color:#4338ca}.btn-blue:hover{background:#3730a3}
@@ -27,34 +27,43 @@ pre.tree{background:#f0f0f0;border:1px solid #ccc;border-radius:4px;padding:8px 
 .step.hidden{display:none}
 @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .step-title{font-weight:700;margin-bottom:4px}
-.step-n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#4338ca;color:#fff;font-size:12px;margin-right:8px}
-.step-body{margin-left:30px;font-size:14.5px;line-height:1.6}
+.step-n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#4338ca;color:#fff;font-size:0.75rem;margin-right:8px}
+.step-body{margin-left:30px;font-size:0.9062rem;line-height:1.6}
 .step-body p{margin:4px 0}
 .gab-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;border-top:1px solid #e5e5e5;padding-top:10px}
-.gab-count{font-size:13px;color:#525252;min-width:90px;text-align:center}
+.gab-count{font-size:0.8125rem;color:#525252;min-width:90px;text-align:center}
 .hidden{display:none}
-.tag{display:inline-block;font-size:11px;border-radius:10px;padding:0 7px;margin:0 2px;font-weight:600;vertical-align:1px}
+.tag{display:inline-block;font-size:0.6875rem;border-radius:10px;padding:0 7px;margin:0 2px;font-weight:600;vertical-align:1px}
 .t-enun{background:#dbeafe;color:#1e40af}.t-form{background:#fef3c7;color:#92400e}
 .t-prev{background:#dcfce7;color:#166534}.t-slide{background:#e0e7ff;color:#3730a3}.t-comp{background:#f3e8ff;color:#6b21a8}
-.box{border-left:4px solid;border-radius:4px;padding:8px 12px;margin:8px 0;font-size:14px}
+.box{border-left:4px solid;border-radius:4px;padding:8px 12px;margin:8px 0;font-size:0.875rem}
 .box-def{border-color:#10b981;background:#ecfdf5}.box-warn{border-color:#ef4444;background:#fef2f2}
 .box-form{border-color:#f59e0b;background:#fffbeb}.box-conn{border-color:#3b82f6;background:#eff6ff}
 .box-comp{border-color:#a855f7;background:#faf5ff}
 .alts{margin-top:16px;padding:12px;background:#f5f5f5;border-radius:8px}
-.alt{display:block;margin:4px 0;font-size:15px}
+.alt{display:block;margin:4px 0;font-size:0.9375rem}
 .check-out{margin-top:8px;font-weight:700}
-.verdict{font-weight:700;font-size:16px}.verdict.v{color:#15803d}.verdict.f{color:#b91c1c}
+.verdict{font-weight:700;font-size:1rem}.verdict.v{color:#15803d}.verdict.f{color:#b91c1c}
 .frac{display:inline-block;vertical-align:middle;text-align:center}
 .frac>span{display:block;padding:0 4px}.frac>span:first-child{border-bottom:1px solid #404040}
 .code{font-family:ui-monospace,Menlo,monospace;background:#f5f5f5;padding:1px 5px;border-radius:3px}
 .cs td,.cs th{vertical-align:top}
 </style>
+<!-- ml-fonte:inicio -->
+<style id="ml-fonte">html{font-size:var(--ml-fs,118.75%)}@media print{html{font-size:100%!important}.ml-fonte-ctl{display:none!important}}.ml-fonte-ctl{display:flex;gap:4px;margin:0 0 14px}.ml-fonte-ctl button{flex:1;border:1px solid #525252;border-radius:6px;background:#262626;color:#e5e5e5;font-size:13px;line-height:1.2;padding:4px 0;cursor:pointer}.ml-fonte-ctl button:hover{background:#404040}</style>
+<script>(function(){var k="ml-fonte",d=118.75;function g(){try{return parseFloat(localStorage.getItem(k))||d}catch(e){return d}}function a(x){document.documentElement.style.setProperty("--ml-fs",x+"%")}a(g());window.mlFonte=function(n){var c=n===0?d:Math.min(175,Math.max(87.5,g()+n*12.5));try{localStorage.setItem(k,c)}catch(e){}a(c)}})();</script>
+<!-- ml-fonte:fim -->
 </head>
 <body class="bg-neutral-50 text-neutral-900">
 <nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <div class="ml-fonte-ctl" title="Tamanho da letra (fica salvo neste navegador)"><button type="button" onclick="mlFonte(-1)">A−</button><button type="button" onclick="mlFonte(0)">A</button><button type="button" onclick="mlFonte(1)">A+</button></div>
   <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 1 · 02/09/2026</p>
   <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Comece aqui: como ler as tabelas da prova</p>
+  <a href="ler-tabela-validacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Ler a tabela da validação (Q1)</a>
+  <a href="ler-tabela-arvore.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Ler a tabela da árvore (Q2)</a>
+  <a href="ler-tabela-matriz-confusao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Ler a matriz de confusão (Q3)</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 03 — KNN</p>
   <a href="conceito-knn-distancia-normalizacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN: distância e normalização</a>
   <a href="calculo-knn-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN: cálculo completo</a>
@@ -81,7 +90,15 @@ pre.tree{background:#f0f0f0;border:1px solid #ccc;border-radius:4px;padding:8px 
   <a href="treino-av1p1-arvore-gini.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Treino: Árvore e Gini</a>
   <a href="treino-av1p1-metricas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Métricas</a>
   <a href="simulado-av1p1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado AV1 Parte 1</a>
+  <a href="simulado-matriz-confusao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado: só matriz de confusão</a>
+  <a href="simulado-matriz-estilo-prova.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado estilo prova: matriz 3×3</a>
   <a href="cheatsheet-av1p1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet AV1 Parte 1</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Listas do professor — gabaritos</p>
+  <a href="gabarito-lista1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 1 · KNN</a>
+  <a href="gabarito-lista2-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 2 · Q1–5 (validação)</a>
+  <a href="gabarito-lista2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 2 · Q6–15 (métricas)</a>
+  <a href="gabarito-lista3-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 3 · Q1–15 (árvores)</a>
+  <a href="gabarito-lista3-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 3 · Q16–24 (validação de árvores)</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
   <a href="../parte2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 2 · 05/10/2026</a>
   <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>

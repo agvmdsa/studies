@@ -1,0 +1,117 @@
+paginas: 5
+=== pagina 1 ===
+Lista de Exercícios 1 - Machine Learning
+2026.2
+Questão 1 — Classificação com KNN (distância Euclidiana)
+Um modelo KNN será utilizado para classificar se um cliente vai comprar um produto (Classe A
+ou B), com base em dois atributos:
+●
+●
+Idade
+Renda
+Conjunto de treinamento:
+Ponto Idade Renda Classe
+P1 25 2000 A
+P2 30 2500 A
+P3 45 4000 B
+P4 50 4500 B
+P5 35 3000 A
+Classifique o ponto:
+P6 = (40, 3500)
+Perguntas:
+=== pagina 2 ===
+a) Calcule a distância Euclidiana entre P6 e todos os pontos do conjunto.
+b) Considere k = 3. Quais são os vizinhos mais próximos?
+c) Qual será a classe prevista para P6?
+d) O que acontece se k = 1?
+e) Explique o impacto da escolha de k no modelo.
+Questão 2 — Considere o mesmo conjunto da questão anterior, mas agora com atributos em
+escalas diferentes:
+●
+●
+Idade: varia de 20 a 60
+Renda: varia de 1000 a 10000
+Perguntas:
+a) Explique por que a normalização é importante no KNN.
+b) Qual atributo terá maior influência sem normalização?
+c) Cite duas técnicas de normalização.
+d) O KNN sempre precisa de normalização? Justifique.
+e) Compare com árvores de decisão nesse aspecto.
+Questão 3 — Um modelo KNN foi treinado com diferentes valores de k:
+k Acurácia Treino Acurácia Teste
+1 100% 65%
+3 92% 85%
+10 80% 78%
+Perguntas:
+a) Qual valor de k apresenta overfitting?
+b) Qual valor apresenta melhor generalização?
+=== pagina 3 ===
+c) O que acontece quando k é muito grande?
+d) Como escolher o melhor k na prática?
+Questão 4 — Um modelo KNN deseja prever o preço de casas com base na área (m²).
+Área Preço
+50 200
+60 220
+70 250
+80 300
+90 320
+Novo ponto:
+Área = 75
+Perguntas:
+a) Calcule os 3 vizinhos mais próximos.
+b) Qual será a predição usando média simples?
+c) Explique como o KNN realiza regressão.
+d) O que muda se usar média ponderada por distância?
+e) Compare KNN regressão com árvore de regressão.
+=== pagina 4 ===
+Questão 5 — Considere dois pontos:
+●
+●
+A = (2, 3)
+B = (5, 7)
+Perguntas:
+a) Calcule a distância Euclidiana.
+b) Calcule a distância Manhattan.
+c) Explique a diferença entre essas métricas.
+d) Em quais situações Manhattan pode ser melhor?
+e) O KNN depende da escolha da distância? Justifique.
+Questão 6 — Um KNN com k = 1 é usado para classificar pontos em um plano 2D.
+Perguntas:
+a) Como será a fronteira de decisão desse modelo?
+b) Compare com árvores de decisão (fronteiras retangulares).
+c) Explique por que KNN pode gerar fronteiras complexas.
+d) Qual o impacto disso na generalização?
+e) Cite um modelo com comportamento semelhante.
+Questão 7 — Discuta cada item.
+a) O KNN possui fase de treinamento? Explique.
+b) Qual o custo computacional na predição?
+d) Cite uma desvantagem disso em produção (ambiente real).
+e) Como reduzir o custo computacional do KNN?
+=== pagina 5 ===
+Questão 8 — Considere que existem pontos ruidosos (outliers) no dataset.
+Perguntas:
+a) Como o KNN com k = 1 reage a ruído?
+b) E com k alto?
+c) Explique por que KNN é sensível a outliers.
+d) Cite duas estratégias para mitigar esse problema.
+e) Compare com Random Forest nesse aspecto.
+Questão 9 — Indique se as afirmações abaixo são verdadeiras ou falsas. Para aquelas que
+indicar como falsa, justifique. Importante: ao assinalar e não houver uma justificativa para
+qualquer um dos itens, é considerado a nota zero para a questão.
+( ) A distância Euclidiana é a única métrica possível para KNN.
+( ) A normalização dos dados é importante quando os atributos possuem escalas diferentes.
+( ) O KNN funciona melhor em datasets de alta dimensionalidade.
+( ) A distância Manhattan pode ser usada como alternativa à Euclidiana.
+Alternativas:
+A) F – V – F – V
+B) F – V – V – V
+C) V – V – F – V
+D) F – F – F – V
+Questão 10 — Considere um dataset com 100 atributos.
+Perguntas:
+a) Explique o problema da “maldição da dimensionalidade”
+.
+b) Como isso afeta o KNN?
+c) O que acontece com as distâncias nesse cenário?
+d) Cite duas técnicas para reduzir dimensionalidade.
+e) KNN funciona bem em alta dimensão? Justifique.

@@ -22,3 +22,9 @@ Scripts do material de estudo. `/tmp` é apagado entre sessões, então o que im
 
 ## Gabaritos da AV1 Parte 2 (2026-12-01)
 `av1p2/` guarda os geradores e verificadores dos três gabaritos (`q1-verify/`, `parte2-build/`, `q3-work/`). Os HTMLs finais estão em `aulas-html/av1/parte2/gabarito-av1p2-q1|q2|q3.html`. Os caminhos internos apontam para `/tmp/parte2-out`; ajuste antes de rodar.
+
+## Tamanho da letra (2026-12-05)
+`sync_sidebar.py` também aplica a fonte em todas as páginas: troca tamanhos em px por rem, insere em `<head>` o bloco `<!-- ml-fonte:inicio -->…<!-- ml-fonte:fim -->` (base 118,75%, ou seja 19px em vez de 16px; na impressão volta a 100%) e põe os botões **A− · A · A+** no topo da barra lateral, que ajustam de 87,5% a 175% e guardam a escolha no navegador. Para mudar o padrão, edite `FONTE_PADRAO`. Backup de antes: `backups/aulas-html-antes-da-fonte-2026-12-05.tar.gz`.
+
+## Listas do professor (2026-12-05)
+`listas/`: `pdftext.swift` e `pdfrender.swift` (extrair texto e renderizar páginas de PDF com o PDFKit do macOS), os textos extraídos `lista1.txt` a `lista4.txt` e as páginas em `listas/png/l1` a `l4`.

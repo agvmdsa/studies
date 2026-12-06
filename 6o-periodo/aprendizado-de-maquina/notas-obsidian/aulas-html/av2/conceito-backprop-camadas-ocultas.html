@@ -12,10 +12,15 @@
   @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   .fadein { animation: fadein .35s ease-out; }
 </style>
+<!-- ml-fonte:inicio -->
+<style id="ml-fonte">html{font-size:var(--ml-fs,118.75%)}@media print{html{font-size:100%!important}.ml-fonte-ctl{display:none!important}}.ml-fonte-ctl{display:flex;gap:4px;margin:0 0 14px}.ml-fonte-ctl button{flex:1;border:1px solid #525252;border-radius:6px;background:#262626;color:#e5e5e5;font-size:13px;line-height:1.2;padding:4px 0;cursor:pointer}.ml-fonte-ctl button:hover{background:#404040}</style>
+<script>(function(){var k="ml-fonte",d=118.75;function g(){try{return parseFloat(localStorage.getItem(k))||d}catch(e){return d}}function a(x){document.documentElement.style.setProperty("--ml-fs",x+"%")}a(g());window.mlFonte=function(n){var c=n===0?d:Math.min(175,Math.max(87.5,g()+n*12.5));try{localStorage.setItem(k,c)}catch(e){}a(c)}})();</script>
+<!-- ml-fonte:fim -->
 </head>
 <body class="bg-neutral-50 text-neutral-900">
 
 <nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <div class="ml-fonte-ctl" title="Tamanho da letra (fica salvo neste navegador)"><button type="button" onclick="mlFonte(-1)">A−</button><button type="button" onclick="mlFonte(0)">A</button><button type="button" onclick="mlFonte(1)">A+</button></div>
   <a href="../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV2 · 02/12/2026</p>
   <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
@@ -702,8 +707,8 @@ const LESSON = {
           <p className="mb-2">Juntando os dois primeiros elos em −δ₃ e arrumando o resto, o gradiente fica <b>−δ₁ · x₁</b>, com</p>
           <Box kind="formula">δ₁ = (δ₃ · W₁₃) · σ′(z₁)</Box>
           <p className="mb-2">É a fórmula do slide 9 (lá escrita δ₁ = (δ₂·w₅)·σ′(z₁), com outros índices). Com os números do padrão (1, 0):</p>
-          <p className="font-mono text-[13px] bg-white border border-neutral-200 rounded px-2 py-1 mb-2">δ₁ = ({f4(OC_D3)} · 0,1) · {f4(OC_A1)} · (1 − {f4(OC_A1)}) = <b>{f5(OC_D1)}</b></p>
-          <p className="font-mono text-[13px] bg-white border border-neutral-200 rounded px-2 py-1 mb-2">δ₂ = ({f4(OC_D3)} · 0,9) · {f4(OC_A2)} · (1 − {f4(OC_A2)}) = <b>{f5(OC_D2)}</b></p>
+          <p className="font-mono text-[0.8125rem] bg-white border border-neutral-200 rounded px-2 py-1 mb-2">δ₁ = ({f4(OC_D3)} · 0,1) · {f4(OC_A1)} · (1 − {f4(OC_A1)}) = <b>{f5(OC_D1)}</b></p>
+          <p className="font-mono text-[0.8125rem] bg-white border border-neutral-200 rounded px-2 py-1 mb-2">δ₂ = ({f4(OC_D3)} · 0,9) · {f4(OC_A2)} · (1 − {f4(OC_A2)}) = <b>{f5(OC_D2)}</b></p>
           <p className="mb-2 text-sm">O δ₃ foi calculado uma vez e serve aos dois neurônios ocultos. O peso W₁₃ = 0,1 é pequeno, por isso δ₁ é bem menor que δ₂ (W₂₃ = 0,9): quem tem a conexão mais forte com a saída leva mais "culpa".</p>
           <Box kind="warn">Use os pesos <b>antigos</b> (antes da atualização) para propagar o δ. Se você já trocou W₁₃, o δ₁ sai errado.</Box>
         </div>

@@ -1,0 +1,99 @@
+{
+ "q1_gap": 9,
+ "q1_z": "9/4",
+ "q1_faixa1": [
+  82,
+  90
+ ],
+ "q1_faixa2": [
+  78,
+  94
+ ],
+ "q1_ep": 1.2649110640673518,
+ "q1_N": 500,
+ "q1_fold_test": 50,
+ "q1_fold_train": 450,
+ "q1_ho_test": 150,
+ "q1_folds": [
+  78,
+  82,
+  84,
+  84,
+  86,
+  86,
+  88,
+  90,
+  90,
+  92
+ ],
+ "q1_folds_media": "86",
+ "q1_folds_sq": "160",
+ "q1_folds_pop": "16",
+ "q1_folds_amos": "160/9",
+ "q1_n_achados": 52,
+ "q2": {
+  "N": 40,
+  "pos": 4,
+  "h50": [
+   20,
+   20
+  ],
+  "h80": [
+   32,
+   8
+  ],
+  "k5_train": 32,
+  "k5_test": 8
+ },
+ "q2_p0_treino": "51/962",
+ "q2_p0_treino_dec": 0.05301455301455302,
+ "q2_p_ate1": "291/962",
+ "q2_p_ate1_dec": 0.3024948024948025,
+ "q2_esperado_treino": "2",
+ "q3_nunca": "282475249/10000000000",
+ "q3_nunca_dec": 0.0282475249,
+ "q3_vezes_esperadas": "3",
+ "q3_N100_nunca": 2.82475249,
+ "q4_acc": "9/10",
+ "q4_var_pop": "9/100",
+ "q4_std_pop": 0.3,
+ "q4_var_amos": "9/95",
+ "q4_std_amos": 0.30779350562554625,
+ "q4_passo": "5",
+ "q4_ep": 0.0670820393249937,
+ "q4_sobrep_loo": "18/19",
+ "q4_sobrep_k5": "3/4",
+ "q4_treino_loo": 19,
+ "q4_treino_k5": 16,
+ "q4_comum_loo": 18,
+ "q4_comum_k5": 12,
+ "q5": {
+  "treino": [
+   2,
+   4,
+   4,
+   4,
+   5,
+   5,
+   7,
+   9
+  ],
+  "val": [
+   40,
+   50
+  ],
+  "media_treino": "5",
+  "var_treino": "4",
+  "std_treino": 2.0,
+  "media_todos": "13",
+  "var_todos": "1321/5",
+  "std_todos": 16.25423021862309,
+  "sq_todos": "2642",
+  "sq_treino": "32",
+  "z40_certo": "35/2",
+  "z50_certo": "45/2",
+  "z40_vazado": 1.6611060405103082,
+  "z50_vazado": 2.2763304999585703,
+  "zmax_treino_certo": "2"
+ }
+}

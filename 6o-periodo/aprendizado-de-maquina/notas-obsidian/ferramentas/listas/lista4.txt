@@ -1,0 +1,404 @@
+paginas: 17
+=== pagina 1 ===
+Lista de Exercícios 4 - Aprendizado de Máquina
+2026.2
+Questão 1: Um site de e-commerce deseja classificar produtos em três categorias com base
+em três atributos:
+●
+●
+●
+Preço (Baixo / Médio / Alto)
+Avaliação de clientes (Ruim / Boa / Excelente)
+Disponibilidade (Em estoque / Esgotado)
+Conjunto de treinamento:
+Preço Avaliação Estoque Categoria
+Baixo Boa Em estoque A
+Alto Excelente Em estoque C
+Médio Boa Esgotado B
+Baixo Ruim Esgotado A
+Alto Boa Em estoque C
+Médio Excelente Em estoque B
+=== pagina 2 ===
+Baixo Excelente Em estoque A
+Médio Ruim Esgotado B
+Perguntas:
+a) Calcule a entropia do conjunto total considerando as três classes.
+b) Calcule a entropia após dividir pelo atributo Preço.
+c) Determine o ganho de informação dessa divisão.
+d) Explique se Preço seria uma boa escolha para o nó raiz e por quê.
+e) Caso o próximo nó seja Avaliação, explique como o algoritmo lida com atributos multiclasse.
+Questão 2: Um nó contém os seguintes exemplos para classificação em três classes:
+Classe Quantidade
+A 4
+B 3
+C 3
+Perguntas:
+a) Calcule a entropia do nó.
+b) Calcule o coeficiente de Gini.
+c) Agora considere um nó perfeitamente balanceado com 10 exemplos (A: 3, B: 3, C: 4). Calcule
+novamente.
+d) Compare os resultados e discuta qual nó apresenta maior impureza.
+e) Explique qual critério seria mais sensível a mudanças na proporção de classes e por quê.
+=== pagina 3 ===
+Questão 3: Um conjunto de dados possui 10.000 registros para prever se um usuário clicará
+em um anúncio. Foram treinadas três árvores:
+Modelo max_depth min_samples_leaf Acurácia Treino Acurácia Teste
+A 3 10 75% 73%
+B 12 1 99% 65%
+C 8 5 88% 80%
+Perguntas:
+a) Qual modelo apresenta overfitting? Justifique.
+b) Explique o efeito do parâmetro min_samples_leaf na generalização da árvore.
+c) Discuta o papel do parâmetro max_depth na complexidade do modelo.
+d) Proponha duas estratégias para melhorar a performance do modelo B sem reduzir a
+profundidade.
+Questão 4: Um modelo de árvore de regressão deseja prever a quantidade de vendas (em
+unidades) com base em dois atributos: Preço e Desconto (%). Conjunto de dados:
+Preço Desconto Vendas
+50 5 200
+60 10 180
+70 0 150
+=== pagina 4 ===
+55 15 220
+65 5 190
+75 10 160
+A árvore divide primeiro por Preço ≤ 60 e depois por Desconto ≤ 10.
+Perguntas:
+a) Calcule a média de Vendas em cada folha após a divisão.
+b) Calcule o erro quadrático total da árvore.
+c) Explique por que árvores de regressão usam erro quadrático médio como critério de divisão.
+d) O que aconteceria se a árvore continuasse dividindo até cada folha ter apenas um exemplo?
+Questão 5: Um conjunto de dados possui dois atributos numéricos (x1, x2) e três classes. A
+árvore gerada foi:
+x1 ≤ 50 ?
+├── Sim
+│ └── x2 ≤ 20 ?
+│ ├── Sim → Classe A
+│ └── Não → Classe B
+└── Não
+└── x2 ≤ 60 ?
+├── Sim → Classe B
+└── Não → Classe C
+Pontos a classificar:
+=== pagina 5 ===
+Ponto x1 x2
+P1 45 15
+P2 40 25
+P3 55 50
+P4 60 70
+Perguntas:
+a) Classifique cada ponto.
+b) Desenhe as regiões de decisão no plano x1 × x2 para cada classe.
+c) Explique por que árvores de decisão produzem fronteiras retangulares.
+d) Discuta uma limitação dessas fronteiras ao modelar relações complexas.
+e) Cite dois modelos que podem superar essa limitação.
+Questão 6
+Explique com suas palavras:
+a) O que é Bagging (Bootstrap Aggregating) e qual problema ele busca resolver.
+b) Por que Bagging reduz variância mas não necessariamente o viés do modelo.
+c) Cite dois exemplos de algoritmos que usam Bagging.
+d) Explique o papel do bootstrap no Bagging.
+Questão 7
+Considere que você tem um dataset com 50.000 exemplos e 20 atributos para classificação.
+a) Explique as principais diferenças entre treinar uma árvore de decisão simples e uma Random
+Forest.
+nó?
+b) Por que o Random Forest seleciona apenas um subconjunto de atributos em cada divisão de
+=== pagina 6 ===
+c) Cite duas vantagens do Random Forest em relação a uma única árvore.
+d) Qual é o impacto do aumento do número de árvores na Random Forest sobre:
+●
+●
+Acurácia
+Tempo de treinamento
+Questão 8 — Overfitting em Random Forest
+Um Random Forest foi treinado com 500 árvores profundas em um dataset pequeno.
+a) Ele ainda corre risco de overfitting? Justifique.
+b) Explique o efeito do parâmetro max_depth sobre o overfitting.
+c) Como o Bagging ajuda a mitigar o overfitting em Random Forest?
+d) Cite dois hiperparâmetros que podem ser ajustados para controlar a complexidade do
+modelo.
+Questão 9 — Importância de Variáveis
+Em uma Random Forest, você observa a seguinte ordem de importância dos atributos:
+Atributo Importância
+Idade 0.40
+Renda 0.30
+Sexo 0.10
+Experiência 0.20
+a) Explique como a Random Forest calcula a importância de cada variável.
+b) Qual atributo influencia mais a classificação? Justifique.
+=== pagina 7 ===
+c) Um atributo com baixa importância deve ser removido do modelo? Explique.
+d) Cite duas situações em que a interpretação de importância de variável pode ser enganosa.
+Questão 10 — Boosting vs Bagging
+a) Explique a principal diferença conceitual entre Bagging e Boosting.
+b) Cite dois algoritmos de Boosting conhecidos.
+c) Explique como o Boosting lida com erros de instâncias mal classificadas.
+d) Por que Boosting pode reduzir tanto viés quanto variância, enquanto Bagging foca apenas na
+variância?
+Questão 11 — Random Forest e Out-of-Bag (OOB)
+a) Explique o conceito de amostras Out-of-Bag (OOB) em Random Forest.
+b) Como o OOB pode ser usado para estimar a acurácia do modelo sem validação cruzada?
+c) Cite uma vantagem e uma limitação do uso de OOB.
+d) Explique por que cada árvore em Random Forest não vê todas as amostras do conjunto de
+treinamento.
+Questão 12
+Considere os principais hiperparâmetros: n_estimators, max_depth,
+min_samples_split, max_features.
+a) Explique o efeito de aumentar n_estimators.
+b) Explique o efeito de reduzir max_depth.
+c) Explique como max_features afeta a diversidade das árvores e a generalização.
+d) Dê um exemplo de combinação de hiperparâmetros que poderia reduzir overfitting.
+Questão 13
+Você treina uma Random Forest para prever o preço de casas.
+a) Explique como a Random Forest calcula a previsão final para regressão.
+b) Cite uma vantagem de usar Random Forest em regressão em relação a uma árvore simples.
+c) Explique como o critério de divisão (ex: MSE) é utilizado em cada árvore.
+=== pagina 8 ===
+Questão 14
+Você tem um problema de classificação com 100.000 exemplos, 30 atributos e classes
+desbalanceadas.
+a) Você usaria Bagging ou Boosting? Justifique.
+b) Em Random Forest, qual estratégia você usaria para lidar com desbalanceamento de
+classes?
+c) Cite uma situação em que Boosting pode superar Random Forest.
+d) Discuta um cenário em que Bagging é preferível a Boosting.
+Questão 15
+Relembre o conjunto de dados da Questão 14 (Preço, Desconto e Vendas) e a árvore que divide
+primeiro por Preço ≤ 60 e depois por Desconto ≤ 10. Considere as previsões geradas pela árvore
+(média de cada folha) e os valores reais de Vendas:
+Preço Desconto Vendas real Vendas prevista (folha)
+50 5 200 200,00
+60 10 180 200,00
+70 0 150 166,67
+55 15 220 200,00
+65 5 190 166,67
+75 10 160 166,67
+=== pagina 9 ===
+Perguntas:
+a) Calcule o MAE, o MSE, o RMSE e o MAPE da árvore para este conjunto de dados.
+b) Qual das quatro métricas você usaria para explicar o desempenho do modelo a um gestor de
+e-commerce que não entende de estatística? Justifique.
+Questão 16
+Dois modelos foram usados para prever um mesmo valor real de referência (Real = 100) em 5
+observações independentes:
+Observação Real Previsto — Modelo X Previsto — Modelo Y
+1 100 102 100
+2 100 98 100
+3 100 102 100
+4 100 98 100
+5 100 102 110
+Perguntas:
+a) Calcule MAE, MSE, RMSE e MAPE para o Modelo X e para o Modelo Y.
+b) Observe que o MAE (e o MAPE) dos dois modelos é igual. O que isso diz sobre o tipo de erro
+que MAE mede?
+c) Explique por que o RMSE do Modelo Y é bem maior que o do Modelo X, mesmo com o mesmo
+MAE.
+d) Em qual cenário de negócio você preferiria o Modelo X (muitos erros pequenos) ao Modelo Y
+(erros pequenos + um erro grande)? Justifique usando o conceito de penalização quadrática.
+Questão 17
+=== pagina 10 ===
+O mesmo site de e-commerce da Questão 11 agora quer prever a quantidade vendida (em
+unidades) de cada produto por semana, em vez de apenas classificar a categoria. Em uma das
+semanas, um produto ficou esgotado o tempo todo e teve venda real igual a 0 unidades, mas o
+modelo previu 3 unidades.
+Perguntas:
+a) Tente calcular o MAPE para essa observação. O que acontece matematicamente e por quê?
+b) Além do problema de divisão por zero, explique outra limitação do MAPE relacionada à
+assimetria entre superestimar e subestimar.
+c) Para o catálogo inteiro do e-commerce (milhares de produtos, muitos com vendas baixas),
+qual métrica agregada você recomendaria à equipe de dados e por quê?
+Questão 18
+Assim como na Questão 13 (classificação), imagine agora três árvores de regressão treinadas
+para prever o valor de um imóvel (em milhares de R$), avaliadas por RMSE:
+Modelo max_depth min_samples_leaf RMSE Treino RMSE Teste
+A 3 10 18,0 19,5
+B 15 1 1,2 27,0
+C 8 5 10,0 11,0
+Perguntas:
+a) Qual modelo apresenta overfitting? Justifique usando a diferença entre RMSE de treino e de
+teste.
+b) Compare este critério (gap de RMSE) com o critério usado na Questão 13 (gap de acurácia). Os
+dois indicam o mesmo problema? Existe diferença na forma como cada métrica reage a um
+único exemplo muito mal previsto (outlier) no teste?
+c) Se, além do RMSE, você calculasse o MAE de teste de cada modelo, você esperaria que a
+ordem de "pior para melhor" modelo mudasse? Explique por quê poderia ou não mudar.
+d) Proponha duas estratégias para reduzir o overfitting do Modelo B sem reduzir max_depth.
+=== pagina 11 ===
+Questão 19
+Para prever o preço de uma única casa, 5 árvores de uma Random Forest (treinadas com
+bootstrap, conforme a Questão 16) geraram as seguintes previsões individuais (em milhares de
+R$): 300, 310, 295, 320 e 290. O preço real da casa é 305.
+a) Calcule a previsão final da Random Forest para essa casa.
+b) Calcule o erro absoluto de cada árvore individual e o erro absoluto da previsão agregada da
+floresta. O que isso ilustra sobre o efeito do Bagging na variância?
+Agora, para um conjunto de 4 casas, a Random Forest gerou as seguintes previsões agregadas:
+Casa Preço real Previsão da Random Forest
+1 305 303
+2 210 225
+3 450 430
+4 150 155
+c) Calcule o MAE, o MSE, o RMSE e o MAPE da Random Forest para essas 4 casas.
+d) Cite uma vantagem de reportar o MAPE neste caso, dado que os preços das casas têm
+escalas bem diferentes (150 a 450 mil).
+Questão 20
+Um modelo de Gradient Boosting simplificado tenta prever um valor real igual a 100,
+começando pela média do conjunto de treino (previsão inicial = 80). A cada rodada, uma nova
+árvore é treinada sobre o resíduo (erro) da rodada anterior, e sua previsão é somada com uma
+taxa de aprendizado (learning rate) de 0,8.
+=== pagina 12 ===
+Rodada Previsão
+acumulada
+Resíduo (real −
+previsão)
+Previsão da nova
+árvore sobre o
+resíduo
+Contribuição (learning
+rate × previsão)
+0 (inicial) 80,0 20,0 — —
+1 80,0 20,0 20,0 16,0
+2 96,0 4,0 4,0 3,2
+3 99,2 0,8 — —
+Perguntas:
+a) Calcule o MSE do erro após a rodada 0 (antes do boosting), após a rodada 1 e após a rodada 2.
+O erro está diminuindo a cada rodada?
+b) Explique, com base nesse exemplo, como o Boosting lida com erros de instâncias mal
+previstas.
+c) Por que o Boosting consegue reduzir o viés do modelo (previsão inicial claramente errada) e
+não apenas a variância, como o Bagging?
+d) O que aconteceria com o RMSE de treino se o número de rodadas de boosting crescesse
+indefinidamente? Relacione sua resposta com o conceito de overfitting.
+Questão 21
+Perguntas:
+a) Explique como, em uma Random Forest de regressão, o erro Out-of-Bag (OOB) pode ser
+calculado usando MSE (ou RMSE) em vez de acurácia.
+b) Para cada exemplo de treino, a previsão OOB é obtida apenas com as árvores que não usaram
+aquele exemplo no bootstrap. Explique por que isso torna o MSE-OOB uma estimativa razoável
+do erro de teste, sem precisar separar um conjunto de validação.
+c) Cite uma vantagem e uma limitação de usar o RMSE-OOB em vez de um RMSE de validação
+cruzada (k-fold), retomando a Questão 21-c.
+=== pagina 13 ===
+Questão 22
+Nas árvores de classificação, a impureza de um nó é medida por Entropia ou Gini, com base na
+proporção de cada classe. Em árvores de regressão, a impureza de um nó é medida pela
+variância (ou, de forma equivalente, pelo MSE em torno da média do nó).
+Considere um nó de uma árvore de regressão com os seguintes valores de Vendas: 200, 180,
+150, 220, 190, 160.
+Perguntas:
+a) Calcule a média do nó e, em seguida, a variância (MSE em torno da média) desse nó.
+b) Explique a analogia entre "impureza" em classificação (Entropia/Gini) e "impureza" em
+regressão (variância/MSE): o que as duas medidas têm em comum conceitualmente?
+c) Se esse nó fosse dividido em dois nós filhos com variâncias menores, como isso se
+relacionaria com o conceito de Ganho de Informação usado na Questão 11-c?
+d) Diferente da Entropia, a variância não tem um valor máximo fixo (como log₂3 para três
+classes). Explique por que essa diferença é natural, considerando que a variável-alvo de uma
+regressão é contínua e sem número fixo de categorias.
+Questão 23
+Assim como a árvore de classificação da Questão 15 cria regiões retangulares no plano (x1, x2),
+uma árvore de regressão cria uma função "em degraus" (piecewise constant): cada folha prevê
+sempre o mesmo valor para toda a região que representa.
+Perguntas:
+a) Com base na árvore de Vendas da Questão 26, explique por que o RMSE calculado nunca será
+exatamente zero, mesmo que a árvore tenha sido construída corretamente a partir dos próprios
+dados de treino.
+b) Se a relação real entre Preço, Desconto e Vendas fosse uma função contínua e suave (ex.:
+linear), o que aconteceria com o RMSE de uma árvore rasa (poucas divisões) comparado ao de
+uma árvore muito profunda, no conjunto de treino? E no conjunto de teste?
+c) Cite dois modelos (retomando a Questão 15-e) que conseguem produzir previsões contínuas e
+suaves em vez de "em degraus"
+, e explique brevemente por que isso pode reduzir o RMSE em
+relações suaves.
+Questão 24
+Um conjunto de teste com 5 observações foi usado para comparar três modelos: uma árvore de
+decisão única (possivelmente com overfitting), uma Random Forest (Bagging) e um modelo de
+Gradient Boosting.
+=== pagina 14 ===
+Obs. Real Árvore única Random Forest (Bagging) Gradient Boosting
+1 200 230 205 202
+2 180 140 190 183
+3 150 190 160 152
+4 220 180 215 218
+5 190 230 195 188
+Perguntas:
+a) Calcule MAE, MSE, RMSE e MAPE para cada um dos três modelos.
+b) Ordene os três modelos do melhor para o pior segundo cada métrica. A ordem é a mesma
+para todas as métricas?
+c) Relacione os resultados da árvore única com o conceito de alta variância e os resultados do
+Boosting com a redução de viés. O que os números confirmam sobre a teoria?
+d) Se a empresa se importa principalmente em evitar poucos erros muito grandes (por exemplo,
+para não perder grandes contratos), qual métrica deve pesar mais na escolha do modelo final? E
+se o objetivo for ter uma noção intuitiva do erro percentual médio para a diretoria?
+Questão 25
+Uma Random Forest de regressão foi treinada com 500 árvores profundas (max_depth muito
+alto) sobre um conjunto de dados pequeno para prever preços de imóveis.
+Perguntas:
+a) Ela ainda corre risco de overfitting, mesmo agregando 500 árvores? Justifique, retomando a
+Questão 18-a e relacionando com o RMSE de treino vs. teste.
+b) Explique como reduzir max_depth afeta o RMSE de treino e o RMSE de teste nesse cenário
+(Questão 18-b).
+=== pagina 15 ===
+c) Cite dois hiperparâmetros que, se ajustados, tendem a reduzir a diferença entre RMSE de
+treino e RMSE de teste, e explique o mecanismo de cada um.
+Questão 26
+Uma equipe de dados mantém dois modelos de regressão: um prevê o preço de imóveis
+(valores entre R$ 150.000 e R$ 1.000.000) e outro prevê a temperatura máxima diária de uma
+cidade (valores entre 15°C e 35°C). O RMSE do modelo de imóveis é de R$ 25.000, e o RMSE do
+modelo de temperatura é de 2°C.
+Perguntas:
+a) É correto concluir que o modelo de temperatura é "melhor" que o modelo de imóveis, apenas
+porque seu RMSE é numericamente menor? Explique.
+b) Explique por que o MAPE poderia, a princípio, ser mais fácil de comparar entre os dois
+modelos do que o RMSE ou o MAE brutos.
+c) A temperatura pode ocasionalmente ser igual a 0°C (ou negativa). Isso cria algum problema
+para o cálculo do MAPE nesse contexto?
+d) Proponha uma forma de tornar o RMSE mais comparável entre os dois modelos sem usar
+MAPE (dica: pense em normalizar pelo desvio-padrão ou pela amplitude da variável-alvo).
+Questão 27
+Relembre a tabela de importância de variáveis da Questão 19 (Idade: 0,40; Renda: 0,30;
+Experiência: 0,20; Sexo: 0,10) em uma Random Forest de classificação. Suponha agora que a
+mesma equipe treina uma Random Forest de regressão para prever o salário de um funcionário,
+usando os mesmos atributos.
+Perguntas:
+a) Em uma Random Forest de regressão, a importância de uma variável costuma ser calculada
+pela redução média de MSE (ou de variância) proporcionada pelas divisões que usam essa
+variável, em vez da redução de Gini/Entropia. Explique essa diferença.
+b) Se "Idade" tem a maior importância também no modelo de salário, isso significa
+necessariamente que Idade causa o salário mais alto?
+c) Um atributo pouco importante (ex.: Sexo, 0,10) deveria ser removido do modelo apenas por
+ter importância baixa? Reconecte com a Questão 19-c, agora pensando também no efeito sobre
+o RMSE de teste.
+Questão 28
+Imagine um problema de regressão com 100.000 exemplos e 30 atributos, em que a
+variável-alvo (ex.: valor de uma transação) é fortemente assimétrica: a maioria das transações
+=== pagina 16 ===
+tem valores baixos, mas existem poucas transações de valor muito alto (outliers legítimos, não
+erros de dado).
+Perguntas:
+a) Você usaria Bagging (Random Forest) ou Boosting para esse problema? Justifique agora sob
+a ótica de erro de regressão em vez de classes desbalanceadas.
+b) Entre MAE, MSE/RMSE e MAPE, qual métrica você escolheria como principal para monitorar
+esse modelo em produção, dado que os valores altos são raros, porém importantes para o
+negócio? Justifique.
+c) Explique por que usar apenas o RMSE médio de todo o conjunto poderia esconder um
+desempenho ruim especificamente nas transações de valor alto, e proponha uma forma de
+avaliar o modelo separadamente nesse subgrupo.
+d) Discuta um cenário em que o Bagging seria preferível ao Boosting mesmo neste problema
+com outliers, considerando o risco de o Boosting se ajustar demais às transações extremas.
+Questão 29
+Questão dissertativa de síntese. Você foi contratado(a) para recomendar um pipeline completo
+de modelagem para prever o tempo de entrega (em minutos) de pedidos de um aplicativo de
+delivery, usando árvores de decisão, Random Forest e Gradient Boosting como candidatos.
+Perguntas:
+a) Descreva, em um parágrafo, como você usaria o par (RMSE de treino, RMSE de teste) para
+diagnosticar overfitting em cada um dos três candidatos.
+b) Explique como MAE, MSE/RMSE e MAPE poderiam levar a conclusões diferentes sobre qual
+modelo é "o melhor"
+, e proponha um critério de decisão que combine mais de uma métrica.
+c) Relacione a escolha entre Bagging e Boosting com o objetivo de negócio de minimizar
+atrasos extremos versus minimizar o atraso médio típico.
+d) Por fim, defenda qual métrica de erro você reportaria como principal indicador ("KPI") do time
+de dados para a diretoria da empresa, e qual métrica adicional você manteria internamente
+para diagnóstico técnico do modelo.
+=== pagina 17 ===
+

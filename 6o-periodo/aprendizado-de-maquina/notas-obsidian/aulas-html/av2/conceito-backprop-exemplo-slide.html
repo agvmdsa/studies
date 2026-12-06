@@ -12,10 +12,15 @@
   @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   .fadein { animation: fadein .35s ease-out; }
 </style>
+<!-- ml-fonte:inicio -->
+<style id="ml-fonte">html{font-size:var(--ml-fs,118.75%)}@media print{html{font-size:100%!important}.ml-fonte-ctl{display:none!important}}.ml-fonte-ctl{display:flex;gap:4px;margin:0 0 14px}.ml-fonte-ctl button{flex:1;border:1px solid #525252;border-radius:6px;background:#262626;color:#e5e5e5;font-size:13px;line-height:1.2;padding:4px 0;cursor:pointer}.ml-fonte-ctl button:hover{background:#404040}</style>
+<script>(function(){var k="ml-fonte",d=118.75;function g(){try{return parseFloat(localStorage.getItem(k))||d}catch(e){return d}}function a(x){document.documentElement.style.setProperty("--ml-fs",x+"%")}a(g());window.mlFonte=function(n){var c=n===0?d:Math.min(175,Math.max(87.5,g()+n*12.5));try{localStorage.setItem(k,c)}catch(e){}a(c)}})();</script>
+<!-- ml-fonte:fim -->
 </head>
 <body class="bg-neutral-50 text-neutral-900">
 
 <nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <div class="ml-fonte-ctl" title="Tamanho da letra (fica salvo neste navegador)"><button type="button" onclick="mlFonte(-1)">A−</button><button type="button" onclick="mlFonte(0)">A</button><button type="button" onclick="mlFonte(1)">A+</button></div>
   <a href="../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV2 · 02/12/2026</p>
   <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
@@ -725,8 +730,8 @@ const LESSON = {
           <p className="mb-2">O slide para aqui, mas o backpropagation ainda não terminou: faltam os dois neurônios ocultos. A fórmula do slide 10 para um neurônio oculto, com uma só saída:</p>
           <Box kind="formula">δ₁ = σ′(z₁) · W₁₃ · δ₃ &nbsp;&nbsp; e &nbsp;&nbsp; δ₂ = σ′(z₂) · W₂₃ · δ₃</Box>
           <p className="mb-2">Modo tabela, δ₃ sem arredondar ({fmt(SX_D3, 5)}). Lembre: σ′(z₁) = a₁(1 − a₁) = 0,27 · 0,73 = {f4(SX_A * (1 - SX_A))}.</p>
-          <p className="font-mono text-[13px] bg-white border border-neutral-200 rounded px-2 py-1 mb-2">δ₁ = {f4(SX_A * (1 - SX_A))} · 0,1 · {pnum(SX_D3, 5)} = <b>{fmt(SX_D1, 6)}</b></p>
-          <p className="font-mono text-[13px] bg-white border border-neutral-200 rounded px-2 py-1 mb-2">δ₂ = {f4(SX_A * (1 - SX_A))} · 0,9 · {pnum(SX_D3, 5)} = <b>{fmt(SX_D2, 6)}</b></p>
+          <p className="font-mono text-[0.8125rem] bg-white border border-neutral-200 rounded px-2 py-1 mb-2">δ₁ = {f4(SX_A * (1 - SX_A))} · 0,1 · {pnum(SX_D3, 5)} = <b>{fmt(SX_D1, 6)}</b></p>
+          <p className="font-mono text-[0.8125rem] bg-white border border-neutral-200 rounded px-2 py-1 mb-2">δ₂ = {f4(SX_A * (1 - SX_A))} · 0,9 · {pnum(SX_D3, 5)} = <b>{fmt(SX_D2, 6)}</b></p>
           <Box kind="warn" label="Dois cuidados">(1) Use W₁₃ = 0,1 e W₂₃ = 0,9, os pesos <b>antigos</b>; não os valores atualizados no passo anterior. (2) Estes δ são minúsculos: arredondados a 2 casas viram 0,00 e −0,01, e a atualização da camada oculta desaparece. Guarde pelo menos 4 casas.</Box>
           <p className="text-sm">Repare que δ₂ é exatamente 9 vezes δ₁: o σ′ é o mesmo nos dois neurônios (a₁ = a₂ = 0,27 na tabela) e W₂₃ (0,9) é 9 vezes W₁₃ (0,1). Quem tem mais influência na saída leva mais da "culpa".</p>
         </div>

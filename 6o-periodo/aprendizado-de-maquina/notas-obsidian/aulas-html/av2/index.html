@@ -7,21 +7,26 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
 body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
-.box{border-left:4px solid;border-radius:4px;padding:8px 12px;margin:10px 0;font-size:14px;line-height:1.55}
+.box{border-left:4px solid;border-radius:4px;padding:8px 12px;margin:10px 0;font-size:0.875rem;line-height:1.55}
 .box-def{border-color:#10b981;background:#ecfdf5}.box-conn{border-color:#3b82f6;background:#eff6ff}
 .box-warn{border-color:#f59e0b;background:#fffbeb}.box-gap{border-color:#a855f7;background:#faf5ff}
-table.data{border-collapse:collapse;margin:8px 0;font-size:14px;width:100%}
+table.data{border-collapse:collapse;margin:8px 0;font-size:0.875rem;width:100%}
 table.data th,table.data td{border:1px solid #d4d4d4;padding:6px 10px;text-align:left;vertical-align:top}
 table.data th{background:#e5e5e5}
-.tag{display:inline-block;font-size:11px;border-radius:10px;padding:0 7px;margin:0 2px;font-weight:600;vertical-align:1px}
+.tag{display:inline-block;font-size:0.6875rem;border-radius:10px;padding:0 7px;margin:0 2px;font-weight:600;vertical-align:1px}
 .t-enun{background:#dbeafe;color:#1e40af}.t-form{background:#fef3c7;color:#92400e}.t-prev{background:#dcfce7;color:#166534}.t-comp{background:#f3e8ff;color:#6b21a8}
-h2{font-size:20px;font-weight:700;margin:26px 0 6px}
+h2{font-size:1.25rem;font-weight:700;margin:26px 0 6px}
 li.pg{margin:3px 0}
-.muted{color:#737373;font-size:13px}
+.muted{color:#737373;font-size:0.8125rem}
 </style>
+<!-- ml-fonte:inicio -->
+<style id="ml-fonte">html{font-size:var(--ml-fs,118.75%)}@media print{html{font-size:100%!important}.ml-fonte-ctl{display:none!important}}.ml-fonte-ctl{display:flex;gap:4px;margin:0 0 14px}.ml-fonte-ctl button{flex:1;border:1px solid #525252;border-radius:6px;background:#262626;color:#e5e5e5;font-size:13px;line-height:1.2;padding:4px 0;cursor:pointer}.ml-fonte-ctl button:hover{background:#404040}</style>
+<script>(function(){var k="ml-fonte",d=118.75;function g(){try{return parseFloat(localStorage.getItem(k))||d}catch(e){return d}}function a(x){document.documentElement.style.setProperty("--ml-fs",x+"%")}a(g());window.mlFonte=function(n){var c=n===0?d:Math.min(175,Math.max(87.5,g()+n*12.5));try{localStorage.setItem(k,c)}catch(e){}a(c)}})();</script>
+<!-- ml-fonte:fim -->
 </head>
 <body class="bg-neutral-50 text-neutral-900">
 <nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <div class="ml-fonte-ctl" title="Tamanho da letra (fica salvo neste navegador)"><button type="button" onclick="mlFonte(-1)">A−</button><button type="button" onclick="mlFonte(0)">A</button><button type="button" onclick="mlFonte(1)">A+</button></div>
   <a href="../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
   <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV2 · 02/12/2026</p>
   <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Visão geral e ordem de estudo</a>

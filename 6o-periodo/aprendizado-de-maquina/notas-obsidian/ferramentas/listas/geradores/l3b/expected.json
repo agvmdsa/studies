@@ -1,0 +1,199 @@
+{
+ "spam_N": 8,
+ "spam_pos": 4,
+ "q16_test": 2,
+ "q16_train": 6,
+ "q16_acc_possiveis": [
+  0.0,
+  50.0,
+  100.0
+ ],
+ "q16_num_divisoes": 28,
+ "spam_conflitos": [
+  [
+   "Não contém / Não / Novo",
+   [
+    [
+     2,
+     1
+    ],
+    [
+     7,
+     0
+    ]
+   ]
+  ]
+ ],
+ "spam_duplicatas_iguais": [
+  [
+   "Contém / Sim / Novo",
+   [
+    [
+     1,
+     1
+    ],
+    [
+     5,
+     1
+    ]
+   ]
+  ]
+ ],
+ "spam_max_acc_treino_todos": 87.5,
+ "q17": {
+  "N": 1000,
+  "K": 50,
+  "test": 200,
+  "train": 800,
+  "esperado_teste": "10",
+  "estrat_teste": 10,
+  "estrat_treino": 40,
+  "dp_teste": 2.7582,
+  "p0": 1.0383460795658305e-05,
+  "p_le5": 0.044,
+  "p_ge15": 0.056,
+  "p_fora_8_12": 0.3642,
+  "acc_sempre_nao": 95.0,
+  "recall_passo": 10.0
+ },
+ "q18": {
+  "N": 200,
+  "k": 5,
+  "val": 40,
+  "train": 160,
+  "k10_val": 20,
+  "modelos": 5
+ },
+ "q19": {
+  "A": {
+   "media": 70,
+   "dp": 1,
+   "lo": 69,
+   "hi": 71,
+   "depth": 2,
+   "ho_treino": 72,
+   "ho_teste": 70,
+   "gap": 2
+  },
+  "B": {
+   "media": 84,
+   "dp": 3,
+   "lo": 81,
+   "hi": 87,
+   "depth": 5,
+   "ho_treino": 91,
+   "ho_teste": 84,
+   "gap": 7
+  },
+  "C": {
+   "media": 68,
+   "dp": 9,
+   "lo": 59,
+   "hi": 77,
+   "depth": 15,
+   "ho_treino": 100,
+   "ho_teste": 68,
+   "gap": 32
+  }
+ },
+ "q19_slide": {
+  "a": [
+   80,
+   100
+  ],
+  "b": [
+   83,
+   87
+  ]
+ },
+ "q20": {
+  "iter": 8,
+  "train": 7,
+  "test": 1,
+  "passo_acc": 12.5,
+  "big": 100000,
+  "big_vs_k5": 20000
+ },
+ "q22_bins2": {
+  "edges": [
+   29.95,
+   55.0,
+   80.0
+  ],
+  "idx": [
+   0,
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  "cont": [
+   3,
+   3
+  ]
+ },
+ "q22_bins5": {
+  "edges": [
+   29.95,
+   40.0,
+   50.0,
+   60.0,
+   70.0,
+   80.0
+  ],
+  "idx": [
+   0,
+   0,
+   0,
+   3,
+   4,
+   4
+  ],
+  "cont": [
+   3,
+   0,
+   0,
+   1,
+   2
+  ]
+ },
+ "q22_tree": {
+  "m1": "35",
+  "m2": "75",
+  "erros": [
+   "-5",
+   "0",
+   "5",
+   "-5",
+   "0",
+   "5"
+  ],
+  "sse": "100",
+  "mse": "50/3",
+  "rmse": 4.0825,
+  "mae": "10/3",
+  "mae_f": 3.3333
+ },
+ "q23": {
+  "D": 1095,
+  "test": 182,
+  "trains": [
+   185,
+   367,
+   549,
+   731,
+   913
+  ],
+  "ho_train": 876,
+  "ho_test": 219,
+  "first_meses": 6.1
+ },
+ "q24": {
+  "b_pos": 1000,
+  "b_pos_fold5": 200,
+  "d_fold": 30,
+  "d_por_classe": 10,
+  "c_dias": 10000
+ }
+}

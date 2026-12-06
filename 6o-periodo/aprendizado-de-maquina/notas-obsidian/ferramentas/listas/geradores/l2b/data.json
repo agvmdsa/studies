@@ -1,0 +1,3493 @@
+{
+"titulo": "Gabarito animado — Lista 2 · Questões 6 a 15 (matriz de confusão e métricas)",
+"sub": "Comece pela aba 'Leia primeiro': ela ensina a ler a tabela do professor (Predito em cima, Real na lateral) antes das contas. Cada questão tem o passo 'Como ler esta tabela'.",
+"versoes": [
+{
+"id": "leia",
+"tab": "Leia primeiro: como ler a tabela",
+"steps": [
+{
+"title": "Os três jeitos de desenhar a mesma matriz",
+"blocks": [
+{
+"t": "p",
+"text": "O professor usa **três desenhos** para a matriz de confusão. A informação é a mesma; o que muda é **onde estão os rótulos**. Se você não achar os rótulos primeiro, lê tudo trocado."
+},
+{
+"t": "h",
+"text": "1. Nas listas e nos slides 14, 21, 23 e 30: 'Predito' em cima, 'Real' na lateral"
+},
+{
+"t": "profmatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+"VP",
+"FN"
+],
+[
+"FP",
+"VN"
+]
+],
+"layout": "lista",
+"caption": "A palavra 'Predito' fica sobre as colunas; 'Real' fica à esquerda das linhas."
+},
+{
+"t": "h",
+"text": "2. Na prova (AV1 Parte 1, Q3): o canto 'Real \\ Predito'"
+},
+{
+"t": "profmatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+"VP",
+"FN"
+],
+[
+"FP",
+"VN"
+]
+],
+"layout": "prova",
+"caption": "Leia o canto como uma fração de eixos: o que vem **antes da barra (Real) vale para as linhas** (a lateral); o que vem **depois (Predito) vale para as colunas** (o topo). É a mesma tabela do desenho 1."
+},
+{
+"t": "h",
+"text": "3. Na figura do slide 7 da Aula 05: eixos invertidos"
+},
+{
+"t": "profmatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+"VP",
+"FP"
+],
+[
+"FN",
+"VN"
+]
+],
+"layout": "slide7",
+"caption": "Aqui as **colunas são o Real** e as **linhas são a Predição**. VP e VN continuam na diagonal, mas **FP e FN trocam de canto**."
+},
+{
+"t": "box",
+"kind": "red",
+"title": "Regra:",
+"text": "antes de qualquer conta, **ache a palavra 'Real'**. O eixo onde ela está diz o que cada caso **era de verdade**; o outro eixo diz o que o **modelo respondeu**."
+}
+]
+},
+{
+"title": "Ler uma célula em 3 perguntas",
+"blocks": [
+{
+"t": "list",
+"items": [
+"**Em que linha está?** Com o Real na lateral, a linha é a classe **verdadeira**.",
+"**Em que coluna está?** Com o Predito em cima, a coluna é a classe que o **modelo previu**.",
+"**Linha e coluna são a mesma classe?** Então é **acerto** (está na diagonal). Se forem diferentes, é **erro**, e o nome do erro depende de qual classe você escolheu como positiva."
+]
+},
+{
+"t": "p",
+"text": "Exemplo da Questão 8 da lista: a célula com **80** está na linha **P** e na coluna **N**. Logo eram 80 casos **positivos de verdade** que o modelo **chamou de negativos**: são **falsos negativos** (o modelo deixou passar)."
+},
+{
+"t": "amatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+20,
+80
+],
+[
+10,
+90
+]
+],
+"focus": 0,
+"caption": "Questão 8 anotada: o 80 é FN, o 10 é FP.",
+"wrong": false
+}
+]
+},
+{
+"title": "Truque para nunca errar: somar linha e somar coluna",
+"blocks": [
+{
+"t": "table",
+"head": [
+"O que você soma",
+"O que o total significa",
+"Onde entra"
+],
+"rows": [
+[
+"a **linha** de uma classe",
+"quantos casos **existiam de verdade** daquela classe (o **support**)",
+"denominador do **recall** (VP + FN) e o peso da média **ponderada**"
+],
+[
+"a **coluna** de uma classe",
+"quantas vezes o modelo **previu** aquela classe",
+"denominador da **precisão** (VP + FP)"
+],
+[
+"a **diagonal**",
+"quantos acertos houve",
+"numerador da **acurácia**"
+],
+[
+"a matriz inteira",
+"quantos casos foram testados",
+"denominador da **acurácia**"
+]
+],
+"caption": null
+},
+{
+"t": "box",
+"kind": "emerald",
+"title": "Mnemônico (complemento):",
+"text": "**R**ecall ↔ **R**eal (linha) e **P**recisão ↔ **P**redito (coluna). Vale quando o Real está na lateral, como nas listas e na prova."
+},
+{
+"t": "p",
+"text": "Se a soma de uma **coluna** é **0**, o modelo **nunca previu** aquela classe: a precisão dela fica **0/0, indefinida** (é o item (d) da Q3 da prova e a Questão 6 desta lista)."
+}
+]
+},
+{
+"title": "Folha de fórmulas: fórmula → de onde pegar cada termo",
+"blocks": [
+{
+"t": "table",
+"head": [
+"Métrica",
+"Fórmula",
+"De onde pegar cada termo (Real na lateral)",
+"Pergunta que responde"
+],
+"rows": [
+[
+"Acurácia",
+"(VP + VN) / total",
+"VP e VN = diagonal; total = soma de tudo",
+"quantos o modelo acertou no geral?"
+],
+[
+"Precisão",
+"VP / (VP + FP)",
+"VP = diagonal da classe; VP + FP = **coluna** da classe",
+"quando o modelo diz 'sim', quantas vezes é 'sim' mesmo?"
+],
+[
+"Recall (sensibilidade)",
+"VP / (VP + FN)",
+"VP + FN = **linha** da classe",
+"dos positivos que existem, quantos o modelo achou?"
+],
+[
+"Especificidade",
+"VN / (VN + FP)",
+"VN + FP = **linha** da classe negativa",
+"dos negativos que existem, quantos o modelo reconheceu?"
+],
+[
+"F1",
+"2·P·R / (P + R)",
+"P e R calculados antes",
+"precisão e recall equilibrados"
+],
+[
+"Macro",
+"média simples das classes",
+"uma métrica por classe, soma, divide pelo nº de classes",
+"cada classe pesa igual (a rara conta tanto quanto a comum)"
+],
+[
+"Ponderada (weighted)",
+"Σ métrica·support / total",
+"support = soma da **linha** de cada classe",
+"classes grandes pesam mais"
+],
+[
+"Recall micro",
+"Σ VP / Σ (VP + FN)",
+"soma da diagonal / total",
+"é igual à **acurácia** (junta todos os acertos)"
+]
+],
+"caption": null
+},
+{
+"t": "box",
+"kind": "blue",
+"title": "Etiquetas de origem:",
+"text": "**da tabela** = número lido na matriz do professor · **fórmula** = regra da Aula 05 · **passo anterior** = calculado acima · **complemento** = não está nos slides do professor (veio de fora e está marcado)."
+}
+]
+},
+{
+"title": "No 3×3: one-vs-rest, uma classe de cada vez (slide 23)",
+"blocks": [
+{
+"t": "p",
+"text": "Com três classes não existe 'o' VP: cada classe tem o seu. Escolha a classe que está avaliando e trate **ela** como positiva e **as outras duas juntas** como negativas."
+},
+{
+"t": "table",
+"head": [
+"Termo",
+"Onde está (classe i)"
+],
+"rows": [
+[
+"VP",
+"a célula **(linha i, coluna i)**, na diagonal"
+],
+[
+"FP",
+"o **resto da coluna i** (outras classes que o modelo chamou de i)"
+],
+[
+"FN",
+"o **resto da linha i** (casos de i que o modelo chamou de outra coisa)"
+],
+[
+"VN",
+"tudo que **não** está na linha i nem na coluna i"
+]
+],
+"caption": null
+},
+{
+"t": "p",
+"text": "Clique numa classe para ver as células mudarem de papel (exemplo do slide 23, 30 amostras):"
+},
+{
+"t": "widget",
+"name": "OVR",
+"props": {
+"labels": [
+"A",
+"B",
+"C"
+],
+"M": [
+[
+8,
+2,
+0
+],
+[
+2,
+9,
+1
+],
+[
+0,
+1,
+7
+]
+],
+"per": [
+{
+"vp": 8,
+"fp": 2,
+"fn": 2,
+"vn": 18,
+"P": "4/5 = 0,800",
+"R": "4/5 = 0,800",
+"S": "9/10 = 0,900",
+"F1": "0,800"
+},
+{
+"vp": 9,
+"fp": 3,
+"fn": 3,
+"vn": 15,
+"P": "3/4 = 0,750",
+"R": "3/4 = 0,750",
+"S": "5/6 = 0,833",
+"F1": "0,750"
+},
+{
+"vp": 7,
+"fp": 1,
+"fn": 1,
+"vn": 21,
+"P": "7/8 = 0,875",
+"R": "7/8 = 0,875",
+"S": "21/22 = 0,955",
+"F1": "0,875"
+}
+]
+}
+},
+{
+"t": "p",
+"text": "Conferência com o slide 24 (classe B): VP = 9, FP = 2 + 1 = 3, FN = 2 + 1 = 3, VN = 8 + 0 + 0 + 7 = 15. Pelo código: VP = 9, FP = 3, FN = 3, VN = 15."
+}
+]
+}
+]
+},
+{
+"id": "q6",
+"tab": "Q6",
+"steps": [
+{
+"title": "Questão 6 · Enunciado",
+"blocks": [
+{
+"t": "p",
+"text": "**Questão 6** (Lista de Exercícios 2, transcrita da imagem da lista)."
+},
+{
+"t": "profmatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+50,
+0
+],
+[
+50,
+0
+]
+],
+"layout": "lista",
+"caption": null
+},
+{
+"t": "list",
+"items": [
+"**a)** Sem calcular tudo, descreva precisão e recall qualitativamente",
+"**b)** O modelo parece bom olhando só recall?",
+"**c)** O que ele está fazendo na prática?"
+]
+}
+]
+},
+{
+"title": "Q6 · Como ler esta tabela",
+"blocks": [
+{
+"t": "p",
+"text": "É assim que o professor desenhou (copiado da lista): **'Predito' em cima** e **'Real' na lateral esquerda**."
+},
+{
+"t": "profmatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+50,
+0
+],
+[
+50,
+0
+]
+],
+"layout": "lista",
+"caption": null
+},
+{
+"t": "p",
+"text": "Leia cada número fazendo duas perguntas: **em que linha ele está?** (isso é o que o caso **era de verdade**) e **em que coluna ele está?** (isso é o que o **modelo disse**). Linha = Real, coluna = Predito."
+},
+{
+"t": "amatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+50,
+0
+],
+[
+50,
+0
+]
+],
+"focus": 0,
+"caption": "Classe positiva = P. Verde = VP, laranja = FN, vermelho = FP, cinza = VN. A coluna Σ da direita soma a linha; a linha Σ de baixo soma a coluna.",
+"wrong": false
+},
+{
+"t": "table",
+"head": [
+"Célula",
+"Linha (era de verdade)",
+"Coluna (o modelo disse)",
+"Nome",
+"Valor"
+],
+"rows": [
+[
+"canto de cima, à esquerda",
+"P",
+"P",
+"**VP** (acertou um positivo)",
+"50"
+],
+[
+"canto de cima, à direita",
+"P",
+"N",
+"**FN** (perdeu um positivo: 'omissão')",
+"0"
+],
+[
+"canto de baixo, à esquerda",
+"N",
+"P",
+"**FP** (alarme falso: 'excesso')",
+"50"
+],
+[
+"canto de baixo, à direita",
+"N",
+"N",
+"**VN** (acertou um negativo)",
+"0"
+]
+],
+"caption": null
+},
+{
+"t": "box",
+"kind": "emerald",
+"title": "Truque para nunca errar:",
+"text": "**some a linha** e você tem quantos casos **existiam de verdade** daquela classe (o *support*): linha P = 50 + 0 = **50** positivos reais; linha N = 50 + 0 = **50** negativos reais. **Some a coluna** e você tem quantas vezes o modelo **previu** aquela classe: coluna P = 50 + 50 = **100** previsões 'P'; coluna N = 0 + 0 = **0** previsões 'N'. O **recall** divide pela **linha** (Real), a **precisão** divide pela **coluna** (Predito). Para lembrar: **R**ecall ↔ **R**eal, **P**recisão ↔ **P**redito *(o mnemônico é complemento)*."
+},
+{
+"t": "box",
+"kind": "blue",
+"title": "Etiquetas de origem:",
+"text": "**da tabela** = número lido na matriz do professor · **fórmula** = regra da Aula 05 · **passo anterior** = calculado acima · **complemento** = não está nos slides do professor (veio de fora e está marcado)."
+}
+]
+},
+{
+"title": "Q6 · A leitura errada mais comum (e o que ela faria com a sua nota)",
+"blocks": [
+{
+"t": "p",
+"text": "O erro típico é ler a tabela **de lado**: tratar a coluna como se fosse o Real. É o mesmo que **transpor** a matriz. A diagonal (acertos) não muda, mas **FP e FN trocam de lugar**, e com eles **precisão e recall trocam de valor**."
+},
+{
+"t": "amatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+50,
+50
+],
+[
+0,
+0
+]
+],
+"focus": 0,
+"caption": "Matriz lida ERRADO (transposta): o que era FN virou FP e vice-versa.",
+"wrong": true
+},
+{
+"t": "table",
+"head": [
+"Métrica",
+"Leitura certa (linha = Real)",
+"Leitura errada (coluna = Real)"
+],
+"rows": [
+[
+"precisão de P = VP/(VP+FP)",
+"50/(50+50) = 0,500",
+"50/(50+0) = 1,000"
+],
+[
+"recall de P = VP/(VP+FN)",
+"50/(50+0) = 1,000",
+"50/(50+50) = 0,500"
+],
+[
+"acurácia = diagonal / total",
+"(50+0)/100 = 0,500",
+"(50+0)/100 = 0,500 (igual)"
+]
+],
+"caption": "A acurácia não denuncia o erro de leitura, porque a diagonal é a mesma. Por isso o erro passa despercebido."
+},
+{
+"t": "box",
+"kind": "red",
+"title": "Atenção à figura do slide 7 da Aula 05:",
+"text": "ela coloca **Classes Reais nas colunas e Predição nas linhas**, ao contrário dos slides 14, 21, 23 e 30, das listas e da prova. Não decore a posição do VP: **procure onde está escrito 'Real'** a cada tabela nova."
+}
+]
+},
+{
+"title": "Q6 · As contas, todas (por código)",
+"blocks": [
+{
+"t": "p",
+"text": "A lista pede uma leitura qualitativa, mas **na prova o professor cobra a conta**. Aqui estão todas, para você conferir a intuição."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "calc",
+"title": "De onde vem cada valor (classe positiva = P)",
+"rows": [
+{
+"origin": "da tabela",
+"expr": "VP = linha P, coluna P",
+"value": "50"
+},
+{
+"origin": "da tabela",
+"expr": "FN = linha P, coluna N",
+"value": "0"
+},
+{
+"origin": "da tabela",
+"expr": "FP = linha N, coluna P",
+"value": "50"
+},
+{
+"origin": "da tabela",
+"expr": "VN = linha N, coluna N",
+"value": "0"
+},
+{
+"origin": "fórmula",
+"expr": "acurácia = (VP+VN)/total = (50+0)/100",
+"value": "1/2 = 0,500"
+},
+{
+"origin": "fórmula",
+"expr": "precisão = VP/(VP+FP) = 50/(50+50)",
+"value": "1/2 = 0,500"
+},
+{
+"origin": "fórmula",
+"expr": "recall (sensibilidade) = VP/(VP+FN) = 50/(50+0)",
+"value": "1"
+},
+{
+"origin": "fórmula",
+"expr": "especificidade = VN/(VN+FP) = 0/(0+50)",
+"value": "0"
+},
+{
+"origin": "passo anterior",
+"expr": "F1 = 2·P·R/(P+R) = 2·0,500·1,000/(0,500+1,000)",
+"value": "0,667"
+}
+]
+},
+{
+"t": "p",
+"text": "Visto pela classe N (a outra classe como positiva): precisão de N = VN/(VN+FN) = 0/(0+0) → **0/0 = indefinida**; recall de N = VN/(VN+FP) = 0/(0+50) → **0**."
+}
+]
+}
+]
+},
+{
+"title": "Q6 · Item (a)",
+"blocks": [
+{
+"t": "p",
+"text": "**(a) Sem calcular tudo, descreva precisão e recall qualitativamente**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "dizer, olhando a tabela, se precisão e recall são altos ou baixos e por quê."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "**Recall de P perfeito**: a linha P é 50 | 0; todos os 50 positivos reais caíram na coluna P, nenhum foi perdido (FN = 0). Recall = 1."
+},
+{
+"t": "p",
+"text": "**Precisão de P só razoável (metade)**: a coluna P soma 100, mas só 50 desses eram positivos; os outros 50 eram negativos (FP). Precisão = 1/2 = 0,500: **metade dos alarmes é falsa**."
+},
+{
+"t": "p",
+"text": "Para a classe N a coluna é **0 | 0**: o modelo **nunca disse N**. Precisão de N = 0/0, **indefinida**; recall de N = 0/50 = **0**; especificidade = VN/(VN+FP) = 0/50 = **0**."
+}
+]
+}
+]
+},
+{
+"title": "Q6 · Item (b)",
+"blocks": [
+{
+"t": "p",
+"text": "**(b) O modelo parece bom olhando só recall?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "julgar se recall sozinho basta."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "**Parece ótimo e não é.** Recall = 1 (100%) porque o modelo diz 'P' para **tudo**. Recall só olha a linha P: não vê os 50 negativos marcados como P. A especificidade (0) e a precisão (0,500) mostram o problema; a acurácia é 1/2 = 0,500, igual a um chute de moeda."
+}
+]
+}
+]
+},
+{
+"title": "Q6 · Item (c)",
+"blocks": [
+{
+"t": "p",
+"text": "**(c) O que ele está fazendo na prática?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "descrever o comportamento do modelo em uma frase."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "**Está classificando todo mundo como positivo** (classificador constante). A coluna N vazia é a assinatura disso. Ele não aprendeu nada sobre os dados: um alarme que toca sempre 'acerta' todos os incêndios, mas também toca quando não há fogo."
+}
+]
+}
+]
+}
+]
+},
+{
+"id": "q7",
+"tab": "Q7",
+"steps": [
+{
+"title": "Questão 7 · Enunciado",
+"blocks": [
+{
+"t": "p",
+"text": "**Questão 7** (Lista de Exercícios 2, transcrita da imagem da lista)."
+},
+{
+"t": "profmatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+5,
+45
+],
+[
+0,
+950
+]
+],
+"layout": "lista",
+"caption": null
+},
+{
+"t": "list",
+"items": [
+"**a)** Por que a acurácia engana nesse caso?",
+"**b)** Qual métrica expõe o problema imediatamente?",
+"**c)** Que mudança simples poderia melhorar o modelo?"
+]
+}
+]
+},
+{
+"title": "Q7 · Como ler esta tabela",
+"blocks": [
+{
+"t": "p",
+"text": "É assim que o professor desenhou (copiado da lista): **'Predito' em cima** e **'Real' na lateral esquerda**."
+},
+{
+"t": "profmatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+5,
+45
+],
+[
+0,
+950
+]
+],
+"layout": "lista",
+"caption": null
+},
+{
+"t": "p",
+"text": "Leia cada número fazendo duas perguntas: **em que linha ele está?** (isso é o que o caso **era de verdade**) e **em que coluna ele está?** (isso é o que o **modelo disse**). Linha = Real, coluna = Predito."
+},
+{
+"t": "amatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+5,
+45
+],
+[
+0,
+950
+]
+],
+"focus": 0,
+"caption": "Classe positiva = P. Verde = VP, laranja = FN, vermelho = FP, cinza = VN. A coluna Σ da direita soma a linha; a linha Σ de baixo soma a coluna.",
+"wrong": false
+},
+{
+"t": "table",
+"head": [
+"Célula",
+"Linha (era de verdade)",
+"Coluna (o modelo disse)",
+"Nome",
+"Valor"
+],
+"rows": [
+[
+"canto de cima, à esquerda",
+"P",
+"P",
+"**VP** (acertou um positivo)",
+"5"
+],
+[
+"canto de cima, à direita",
+"P",
+"N",
+"**FN** (perdeu um positivo: 'omissão')",
+"45"
+],
+[
+"canto de baixo, à esquerda",
+"N",
+"P",
+"**FP** (alarme falso: 'excesso')",
+"0"
+],
+[
+"canto de baixo, à direita",
+"N",
+"N",
+"**VN** (acertou um negativo)",
+"950"
+]
+],
+"caption": null
+},
+{
+"t": "box",
+"kind": "emerald",
+"title": "Truque para nunca errar:",
+"text": "**some a linha** e você tem quantos casos **existiam de verdade** daquela classe (o *support*): linha P = 5 + 45 = **50** positivos reais; linha N = 0 + 950 = **950** negativos reais. **Some a coluna** e você tem quantas vezes o modelo **previu** aquela classe: coluna P = 5 + 0 = **5** previsões 'P'; coluna N = 45 + 950 = **995** previsões 'N'. O **recall** divide pela **linha** (Real), a **precisão** divide pela **coluna** (Predito). Para lembrar: **R**ecall ↔ **R**eal, **P**recisão ↔ **P**redito *(o mnemônico é complemento)*."
+},
+{
+"t": "box",
+"kind": "blue",
+"title": "Etiquetas de origem:",
+"text": "**da tabela** = número lido na matriz do professor · **fórmula** = regra da Aula 05 · **passo anterior** = calculado acima · **complemento** = não está nos slides do professor (veio de fora e está marcado)."
+}
+]
+},
+{
+"title": "Q7 · A leitura errada mais comum (e o que ela faria com a sua nota)",
+"blocks": [
+{
+"t": "p",
+"text": "O erro típico é ler a tabela **de lado**: tratar a coluna como se fosse o Real. É o mesmo que **transpor** a matriz. A diagonal (acertos) não muda, mas **FP e FN trocam de lugar**, e com eles **precisão e recall trocam de valor**."
+},
+{
+"t": "amatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+5,
+0
+],
+[
+45,
+950
+]
+],
+"focus": 0,
+"caption": "Matriz lida ERRADO (transposta): o que era FN virou FP e vice-versa.",
+"wrong": true
+},
+{
+"t": "table",
+"head": [
+"Métrica",
+"Leitura certa (linha = Real)",
+"Leitura errada (coluna = Real)"
+],
+"rows": [
+[
+"precisão de P = VP/(VP+FP)",
+"5/(5+0) = 1,000",
+"5/(5+45) = 0,100"
+],
+[
+"recall de P = VP/(VP+FN)",
+"5/(5+45) = 0,100",
+"5/(5+0) = 1,000"
+],
+[
+"acurácia = diagonal / total",
+"(5+950)/1000 = 0,955",
+"(5+950)/1000 = 0,955 (igual)"
+]
+],
+"caption": "A acurácia não denuncia o erro de leitura, porque a diagonal é a mesma. Por isso o erro passa despercebido."
+},
+{
+"t": "box",
+"kind": "red",
+"title": "Atenção à figura do slide 7 da Aula 05:",
+"text": "ela coloca **Classes Reais nas colunas e Predição nas linhas**, ao contrário dos slides 14, 21, 23 e 30, das listas e da prova. Não decore a posição do VP: **procure onde está escrito 'Real'** a cada tabela nova."
+}
+]
+},
+{
+"title": "Q7 · As contas, todas (por código)",
+"blocks": [
+{
+"t": "p",
+"text": "A lista pede uma leitura qualitativa, mas **na prova o professor cobra a conta**. Aqui estão todas, para você conferir a intuição."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "calc",
+"title": "De onde vem cada valor (classe positiva = P)",
+"rows": [
+{
+"origin": "da tabela",
+"expr": "VP = linha P, coluna P",
+"value": "5"
+},
+{
+"origin": "da tabela",
+"expr": "FN = linha P, coluna N",
+"value": "45"
+},
+{
+"origin": "da tabela",
+"expr": "FP = linha N, coluna P",
+"value": "0"
+},
+{
+"origin": "da tabela",
+"expr": "VN = linha N, coluna N",
+"value": "950"
+},
+{
+"origin": "fórmula",
+"expr": "acurácia = (VP+VN)/total = (5+950)/1000",
+"value": "191/200 = 0,955"
+},
+{
+"origin": "fórmula",
+"expr": "precisão = VP/(VP+FP) = 5/(5+0)",
+"value": "1"
+},
+{
+"origin": "fórmula",
+"expr": "recall (sensibilidade) = VP/(VP+FN) = 5/(5+45)",
+"value": "1/10 = 0,100"
+},
+{
+"origin": "fórmula",
+"expr": "especificidade = VN/(VN+FP) = 950/(950+0)",
+"value": "1"
+},
+{
+"origin": "passo anterior",
+"expr": "F1 = 2·P·R/(P+R) = 2·1,000·0,100/(1,000+0,100)",
+"value": "0,182"
+}
+]
+},
+{
+"t": "p",
+"text": "Visto pela classe N (a outra classe como positiva): precisão de N = VN/(VN+FN) = 950/(950+45) → **190/199 = 0,955**; recall de N = VN/(VN+FP) = 950/(950+0) → **1**."
+}
+]
+}
+]
+},
+{
+"title": "Q7 · Item (a)",
+"blocks": [
+{
+"t": "p",
+"text": "**(a) Por que a acurácia engana nesse caso?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "explicar por que um número alto de acurácia esconde um modelo ruim."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "Acurácia = (5 + 950)/1000 = **95,5%**. Mas a linha P soma só 50 de 1000 casos (5,0%): a base é **desbalanceada**."
+},
+{
+"t": "p",
+"text": "Um modelo que dissesse **sempre N** teria acurácia 950/1000 = **95,0%**, quase o mesmo. Os 950 VN 'carregam' a acurácia, enquanto o modelo **perde 45 dos 50 positivos**. É o exemplo do slide 15 (679 A e 21 B → 97%)."
+}
+]
+}
+]
+},
+{
+"title": "Q7 · Item (b)",
+"blocks": [
+{
+"t": "p",
+"text": "**(b) Qual métrica expõe o problema imediatamente?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "apontar a métrica que cai quando o modelo perde positivos."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "O **recall** da classe P: 5/(5 + 45) = **1/10 = 0,100** (10,0%). O modelo acha só 1 em cada 10 positivos. O F1 também denuncia: **0,182**."
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "Armadilha:",
+"text": "a precisão aqui é **1** (perfeita): as 5 vezes que o modelo disse P estavam certas. Precisão alta **não** salva um modelo que quase nunca diz P."
+}
+]
+}
+]
+},
+{
+"title": "Q7 · Item (c)",
+"blocks": [
+{
+"t": "p",
+"text": "**(c) Que mudança simples poderia melhorar o modelo?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "propor uma ação concreta."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "list",
+"items": [
+"**Baixar o limiar de decisão (threshold)** para o modelo dizer P com menos certeza: troca um pouco de precisão por muito recall *(complemento: threshold não aparece nos slides; veja a Questão 10)*.",
+"**Balancear o treino** (dar mais peso à classe rara, ou mais exemplos dela) *(complemento)*.",
+"Avaliar com **recall/F1** e com **validação estratificada** (Aula 04), não só com acurácia."
+]
+}
+]
+}
+]
+}
+]
+},
+{
+"id": "q8",
+"tab": "Q8",
+"steps": [
+{
+"title": "Questão 8 · Enunciado",
+"blocks": [
+{
+"t": "p",
+"text": "**Questão 8** (Lista de Exercícios 2, transcrita da imagem da lista)."
+},
+{
+"t": "profmatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+20,
+80
+],
+[
+10,
+90
+]
+],
+"layout": "lista",
+"caption": null
+},
+{
+"t": "list",
+"items": [
+"**a)** O modelo é mais sensível ou mais específico?",
+"**b)** Ele erra mais por omissão ou por excesso?",
+"**c)** Em qual aplicação isso seria crítico?"
+]
+}
+]
+},
+{
+"title": "Q8 · Como ler esta tabela",
+"blocks": [
+{
+"t": "p",
+"text": "É assim que o professor desenhou (copiado da lista): **'Predito' em cima** e **'Real' na lateral esquerda**."
+},
+{
+"t": "profmatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+20,
+80
+],
+[
+10,
+90
+]
+],
+"layout": "lista",
+"caption": null
+},
+{
+"t": "p",
+"text": "Leia cada número fazendo duas perguntas: **em que linha ele está?** (isso é o que o caso **era de verdade**) e **em que coluna ele está?** (isso é o que o **modelo disse**). Linha = Real, coluna = Predito."
+},
+{
+"t": "amatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+20,
+80
+],
+[
+10,
+90
+]
+],
+"focus": 0,
+"caption": "Classe positiva = P. Verde = VP, laranja = FN, vermelho = FP, cinza = VN. A coluna Σ da direita soma a linha; a linha Σ de baixo soma a coluna.",
+"wrong": false
+},
+{
+"t": "table",
+"head": [
+"Célula",
+"Linha (era de verdade)",
+"Coluna (o modelo disse)",
+"Nome",
+"Valor"
+],
+"rows": [
+[
+"canto de cima, à esquerda",
+"P",
+"P",
+"**VP** (acertou um positivo)",
+"20"
+],
+[
+"canto de cima, à direita",
+"P",
+"N",
+"**FN** (perdeu um positivo: 'omissão')",
+"80"
+],
+[
+"canto de baixo, à esquerda",
+"N",
+"P",
+"**FP** (alarme falso: 'excesso')",
+"10"
+],
+[
+"canto de baixo, à direita",
+"N",
+"N",
+"**VN** (acertou um negativo)",
+"90"
+]
+],
+"caption": null
+},
+{
+"t": "box",
+"kind": "emerald",
+"title": "Truque para nunca errar:",
+"text": "**some a linha** e você tem quantos casos **existiam de verdade** daquela classe (o *support*): linha P = 20 + 80 = **100** positivos reais; linha N = 10 + 90 = **100** negativos reais. **Some a coluna** e você tem quantas vezes o modelo **previu** aquela classe: coluna P = 20 + 10 = **30** previsões 'P'; coluna N = 80 + 90 = **170** previsões 'N'. O **recall** divide pela **linha** (Real), a **precisão** divide pela **coluna** (Predito). Para lembrar: **R**ecall ↔ **R**eal, **P**recisão ↔ **P**redito *(o mnemônico é complemento)*."
+},
+{
+"t": "box",
+"kind": "blue",
+"title": "Etiquetas de origem:",
+"text": "**da tabela** = número lido na matriz do professor · **fórmula** = regra da Aula 05 · **passo anterior** = calculado acima · **complemento** = não está nos slides do professor (veio de fora e está marcado)."
+}
+]
+},
+{
+"title": "Q8 · A leitura errada mais comum (e o que ela faria com a sua nota)",
+"blocks": [
+{
+"t": "p",
+"text": "O erro típico é ler a tabela **de lado**: tratar a coluna como se fosse o Real. É o mesmo que **transpor** a matriz. A diagonal (acertos) não muda, mas **FP e FN trocam de lugar**, e com eles **precisão e recall trocam de valor**."
+},
+{
+"t": "amatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+20,
+10
+],
+[
+80,
+90
+]
+],
+"focus": 0,
+"caption": "Matriz lida ERRADO (transposta): o que era FN virou FP e vice-versa.",
+"wrong": true
+},
+{
+"t": "table",
+"head": [
+"Métrica",
+"Leitura certa (linha = Real)",
+"Leitura errada (coluna = Real)"
+],
+"rows": [
+[
+"precisão de P = VP/(VP+FP)",
+"20/(20+10) = 0,667",
+"20/(20+80) = 0,200"
+],
+[
+"recall de P = VP/(VP+FN)",
+"20/(20+80) = 0,200",
+"20/(20+10) = 0,667"
+],
+[
+"acurácia = diagonal / total",
+"(20+90)/200 = 0,550",
+"(20+90)/200 = 0,550 (igual)"
+]
+],
+"caption": "A acurácia não denuncia o erro de leitura, porque a diagonal é a mesma. Por isso o erro passa despercebido."
+},
+{
+"t": "box",
+"kind": "red",
+"title": "Atenção à figura do slide 7 da Aula 05:",
+"text": "ela coloca **Classes Reais nas colunas e Predição nas linhas**, ao contrário dos slides 14, 21, 23 e 30, das listas e da prova. Não decore a posição do VP: **procure onde está escrito 'Real'** a cada tabela nova."
+}
+]
+},
+{
+"title": "Q8 · As contas, todas (por código)",
+"blocks": [
+{
+"t": "p",
+"text": "A lista pede uma leitura qualitativa, mas **na prova o professor cobra a conta**. Aqui estão todas, para você conferir a intuição."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "calc",
+"title": "De onde vem cada valor (classe positiva = P)",
+"rows": [
+{
+"origin": "da tabela",
+"expr": "VP = linha P, coluna P",
+"value": "20"
+},
+{
+"origin": "da tabela",
+"expr": "FN = linha P, coluna N",
+"value": "80"
+},
+{
+"origin": "da tabela",
+"expr": "FP = linha N, coluna P",
+"value": "10"
+},
+{
+"origin": "da tabela",
+"expr": "VN = linha N, coluna N",
+"value": "90"
+},
+{
+"origin": "fórmula",
+"expr": "acurácia = (VP+VN)/total = (20+90)/200",
+"value": "11/20 = 0,550"
+},
+{
+"origin": "fórmula",
+"expr": "precisão = VP/(VP+FP) = 20/(20+10)",
+"value": "2/3 = 0,667"
+},
+{
+"origin": "fórmula",
+"expr": "recall (sensibilidade) = VP/(VP+FN) = 20/(20+80)",
+"value": "1/5 = 0,200"
+},
+{
+"origin": "fórmula",
+"expr": "especificidade = VN/(VN+FP) = 90/(90+10)",
+"value": "9/10 = 0,900"
+},
+{
+"origin": "passo anterior",
+"expr": "F1 = 2·P·R/(P+R) = 2·0,667·0,200/(0,667+0,200)",
+"value": "0,308"
+}
+]
+},
+{
+"t": "p",
+"text": "Visto pela classe N (a outra classe como positiva): precisão de N = VN/(VN+FN) = 90/(90+80) → **9/17 = 0,529**; recall de N = VN/(VN+FP) = 90/(90+10) → **9/10 = 0,900**."
+}
+]
+}
+]
+},
+{
+"title": "Q8 · Item (a)",
+"blocks": [
+{
+"t": "p",
+"text": "**(a) O modelo é mais sensível ou mais específico?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "comparar sensibilidade (recall de P) com especificidade (recall de N)."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "Sensibilidade = 20/(20+80) = **1/5 = 0,200**; especificidade = 90/(90+10) = **9/10 = 0,900**. É **muito mais específico**: reconhece bem os negativos (o 'júri cético' do slide 19) e quase não acha os positivos."
+}
+]
+}
+]
+},
+{
+"title": "Q8 · Item (b)",
+"blocks": [
+{
+"t": "p",
+"text": "**(b) Ele erra mais por omissão ou por excesso?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "comparar FN (omissão: deixou passar) com FP (excesso: alarme falso)."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "**Por omissão.** FN = 80 (positivos reais que ele chamou de N) contra FP = 10 (negativos que ele chamou de P). Ele deixa passar 8 vezes mais do que inventa."
+}
+]
+}
+]
+},
+{
+"title": "Q8 · Item (c)",
+"blocks": [
+{
+"t": "p",
+"text": "**(c) Em qual aplicação isso seria crítico?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "dar um exemplo em que FN é caro."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "Onde **perder um positivo é grave**: diagnóstico de câncer, detecção de fraude, alarme de incêndio (o 'há fogo, mas o alarme não toca' do slide 6). Com recall de 0,2, 4 em cada 5 doentes iriam para casa sem tratamento."
+}
+]
+}
+]
+}
+]
+},
+{
+"id": "q9",
+"tab": "Q9",
+"steps": [
+{
+"title": "Questão 9 · Enunciado",
+"blocks": [
+{
+"t": "p",
+"text": "**Questão 9** (Lista de Exercícios 2). Dois modelos:"
+},
+{
+"t": "h",
+"text": "Modelo A"
+},
+{
+"t": "profmatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+90,
+10
+],
+[
+80,
+20
+]
+],
+"layout": "lista",
+"caption": null
+},
+{
+"t": "h",
+"text": "Modelo B"
+},
+{
+"t": "profmatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+60,
+40
+],
+[
+10,
+90
+]
+],
+"layout": "lista",
+"caption": null
+},
+{
+"t": "list",
+"items": [
+"**a)** Qual tem maior recall?",
+"**b)** Qual tem maior precisão?",
+"**c)** Escolha para: câncer; spam"
+]
+}
+]
+},
+{
+"title": "Q9 · Modelo A · Como ler esta tabela",
+"blocks": [
+{
+"t": "p",
+"text": "É assim que o professor desenhou (copiado da lista): **'Predito' em cima** e **'Real' na lateral esquerda**."
+},
+{
+"t": "profmatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+90,
+10
+],
+[
+80,
+20
+]
+],
+"layout": "lista",
+"caption": null
+},
+{
+"t": "p",
+"text": "Leia cada número fazendo duas perguntas: **em que linha ele está?** (isso é o que o caso **era de verdade**) e **em que coluna ele está?** (isso é o que o **modelo disse**). Linha = Real, coluna = Predito."
+},
+{
+"t": "amatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+90,
+10
+],
+[
+80,
+20
+]
+],
+"focus": 0,
+"caption": "Classe positiva = P. Verde = VP, laranja = FN, vermelho = FP, cinza = VN. A coluna Σ da direita soma a linha; a linha Σ de baixo soma a coluna.",
+"wrong": false
+},
+{
+"t": "table",
+"head": [
+"Célula",
+"Linha (era de verdade)",
+"Coluna (o modelo disse)",
+"Nome",
+"Valor"
+],
+"rows": [
+[
+"canto de cima, à esquerda",
+"P",
+"P",
+"**VP** (acertou um positivo)",
+"90"
+],
+[
+"canto de cima, à direita",
+"P",
+"N",
+"**FN** (perdeu um positivo: 'omissão')",
+"10"
+],
+[
+"canto de baixo, à esquerda",
+"N",
+"P",
+"**FP** (alarme falso: 'excesso')",
+"80"
+],
+[
+"canto de baixo, à direita",
+"N",
+"N",
+"**VN** (acertou um negativo)",
+"20"
+]
+],
+"caption": null
+},
+{
+"t": "box",
+"kind": "emerald",
+"title": "Truque para nunca errar:",
+"text": "**some a linha** e você tem quantos casos **existiam de verdade** daquela classe (o *support*): linha P = 90 + 10 = **100** positivos reais; linha N = 80 + 20 = **100** negativos reais. **Some a coluna** e você tem quantas vezes o modelo **previu** aquela classe: coluna P = 90 + 80 = **170** previsões 'P'; coluna N = 10 + 20 = **30** previsões 'N'. O **recall** divide pela **linha** (Real), a **precisão** divide pela **coluna** (Predito). Para lembrar: **R**ecall ↔ **R**eal, **P**recisão ↔ **P**redito *(o mnemônico é complemento)*."
+},
+{
+"t": "box",
+"kind": "blue",
+"title": "Etiquetas de origem:",
+"text": "**da tabela** = número lido na matriz do professor · **fórmula** = regra da Aula 05 · **passo anterior** = calculado acima · **complemento** = não está nos slides do professor (veio de fora e está marcado)."
+}
+]
+},
+{
+"title": "Q9 · Modelo A · A leitura errada mais comum (e o que ela faria com a sua nota)",
+"blocks": [
+{
+"t": "p",
+"text": "O erro típico é ler a tabela **de lado**: tratar a coluna como se fosse o Real. É o mesmo que **transpor** a matriz. A diagonal (acertos) não muda, mas **FP e FN trocam de lugar**, e com eles **precisão e recall trocam de valor**."
+},
+{
+"t": "amatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+90,
+80
+],
+[
+10,
+20
+]
+],
+"focus": 0,
+"caption": "Matriz lida ERRADO (transposta): o que era FN virou FP e vice-versa.",
+"wrong": true
+},
+{
+"t": "table",
+"head": [
+"Métrica",
+"Leitura certa (linha = Real)",
+"Leitura errada (coluna = Real)"
+],
+"rows": [
+[
+"precisão de P = VP/(VP+FP)",
+"90/(90+80) = 0,529",
+"90/(90+10) = 0,900"
+],
+[
+"recall de P = VP/(VP+FN)",
+"90/(90+10) = 0,900",
+"90/(90+80) = 0,529"
+],
+[
+"acurácia = diagonal / total",
+"(90+20)/200 = 0,550",
+"(90+20)/200 = 0,550 (igual)"
+]
+],
+"caption": "A acurácia não denuncia o erro de leitura, porque a diagonal é a mesma. Por isso o erro passa despercebido."
+},
+{
+"t": "box",
+"kind": "red",
+"title": "Atenção à figura do slide 7 da Aula 05:",
+"text": "ela coloca **Classes Reais nas colunas e Predição nas linhas**, ao contrário dos slides 14, 21, 23 e 30, das listas e da prova. Não decore a posição do VP: **procure onde está escrito 'Real'** a cada tabela nova."
+}
+]
+},
+{
+"title": "Q9 · Modelo B · Como ler esta tabela",
+"blocks": [
+{
+"t": "p",
+"text": "É assim que o professor desenhou (copiado da lista): **'Predito' em cima** e **'Real' na lateral esquerda**."
+},
+{
+"t": "profmatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+60,
+40
+],
+[
+10,
+90
+]
+],
+"layout": "lista",
+"caption": null
+},
+{
+"t": "p",
+"text": "Leia cada número fazendo duas perguntas: **em que linha ele está?** (isso é o que o caso **era de verdade**) e **em que coluna ele está?** (isso é o que o **modelo disse**). Linha = Real, coluna = Predito."
+},
+{
+"t": "amatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+60,
+40
+],
+[
+10,
+90
+]
+],
+"focus": 0,
+"caption": "Classe positiva = P. Verde = VP, laranja = FN, vermelho = FP, cinza = VN. A coluna Σ da direita soma a linha; a linha Σ de baixo soma a coluna.",
+"wrong": false
+},
+{
+"t": "table",
+"head": [
+"Célula",
+"Linha (era de verdade)",
+"Coluna (o modelo disse)",
+"Nome",
+"Valor"
+],
+"rows": [
+[
+"canto de cima, à esquerda",
+"P",
+"P",
+"**VP** (acertou um positivo)",
+"60"
+],
+[
+"canto de cima, à direita",
+"P",
+"N",
+"**FN** (perdeu um positivo: 'omissão')",
+"40"
+],
+[
+"canto de baixo, à esquerda",
+"N",
+"P",
+"**FP** (alarme falso: 'excesso')",
+"10"
+],
+[
+"canto de baixo, à direita",
+"N",
+"N",
+"**VN** (acertou um negativo)",
+"90"
+]
+],
+"caption": null
+},
+{
+"t": "box",
+"kind": "emerald",
+"title": "Truque para nunca errar:",
+"text": "**some a linha** e você tem quantos casos **existiam de verdade** daquela classe (o *support*): linha P = 60 + 40 = **100** positivos reais; linha N = 10 + 90 = **100** negativos reais. **Some a coluna** e você tem quantas vezes o modelo **previu** aquela classe: coluna P = 60 + 10 = **70** previsões 'P'; coluna N = 40 + 90 = **130** previsões 'N'. O **recall** divide pela **linha** (Real), a **precisão** divide pela **coluna** (Predito). Para lembrar: **R**ecall ↔ **R**eal, **P**recisão ↔ **P**redito *(o mnemônico é complemento)*."
+},
+{
+"t": "box",
+"kind": "blue",
+"title": "Etiquetas de origem:",
+"text": "**da tabela** = número lido na matriz do professor · **fórmula** = regra da Aula 05 · **passo anterior** = calculado acima · **complemento** = não está nos slides do professor (veio de fora e está marcado)."
+}
+]
+},
+{
+"title": "Q9 · Modelo B · A leitura errada mais comum (e o que ela faria com a sua nota)",
+"blocks": [
+{
+"t": "p",
+"text": "O erro típico é ler a tabela **de lado**: tratar a coluna como se fosse o Real. É o mesmo que **transpor** a matriz. A diagonal (acertos) não muda, mas **FP e FN trocam de lugar**, e com eles **precisão e recall trocam de valor**."
+},
+{
+"t": "amatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+60,
+10
+],
+[
+40,
+90
+]
+],
+"focus": 0,
+"caption": "Matriz lida ERRADO (transposta): o que era FN virou FP e vice-versa.",
+"wrong": true
+},
+{
+"t": "table",
+"head": [
+"Métrica",
+"Leitura certa (linha = Real)",
+"Leitura errada (coluna = Real)"
+],
+"rows": [
+[
+"precisão de P = VP/(VP+FP)",
+"60/(60+10) = 0,857",
+"60/(60+40) = 0,600"
+],
+[
+"recall de P = VP/(VP+FN)",
+"60/(60+40) = 0,600",
+"60/(60+10) = 0,857"
+],
+[
+"acurácia = diagonal / total",
+"(60+90)/200 = 0,750",
+"(60+90)/200 = 0,750 (igual)"
+]
+],
+"caption": "A acurácia não denuncia o erro de leitura, porque a diagonal é a mesma. Por isso o erro passa despercebido."
+},
+{
+"t": "box",
+"kind": "red",
+"title": "Atenção à figura do slide 7 da Aula 05:",
+"text": "ela coloca **Classes Reais nas colunas e Predição nas linhas**, ao contrário dos slides 14, 21, 23 e 30, das listas e da prova. Não decore a posição do VP: **procure onde está escrito 'Real'** a cada tabela nova."
+}
+]
+},
+{
+"title": "Q9 · As contas dos dois modelos",
+"blocks": [
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "table",
+"head": [
+"Métrica",
+"Modelo A",
+"Modelo B"
+],
+"rows": [
+[
+"VP / FN / FP / VN (da tabela)",
+"90 / 10 / 80 / 20",
+"60 / 40 / 10 / 90"
+],
+[
+"recall = VP/(VP+FN) (linha P)",
+"90/100 = 0,900",
+"60/100 = 0,600"
+],
+[
+"precisão = VP/(VP+FP) (coluna P)",
+"90/170 = 0,529",
+"60/70 = 0,857"
+],
+[
+"especificidade = VN/(VN+FP)",
+"20/100 = 0,200",
+"90/100 = 0,900"
+],
+[
+"F1",
+"0,667",
+"0,706"
+],
+[
+"acurácia",
+"110/200 = 0,550",
+"150/200 = 0,750"
+]
+],
+"caption": null
+}
+]
+}
+]
+},
+{
+"title": "Q9 · Item (a)",
+"blocks": [
+{
+"t": "p",
+"text": "**(a) Qual tem maior recall?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "comparar as linhas P dos dois modelos."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "**Modelo A**: recall 0,900 contra 0,600. Na linha P, A perde só 10 positivos; B perde 40."
+}
+]
+}
+]
+},
+{
+"title": "Q9 · Item (b)",
+"blocks": [
+{
+"t": "p",
+"text": "**(b) Qual tem maior precisão?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "comparar as colunas P dos dois modelos."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "**Modelo B**: precisão 0,857 contra 0,529. A coluna P de A tem 80 negativos misturados (90 + 80 = 170 alarmes, só 90 certos); a de B tem só 10 (60 + 10 = 70)."
+}
+]
+}
+]
+},
+{
+"title": "Q9 · Item (c)",
+"blocks": [
+{
+"t": "p",
+"text": "**(c) Escolha para: câncer; spam**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "escolher o modelo pelo **custo do erro** em cada aplicação: qual erro dói mais, FN ou FP?"
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "table",
+"head": [
+"Aplicação",
+"Positivo =",
+"Erro mais caro",
+"Métrica a priorizar",
+"Escolha"
+],
+"rows": [
+[
+"câncer",
+"doente",
+"**FN**: mandar um doente para casa sem tratamento",
+"recall",
+"**Modelo A** (recall 0,900)"
+],
+[
+"spam",
+"spam",
+"**FP**: e-mail importante do chefe indo para o lixo",
+"precisão",
+"**Modelo B** (precisão 0,857)"
+]
+],
+"caption": null
+},
+{
+"t": "p",
+"text": "São exatamente os exemplos dos slides 16 (spam, precisão) e 17 (câncer, recall) da Aula 05. Justifique pela consequência do erro, não pelo número sozinho."
+}
+]
+}
+]
+}
+]
+},
+{
+"id": "q10",
+"tab": "Q10",
+"steps": [
+{
+"title": "Questão 10 · Enunciado",
+"blocks": [
+{
+"t": "p",
+"text": "**Questão 10.** Um modelo tem: recall alto; precisão baixa."
+},
+{
+"t": "list",
+"items": [
+"**a)** Descreva como a matriz de confusão deve ser",
+"**b)** O que isso diz sobre o threshold?",
+"**c)** Como melhorar a precisão?"
+]
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que a questão pede (em português simples):",
+"text": "aqui não há tabela: você tem de **desenhar** a tabela a partir das métricas. Recall vem da **linha** P; precisão vem da **coluna** P."
+}
+]
+},
+{
+"title": "Q10 · Item (a)",
+"blocks": [
+{
+"t": "p",
+"text": "**(a) Descreva como a matriz de confusão deve ser**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "dizer quais células são grandes e quais são pequenas."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "list",
+"items": [
+"**Recall alto** → a **linha P** quase toda na coluna P: **FN pequeno**.",
+"**Precisão baixa** → a **coluna P** cheia de negativos: **FP grande** (a célula linha N, coluna P)."
+]
+},
+{
+"t": "p",
+"text": "Exemplo concreto: o Modelo A da Questão 9."
+},
+{
+"t": "amatrix",
+"labels": [
+"P",
+"N"
+],
+"M": [
+[
+90,
+10
+],
+[
+80,
+20
+]
+],
+"focus": 0,
+"caption": "Modelo A: FN = 10 (pequeno), FP = 80 (grande). Recall 0,900, precisão 0,529.",
+"wrong": false
+}
+]
+}
+]
+},
+{
+"title": "Q10 · Item (b)",
+"blocks": [
+{
+"t": "p",
+"text": "**(b) O que isso diz sobre o threshold?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "relacionar 'diz sim fácil demais' com o limiar de decisão."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "O modelo diz 'positivo' **com pouca certeza**: o **limiar (threshold) está baixo**. Ele prefere não perder ninguém, à custa de muitos alarmes falsos *(complemento: threshold não está nos slides da Aula 05)*."
+},
+{
+"t": "p",
+"text": "Demonstração com 10 casos, cada um com a 'certeza' (score) que o modelo dá para P *(complemento, exemplo inventado)*:"
+},
+{
+"t": "table",
+"head": [
+"score",
+"real"
+],
+"rows": [
+[
+"0,95",
+"P"
+],
+[
+"0,85",
+"P"
+],
+[
+"0,8",
+"N"
+],
+[
+"0,7",
+"P"
+],
+[
+"0,6",
+"N"
+],
+[
+"0,55",
+"N"
+],
+[
+"0,45",
+"P"
+],
+[
+"0,4",
+"N"
+],
+[
+"0,3",
+"N"
+],
+[
+"0,2",
+"N"
+]
+],
+"caption": null
+},
+{
+"t": "table",
+"head": [
+"Limiar",
+"VP",
+"FP",
+"FN",
+"Precisão",
+"Recall"
+],
+"rows": [
+[
+"0,40 (baixo)",
+"4",
+"4",
+"0",
+"1/2 = 0,500",
+"1"
+],
+[
+"0,75 (alto)",
+"2",
+"1",
+"2",
+"2/3 = 0,667",
+"1/2 = 0,500"
+]
+],
+"caption": "Subir o limiar troca recall por precisão."
+}
+]
+}
+]
+},
+{
+"title": "Q10 · Item (c)",
+"blocks": [
+{
+"t": "p",
+"text": "**(c) Como melhorar a precisão?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "dar ações que reduzam FP."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "list",
+"items": [
+"**Subir o threshold** (o modelo só diz P com mais certeza): menos FP, mais precisão, recall cai (tabela do item b) *(complemento)*.",
+"Melhorar o modelo: atributos que separem melhor P de N, mais dados de N, ajuste de hiperparâmetros.",
+"Escolher a métrica pelo custo: se FP custa caro (spam), priorize precisão; se FN custa caro, aceite precisão menor."
+]
+}
+]
+}
+]
+}
+]
+},
+{
+"id": "q11",
+"tab": "Q11",
+"steps": [
+{
+"title": "Questão 11 · Enunciado",
+"blocks": [
+{
+"t": "p",
+"text": "**Questão 11** (Lista de Exercícios 2, transcrita da imagem da lista)."
+},
+{
+"t": "profmatrix",
+"labels": [
+"A",
+"B",
+"C"
+],
+"M": [
+[
+50,
+0,
+0
+],
+[
+20,
+5,
+5
+],
+[
+20,
+5,
+5
+]
+],
+"layout": "lista",
+"caption": null
+},
+{
+"t": "list",
+"items": [
+"**a)** Qual classe está dominando o modelo?",
+"**b)** Qual classe está sendo negligenciada?",
+"**c)** A acurácia seria confiável aqui?"
+]
+}
+]
+},
+{
+"title": "Questão 11 · Como ler esta tabela (3×3)",
+"blocks": [
+{
+"t": "p",
+"text": "Mesmo desenho da lista: **'Predito' em cima, 'Real' na lateral**. Cada linha é a classe verdadeira; cada coluna é o que o modelo respondeu. A **diagonal** são os acertos."
+},
+{
+"t": "profmatrix",
+"labels": [
+"A",
+"B",
+"C"
+],
+"M": [
+[
+50,
+0,
+0
+],
+[
+20,
+5,
+5
+],
+[
+20,
+5,
+5
+]
+],
+"layout": "lista",
+"caption": null
+},
+{
+"t": "table",
+"head": [
+"Classe",
+"Soma da linha (casos reais = support)",
+"Soma da coluna (vezes que o modelo previu)",
+"Diagonal (acertos)"
+],
+"rows": [
+[
+"A",
+"50 + 0 + 0 = **50**",
+"50 + 20 + 20 = **90**",
+"50"
+],
+[
+"B",
+"20 + 5 + 5 = **30**",
+"0 + 5 + 5 = **10**",
+"5"
+],
+[
+"C",
+"20 + 5 + 5 = **30**",
+"0 + 5 + 5 = **10**",
+"5"
+]
+],
+"caption": null
+},
+{
+"t": "p",
+"text": "Clique em cada classe para ver VP, FP (resto da coluna), FN (resto da linha) e VN (o resto):"
+},
+{
+"t": "widget",
+"name": "OVR",
+"props": {
+"labels": [
+"A",
+"B",
+"C"
+],
+"M": [
+[
+50,
+0,
+0
+],
+[
+20,
+5,
+5
+],
+[
+20,
+5,
+5
+]
+],
+"per": [
+{
+"vp": 50,
+"fp": 40,
+"fn": 0,
+"vn": 20,
+"P": "5/9 = 0,556",
+"R": "1",
+"S": "1/3 = 0,333",
+"F1": "0,714"
+},
+{
+"vp": 5,
+"fp": 5,
+"fn": 25,
+"vn": 75,
+"P": "1/2 = 0,500",
+"R": "1/6 = 0,167",
+"S": "15/16 = 0,938",
+"F1": "0,250"
+},
+{
+"vp": 5,
+"fp": 5,
+"fn": 25,
+"vn": 75,
+"P": "1/2 = 0,500",
+"R": "1/6 = 0,167",
+"S": "15/16 = 0,938",
+"F1": "0,250"
+}
+]
+}
+}
+]
+},
+{
+"title": "Questão 11 · A leitura errada (trocar linha por coluna)",
+"blocks": [
+{
+"t": "p",
+"text": "Se você ler a coluna como Real, cada classe troca **precisão por recall**:"
+},
+{
+"t": "table",
+"head": [
+"Classe",
+"Precisão certa",
+"Recall certo",
+"Precisão lida errado",
+"Recall lido errado"
+],
+"rows": [
+[
+"A",
+"0,556",
+"1,000",
+"1,000",
+"0,556"
+],
+[
+"B",
+"0,500",
+"0,167",
+"0,167",
+"0,500"
+],
+[
+"C",
+"0,500",
+"0,167",
+"0,167",
+"0,500"
+]
+],
+"caption": null
+},
+{
+"t": "box",
+"kind": "red",
+"title": "Por isso:",
+"text": "ache o 'Real' antes de começar. A acurácia não muda com o erro de leitura, então ela não te avisa."
+}
+]
+},
+{
+"title": "Questão 11 · As contas, todas (por código)",
+"blocks": [
+{
+"t": "p",
+"text": "A lista diz 'sem calcular tudo'; na prova o professor cobra a conta. Aqui está tudo para conferir."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "calc",
+"title": "De onde vem cada valor (one-vs-rest)",
+"rows": [
+{
+"origin": "da tabela",
+"expr": "A: VP = célula (A,A)",
+"value": "50"
+},
+{
+"origin": "da tabela",
+"expr": "A: FP = resto da coluna A",
+"value": "90 − 50 = 40"
+},
+{
+"origin": "da tabela",
+"expr": "A: FN = resto da linha A",
+"value": "50 − 50 = 0"
+},
+{
+"origin": "fórmula",
+"expr": "A: precisão = 50/90",
+"value": "5/9 = 0,556"
+},
+{
+"origin": "fórmula",
+"expr": "A: recall = 50/50",
+"value": "1"
+},
+{
+"origin": "passo anterior",
+"expr": "A: F1",
+"value": "0,714"
+},
+{
+"origin": "da tabela",
+"expr": "B: VP = célula (B,B)",
+"value": "5"
+},
+{
+"origin": "da tabela",
+"expr": "B: FP = resto da coluna B",
+"value": "10 − 5 = 5"
+},
+{
+"origin": "da tabela",
+"expr": "B: FN = resto da linha B",
+"value": "30 − 5 = 25"
+},
+{
+"origin": "fórmula",
+"expr": "B: precisão = 5/10",
+"value": "1/2 = 0,500"
+},
+{
+"origin": "fórmula",
+"expr": "B: recall = 5/30",
+"value": "1/6 = 0,167"
+},
+{
+"origin": "passo anterior",
+"expr": "B: F1",
+"value": "0,250"
+},
+{
+"origin": "da tabela",
+"expr": "C: VP = célula (C,C)",
+"value": "5"
+},
+{
+"origin": "da tabela",
+"expr": "C: FP = resto da coluna C",
+"value": "10 − 5 = 5"
+},
+{
+"origin": "da tabela",
+"expr": "C: FN = resto da linha C",
+"value": "30 − 5 = 25"
+},
+{
+"origin": "fórmula",
+"expr": "C: precisão = 5/10",
+"value": "1/2 = 0,500"
+},
+{
+"origin": "fórmula",
+"expr": "C: recall = 5/30",
+"value": "1/6 = 0,167"
+},
+{
+"origin": "passo anterior",
+"expr": "C: F1",
+"value": "0,250"
+},
+{
+"origin": "fórmula",
+"expr": "acurácia = diagonal / total",
+"value": "60/110 = 0,545"
+},
+{
+"origin": "fórmula",
+"expr": "recall macro = média simples",
+"value": "0,444"
+},
+{
+"origin": "fórmula",
+"expr": "precisão macro",
+"value": "0,519"
+},
+{
+"origin": "fórmula",
+"expr": "F1 macro",
+"value": "0,405"
+},
+{
+"origin": "fórmula",
+"expr": "recall ponderado = Σ recall·support / total",
+"value": "0,545 (= acurácia)"
+}
+]
+}
+]
+}
+]
+},
+{
+"title": "Q11 · Item (a)",
+"blocks": [
+{
+"t": "p",
+"text": "**(a) Qual classe está dominando o modelo?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "achar a classe que o modelo prevê demais."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "**A classe A.** A coluna A soma **90** de 110 previsões, embora só 50 casos sejam A de verdade. Dos casos reais de B e de C, 20 de cada foram jogados em A."
+}
+]
+}
+]
+},
+{
+"title": "Q11 · Item (b)",
+"blocks": [
+{
+"t": "p",
+"text": "**(b) Qual classe está sendo negligenciada?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "achar as classes com recall baixo."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "**B e C** (as linhas são idênticas). Recall de B = 5/30 = **0,167**, recall de C = **0,167**: o modelo acerta só 1 em cada 6. A classe A tem recall **1,000**."
+}
+]
+}
+]
+},
+{
+"title": "Q11 · Item (c)",
+"blocks": [
+{
+"t": "p",
+"text": "**(c) A acurácia seria confiável aqui?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "dizer se um único número resume bem esse modelo."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "**Não.** Acurácia = 60/110 = **0,545**, e ela mistura um recall perfeito em A com recalls de 0,167 em B e C. O recall macro (0,444) e a matriz por classe mostram o problema que a acurácia esconde."
+}
+]
+}
+]
+}
+]
+},
+{
+"id": "q12",
+"tab": "Q12",
+"steps": [
+{
+"title": "Questão 12 · Enunciado",
+"blocks": [
+{
+"t": "p",
+"text": "**Questão 12** (Lista de Exercícios 2, transcrita da imagem da lista)."
+},
+{
+"t": "profmatrix",
+"labels": [
+"A",
+"B",
+"C"
+],
+"M": [
+[
+45,
+5,
+0
+],
+[
+30,
+10,
+10
+],
+[
+25,
+5,
+20
+]
+],
+"layout": "lista",
+"caption": null
+},
+{
+"t": "list",
+"items": [
+"**a)** Sem calcular tudo detalhadamente, identifique: qual classe tem maior recall; qual classe tem pior desempenho",
+"**b)** O modelo está enviesado para alguma classe? Qual evidência na matriz mostra isso?",
+"**c)** Se você reportar apenas acurácia, qual risco você corre?"
+]
+}
+]
+},
+{
+"title": "Questão 12 · Como ler esta tabela (3×3)",
+"blocks": [
+{
+"t": "p",
+"text": "Mesmo desenho da lista: **'Predito' em cima, 'Real' na lateral**. Cada linha é a classe verdadeira; cada coluna é o que o modelo respondeu. A **diagonal** são os acertos."
+},
+{
+"t": "profmatrix",
+"labels": [
+"A",
+"B",
+"C"
+],
+"M": [
+[
+45,
+5,
+0
+],
+[
+30,
+10,
+10
+],
+[
+25,
+5,
+20
+]
+],
+"layout": "lista",
+"caption": null
+},
+{
+"t": "table",
+"head": [
+"Classe",
+"Soma da linha (casos reais = support)",
+"Soma da coluna (vezes que o modelo previu)",
+"Diagonal (acertos)"
+],
+"rows": [
+[
+"A",
+"45 + 5 + 0 = **50**",
+"45 + 30 + 25 = **100**",
+"45"
+],
+[
+"B",
+"30 + 10 + 10 = **50**",
+"5 + 10 + 5 = **20**",
+"10"
+],
+[
+"C",
+"25 + 5 + 20 = **50**",
+"0 + 10 + 20 = **30**",
+"20"
+]
+],
+"caption": null
+},
+{
+"t": "p",
+"text": "Clique em cada classe para ver VP, FP (resto da coluna), FN (resto da linha) e VN (o resto):"
+},
+{
+"t": "widget",
+"name": "OVR",
+"props": {
+"labels": [
+"A",
+"B",
+"C"
+],
+"M": [
+[
+45,
+5,
+0
+],
+[
+30,
+10,
+10
+],
+[
+25,
+5,
+20
+]
+],
+"per": [
+{
+"vp": 45,
+"fp": 55,
+"fn": 5,
+"vn": 45,
+"P": "9/20 = 0,450",
+"R": "9/10 = 0,900",
+"S": "9/20 = 0,450",
+"F1": "0,600"
+},
+{
+"vp": 10,
+"fp": 10,
+"fn": 40,
+"vn": 90,
+"P": "1/2 = 0,500",
+"R": "1/5 = 0,200",
+"S": "9/10 = 0,900",
+"F1": "0,286"
+},
+{
+"vp": 20,
+"fp": 10,
+"fn": 30,
+"vn": 90,
+"P": "2/3 = 0,667",
+"R": "2/5 = 0,400",
+"S": "9/10 = 0,900",
+"F1": "0,500"
+}
+]
+}
+}
+]
+},
+{
+"title": "Questão 12 · A leitura errada (trocar linha por coluna)",
+"blocks": [
+{
+"t": "p",
+"text": "Se você ler a coluna como Real, cada classe troca **precisão por recall**:"
+},
+{
+"t": "table",
+"head": [
+"Classe",
+"Precisão certa",
+"Recall certo",
+"Precisão lida errado",
+"Recall lido errado"
+],
+"rows": [
+[
+"A",
+"0,450",
+"0,900",
+"0,900",
+"0,450"
+],
+[
+"B",
+"0,500",
+"0,200",
+"0,200",
+"0,500"
+],
+[
+"C",
+"0,667",
+"0,400",
+"0,400",
+"0,667"
+]
+],
+"caption": null
+},
+{
+"t": "box",
+"kind": "red",
+"title": "Por isso:",
+"text": "ache o 'Real' antes de começar. A acurácia não muda com o erro de leitura, então ela não te avisa."
+}
+]
+},
+{
+"title": "Questão 12 · As contas, todas (por código)",
+"blocks": [
+{
+"t": "p",
+"text": "A lista diz 'sem calcular tudo'; na prova o professor cobra a conta. Aqui está tudo para conferir."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "calc",
+"title": "De onde vem cada valor (one-vs-rest)",
+"rows": [
+{
+"origin": "da tabela",
+"expr": "A: VP = célula (A,A)",
+"value": "45"
+},
+{
+"origin": "da tabela",
+"expr": "A: FP = resto da coluna A",
+"value": "100 − 45 = 55"
+},
+{
+"origin": "da tabela",
+"expr": "A: FN = resto da linha A",
+"value": "50 − 45 = 5"
+},
+{
+"origin": "fórmula",
+"expr": "A: precisão = 45/100",
+"value": "9/20 = 0,450"
+},
+{
+"origin": "fórmula",
+"expr": "A: recall = 45/50",
+"value": "9/10 = 0,900"
+},
+{
+"origin": "passo anterior",
+"expr": "A: F1",
+"value": "0,600"
+},
+{
+"origin": "da tabela",
+"expr": "B: VP = célula (B,B)",
+"value": "10"
+},
+{
+"origin": "da tabela",
+"expr": "B: FP = resto da coluna B",
+"value": "20 − 10 = 10"
+},
+{
+"origin": "da tabela",
+"expr": "B: FN = resto da linha B",
+"value": "50 − 10 = 40"
+},
+{
+"origin": "fórmula",
+"expr": "B: precisão = 10/20",
+"value": "1/2 = 0,500"
+},
+{
+"origin": "fórmula",
+"expr": "B: recall = 10/50",
+"value": "1/5 = 0,200"
+},
+{
+"origin": "passo anterior",
+"expr": "B: F1",
+"value": "0,286"
+},
+{
+"origin": "da tabela",
+"expr": "C: VP = célula (C,C)",
+"value": "20"
+},
+{
+"origin": "da tabela",
+"expr": "C: FP = resto da coluna C",
+"value": "30 − 20 = 10"
+},
+{
+"origin": "da tabela",
+"expr": "C: FN = resto da linha C",
+"value": "50 − 20 = 30"
+},
+{
+"origin": "fórmula",
+"expr": "C: precisão = 20/30",
+"value": "2/3 = 0,667"
+},
+{
+"origin": "fórmula",
+"expr": "C: recall = 20/50",
+"value": "2/5 = 0,400"
+},
+{
+"origin": "passo anterior",
+"expr": "C: F1",
+"value": "0,500"
+},
+{
+"origin": "fórmula",
+"expr": "acurácia = diagonal / total",
+"value": "75/150 = 0,500"
+},
+{
+"origin": "fórmula",
+"expr": "recall macro = média simples",
+"value": "0,500"
+},
+{
+"origin": "fórmula",
+"expr": "precisão macro",
+"value": "0,539"
+},
+{
+"origin": "fórmula",
+"expr": "F1 macro",
+"value": "0,462"
+},
+{
+"origin": "fórmula",
+"expr": "recall ponderado = Σ recall·support / total",
+"value": "0,500 (= acurácia)"
+}
+]
+}
+]
+}
+]
+},
+{
+"title": "Q12 · Item (a)",
+"blocks": [
+{
+"t": "p",
+"text": "**(a) Qual classe tem maior recall; qual tem pior desempenho**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "olhar a diagonal em relação à soma de cada linha."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "table",
+"head": [
+"Classe",
+"Recall (diagonal / linha)",
+"Precisão (diagonal / coluna)",
+"F1"
+],
+"rows": [
+[
+"A",
+"45/50 = 0,900",
+"45/100 = 0,450",
+"0,600"
+],
+[
+"B",
+"10/50 = 0,200",
+"10/20 = 0,500",
+"0,286"
+],
+[
+"C",
+"20/50 = 0,400",
+"20/30 = 0,667",
+"0,500"
+]
+],
+"caption": null
+},
+{
+"t": "p",
+"text": "**Maior recall: A** (0,900). **Pior desempenho: B** (recall 0,200 e F1 0,286, os menores)."
+}
+]
+}
+]
+},
+{
+"title": "Q12 · Item (b)",
+"blocks": [
+{
+"t": "p",
+"text": "**(b) O modelo está enviesado? Qual evidência?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "apontar a célula ou soma que mostra o viés."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "**Sim, para A.** A coluna A soma **100** previsões para só 50 casos reais de A, e **55 dos 75 erros** caem na coluna A (30 de B e 25 de C). Por isso a precisão de A é só 0,450: o modelo 'chuta A' quando está em dúvida."
+}
+]
+}
+]
+},
+{
+"title": "Q12 · Item (c)",
+"blocks": [
+{
+"t": "p",
+"text": "**(c) Se reportar só acurácia, qual risco?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "dizer o que a acurácia esconde."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "Acurácia = 75/150 = **0,500**. Ela não mostra que **B só é encontrado em 20% das vezes** nem que A recebe previsões demais. Você pode pôr em produção um modelo que praticamente ignora a classe B. Reporte a matriz e as métricas por classe (ou macro: recall macro 0,500)."
+}
+]
+}
+]
+}
+]
+},
+{
+"id": "q13",
+"tab": "Q13",
+"steps": [
+{
+"title": "Questão 13 · Enunciado",
+"blocks": [
+{
+"t": "p",
+"text": "**Questão 13.** Um modelo tem: recall da classe A = 0,95; da classe B = 0,40; da classe C = 0,35."
+},
+{
+"t": "list",
+"items": [
+"**a)** O recall macro será alto ou baixo?",
+"**b)** O recall micro pode esconder problemas? Por quê?",
+"**c)** Qual usar em dataset desbalanceado?"
+]
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que a questão pede (em português simples):",
+"text": "não há tabela. Macro = **média simples** dos recalls; micro = **todos os acertos juntos** (= acurácia), o que faz a classe grande pesar mais."
+}
+]
+},
+{
+"title": "Q13 · Item (a)",
+"blocks": [
+{
+"t": "p",
+"text": "**(a) O recall macro será alto ou baixo?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "fazer a média simples dos três recalls."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "calc",
+"title": "De onde vem cada valor",
+"rows": [
+{
+"origin": "do enunciado",
+"expr": "recalls de A, B, C",
+"value": "0,95; 0,40; 0,35"
+},
+{
+"origin": "fórmula",
+"expr": "macro = (0,95 + 0,40 + 0,35)/3 = 1,70/3",
+"value": "0,567"
+}
+]
+},
+{
+"t": "p",
+"text": "**Baixo (≈ 0,57)**: duas das três classes são mal reconhecidas, e no macro cada classe pesa igual."
+}
+]
+}
+]
+},
+{
+"title": "Q13 · Item (b)",
+"blocks": [
+{
+"t": "p",
+"text": "**(b) O recall micro pode esconder problemas? Por quê?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "mostrar que o micro depende de quantos casos cada classe tem."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "**Pode.** O micro soma os acertos de todas as classes e divide pelo total: é a **acurácia**. Se A for a classe grande, os acertos de A dominam a soma."
+},
+{
+"t": "table",
+"head": [
+"Support (A, B, C) *(complemento: a questão não dá)*",
+"Recall micro = Σ recall·support / total",
+"Recall macro"
+],
+"rows": [
+[
+"800, 100, 100",
+"0,835",
+"0,567"
+],
+[
+"100, 100, 100 (balanceado)",
+"0,567",
+"0,567"
+]
+],
+"caption": "Com A dominante, o micro sobe para perto de 0,95 e esconde B e C. Com classes do mesmo tamanho, micro = macro."
+}
+]
+}
+]
+},
+{
+"title": "Q13 · Item (c)",
+"blocks": [
+{
+"t": "p",
+"text": "**(c) Qual usar em dataset desbalanceado?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "escolher entre macro e micro."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "**Macro** (e as métricas por classe). Ele trata a classe minoritária com o mesmo peso da majoritária (slide 26), então não deixa um recall de 0,35 sumir na média."
+}
+]
+}
+]
+}
+]
+},
+{
+"id": "q14",
+"tab": "Q14",
+"steps": [
+{
+"title": "Questão 14 · Enunciado",
+"blocks": [
+{
+"t": "p",
+"text": "**Questão 14.** Classe A: recall 0,95 (muito frequente); classe B: recall 0,50; classe C: recall 0,40 (classes raras)."
+},
+{
+"t": "list",
+"items": [
+"**a)** O recall micro será mais próximo de qual valor? Explique sem calcular exatamente",
+"**b)** O recall macro será alto ou baixo? Justifique",
+"**c)** Sistema médico em que B e C são doenças raras: qual métrica usar? Por quê?"
+]
+}
+]
+},
+{
+"title": "Q14 · Item (a)",
+"blocks": [
+{
+"t": "p",
+"text": "**(a) O recall micro será mais próximo de qual valor?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "perceber que a classe frequente puxa o micro."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "**Perto de 0,95**, o recall da classe A, porque A tem quase todos os casos e o micro pesa cada classe pelo seu tamanho."
+},
+{
+"t": "p",
+"text": "Exemplo *(complemento: supports inventados)*: com 900 A, 50 B e 50 C, micro = (0,95·900 + 0,50·50 + 0,40·50)/1000 = **0,900**."
+}
+]
+}
+]
+},
+{
+"title": "Q14 · Item (b)",
+"blocks": [
+{
+"t": "p",
+"text": "**(b) O recall macro será alto ou baixo?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "fazer a média simples."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "calc",
+"title": "De onde vem cada valor",
+"rows": [
+{
+"origin": "do enunciado",
+"expr": "recalls",
+"value": "0,95; 0,50; 0,40"
+},
+{
+"origin": "fórmula",
+"expr": "macro = (0,95 + 0,50 + 0,40)/3 = 1,85/3",
+"value": "0,617"
+}
+]
+},
+{
+"t": "p",
+"text": "**Baixo (≈ 0,62)**, bem abaixo do micro: o macro dá às classes raras o mesmo peso da frequente."
+}
+]
+}
+]
+},
+{
+"title": "Q14 · Item (c)",
+"blocks": [
+{
+"t": "p",
+"text": "**(c) Sistema médico: qual métrica usar?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "decidir pelo **custo do erro**: aqui o erro caro é FN (não detectar a doença)."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "**Recall de B e de C (por classe) e o recall macro.** Em doença rara, o erro grave é o **FN**: dizer que a pessoa está saudável quando tem a doença. O recall mede exatamente quantos doentes o modelo encontra (slide 17)."
+},
+{
+"t": "box",
+"kind": "red",
+"title": "Não use:",
+"text": "acurácia ou recall micro, que ficariam perto de 0,95 mesmo com o modelo perdendo **metade** dos casos de B e **60%** dos de C."
+}
+]
+}
+]
+}
+]
+},
+{
+"id": "q15",
+"tab": "Q15",
+"steps": [
+{
+"title": "Questão 15 · Enunciado",
+"blocks": [
+{
+"t": "p",
+"text": "**Questão 15.** Você tem: acurácia alta; dataset desbalanceado; recall baixo para a classe positiva; avaliação feita com hold-out."
+},
+{
+"t": "list",
+"items": [
+"**a)** Liste três problemas graves nesse cenário",
+"**b)** Como você corrigiria a avaliação?",
+"**c)** Esse modelo deveria ir para produção?"
+]
+},
+{
+"t": "p",
+"text": "É a situação da **Questão 7**: acurácia 95,5%, recall 0,100."
+}
+]
+},
+{
+"title": "Q15 · Item (a)",
+"blocks": [
+{
+"t": "p",
+"text": "**(a) Liste três problemas graves**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "achar o que está errado na métrica, no modelo e na validação."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "list",
+"items": [
+"**A acurácia engana**: com classes desbalanceadas, prever só a classe majoritária já dá acurácia alta (Q7: 'sempre N' daria 95,0%).",
+"**O modelo perde os positivos**: recall baixo = muitos FN, justamente a classe que interessa.",
+"**Hold-out único**: uma divisão só tem alta variância (Aula 04) e, sem estratificar, o teste pode ter pouquíssimos positivos; o número pode ser sorte."
+]
+}
+]
+}
+]
+},
+{
+"title": "Q15 · Item (b)",
+"blocks": [
+{
+"t": "p",
+"text": "**(b) Como corrigir a avaliação?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "propor a validação e as métricas certas."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "list",
+"items": [
+"**K-Fold estratificado** (ou hold-out estratificado repetido), para cada fold ter a mesma proporção de positivos (Aula 04, slide 28).",
+"Reportar **matriz de confusão, recall, precisão e F1 da classe positiva**, e médias **macro**, não só acurácia.",
+"Calcular média e desvio padrão entre os folds."
+]
+}
+]
+}
+]
+},
+{
+"title": "Q15 · Item (c)",
+"blocks": [
+{
+"t": "p",
+"text": "**(c) Esse modelo deveria ir para produção?**"
+},
+{
+"t": "box",
+"kind": "amber",
+"title": "O que este item pede (em português simples):",
+"text": "decidir e justificar."
+},
+{
+"t": "reveal",
+"label": "Mostrar o resultado",
+"blocks": [
+{
+"t": "p",
+"text": "**Não**, pelo menos não ainda. Ele falha exatamente na classe positiva (a que justifica o sistema existir), e a avaliação não é confiável. Primeiro: validar direito, depois melhorar o recall (balanceamento, limiar) e só então reavaliar."
+}
+]
+}
+]
+}
+]
+}
+]
+}

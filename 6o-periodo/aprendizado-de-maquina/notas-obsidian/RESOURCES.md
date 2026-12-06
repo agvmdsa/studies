@@ -85,3 +85,7 @@
 ## AV1 Parte 2: gabaritos animados da prova (2026-12-01)
 
 `aulas-html/av1/parte2/gabarito-av1p2-q1.html` (regressão: MAE, RMSE, MAPE), `gabarito-av1p2-q2.html` (Bike Sharing) e `gabarito-av1p2-q3.html` (Bagging, Random Forest, Boosting). Geradores em `ferramentas/av1p2/`.
+
+## Listas 1 a 3 do professor (2026-12-02)
+
+No vault desde 2026-12-02: `Listas de Exercícios/` agora tem as Listas 1 (KNN), 2 (avaliando modelos e divisão de bases) e 3 (árvores de decisão), além das 4, 5 e 6. Comparação questão a questão com as provas em `Listas do professor x provas.md`.

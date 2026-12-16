@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "aulas-html/av1/parte1/analisar-matriz-3x3.html"
+        ],
+        "createdAt": "2026-12-15T23:30:42.069Z",
+        "reason": "assistant decision: left-accent callout boxes (.box, border-left 4px) are the established convention of this study site, used in the other aulas-html pages (e.g. treino-av1p1-validacao.html, simulado-matriz-confusao.html); changing only this page would break visual consistency"
+      }
+    ]
+  }
+}

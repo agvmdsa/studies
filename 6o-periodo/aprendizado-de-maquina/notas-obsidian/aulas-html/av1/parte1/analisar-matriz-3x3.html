@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como analisar uma matriz de confusão 3×3 (exemplo: Lista 2, Questão 11) — Aprendizado de Máquina</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.card{border:1px solid #d4d4d4;border-radius:8px;background:#fff;padding:1.1rem 1.25rem;margin:1rem 0;animation:fadein .35s ease both}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card h2{font-size:1.2rem;font-weight:700;margin-bottom:.5rem}
+.stepn{display:inline-block;background:#262626;color:#fff;border-radius:999px;padding:0 .6rem;margin-right:.4rem;font-size:.85rem}
+table.mx{border-collapse:collapse;margin:.7rem 0;font-size:1.05rem}
+table.mx th,table.mx td{border:2px solid #404040;padding:.45rem .85rem;text-align:center;min-width:3.4rem}
+table.mx th{background:#e5e5e5}
+table.mx th.corner{background:#fde68a;font-size:.8rem}
+table.mx td.cell{cursor:pointer}
+table.mx td.cell:hover{outline:3px solid #2563eb;outline-offset:-3px}
+table.mx .soma{background:#f5f5f5;font-weight:700;color:#404040}
+table.mx .soma.alerta{background:#fee2e2;color:#991b1b}
+table.prof{border-collapse:collapse;margin:.7rem 0;font-size:1.05rem}
+table.prof td{padding:.35rem .9rem;text-align:center;border:none}
+table.prof td.lb{font-weight:700}
+.c-diag{background:#dcfce7!important;font-weight:700}
+.c-vp{background:#16a34a!important;color:#fff;font-weight:700}
+.c-fn{background:#fecaca!important}
+.c-fp{background:#fde68a!important}
+.c-vn{background:#e0e7ff!important;color:#3730a3}
+.c-sel{outline:4px solid #2563eb;outline-offset:-4px}
+.c-max{outline:4px solid #dc2626;outline-offset:-4px;font-weight:700}
+.c-fade{color:#a3a3a3}
+.box{border-left:4px solid #10b981;background:#ecfdf5;border-radius:4px;padding:.6rem .9rem;margin:.7rem 0;line-height:1.6}
+.box.blue{border-color:#3b82f6;background:#eff6ff}
+.box.warn{border-color:#f59e0b;background:#fffbeb}
+.box.red{border-color:#dc2626;background:#fef2f2}
+.box.comp{border-color:#a855f7;background:#faf5ff}
+.calc{background:#eff6ff;border-left:4px solid #3b82f6;padding:.45rem .75rem;border-radius:4px;margin:.4rem 0;line-height:1.7}
+.btn{border:1px solid #a3a3a3;background:#f5f5f5;border-radius:6px;padding:.35rem .85rem;font-size:.92rem;cursor:pointer}
+.btn:hover{background:#e5e5e5}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.dark{background:#262626;color:#fff;border-color:#262626}.btn.dark:hover{background:#404040}
+.btn.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.leg span{display:inline-block;padding:.05rem .5rem;border-radius:4px;margin-right:.35rem;font-size:.85rem}
+table.dados{border-collapse:collapse;margin:.6rem 0;font-size:.95rem}
+table.dados th,table.dados td{border:1px solid #a3a3a3;padding:.3rem .7rem;text-align:center}
+table.dados th{background:#e5e5e5}
+table.dados tr.hl td{background:#fef3c7}
+.hid{display:none}
+.frase{min-height:3.2rem;background:#f8fafc;border:1px dashed #94a3b8;border-radius:6px;padding:.55rem .8rem;margin:.5rem 0}
+.mut{color:#737373;font-size:.9rem}
+.tag{display:inline-block;font-size:.72rem;border-radius:10px;padding:0 .45rem;margin-left:.3rem;font-weight:600;background:#f3e8ff;color:#6b21a8;vertical-align:1px}
+input.cel{width:4.2rem;border:1px solid #a3a3a3;border-radius:5px;padding:.25rem .35rem;text-align:center;font-size:1rem}
+input.nome{width:7rem;border:1px solid #a3a3a3;border-radius:5px;padding:.25rem .35rem;font-size:.95rem}
+.ans{margin:.6rem 0;padding-top:.5rem;border-top:1px dashed #d4d4d4}
+</style>
+<!-- ml-fonte:inicio -->
+<style id="ml-fonte">html{font-size:var(--ml-fs,118.75%)}@media print{html{font-size:100%!important}.ml-fonte-ctl{display:none!important}}.ml-fonte-ctl{display:flex;gap:4px;margin:0 0 14px}.ml-fonte-ctl button{flex:1;border:1px solid #525252;border-radius:6px;background:#262626;color:#e5e5e5;font-size:13px;line-height:1.2;padding:4px 0;cursor:pointer}.ml-fonte-ctl button:hover{background:#404040}</style>
+<script>(function(){var k="ml-fonte",d=118.75;function g(){try{return parseFloat(localStorage.getItem(k))||d}catch(e){return d}}function a(x){document.documentElement.style.setProperty("--ml-fs",x+"%")}a(g());window.mlFonte=function(n){var c=n===0?d:Math.min(175,Math.max(87.5,g()+n*12.5));try{localStorage.setItem(k,c)}catch(e){}a(c)}})();</script>
+<!-- ml-fonte:fim -->
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+<nav class="fixed top-0 left-0 h-screen w-52 bg-neutral-900 text-neutral-300 p-4 overflow-y-auto z-20 text-sm">
+  <div class="ml-fonte-ctl" title="Tamanho da letra (fica salvo neste navegador)"><button type="button" onclick="mlFonte(-1)">A−</button><button type="button" onclick="mlFonte(0)">A</button><button type="button" onclick="mlFonte(1)">A+</button></div>
+  <a href="../../index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">← Todas as provas</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 · Parte 1 · 02/09/2026</p>
+  <a href="index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Visão geral e ordem de estudo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Comece aqui: como ler as tabelas da prova</p>
+  <a href="ler-tabela-validacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Ler a tabela da validação (Q1)</a>
+  <a href="ler-tabela-arvore.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Ler a tabela da árvore (Q2)</a>
+  <a href="ler-tabela-matriz-confusao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Ler a matriz de confusão (Q3)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 03 — KNN</p>
+  <a href="conceito-knn-distancia-normalizacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN: distância e normalização</a>
+  <a href="calculo-knn-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">KNN: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 04 — Validação</p>
+  <a href="conceito-validacao-holdout.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Hold-out</a>
+  <a href="conceito-validacao-kfold-loo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">K-Fold e Leave-one-out</a>
+  <a href="conceito-validacao-vazamento-temporal.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Vazamento, regressão, séries</a>
+  <a href="calculo-validacao-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Validação: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 05 — Métricas</p>
+  <a href="conceito-metricas-matriz-confusao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Matriz de confusão</a>
+  <a href="conceito-metricas-acuracia-precisao-recall-f1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Acurácia, precisão, recall, F1</a>
+  <a href="conceito-metricas-multiclasse-averaging.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Multiclasse: macro/micro/ponderada</a>
+  <a href="analisar-matriz-3x3.html" class="block px-2 py-1.5 rounded mb-1 text-xs bg-red-800 text-white">Como analisar uma matriz 3×3</a>
+  <a href="calculo-metricas-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Métricas: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Aula 07 — Árvore de Decisão</p>
+  <a href="conceito-arvore-estrutura.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Estrutura, nós e folhas</a>
+  <a href="conceito-arvore-impureza-gini.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Impureza e Gini</a>
+  <a href="conceito-arvore-entropia-ganho.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Entropia e ganho</a>
+  <a href="calculo-arvore-gini-completo.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Árvore: cálculo completo</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">AV1 Parte 1 — Treino e prova</p>
+  <a href="gabarito-av1-q1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q1 (validação)</a>
+  <a href="gabarito-av1-q2.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q2 (árvore Gini)</a>
+  <a href="gabarito-av1-q3.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Gabarito Q3 (métricas)</a>
+  <a href="treino-av1p1-validacao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Validação</a>
+  <a href="treino-av1p1-arvore-gini.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Árvore e Gini</a>
+  <a href="treino-av1p1-metricas.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Treino: Métricas</a>
+  <a href="simulado-av1p1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado AV1 Parte 1</a>
+  <a href="simulado-matriz-confusao.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado: só matriz de confusão</a>
+  <a href="simulado-matriz-estilo-prova.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Simulado estilo prova: matriz 3×3</a>
+  <a href="cheatsheet-av1p1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Cheatsheet AV1 Parte 1</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Listas do professor — gabaritos</p>
+  <a href="gabarito-lista1.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 1 · KNN</a>
+  <a href="gabarito-lista2-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 2 · Q1–5 (validação)</a>
+  <a href="gabarito-lista2-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 2 · Q6–15 (métricas)</a>
+  <a href="gabarito-lista3-a.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 3 · Q1–15 (árvores)</a>
+  <a href="gabarito-lista3-b.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">Lista 3 · Q16–24 (validação de árvores)</a>
+  <p class="text-xs uppercase tracking-wide text-neutral-500 mb-3 mt-4">Outras provas</p>
+  <a href="../parte2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV1 · Parte 2 · 05/10/2026</a>
+  <a href="../../av2/index.html" class="block px-2 py-1.5 rounded mb-1 text-xs hover:bg-neutral-800">AV2 · 02/12/2026</a>
+</nav>
+<div class="ml-52"><div class="max-w-4xl mx-auto px-6 py-10">
+<h1 class="text-2xl font-bold">Como analisar uma matriz de confusão 3×3</h1>
+<p class="text-neutral-600 mb-2">O mesmo roteiro serve para qualquer matriz 3×3. Exemplo: Lista 2 do professor, Questão 11.</p>
+
+<div class="box"><b>A ideia em uma frase:</b> uma matriz 3×3 é lida <b>uma classe por vez</b>. Para cada classe, a <b>linha</b> mostra o que acontece com os casos que eram dela de verdade, e a <b>coluna</b> mostra o que acontece quando o modelo diz que é ela.</div>
+
+<div class="card" style="animation:none">
+<p class="font-semibold mb-1">Qual matriz analisar?</p>
+<div id="presets" class="flex flex-wrap gap-2"></div>
+<div id="editor" class="hid mt-3"></div>
+<p class="mut mt-2">Todos os passos abaixo são recalculados para a matriz escolhida. O último passo traz as respostas da Questão 11.</p>
+</div>
+
+<div class="flex flex-wrap items-center gap-2 my-3">
+<button class="btn" id="bprev" type="button">← Anterior</button>
+<span id="pos" class="mut"></span>
+<button class="btn dark" id="bnext" type="button">Próximo →</button>
+<button class="btn" id="ball" type="button">Mostrar todos os passos</button>
+</div>
+
+<div id="steps"></div>
+
+<hr class="my-8">
+<p class="text-sm text-neutral-500">As contas são feitas pela página a partir da matriz (frações exatas). A matriz da Questão 11 foi conferida na imagem da Lista 2. O que não está nos slides da Aula 05 está marcado como <span class="tag">complemento</span>. Veja também <code>ler-tabela-matriz-confusao</code>, <code>gabarito-lista2-b</code> e <code>simulado-matriz-confusao</code>.</p>
+</div></div>
+
+<script>
+// NUCLEO-INICIO (funções puras: sem DOM; testadas fora do navegador)
+var PRESETS = {
+  q11: { rot: 'Questão 11 (Lista 2)', cls: ['A', 'B', 'C'], M: [[50, 0, 0], [20, 5, 5], [20, 5, 5]] },
+  q12: { rot: 'Questão 12 (Lista 2)', cls: ['A', 'B', 'C'], M: [[45, 5, 0], [30, 10, 10], [25, 5, 20]] },
+  prova: { rot: 'Q3 da prova (AV1 P1)', cls: ['Normal', 'Atenção', 'Alagamento'], M: [[11, 5, 0], [2, 9, 8], [0, 5, 11]] }
+};
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = b; b = a % b; a = t; } return a || 1; }
+function fr(a, b) { if (b === 0) return '0/0 (indefinido)'; var g = gcd(a, b), x = a / g, y = b / g; var d = (a / b).toFixed(3).replace('.', ','); return y === 1 ? String(x) : x + '/' + y + ' ≈ ' + d; }
+function dec(a, b) { return b === 0 ? 'indefinido' : (a / b).toFixed(3).replace('.', ','); }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function analisar(M) {
+  var k = M.length, n = 0, R = [], C = [], i, j;
+  for (i = 0; i < k; i++) { R.push(0); C.push(0); }
+  for (i = 0; i < k; i++) for (j = 0; j < k; j++) { n += M[i][j]; R[i] += M[i][j]; C[j] += M[i][j]; }
+  var acertos = 0; for (i = 0; i < k; i++) acertos += M[i][i];
+  var cl = [];
+  for (i = 0; i < k; i++) {
+    var vp = M[i][i], fn = R[i] - vp, fp = C[i] - vp, vn = n - vp - fn - fp;
+    cl.push({ vp: vp, fn: fn, fp: fp, vn: vn, rec: [vp, R[i]], prec: [vp, C[i]], f1: [2 * vp, 2 * vp + fp + fn], esp: [vn, vn + fp] });
+  }
+  var mx = -1, cells = [];
+  for (i = 0; i < k; i++) for (j = 0; j < k; j++) if (i !== j) { if (M[i][j] > mx) { mx = M[i][j]; cells = [[i, j]]; } else if (M[i][j] === mx) cells.push([i, j]); }
+  // classe dominante: a que o modelo prevê muito mais vezes do que ela existe
+  var dom = -1, ex = 0; for (i = 0; i < k; i++) if (C[i] - R[i] > ex) { ex = C[i] - R[i]; dom = i; }
+  // negligenciadas: menor recall (classes sem casos reais ficam de fora)
+  var minR = 2, neg = [];
+  for (i = 0; i < k; i++) if (R[i] > 0) { var r = cl[i].rec[0] / cl[i].rec[1]; if (r < minR - 1e-12) { minR = r; neg = [i]; } else if (Math.abs(r - minR) < 1e-12) neg.push(i); }
+  var maxR = -1; for (i = 0; i < k; i++) if (R[i] > 0) maxR = Math.max(maxR, cl[i].rec[0] / cl[i].rec[1]);
+  var macro = 0, kk = 0; for (i = 0; i < k; i++) if (R[i] > 0) { macro += cl[i].rec[0] / cl[i].rec[1]; kk++; } macro = kk ? macro / kk : 0;
+  var maior = 0; for (i = 0; i < k; i++) if (R[i] > R[maior]) maior = i;
+  return { k: k, n: n, R: R, C: C, acertos: acertos, erros: n - acertos, cl: cl, maxConf: mx, maxCells: cells, dom: dom, domExtra: ex, neg: neg, minRec: minR, maxRec: maxR, macro: macro, maior: maior };
+}
+function lista(nomes) { return nomes.length === 1 ? nomes[0] : nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1]; }
+// desenho da matriz com destaques. modo: 'base' | 'diag' | 'somas' | 'classe' | 'conf'
+function matrizHTML(P, A, modo, sel, cellSel) {
+  var k = A.k, M = P.M, c = P.cls, h = '<table class="mx"><tr><th class="corner">Real \\ Predito</th>', i, j;
+  for (j = 0; j < k; j++) h += '<th>' + esc(c[j]) + '</th>';
+  if (modo === 'somas') h += '<th class="soma">Soma da linha<br><span class="mut">(quantos existiam)</span></th>';
+  h += '</tr>';
+  for (i = 0; i < k; i++) {
+    h += '<tr><th>' + esc(c[i]) + '</th>';
+    for (j = 0; j < k; j++) {
+      var cls = 'cell';
+      if (modo === 'diag' && i === j) cls += ' c-diag';
+      if (modo === 'diag' && i !== j) cls += ' c-fade';
+      if (modo === 'classe') { if (i === sel && j === sel) cls += ' c-vp'; else if (i === sel) cls += ' c-fn'; else if (j === sel) cls += ' c-fp'; else cls += ' c-vn'; }
+      if (modo === 'conf') { var eh = A.maxCells.some(function (x) { return x[0] === i && x[1] === j; }); if (eh) cls += ' c-max'; else if (i === j) cls += ' c-fade'; }
+      if (cellSel && cellSel[0] === i && cellSel[1] === j) cls += ' c-sel';
+      h += '<td class="' + cls + '" data-i="' + i + '" data-j="' + j + '">' + M[i][j] + '</td>';
+    }
+    if (modo === 'somas') h += '<td class="soma">' + A.R[i] + '</td>';
+    h += '</tr>';
+  }
+  if (modo === 'somas') {
+    h += '<tr><th class="soma">Soma da coluna<br><span class="mut">(quantas vezes o modelo disse)</span></th>';
+    for (j = 0; j < k; j++) h += '<td class="soma' + (j === A.dom ? ' alerta' : '') + '">' + A.C[j] + '</td>';
+    h += '<td class="soma">' + A.n + '</td></tr>';
+  }
+  return h + '</table>';
+}
+function professorHTML(P) {
+  var c = P.cls, M = P.M, h = '<table class="prof"><tr><td></td><td></td><td class="lb" colspan="3">Predito</td></tr><tr><td></td><td></td>';
+  for (var j = 0; j < 3; j++) h += '<td class="lb">' + esc(c[j]) + '</td>';
+  h += '</tr>';
+  for (var i = 0; i < 3; i++) { h += '<tr>' + (i === 1 ? '<td class="lb">Real</td>' : '<td></td>') + '<td class="lb">' + esc(c[i]) + '</td>'; for (j = 0; j < 3; j++) h += '<td>' + M[i][j] + '</td>'; h += '</tr>'; }
+  return h + '</table>';
+}
+function fraseCelula(P, i, j) {
+  var v = P.M[i][j], c = P.cls;
+  if (i === j) return '<b>' + v + '</b> casos eram <b>' + esc(c[i]) + '</b> de verdade e o modelo disse <b>' + esc(c[j]) + '</b>: <b style="color:#15803d">acerto</b> (está na diagonal).';
+  return '<b>' + v + '</b> casos eram <b>' + esc(c[i]) + '</b> de verdade, mas o modelo disse <b>' + esc(c[j]) + '</b>: <b style="color:#b91c1c">erro</b>. Para a classe ' + esc(c[i]) + ' isso é um <b>FN</b> (um ' + esc(c[i]) + ' que escapou); para a classe ' + esc(c[j]) + ' é um <b>FP</b> (o modelo disse ' + esc(c[j]) + ' sem ser).';
+}
+function passos(P, A, st) {
+  var c = P.cls, k = A.k, S = [], i;
+  var q11 = P.M === PRESETS.q11.M;
+  // 0
+  S.push({ t: 'A questão', b:
+    (q11 ? '<p><b>Lista 2, Questão 11.</b> Observe a matriz de confusão:</p>' : '<p>Matriz escolhida: <b>' + esc(P.rot) + '</b>.</p>') +
+    '<p class="mut">Como o professor desenha (rótulo <b>Predito</b> em cima, <b>Real</b> na lateral):</p>' + professorHTML(P) +
+    '<p class="mut">A mesma matriz no formato da prova (canto <b>Real \\ Predito</b>):</p>' + matrizHTML(P, A, 'base') +
+    (q11 ? '<p>a) Qual classe está dominando o modelo?<br>b) Qual classe está sendo negligenciada?<br>c) A acurácia seria confiável aqui?</p>' : '') +
+    '<div class="box warn">Os dois desenhos dizem a mesma coisa: <b>linhas = Real</b>, <b>colunas = Predito</b>. Antes de qualquer conta, confira onde está escrito "Real" e onde está "Predito".</div>' });
+  // 1
+  var cs = st.cell || [1, 0];
+  S.push({ t: 'Linha = o que era de verdade · coluna = o que o modelo disse', b:
+    '<p><b>Clique em qualquer número</b> da matriz para ler o que ele significa:</p>' + matrizHTML(P, A, 'base', null, cs) +
+    '<div class="frase" id="frase">' + fraseCelula(P, cs[0], cs[1]) + '</div>' +
+    '<div class="box blue">Regra para nunca errar: leia cada célula como <b>"era [linha] e o modelo disse [coluna]"</b>. A <b>diagonal</b> (mesma classe na linha e na coluna) são os acertos; <b>tudo fora da diagonal é erro</b>.</div>' });
+  // 2
+  var txt = '';
+  for (i = 0; i < k; i++) txt += '<li>Existiam <b>' + A.R[i] + '</b> casos de ' + esc(c[i]) + ', e o modelo disse ' + esc(c[i]) + ' <b>' + A.C[i] + '</b> vezes' + (A.C[i] > A.R[i] ? ' <b style="color:#b91c1c">(mais do que existem)</b>' : (A.C[i] < A.R[i] ? ' (menos do que existem)' : ' (o mesmo número)')) + '.</li>';
+  S.push({ t: 'Somar as linhas e as colunas', b:
+    matrizHTML(P, A, 'somas') +
+    '<ul class="list-disc ml-6">' + txt + '</ul>' +
+    '<div class="box blue"><b>Soma da linha</b> = quantos casos daquela classe <u>existiam</u> (é o denominador do recall). <b>Soma da coluna</b> = quantas vezes o modelo <u>disse</u> aquela classe (é o denominador da precisão). ' +
+    (A.dom >= 0 ? 'Quando uma coluna é bem maior que a linha correspondente, o modelo está "puxando" casos de outras classes para ela: aqui, a coluna <b>' + esc(c[A.dom]) + '</b> (em vermelho).' : 'Aqui nenhuma coluna passa da linha correspondente.') + '</div>' });
+  // 3
+  var dg = []; for (i = 0; i < k; i++) dg.push(P.M[i][i]);
+  S.push({ t: 'Diagonal e acurácia global', b:
+    matrizHTML(P, A, 'diag') +
+    '<div class="calc">Acertos = diagonal = ' + dg.join(' + ') + ' = <b>' + A.acertos + '</b><br>Acurácia = acertos ÷ total = ' + A.acertos + ' ÷ ' + A.n + ' = <b>' + fr(A.acertos, A.n) + '</b></div>' +
+    '<p>Erros = total − acertos = ' + A.n + ' − ' + A.acertos + ' = <b>' + A.erros + '</b>.</p>' +
+    '<div class="box comp"><b>Comparação útil</b> <span class="tag">complemento</span>: ' + (A.R.filter(function (r) { return r === A.R[A.maior]; }).length > 1 ?
+      (A.R.every(function (r) { return r === A.R[0]; }) ? 'as classes têm o mesmo número de casos (' + A.R[0] + ' cada), então um modelo que dissesse sempre a mesma classe' : 'há empate entre as classes com mais casos, e um modelo que dissesse sempre uma delas') :
+      'um modelo que dissesse <b>' + esc(c[A.maior]) + '</b> (a classe com mais casos) para tudo') +
+    ' acertaria ' + A.R[A.maior] + ' ÷ ' + A.n + ' = ' + fr(A.R[A.maior], A.n) + '. Se a acurácia do modelo está perto disso, ela diz pouco.</div>' });
+  // 4
+  var s = st.cls == null ? 0 : st.cls, m = A.cl[s];
+  var bts = ''; for (i = 0; i < k; i++) bts += '<button type="button" class="btn' + (i === s ? ' on' : '') + '" data-cls="' + i + '">Classe ' + esc(c[i]) + '</button> ';
+  var linhaS = [], colS = []; for (i = 0; i < k; i++) { if (i !== s) { linhaS.push(P.M[s][i]); colS.push(P.M[i][s]); } }
+  var tab = '<table class="dados"><tr><th>Classe</th><th>VP<br><span class="mut">diagonal</span></th><th>FN<br><span class="mut">resto da linha</span></th><th>FP<br><span class="mut">resto da coluna</span></th><th>Recall<br><span class="mut">VP ÷ linha</span></th><th>Precisão<br><span class="mut">VP ÷ coluna</span></th><th>F1</th></tr>';
+  for (i = 0; i < k; i++) { var q = A.cl[i]; tab += '<tr class="' + (i === s ? 'hl' : '') + '"><th>' + esc(c[i]) + '</th><td>' + q.vp + '</td><td>' + q.fn + '</td><td>' + q.fp + '</td><td>' + fr(q.rec[0], q.rec[1]) + '</td><td>' + fr(q.prec[0], q.prec[1]) + '</td><td>' + fr(q.f1[0], q.f1[1]) + '</td></tr>'; }
+  tab += '</table>';
+  S.push({ t: 'Uma classe por vez (a classe escolhida é a "positiva"; as outras duas juntas são a "negativa")', b:
+    '<div class="flex flex-wrap gap-2 mb-1">' + bts + '</div>' + matrizHTML(P, A, 'classe', s) +
+    '<p class="leg"><span class="c-vp">VP</span><span class="c-fn">FN (resto da linha)</span><span class="c-fp">FP (resto da coluna)</span><span class="c-vn">VN (o resto)</span></p>' +
+    '<div class="calc"><b>Classe ' + esc(c[s]) + '</b>: VP = ' + m.vp + ' · FN = ' + linhaS.join(' + ') + ' = ' + m.fn + ' · FP = ' + colS.join(' + ') + ' = ' + m.fp + ' · VN = ' + m.vn + '<br>' +
+    'Recall = VP ÷ (VP + FN) = ' + m.vp + ' ÷ ' + m.rec[1] + ' = <b>' + fr(m.rec[0], m.rec[1]) + '</b> · Precisão = VP ÷ (VP + FP) = ' + m.vp + ' ÷ ' + m.prec[1] + ' = <b>' + fr(m.prec[0], m.prec[1]) + '</b></div>' +
+    '<p class="mb-1">A mesma conta, para as três classes:</p>' + tab });
+  // 5
+  var desc = A.maxCells.map(function (x) { return '<b>' + A.maxConf + '</b> casos que eram <b>' + esc(c[x[0]]) + '</b> e o modelo disse <b>' + esc(c[x[1]]) + '</b>'; });
+  S.push({ t: 'A maior confusão', b:
+    matrizHTML(P, A, 'conf') +
+    '<p>Procure o <b>maior número fora da diagonal</b> (em vermelho): ' + lista(desc) + '.' + (A.maxCells.length > 1 ? ' Há empate.' : '') + '</p>' +
+    '<div class="box blue">A maior confusão diz <b>qual erro</b> o modelo mais comete. Ela responde perguntas como "qual foi a principal confusão entre classes?" e mostra para onde os casos "escapam".</div>' });
+  // 6
+  var negN = A.neg.map(function (x) { return esc(c[x]); });
+  var negTxt = A.neg.map(function (x) { return esc(c[x]) + ' (' + fr(A.cl[x].rec[0], A.cl[x].rec[1]) + ')'; });
+  var desigual = A.maxRec - A.minRec >= 0.3;
+  S.push({ t: 'Diagnóstico: as três perguntas de sempre', b:
+    '<div class="ans"><p class="font-semibold">Qual classe domina o modelo?</p>' + (A.dom >= 0 ?
+      '<p>A classe <b>' + esc(c[A.dom]) + '</b>: existiam ' + A.R[A.dom] + ' casos dela, mas o modelo disse ' + esc(c[A.dom]) + ' ' + A.C[A.dom] + ' vezes. O modelo errou ' + A.erros + ' casos no total (' + A.n + ' casos − ' + A.acertos + ' acertos da diagonal), e <b>' + A.cl[A.dom].fp + '</b> desses erros caem na coluna ' + esc(c[A.dom]) + ' (' + P.M.map(function (r, ii) { return ii === A.dom ? null : r[A.dom]; }).filter(function (v) { return v !== null; }).join(' + ') + ', os casos de outras classes que ele chamou de ' + esc(c[A.dom]) + ').</p>' :
+      '<p>Nenhuma: nenhuma coluna é maior que a linha correspondente.</p>') + '<p class="mut">Como achar: a coluna cuja soma passa muito da soma da linha.</p></div>' +
+    '<div class="ans"><p class="font-semibold">Qual classe é negligenciada?</p><p>A de <b>menor recall</b>: ' + lista(negTxt) + (A.neg.length > 1 ? ', empatadas' : '') + '.</p><p class="mut">Como achar: a linha com a menor fração na diagonal.</p></div>' +
+    '<div class="ans"><p class="font-semibold">A acurácia é confiável?</p><p>Acurácia = ' + fr(A.acertos, A.n) + '. Recall por classe vai de ' + dec(A.minRec, 1) + ' a ' + dec(A.maxRec, 1) + '; recall macro (média simples dos recalls) = ' + A.macro.toFixed(3).replace('.', ',') + '. ' +
+      (desigual ? '<b>Não é confiável sozinha:</b> o desempenho é muito desigual entre as classes, e a acurácia, por somar tudo, esconde isso.' : 'O desempenho é parecido entre as classes, então a acurácia representa razoavelmente o modelo; ainda assim vale reportar as métricas por classe.') + '</p></div>' });
+  // 7
+  function item(id, perg, txt) { return '<div class="ans"><p class="font-semibold">' + perg + '</p><button class="btn dark" type="button" data-rev="' + id + '">Mostrar a resposta</button><div id="' + id + '" class="hid"><p class="mt-2">' + txt + '</p></div></div>'; }
+  var q12 = P.M === PRESETS.q12.M, provaSel = P.M === PRESETS.prova.M, B = A, x = B.cl;
+  if (q11) {
+    S.push({ t: 'Respostas da Questão 11 (como um aluno escreveria)', b: matrizHTML(P, B, 'base') +
+      item('ra', 'a) Qual classe está dominando o modelo?', 'A classe A está dominando o modelo. Embora existam apenas ' + B.R[0] + ' casos reais de A, o modelo previu A ' + B.C[0] + ' vezes (50 + 20 + 20): ele classifica como A todos os casos de A (recall ' + fr(x[0].rec[0], x[0].rec[1]) + ') e também 20 dos 30 casos de B e 20 dos 30 casos de C. Dos ' + B.erros + ' erros do modelo (' + B.n + ' − ' + B.acertos + ' acertos), ' + x[0].fp + ' caem na coluna A.') +
+      item('rb', 'b) Qual classe está sendo negligenciada?', 'As classes B e C, empatadas. Cada uma tem só ' + x[1].vp + ' acertos em ' + B.R[1] + ' casos reais, recall ' + fr(x[1].rec[0], x[1].rec[1]) + '; dois terços de cada uma (20 de 30) são classificados como A.') +
+      item('rc', 'c) A acurácia seria confiável aqui?', 'Não. A acurácia é (50 + 5 + 5) ÷ ' + B.n + ' = ' + fr(B.acertos, B.n) + ', o que parece razoável, mas esconde um desempenho muito desigual: recall 1 para A e ' + dec(x[1].rec[0], x[1].rec[1]) + ' para B e C. Além disso, 50 dos ' + B.acertos + ' acertos vêm da classe A, e um modelo que dissesse A para tudo já teria ' + fr(B.R[0], B.n) + ' de acurácia. O recall macro, (1 + 1/6 + 1/6) ÷ 3 = ' + B.macro.toFixed(3).replace('.', ',') + ', mostra melhor o problema.') });
+  } else if (q12) {
+    S.push({ t: 'Respostas da Questão 12 (como um aluno escreveria)', b: matrizHTML(P, B, 'base') +
+      item('ra', 'a) Sem calcular tudo detalhadamente, identifique qual classe tem maior recall e qual tem pior desempenho.', 'A classe A tem o maior recall: ' + x[0].vp + '/' + B.R[0] + ' = ' + dec(x[0].rec[0], x[0].rec[1]) + '. A classe B tem o pior desempenho: o modelo acerta só ' + x[1].vp + ' dos ' + B.R[1] + ' casos de B (recall ' + x[1].vp + '/' + B.R[1] + ' = ' + dec(x[1].rec[0], x[1].rec[1]) + '), e o F1 de B, 2·VP ÷ (2·VP + FP + FN) = ' + x[1].f1[0] + ' ÷ (' + (2 * x[1].vp) + ' + ' + x[1].fp + ' + ' + x[1].fn + ') = ' + dec(x[1].f1[0], x[1].f1[1]) + ', também é o menor das três classes (A: ' + dec(x[0].f1[0], x[0].f1[1]) + '; C: ' + dec(x[2].f1[0], x[2].f1[1]) + ').') +
+      item('rb', 'b) O modelo está enviesado para alguma classe? Qual evidência na matriz mostra isso?', 'Sim, para a classe A. A coluna "Predito A" soma 45 + 30 + 25 = ' + B.C[0] + ', embora existam só ' + B.R[0] + ' casos reais de A: o modelo classifica como A 30 casos de B e 25 de C. Dos ' + B.erros + ' erros do modelo (' + B.n + ' − ' + B.acertos + ' acertos), ' + x[0].fp + ' caem na coluna A, e por isso a precisão de A é só ' + x[0].vp + '/' + B.C[0] + ' = ' + dec(x[0].prec[0], x[0].prec[1]) + '.') +
+      item('rc', 'c) Se você reportar apenas acurácia, qual risco você corre?', 'A acurácia é (45 + 10 + 20) ÷ ' + B.n + ' = ' + B.acertos + '/' + B.n + ' = ' + dec(B.acertos, B.n) + '. Esse número único esconde que o modelo trata as classes de forma muito desigual: encontra ' + Math.round(100 * x[0].rec[0] / x[0].rec[1]) + '% dos casos de A, mas só ' + Math.round(100 * x[1].rec[0] / x[1].rec[1]) + '% dos de B e ' + Math.round(100 * x[2].rec[0] / x[2].rec[1]) + '% dos de C, e ainda puxa casos de B e C para A. Reportando só a acurácia, eu não perceberia que o modelo quase ignora a classe B; por isso devo reportar também as métricas por classe (recall, precisão e F1) ou as médias macro.') });
+  } else {
+    S.push({ t: 'Respostas', b: provaSel ?
+      '<div class="box blue">A Q3 da prova tem outros itens (a a d: métricas da classe Atenção, correção de erros, acurácia x precisão macro e remoção de uma coluna). O gabarito completo está em <a class="text-blue-700 underline" href="gabarito-av1-q3.html">gabarito-av1-q3</a>. Os passos 2 a 7 desta página servem como leitura da matriz antes de resolver.</div>' :
+      '<div class="box blue">Para a sua matriz não há enunciado: as respostas são o diagnóstico do passo 7 (classe dominante, classe negligenciada e se a acurácia é confiável), com as contas dos passos 3 a 6.</div>' });
+  }
+  // 8
+  S.push({ t: 'O roteiro, para qualquer matriz 3×3', b:
+    '<ol class="list-decimal ml-6 space-y-1"><li>Confira onde está "Real" (linhas) e onde está "Predito" (colunas).</li><li>Some as linhas (quantos existiam) e as colunas (quantas vezes o modelo disse).</li><li>Diagonal ÷ total = acurácia.</li><li>Para cada classe: VP = diagonal, FN = resto da linha, FP = resto da coluna; recall = VP ÷ linha, precisão = VP ÷ coluna.</li><li>Ache o maior número fora da diagonal (a maior confusão).</li><li>Diagnóstico: coluna inflada = classe dominante; menor recall = classe negligenciada; recalls muito diferentes = acurácia não confiável.</li></ol>' +
+    '<div class="box"><b>Atalho para "sem calcular tudo":</b> compare a diagonal com o tamanho da <u>própria linha</u> (recall) e procure a coluna cuja soma passa muito da linha (viés). Mesmo assim, escreva pelo menos as frações que sustentam a resposta: o professor penaliza conclusão sem demonstração.</div>' });
+  return S;
+}
+// NUCLEO-FIM
+
+var st = { preset: 'q11', P: PRESETS.q11, cell: null, cls: 0, idx: 0, todos: false };
+var A = analisar(st.P.M);
+function render() {
+  A = analisar(st.P.M);
+  var S = passos(st.P, A, st), h = '';
+  for (var i = 0; i < S.length; i++) {
+    var vis = st.todos || i === st.idx;
+    h += '<section class="card' + (vis ? '' : ' hid') + '"><h2><span class="stepn">' + (i + 1) + '</span>' + S[i].t + '</h2>' + S[i].b + '</section>';
+  }
+  document.getElementById('steps').innerHTML = h;
+  document.getElementById('pos').textContent = st.todos ? 'todos os ' + S.length + ' passos' : 'passo ' + (st.idx + 1) + ' de ' + S.length;
+  document.getElementById('bprev').disabled = st.todos || st.idx === 0;
+  document.getElementById('bnext').disabled = st.todos || st.idx === S.length - 1;
+  document.getElementById('ball').textContent = st.todos ? 'Ver um passo por vez' : 'Mostrar todos os passos';
+  window.__N = S.length;
+}
+function renderPresets() {
+  var h = '';
+  ['q11', 'q12', 'prova'].forEach(function (k) { h += '<button type="button" class="btn' + (st.preset === k ? ' on' : '') + '" data-preset="' + k + '">' + PRESETS[k].rot + '</button>'; });
+  h += '<button type="button" class="btn' + (st.preset === 'minha' ? ' on' : '') + '" data-preset="minha">Digitar a minha matriz</button>';
+  document.getElementById('presets').innerHTML = h;
+}
+function renderEditor() {
+  var P = st.preset === 'minha' ? st.P : PRESETS.q11, h = '<table class="mx"><tr><th class="corner">Real \\ Predito</th>';
+  for (var j = 0; j < 3; j++) h += '<th><input class="nome" data-nome="' + j + '" value="' + esc(P.cls[j]) + '"></th>';
+  h += '</tr>';
+  for (var i = 0; i < 3; i++) { h += '<tr><th>' + esc(P.cls[i]) + '</th>'; for (j = 0; j < 3; j++) h += '<td><input class="cel" inputmode="numeric" data-r="' + i + '" data-c="' + j + '" value="' + P.M[i][j] + '"></td>'; h += '</tr>'; }
+  h += '</table><button type="button" class="btn dark" id="baplicar">Analisar esta matriz</button> <span id="erro" class="mut"></span>';
+  document.getElementById('editor').innerHTML = h;
+  document.getElementById('baplicar').onclick = function () {
+    var M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], cls = [], ok = true;
+    document.querySelectorAll('input.cel').forEach(function (el) { var v = parseInt(el.value, 10); if (isNaN(v) || v < 0 || String(v) !== el.value.trim()) ok = false; else M[+el.dataset.r][+el.dataset.c] = v; });
+    document.querySelectorAll('input.nome').forEach(function (el) { cls[+el.dataset.nome] = el.value.trim() || ('Classe ' + (+el.dataset.nome + 1)); });
+    var tot = M.reduce(function (s, r) { return s + r[0] + r[1] + r[2]; }, 0);
+    if (!ok) { document.getElementById('erro').textContent = 'Use só números inteiros maiores ou iguais a zero.'; return; }
+    if (tot === 0) { document.getElementById('erro').textContent = 'A matriz não pode ser toda zero.'; return; }
+    document.getElementById('erro').textContent = '';
+    st.P = { rot: 'a sua matriz', cls: cls, M: M }; st.cell = null; st.cls = 0; renderEditor(); render();
+  };
+}
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (t.dataset && t.dataset.preset) {
+    st.preset = t.dataset.preset;
+    if (st.preset === 'minha') { document.getElementById('editor').classList.remove('hid'); if (st.P.rot !== 'a sua matriz') st.P = { rot: 'a sua matriz', cls: st.P.cls.slice(), M: st.P.M.map(function (r) { return r.slice(); }) }; renderEditor(); }
+    else { document.getElementById('editor').classList.add('hid'); st.P = PRESETS[st.preset]; }
+    st.cell = null; st.cls = 0; renderPresets(); render(); return;
+  }
+  if (t.dataset && t.dataset.cls != null && t.closest('#steps')) { st.cls = +t.dataset.cls; render(); return; }
+  if (t.dataset && t.dataset.rev) { var d = document.getElementById(t.dataset.rev), escondido = d.classList.toggle('hid'); t.textContent = escondido ? 'Mostrar a resposta' : 'Esconder a resposta'; return; }
+  if (t.tagName === 'TD' && t.classList.contains('cell') && t.closest('#steps')) {
+    st.cell = [+t.dataset.i, +t.dataset.j];
+    var f = document.getElementById('frase');
+    if (f && t.closest('section') && t.closest('section').querySelector('#frase')) { render(); return; }
+  }
+});
+document.getElementById('bprev').onclick = function () { if (st.idx > 0) { st.idx--; render(); } };
+document.getElementById('bnext').onclick = function () { if (st.idx < window.__N - 1) { st.idx++; render(); } };
+document.getElementById('ball').onclick = function () { st.todos = !st.todos; render(); };
+document.addEventListener('keydown', function (e) { if (e.target.tagName === 'INPUT' || st.todos) return; if (e.key === 'ArrowRight') document.getElementById('bnext').click(); if (e.key === 'ArrowLeft') document.getElementById('bprev').click(); });
+renderPresets(); render();
+</script>
+</body>
+</html>
